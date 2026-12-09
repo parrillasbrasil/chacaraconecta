@@ -42,6 +42,7 @@ import {
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
 import { compressCommercialGuideImageFile } from '../../services/commercialGuideService';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 
 function buildSlugId(prefix: string, raw: string): string {
   const base = raw
@@ -859,6 +860,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     />
                   </label>
                 </div>
+                <ImageUploadSpecBadge specKey="commercialGuideLogo" />
                 <input
                   type="text"
                   value={logoUrl}

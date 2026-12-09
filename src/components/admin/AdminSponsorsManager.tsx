@@ -37,6 +37,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 import {
   canApproveResidents,
   canManageSponsors,
@@ -1113,6 +1114,7 @@ export const AdminSponsorsManager: React.FC = () => {
                     />
                   </label>
                 </div>
+                <ImageUploadSpecBadge specKey="sponsorLogo" />
                 <input
                   type="text"
                   value={sponsorForm.logoUrl}
@@ -1162,6 +1164,7 @@ export const AdminSponsorsManager: React.FC = () => {
                     />
                   </label>
                 </div>
+                <ImageUploadSpecBadge specKey="sponsorPromoBanner" />
                 <input
                   type="text"
                   value={sponsorForm.promotionalImageUrl}

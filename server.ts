@@ -15,8 +15,8 @@ import * as webpush from 'web-push';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.0.0';
-const SERVER_CYCLE = 'C21';
+const SERVER_VERSION = '1.4.0';
+const SERVER_CYCLE = 'C25';
 
 // ============================================================================
 // FIREBASE ID TOKEN VERIFIER (FAIL-CLOSED — COMPATÍVEL COM STARTER TIER E GCP)
@@ -30,17 +30,99 @@ const GOOGLE_CERTS_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 let cachedGoogleCerts: CachedCerts | null = null;
 
-function readFirebaseProjectId(): string {
+const LEGACY_SHARED_FIREBASE_PROJECT_ID = 'gen-lang-client-0444441608';
+const BOOTSTRAPPED_SUPER_ADMIN_EMAIL = 'parrillasbrasil@gmail.com';
+const PUSH_DISPATCH_ALLOWED_ROLES = new Set([
+  'super_admin_modtrax',
+  'community_admin',
+  'communication_manager',
+]);
+
+export interface ServerFirebaseConfig {
+  projectId: string;
+  firestoreDatabaseId: string;
+  configSource: 'env' | 'dev_file_fallback' | 'missing';
+  configError: string | null;
+}
+
+export function resolveServerFirebaseConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  configFilePath: string = path.join(__dirname, 'firebase-applet-config.json'),
+): ServerFirebaseConfig {
+  const isProd = env.NODE_ENV === 'production';
+  const envProjectId = (env.FIREBASE_PROJECT_ID || '').trim();
+  const envDatabaseId = (env.FIREBASE_DATABASE_ID || '').trim();
+
+  if (envProjectId) {
+    if (isProd && envProjectId === LEGACY_SHARED_FIREBASE_PROJECT_ID) {
+      return {
+        projectId: '',
+        firestoreDatabaseId: envDatabaseId || '(default)',
+        configSource: 'missing',
+        configError: `FIREBASE_PROJECT_ID aponta para o projeto compartilhado legado (${LEGACY_SHARED_FIREBASE_PROJECT_ID}), bloqueado em produção. Configure FIREBASE_PROJECT_ID=chacaraconecta.`,
+      };
+    }
+    return {
+      projectId: envProjectId,
+      firestoreDatabaseId: envDatabaseId || '(default)',
+      configSource: 'env',
+      configError: null,
+    };
+  }
+
+  // Em produção (Coolify/Docker), NUNCA recorrer silenciosamente ao arquivo local do AI Studio.
+  if (isProd) {
+    return {
+      projectId: '',
+      firestoreDatabaseId: envDatabaseId || '(default)',
+      configSource: 'missing',
+      configError:
+        'Variável obrigatória FIREBASE_PROJECT_ID ausente em produção. Configure FIREBASE_PROJECT_ID=chacaraconecta e FIREBASE_DATABASE_ID=(default) no runtime do Coolify.',
+    };
+  }
+
+  // Fallback somente para ambiente de desenvolvimento local / preview AI Studio
   try {
-    const cfgPath = path.join(__dirname, 'firebase-applet-config.json');
-    if (fs.existsSync(cfgPath)) {
-      const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as { projectId?: string };
-      if (parsed.projectId) return parsed.projectId;
+    if (fs.existsSync(configFilePath)) {
+      const parsed = JSON.parse(fs.readFileSync(configFilePath, 'utf-8')) as {
+        projectId?: string;
+        firestoreDatabaseId?: string;
+      };
+      const fileProjectId = (parsed.projectId || '').trim();
+      if (fileProjectId) {
+        return {
+          projectId: fileProjectId,
+          firestoreDatabaseId: (parsed.firestoreDatabaseId || '').trim() || '(default)',
+          configSource: 'dev_file_fallback',
+          configError: null,
+        };
+      }
     }
   } catch {
     // Fallback abaixo
   }
-  return process.env.FIREBASE_PROJECT_ID || '';
+
+  return {
+    projectId: '',
+    firestoreDatabaseId: envDatabaseId || '(default)',
+    configSource: 'missing',
+    configError: 'FIREBASE_PROJECT_ID não configurado no servidor.',
+  };
+}
+
+function readFirestoreStringField(
+  fields: Record<string, { stringValue?: string; booleanValue?: boolean }> | undefined,
+  key: string,
+): string {
+  const val = fields?.[key]?.stringValue;
+  return typeof val === 'string' ? val : '';
+}
+
+function readFirestoreBoolField(
+  fields: Record<string, { stringValue?: string; booleanValue?: boolean }> | undefined,
+  key: string,
+): boolean {
+  return fields?.[key]?.booleanValue === true;
 }
 
 async function getGooglePublicCerts(): Promise<Record<string, string>> {
@@ -145,10 +227,12 @@ const RATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutos
 const MAX_ATTEMPTS_PER_USER = 12;
 const MAX_ATTEMPTS_PER_IP = 25;
 const MAX_PUSH_DISPATCH_PER_USER = 20;
+const MAX_PERSONAL_VERIFY_PER_IP = 40;
 const CONCURRENT_BURST_LOCK_MS = 2_500; // Bloqueia cliques/requisições simultâneas duplicadas
 const userAttemptBuckets = new Map<string, number[]>();
 const ipAttemptBuckets = new Map<string, number[]>();
 const pushDispatchBuckets = new Map<string, number[]>();
+const personalVerifyBuckets = new Map<string, number[]>();
 const checkinBurstLocks = new Map<string, number>();
 const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
 
@@ -229,7 +313,12 @@ async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT) || 3000;
-  const firebaseProjectId = readFirebaseProjectId();
+  const firebaseCfg = resolveServerFirebaseConfig();
+  const firebaseProjectId = firebaseCfg.projectId;
+  const firestoreDatabaseId = firebaseCfg.firestoreDatabaseId;
+  if (firebaseCfg.configError) {
+    console.error(`[MODTRAX][CONFIGURAÇÃO FIREBASE] ${firebaseCfg.configError}`);
+  }
 
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -262,7 +351,7 @@ async function startServer() {
   });
 
   app.get('/api/ready', (_req, res) => {
-    const firebaseConfigured = Boolean(firebaseProjectId);
+    const firebaseConfigured = Boolean(firebaseProjectId) && !firebaseCfg.configError;
     const distReady =
       process.env.NODE_ENV !== 'production' ||
       fs.existsSync(path.join(__dirname, 'dist', 'index.html'));
@@ -276,15 +365,23 @@ async function startServer() {
       fs.existsSync(path.join(assetBaseDir, 'pwa-512x512.png')) &&
       fs.existsSync(path.join(assetBaseDir, 'apple-touch-icon.png')) &&
       fs.existsSync(path.join(assetBaseDir, 'sw-push.js'));
+    const configErrors: string[] = [];
+    if (firebaseCfg.configError) configErrors.push(firebaseCfg.configError);
+    if (!distReady) configErrors.push('Build estático dist/index.html ausente em produção.');
     const ready = firebaseConfigured && distReady;
     res.status(ready ? 200 : 503).json({
       ready,
       version: SERVER_VERSION,
       cycle: SERVER_CYCLE,
+      nodeEnv: process.env.NODE_ENV || 'development',
       firebaseConfigured,
+      firebaseProjectId: firebaseProjectId || null,
+      firestoreDatabaseId,
+      firebaseConfigSource: firebaseCfg.configSource,
       vapidPushConfigured: vapid.configured,
       distReady,
       pwaReady,
+      ...(configErrors.length > 0 ? { configErrors } : {}),
       mobileDistribution: {
         pwaManifest: true,
         capacitorAppId: 'br.com.modtrax.chacaraconecta',
@@ -488,9 +585,10 @@ async function startServer() {
       return;
     }
 
-    let verifiedUser: { uid: string; emailVerified: boolean };
+    const idToken = authHeader.slice(7).trim();
+    let verifiedUser: { uid: string; emailVerified: boolean; email?: string };
     try {
-      verifiedUser = await verifyFirebaseIdToken(authHeader.slice(7).trim(), firebaseProjectId);
+      verifiedUser = await verifyFirebaseIdToken(idToken, firebaseProjectId);
     } catch (err) {
       res.status(401).json({
         ok: false,
@@ -505,6 +603,71 @@ async function startServer() {
         ok: false,
         code: 'email_unverified',
         error: 'Conta com e-mail verificado obrigatória.',
+      });
+      return;
+    }
+
+    const body = (req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? req.body
+      : {}) as Record<string, unknown>;
+    const tenantId = typeof body.tenantId === 'string' ? body.tenantId.trim() : '';
+    if (!tenantId || tenantId.length < 3 || tenantId.length > 128 || !SAFE_ID_REGEX.test(tenantId)) {
+      res.status(400).json({
+        ok: false,
+        code: 'invalid_tenant',
+        error: 'Identificador da comunidade (tenantId) obrigatório e válido.',
+      });
+      return;
+    }
+
+    // Validação autoritativa de papel (RBAC) no backend antes de disparar Web Push
+    const isMasterEmail =
+      Boolean(verifiedUser.email) &&
+      verifiedUser.email?.toLowerCase() === BOOTSTRAPPED_SUPER_ADMIN_EMAIL;
+    let isAuthorizedDispatcher = isMasterEmail;
+    if (!isAuthorizedDispatcher) {
+      const firestoreBase = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+        firebaseProjectId,
+      )}/databases/${encodeURIComponent(firestoreDatabaseId)}/documents`;
+      try {
+        const [adminResp, memberResp] = await Promise.all([
+          fetch(`${firestoreBase}/admins/${encodeURIComponent(verifiedUser.uid)}`, {
+            headers: { Authorization: `Bearer ${idToken}` },
+          }),
+          fetch(
+            `${firestoreBase}/tenants/${encodeURIComponent(
+              tenantId,
+            )}/memberships/${encodeURIComponent(verifiedUser.uid)}`,
+            { headers: { Authorization: `Bearer ${idToken}` } },
+          ),
+        ]);
+        if (adminResp.ok) {
+          isAuthorizedDispatcher = true;
+        } else if (memberResp.ok) {
+          const memberDoc = (await memberResp.json()) as {
+            fields?: Record<string, { stringValue?: string; booleanValue?: boolean }>;
+          };
+          const memberStatus = readFirestoreStringField(memberDoc.fields, 'status');
+          const memberRole = readFirestoreStringField(memberDoc.fields, 'role');
+          if (memberStatus === 'approved' && PUSH_DISPATCH_ALLOWED_ROLES.has(memberRole)) {
+            isAuthorizedDispatcher = true;
+          }
+        }
+      } catch {
+        res.status(502).json({
+          ok: false,
+          code: 'rbac_check_failed',
+          error: 'Não foi possível validar permissões administrativas no Firestore.',
+        });
+        return;
+      }
+    }
+
+    if (!isAuthorizedDispatcher) {
+      res.status(403).json({
+        ok: false,
+        code: 'forbidden',
+        error: 'Permissão administrativa necessária para disparar notificações Push.',
       });
       return;
     }
@@ -536,7 +699,6 @@ async function startServer() {
       return;
     }
 
-    const body = (req.body || {}) as Record<string, unknown>;
     const title = typeof body.title === 'string' ? body.title.trim().slice(0, 140) : '';
     const messageBody = typeof body.body === 'string' ? body.body.trim().slice(0, 500) : '';
     const targetUrl =
@@ -613,6 +775,237 @@ async function startServer() {
   });
 
   // ===========================================================================
+  // 4B. PORTAL DO PERSONAL TRAINER — VALIDAÇÃO AUTORITATIVA NO BACKEND (C23)
+  // Verifica Firebase ID Token (RS256) + email_verified + membership aprovado +
+  // documento gymProfessionals (approvalStatus, verificationStatus, portalEnabled)
+  // diretamente no Cloud Firestore com o próprio token autenticado do usuário.
+  // ===========================================================================
+  app.post('/api/v1/gym/personal/verify-session', async (req, res) => {
+    const nowMs = Date.now();
+    if (!firebaseProjectId) {
+      res.status(503).json({
+        authorized: false,
+        code: 'server_error',
+        message: 'Configuração do Firebase ausente no servidor.',
+      });
+      return;
+    }
+
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const ipLimit = checkAndRecordSlidingWindow(
+      personalVerifyBuckets,
+      clientIp,
+      MAX_PERSONAL_VERIFY_PER_IP,
+      nowMs,
+    );
+    if (!ipLimit.allowed) {
+      res.setHeader('Retry-After', String(ipLimit.retryAfterSec));
+      res.status(429).json({
+        authorized: false,
+        code: 'server_error',
+        message: `Muitas tentativas de verificação profissional. Aguarde ${ipLimit.retryAfterSec}s.`,
+      });
+      return;
+    }
+
+    const authHeader = req.headers.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) {
+      res.status(401).json({
+        authorized: false,
+        code: 'unauthenticated',
+        message: 'Autenticação obrigatória para acessar o Portal do Personal Trainer.',
+      });
+      return;
+    }
+
+    const idToken = authHeader.slice(7).trim();
+    let verifiedUser: { uid: string; emailVerified: boolean; email?: string };
+    try {
+      verifiedUser = await verifyFirebaseIdToken(idToken, firebaseProjectId);
+    } catch (err) {
+      res.status(401).json({
+        authorized: false,
+        code: 'invalid_token',
+        message: err instanceof Error ? err.message : 'Token de sessão inválido.',
+      });
+      return;
+    }
+
+    if (!verifiedUser.emailVerified) {
+      res.status(403).json({
+        authorized: false,
+        code: 'email_unverified',
+        uid: verifiedUser.uid,
+        email: verifiedUser.email,
+        message:
+          'Seu e-mail precisa estar verificado para acessar o Portal do Personal Trainer. Reenvie o link de verificação.',
+      });
+      return;
+    }
+
+    const body = (req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? req.body
+      : {}) as Record<string, unknown>;
+    const tenantId = typeof body.tenantId === 'string' ? body.tenantId.trim() : '';
+    if (!tenantId || tenantId.length < 3 || tenantId.length > 128 || !SAFE_ID_REGEX.test(tenantId)) {
+      res.status(400).json({
+        authorized: false,
+        code: 'server_error',
+        message: 'Identificador da comunidade (tenantId) inválido.',
+      });
+      return;
+    }
+
+    const baseDocUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      firebaseProjectId,
+    )}/databases/${encodeURIComponent(firestoreDatabaseId)}/documents/tenants/${encodeURIComponent(
+      tenantId,
+    )}`;
+
+    try {
+      const [memberResp, profResp] = await Promise.all([
+        fetch(`${baseDocUrl}/memberships/${encodeURIComponent(verifiedUser.uid)}`, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        }),
+        fetch(`${baseDocUrl}/gymProfessionals/${encodeURIComponent(verifiedUser.uid)}`, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        }),
+      ]);
+
+      if (!memberResp.ok) {
+        res.status(403).json({
+          authorized: false,
+          code: 'membership_not_approved',
+          uid: verifiedUser.uid,
+          email: verifiedUser.email,
+          tenantId,
+          message: 'Cadastro de morador não encontrado ou ainda não aprovado nesta comunidade.',
+        });
+        return;
+      }
+
+      const memberDoc = (await memberResp.json()) as {
+        fields?: Record<string, { stringValue?: string; booleanValue?: boolean }>;
+      };
+      const memberStatus = readFirestoreStringField(memberDoc.fields, 'status');
+      if (memberStatus !== 'approved') {
+        res.status(403).json({
+          authorized: false,
+          code: 'membership_not_approved',
+          uid: verifiedUser.uid,
+          email: verifiedUser.email,
+          tenantId,
+          message:
+            'Somente moradores aprovados no Chácara Conecta podem acessar o Portal do Personal Trainer.',
+        });
+        return;
+      }
+
+      if (profResp.status === 404 || !profResp.ok) {
+        res.status(403).json({
+          authorized: false,
+          code: 'not_registered',
+          uid: verifiedUser.uid,
+          email: verifiedUser.email,
+          tenantId,
+          message:
+            'Sua conta ainda não possui cadastro profissional de Personal Trainer nesta comunidade. Envie sua solicitação na aba Academia Conecta.',
+        });
+        return;
+      }
+
+      const profDoc = (await profResp.json()) as {
+        fields?: Record<string, { stringValue?: string; booleanValue?: boolean }>;
+      };
+      const approvalStatus = readFirestoreStringField(profDoc.fields, 'approvalStatus');
+      const verificationStatus = readFirestoreStringField(profDoc.fields, 'verificationStatus');
+      const portalEnabled = readFirestoreBoolField(profDoc.fields, 'professionalPortalEnabled');
+      const crefNumber = readFirestoreStringField(profDoc.fields, 'crefNumber');
+      const regionalCouncil = readFirestoreStringField(profDoc.fields, 'regionalCouncil');
+      const councilState = readFirestoreStringField(profDoc.fields, 'councilState');
+
+      const baseInfo = {
+        uid: verifiedUser.uid,
+        email: verifiedUser.email,
+        tenantId,
+        crefNumber,
+        regionalCouncil,
+        councilState,
+        approvalStatus,
+        verificationStatus,
+      };
+
+      if (approvalStatus === 'suspended' || verificationStatus === 'suspended') {
+        res.status(403).json({
+          authorized: false,
+          code: 'suspended',
+          ...baseInfo,
+          message:
+            'Suas permissões profissionais estão suspensas pelo Gestor Master. O acesso aos dados de alunos está bloqueado, preservando registros históricos.',
+        });
+        return;
+      }
+
+      if (approvalStatus === 'revoked' || approvalStatus === 'rejected') {
+        res.status(403).json({
+          authorized: false,
+          code: 'revoked',
+          ...baseInfo,
+          message: 'Seu acesso profissional foi revogado ou reprovado pelo Gestor Master.',
+        });
+        return;
+      }
+
+      if (approvalStatus === 'update_requested') {
+        res.status(403).json({
+          authorized: false,
+          code: 'update_requested',
+          ...baseInfo,
+          message:
+            'O Gestor Master solicitou atualização do seu cadastro profissional antes de liberar o portal.',
+        });
+        return;
+      }
+
+      if (approvalStatus !== 'approved') {
+        res.status(403).json({
+          authorized: false,
+          code: 'pending_approval',
+          ...baseInfo,
+          message:
+            'Seu cadastro profissional está aguardando aprovação do Gestor Master. Não é possível ativar permissões por conta própria.',
+        });
+        return;
+      }
+
+      if (verificationStatus !== 'verified' || !portalEnabled) {
+        res.status(403).json({
+          authorized: false,
+          code: 'cref_not_verified',
+          ...baseInfo,
+          message:
+            'Seu registro CREF ainda aguarda verificação cadastral oficial pelo Gestor Master e liberação do Portal Profissional.',
+        });
+        return;
+      }
+
+      res.status(200).json({
+        authorized: true,
+        code: 'ok',
+        ...baseInfo,
+        verifiedAtIso: new Date(nowMs).toISOString(),
+        message: 'Sessão profissional verificada com sucesso no servidor.',
+      });
+    } catch {
+      res.status(502).json({
+        authorized: false,
+        code: 'server_error',
+        message: 'Falha ao consultar validação profissional no Cloud Firestore.',
+      });
+    }
+  });
+
+  // ===========================================================================
   // 5. VITE DEV MIDDLEWARE / PRODUCTION STATIC ASSETS
   // ===========================================================================
   if (process.env.NODE_ENV !== 'production') {
@@ -659,8 +1052,9 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
+    const envLabel = process.env.NODE_ENV === 'production' ? 'Produção' : 'Desenvolvimento';
     console.log(
-      `[MODTRAX] Chácara Conecta v${SERVER_VERSION} (Ciclo ${SERVER_CYCLE} — Homologação) ativo em http://0.0.0.0:${PORT}`,
+      `[MODTRAX] Chácara Conecta v${SERVER_VERSION} (Ciclo ${SERVER_CYCLE} — ${envLabel}) ativo em http://0.0.0.0:${PORT} | Firebase: ${firebaseProjectId || 'NÃO CONFIGURADO'} (${firestoreDatabaseId})`,
     );
   });
 }

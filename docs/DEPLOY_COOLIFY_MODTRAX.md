@@ -1,69 +1,94 @@
-# Guia de Homologação Final e Publicação Assistida — Coolify / VPS MODTRAX (Ciclo C21 · v1.0.0)
+# Guia Oficial de Produção e Migração Firebase — Coolify / VPS MODTRAX (v1.3.0 · Ciclo C24)
 
-**Produto:** Chácara Conecta (`v1.0.0` · Ciclo `C21` — Produção)  
+**Produto:** Chácara Conecta (`v1.3.0` · Ciclo `C24` — Produção)  
 **Desenvolvedor:** MODTRAX  
 **Repositório Oficial:** `https://github.com/parrillasbrasil/Chacaraconecta`  
-**Escopo Definitivo:** Eventos, Chácara Pass Digital (regra única de coleção completa), Carimbos Colecionáveis 2027, Nossos Patrocinadores (1 Master + 6 Oficiais), Guia Comercial Externo, Mural de Memórias moderado, Calendário de Food Trucks, Cardápios Digitais, Pet do Chácara, Clube de Benefícios Independente, Sorteios, Enquetes e Sugestões (**zero escopo financeiro, administrativo, IA ou Chácara TV**).
+**Projeto Firebase Exclusivo:** `chacaraconecta` · Banco `(default)` · Região `southamerica-east1` (São Paulo) · Plano Spark  
+**Domínios Oficiais:** `https://chacaraconecta.com.br` e `https://www.chacaraconecta.com.br`
 
 ---
 
-## 1. Arquitetura de Produção
+## 1. Arquitetura de Produção (Zero Dependência do AI Studio)
 
-- **Container Único (Multi-stage Docker)**: Build estático Vite (`dist/`) com code splitting por rota e bundles de fornecedores servidos por Express (`server.ts`) na porta `3000` sob usuário não-root `node`.
-- **Probes de Saúde (Coolify)**:
-  - Liveness: `GET /api/health` → retorna `200 OK` com versão (`1.0.0`), ciclo (`C21`) e timestamp.
-  - Readiness: `GET /api/ready` → valida `firebase-applet-config.json`, `dist/index.html`, ícones PWA (`pwaReady: true`) e status VAPID Web Push.
-  - Metadados públicos (zero PII): `GET /api/v1/system/meta`.
-- **Guardião Backend Chácara Pass**: `POST /api/v1/chacara-pass/guard` verifica ID Token Firebase via certificados públicos Google, aplica proteção anti-concorrência (`HTTP 409`) + rate limiting e fornece o relógio oficial do servidor.
-- **Disparo Real Web Push**: `GET /api/v1/notifications/status` e `POST /api/v1/notifications/dispatch` (`web-push` + VAPID) com remoção automática de assinaturas expiradas (`404`/`410`).
-- **Cache-Control e Segurança HTTP**:
-  - `Cache-Control: public, max-age=31536000, immutable` para `/assets/*` com hash.
-  - `Cache-Control: no-cache, no-store, must-revalidate` para `index.html`, `sw.js`, `sw-push.js`, `registerSW.js` e `manifest.webmanifest`.
-  - Cabeçalhos `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(), geolocation=()` e `Strict-Transport-Security` em produção.
+- **Container Único Multi-stage (`node:22-alpine`)**:
+  - Estágio `builder`: recebe exclusivamente as variáveis públicas `VITE_*` via `ARG` e compila `dist/`.
+  - Estágio `runner`: executa como usuário não-root `node`, escuta em `0.0.0.0:3000`, expõe apenas a porta interna `3000` (sem publicação de porta no host; Traefik faz o proxy HTTPS) e **não inclui** `firebase-applet-config.json` nem credenciais privadas na imagem.
+- **Política Fail-Closed em Produção**:
+  - Frontend (`src/services/firebaseConfig.ts`): exige `VITE_FIREBASE_*` completas em produção, bloqueia o projeto legado compartilhado (`gen-lang-client-0444441608`) e nunca recorre silenciosamente ao ambiente anterior.
+  - Backend (`server.ts`): exige `FIREBASE_PROJECT_ID` via variável de runtime em produção; caso ausente, `GET /api/ready` retorna `HTTP 503` com diagnóstico explícito.
+  - Dados demonstrativos: **estritamente desativados** em produção (`VITE_ENABLE_DEMO_DATA=false` e trava automática em `NODE_ENV=production` / `import.meta.env.PROD`).
+- **Probes Coolify**:
+  - Liveness: `GET /api/health`
+  - Readiness (Healthcheck Coolify): `GET /api/ready` → retorna `200 OK` somente com `ready: true`, `firebaseConfigured: true` (`chacaraconecta`), `distReady: true`, `pwaReady: true`.
+- **Autorização Backend**:
+  - Validação criptográfica RS256 de Firebase ID Tokens via certificados públicos do Google (compatível com Plano Spark, sem necessidade de Service Account em runtime).
+  - `POST /api/v1/chacara-pass/guard`: validação de token, `email_verified`, rate limit e trava anti-concorrência (`HTTP 409`).
+  - `POST /api/v1/notifications/dispatch`: validação de token, `email_verified` e checagem autoritativa de papel administrativo (`super_admin_modtrax`, `community_admin`, `communication_manager` ou Master) no Firestore antes do disparo Web Push (VAPID).
+  - `POST /api/v1/gym/personal/verify-session`: validação autoritativa de membership aprovado + CREF verificado + aprovação Master no Firestore.
 
 ---
 
-## 2. Variáveis de Ambiente no Coolify
+## 2. Publicação das Regras e Índices no Projeto `chacaraconecta`
 
-Configure no serviço Docker do Coolify (nunca versionar chaves privadas no repositório):
+Execute localmente em sua estação autenticada no Firebase CLI (o projeto antigo `gen-lang-client-0444441608` **não** é alterado):
 
-```env
-NODE_ENV=production
-PORT=3000
-APP_URL=https://chacaraconecta.com.br
-VITE_APP_ENV=production
-VITE_APP_VERSION=1.0.0
-VITE_APP_CYCLE=C21
-VITE_DEFAULT_TENANT_ID=chacara-das-nascentes
-VITE_ENABLE_DEMO_DATA=false
-
-# Gerar via: npx web-push generate-vapid-keys
-VAPID_PUBLIC_KEY=<sua-chave-publica-vapid>
-VAPID_PRIVATE_KEY=<sua-chave-privada-vapid>
-VAPID_SUBJECT=mailto:contato@modtrax.com.br
+```bash
+firebase login
+firebase use chacaraconecta
+firebase deploy --only firestore:rules,firestore:indexes --project chacaraconecta
 ```
 
 ---
 
-## 3. Roteiro de Publicação Assistida (Passo a Passo)
+## 3. Variáveis de Ambiente no Coolify
 
-1. **Firebase Authentication**:
-   - Adicionar o domínio final HTTPS de produção em *Authentication → Settings → Authorized domains*.
-2. **Cloud Firestore (Rules & Índices)**:
-   - `firestore.rules` já foi auditado via `npx eslint firestore.rules` (0 erros, 0 avisos) e implantado ao vivo no banco `ai-studio-e5d1df89-4156-408a-b9c0-d93b98d06ccf`.
-   - Caso utilize um segundo projeto Firebase dedicado, publicar `firestore.rules` e `firestore.indexes.json` via Firebase CLI.
-3. **Deploy no Coolify (VPS MODTRAX)**:
-   - Conectar o repositório `https://github.com/parrillasbrasil/Chacaraconecta` (branch `main`), método **Dockerfile**.
-   - Configurar as variáveis da Seção 2 e ativar HTTPS automático (Traefik / Let's Encrypt).
-   - Validar `GET https://<dominio>/api/ready` retornando `"ready": true`, `"version": "1.0.0"`, `"cycle": "C21"`, `"pwaReady": true` e `"vapidPushConfigured": true`.
-4. **Provisionamento Inicial da Comunidade**:
-   - Acessar `/super-admin` com a conta Master (`parrillasbrasil@gmail.com`) e confirmar o tenant `chacara-das-nascentes`.
-   - Em `/admin → Chácara Pass`, inicializar os **6 Eventos Oficiais da Edição 2027** (Carnaval, Saint Patrick's Day, Festa Junina, Piquete do Chácara, Halloween e Natal Encantado).
-   - Em `/admin → Patrocinadores`, cadastrar o **1 Patrocinador Master** e os **6 Patrocinadores Oficiais** de 2027.
-   - Em `/admin → Guia Comercial`, cadastrar os comércios e prestadores úteis do entorno.
-   - Em `/admin → Mural de Memórias`, publicar os primeiros álbuns oficiais e habilitar a fila de moderação.
-5. **Validação Ponta a Ponta em Dispositivos Físicos (Android & iOS)**:
-   - Cadastro de morador (Nome, Lote, Celular, E-mail) → aprovação pelo Gestor Geral → acesso liberado.
-   - Leitura de QR Code pela câmera nativa (`/checkin`) e pelo leitor interno → carimbo revelado e progresso atualizado (0/6 até 6/6).
-   - Instalação PWA no iPhone Safari (*Adicionar à Tela de Início*) e Android Chrome, teste de App Shortcuts e teste de notificação Web Push em primeiro e segundo plano.
-   - Para geração de pacote nativo Android (`.apk`/`.aab`), seguir `docs/MOBILE_PWA_CAPACITOR.md`.
+Configure em **Environment Variables** do recurso no Coolify:
+
+### A. Buildtime (marcar **Build Variable** — públicas)
+```env
+VITE_APP_ENV=production
+VITE_APP_VERSION=1.3.0
+VITE_APP_CYCLE=C24
+VITE_DEFAULT_TENANT_ID=chacara-das-nascentes
+VITE_ENABLE_DEMO_DATA=false
+VITE_FIREBASE_API_KEY=<SUA_API_KEY_PUBLICA_DO_CHACARACONECTA>
+VITE_FIREBASE_AUTH_DOMAIN=chacaraconecta.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=chacaraconecta
+VITE_FIREBASE_STORAGE_BUCKET=chacaraconecta.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=787577647272
+VITE_FIREBASE_APP_ID=1:787577647272:web:13e3d6d0195fd5e279129d
+VITE_FIREBASE_MEASUREMENT_ID=G-82BQY5MX7Y
+VITE_FIREBASE_DATABASE_ID=(default)
+```
+
+### B. Runtime (desmarcar **Build Variable** — exclusivas do servidor)
+```env
+NODE_ENV=production
+PORT=3000
+APP_URL=https://chacaraconecta.com.br
+FIREBASE_PROJECT_ID=chacaraconecta
+FIREBASE_DATABASE_ID=(default)
+VAPID_PUBLIC_KEY=<CHAVE_PUBLICA_VAPID>
+VAPID_PRIVATE_KEY=<CHAVE_PRIVADA_VAPID>
+VAPID_SUBJECT=mailto:contato@modtrax.com.br
+```
+
+> Para gerar o par VAPID localmente: `npx web-push generate-vapid-keys`.
+
+---
+
+## 4. Inicialização Segura do Tenant e do Primeiro Master
+
+1. No Console do Firebase (`chacaraconecta → Authentication → Settings → Authorized domains`), confirmar `chacaraconecta.com.br` e `www.chacaraconecta.com.br`.
+2. Realizar o deploy manual no Coolify (branch `main`, Build Pack `Dockerfile`, Healthcheck `/api/ready`).
+3. Validar `GET https://chacaraconecta.com.br/api/ready`.
+4. Acessar `https://chacaraconecta.com.br`, autenticar com a conta Master verificada (`parrillasbrasil@gmail.com`) via Google ou E-mail/Senha (com verificação de e-mail obrigatória) e concluir o cadastro inicial na comunidade **Chácara das Nascentes** (idempotente — nunca duplica registros, nunca cria senhas padrão e nunca insere dados demonstrativos).
+5. Opcionalmente, usar o script local idempotente `scripts/init-production-tenant.mjs` para pré-inicializar tenant, edição 2027, configurações institucionais e documento `/admins/{MASTER_UID}` via CLI autenticado.
+
+---
+
+## 5. Procedimento de Rollback
+
+O projeto anterior (`gen-lang-client-0444441608`) permanece intocado. Em caso de necessidade:
+1. No Coolify, reverter o commit na branch `main` ou restaurar o conjunto anterior de variáveis.
+2. Acionar redeploy manual e confirmar `GET /api/ready` retornando `200 OK`.

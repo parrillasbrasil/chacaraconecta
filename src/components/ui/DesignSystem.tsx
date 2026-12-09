@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Download,
   Info,
+  Maximize2,
   RefreshCw,
   Share,
   ShieldCheck,
@@ -541,3 +542,165 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
     return this.props.children;
   }
 }
+
+// ============================================================================
+// 8. PADRONIZAÇÃO VISUAL DE MEDIDAS DE IMAGENS (GUIAS AO LADO DO ENVIO)
+// ============================================================================
+export interface ImageUploadSpec {
+  id: string;
+  label: string;
+  dimensions: string;
+  aspectRatio: string;
+  formats: string;
+  maxSize: string;
+  tip?: string;
+}
+
+export const IMAGE_UPLOAD_SPECS = {
+  personalPhoto: {
+    id: 'personalPhoto',
+    label: 'Foto do Personal Trainer',
+    dimensions: '600 × 600 px',
+    aspectRatio: '1:1 (quadrada)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'até 12 MB',
+    tip: 'Rosto centralizado e boa iluminação; recortada em miniatura quadrada.',
+  },
+  petPhoto: {
+    id: 'petPhoto',
+    label: 'Foto do Pet',
+    dimensions: '800 × 600 px',
+    aspectRatio: '4:3 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'até 5 MB',
+    tip: 'Prefira foto nítida na horizontal mostrando o pet inteiro.',
+  },
+  gymEquipment: {
+    id: 'gymEquipment',
+    label: 'Foto do Equipamento',
+    dimensions: '960 × 720 px',
+    aspectRatio: '4:3 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'até 12 MB',
+    tip: 'Enquadre o equipamento completo na horizontal para melhor visualização.',
+  },
+  eventCover: {
+    id: 'eventCover',
+    label: 'Capa do Evento',
+    dimensions: '1200 × 675 px',
+    aspectRatio: '16:9 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'URL HTTPS ou preset',
+    tip: 'Formato widescreen ideal para cards do app e telas Chácara TV 16:9.',
+  },
+  chacaraPassStamp: {
+    id: 'chacaraPassStamp',
+    label: 'Carimbo do Chácara Pass',
+    dimensions: '512 × 512 px',
+    aspectRatio: '1:1 (quadrada)',
+    formats: 'PNG transparente, JPG ou WebP',
+    maxSize: 'até 5 MB',
+    tip: 'Arte centralizada; fica ainda melhor em PNG com fundo transparente.',
+  },
+  chacaraPassReward: {
+    id: 'chacaraPassReward',
+    label: 'Imagem da Recompensa',
+    dimensions: '600 × 600 px',
+    aspectRatio: '1:1 (quadrada)',
+    formats: 'PNG, JPG ou WebP',
+    maxSize: 'até 5 MB',
+    tip: 'Foto ou arte quadrada do brinde/recompensa em boa iluminação.',
+  },
+  sponsorLogo: {
+    id: 'sponsorLogo',
+    label: 'Logotipo do Patrocinador',
+    dimensions: '400 × 400 px',
+    aspectRatio: '1:1 (ou 2:1 horizontal)',
+    formats: 'PNG transparente, JPG ou WebP',
+    maxSize: 'até 5 MB',
+    tip: 'Use fundo transparente ou branco sem margens excessivas.',
+  },
+  sponsorPromoBanner: {
+    id: 'sponsorPromoBanner',
+    label: 'Arte/Banner Promocional',
+    dimensions: '1200 × 675 px',
+    aspectRatio: '16:9 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'até 5 MB',
+    tip: 'Exibido em destaque no app e no player Chácara TV 16:9.',
+  },
+  commercialGuideLogo: {
+    id: 'commercialGuideLogo',
+    label: 'Logotipo ou Fachada',
+    dimensions: '400 × 400 px',
+    aspectRatio: '1:1 (quadrada)',
+    formats: 'PNG, JPG ou WebP',
+    maxSize: 'até 5 MB',
+    tip: 'Imagem quadrada garante alinhamento uniforme nos cards do Guia Comercial.',
+  },
+  memoryAlbumCover: {
+    id: 'memoryAlbumCover',
+    label: 'Capa do Álbum',
+    dimensions: '1200 × 800 px',
+    aspectRatio: '3:2 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'até 8 MB',
+    tip: 'Foto horizontal em boa resolução para destaque do álbum.',
+  },
+  memoryPhoto: {
+    id: 'memoryPhoto',
+    label: 'Foto do Mural de Memórias',
+    dimensions: '1200 × 900 px',
+    aspectRatio: '4:3 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'até 8 MB',
+    tip: 'Evite capturas de tela com bordas pretas; otimizada automaticamente no envio.',
+  },
+  gastronomyCover: {
+    id: 'gastronomyCover',
+    label: 'Capa de Food Truck / Parceiro',
+    dimensions: '1200 × 675 px',
+    aspectRatio: '16:9 (horizontal)',
+    formats: 'JPG, PNG ou WebP',
+    maxSize: 'URL HTTPS',
+    tip: 'Foto horizontal nítida do food truck ou dos pratos servidos.',
+  },
+} as const satisfies Record<string, ImageUploadSpec>;
+
+export type ImageUploadSpecKey = keyof typeof IMAGE_UPLOAD_SPECS;
+
+interface ImageUploadSpecBadgeProps {
+  specKey: ImageUploadSpecKey;
+  compact?: boolean;
+  className?: string;
+}
+
+export const ImageUploadSpecBadge: React.FC<ImageUploadSpecBadgeProps> = ({
+  specKey,
+  compact = false,
+  className = '',
+}) => {
+  const spec = IMAGE_UPLOAD_SPECS[specKey];
+  return (
+    <div
+      data-image-spec={spec.id}
+      className={`rounded-lg bg-[#F5F2E9] border border-[#143D30]/15 px-3 py-2 text-[11px] text-[#143D30] leading-snug ${className}`}
+    >
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span className="inline-flex items-center gap-1 font-bold text-[#143D30]">
+          <Maximize2 className="w-3 h-3 text-[#39775B] shrink-0" />
+          <span>Medida recomendada:</span>
+        </span>
+        <span className="font-mono font-bold text-[#143D30] tabular-nums">{spec.dimensions}</span>
+        <span className="text-[#143D30]/75">· {spec.aspectRatio}</span>
+        <span className="text-[#143D30]/70">
+          · {spec.formats} ({spec.maxSize})
+        </span>
+      </div>
+      {!compact && spec.tip && (
+        <p className="text-[11px] text-[#143D30]/70 mt-0.5">{spec.tip}</p>
+      )}
+    </div>
+  );
+};
+

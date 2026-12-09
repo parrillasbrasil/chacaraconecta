@@ -33,6 +33,19 @@ const SuperAdminModtrax = lazy(() =>
 const CheckinLandingPage = lazy(() =>
   import('./environments/CheckinLandingPage').then((m) => ({ default: m.CheckinLandingPage })),
 );
+const GymEquipmentQrPage = lazy(() =>
+  import('./environments/GymEquipmentQrPage').then((m) => ({ default: m.GymEquipmentQrPage })),
+);
+const PersonalTrainerLoginPage = lazy(() =>
+  import('./environments/PersonalTrainerLoginPage').then((m) => ({
+    default: m.PersonalTrainerLoginPage,
+  })),
+);
+const PersonalTrainerPortalPage = lazy(() =>
+  import('./environments/PersonalTrainerPortalPage').then((m) => ({
+    default: m.PersonalTrainerPortalPage,
+  })),
+);
 
 export default function App() {
   return (
@@ -55,6 +68,20 @@ export default function App() {
 
               {/* Rota de Check-in via Câmera Nativa (Chácara Pass Digital — exige login e aprovação) */}
               <Route path="/checkin" element={<CheckinLandingPage />} />
+
+              {/* Rota de QR Code individual de equipamento da Academia Conecta (Ciclo C22.5 — exige login e aprovação) */}
+              <Route
+                path="/academia/equipamento/:equipmentId"
+                element={
+                  <AccessGate areaLabel="a Academia Conecta">
+                    <GymEquipmentQrPage />
+                  </AccessGate>
+                }
+              />
+
+              {/* Portal Exclusivo do Personal Trainer — Login Individual & Área Profissional (Ciclo C23) */}
+              <Route path="/academia/personal/login" element={<PersonalTrainerLoginPage />} />
+              <Route path="/academia/personal" element={<PersonalTrainerPortalPage />} />
 
               {/* Ambiente B: Painel Administrativo (Gestor Geral, Gestor Agenda Trucks e Super Admin) */}
               <Route

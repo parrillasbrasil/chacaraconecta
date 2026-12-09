@@ -8,8 +8,42 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig(() => {
+export default defineConfig(({ command, mode }) => {
+  // Fallback local do AI Studio somente em servidor de desenvolvimento (`vite serve`).
+  // Em `vite build` (produção/Coolify), o bundle recebe `null` e ZERO bytes do projeto anterior.
+  let devFirebaseFallback: Record<string, string> | null = null;
+  if (command === 'serve' && mode !== 'production') {
+    const localCfgPath = path.resolve(currentDir, 'firebase-applet-config.json');
+    if (fs.existsSync(localCfgPath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(localCfgPath, 'utf-8')) as Record<
+          string,
+          unknown
+        >;
+        devFirebaseFallback = {
+          apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+          authDomain: typeof parsed.authDomain === 'string' ? parsed.authDomain : '',
+          projectId: typeof parsed.projectId === 'string' ? parsed.projectId : '',
+          storageBucket: typeof parsed.storageBucket === 'string' ? parsed.storageBucket : '',
+          messagingSenderId:
+            typeof parsed.messagingSenderId === 'string' ? parsed.messagingSenderId : '',
+          appId: typeof parsed.appId === 'string' ? parsed.appId : '',
+          measurementId: typeof parsed.measurementId === 'string' ? parsed.measurementId : '',
+          firestoreDatabaseId:
+            typeof parsed.firestoreDatabaseId === 'string'
+              ? parsed.firestoreDatabaseId
+              : '(default)',
+        };
+      } catch {
+        devFirebaseFallback = null;
+      }
+    }
+  }
+
   return {
+    define: {
+      __DEV_FIREBASE_FALLBACK__: JSON.stringify(devFirebaseFallback),
+    },
     plugins: [
       react(),
       tailwindcss(),

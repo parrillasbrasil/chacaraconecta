@@ -1,0 +1,17 @@
+# Excluir arquivos locais, segredos e artefatos do AI Studio da imagem Docker
+.git/
+.aistudio/
+node_modules/
+dist/
+dev-dist/
+coverage/
+backups/
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
+*service-account*.json
+*firebase-adminsdk*.json
+firebase-debug.log
+*.log
+.DS_Store

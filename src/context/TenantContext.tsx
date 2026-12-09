@@ -9,9 +9,11 @@ import {
   Announcement,
   AnnouncementUpsertInput,
   ApprovalStatus,
+  ApprovedResidentSummary,
   canManageCommercialGuide,
   canManageCommunications,
   canManageGastronomy,
+  canManageGymMaster,
   canManageMemoryWall,
   canManageParticipation,
   canManageSponsors,
@@ -32,6 +34,23 @@ import {
   FoodPartnerUpsertInput,
   FoodTruckSchedule,
   FoodTruckScheduleInput,
+  GymCategoryUpsertInput,
+  GymCrefVerificationInput,
+  GymEquipment,
+  GymEquipmentCategory,
+  GymEquipmentStatus,
+  GymEquipmentUpsertInput,
+  GymMuscleGroup,
+  GymMuscleGroupUpsertInput,
+  GymPersonalBackendVerification,
+  GymProfessional,
+  GymProfessionalLink,
+  GymProfessionalUpsertInput,
+  GymProfessionalVerificationDossier,
+  GymResidentProfile,
+  GymResidentProfileInput,
+  GymSettings,
+  isGymProfessionalActiveAndVerified,
   MembershipRecord,
   MemoryAlbum,
   MemoryAlbumUpsertInput,
@@ -47,6 +66,9 @@ import {
   ResidentSuggestionRecord,
   SPONSOR_TIER_LABELS,
   sortCommercialGuideItems,
+  sortGymCategories,
+  sortGymEquipment,
+  sortGymMuscleGroups,
   sortMemoryAlbums,
   sortMemoryPhotos,
   Sponsor,
@@ -88,6 +110,7 @@ import {
   DEMO_TENANTS,
 } from '../data/demoData';
 import { auth, ConnectionStatus, testConnection } from '../services/firebase';
+import { getDefaultTenantId, isDemoDataEnabled } from '../services/firebaseConfig';
 import {
   createOrUpdateTenantInFirestore,
   ensureTenantProvisionedInFirestore,
@@ -181,6 +204,43 @@ import {
   saveMemoryAlbumInFirestore,
   toggleMemoryPhotoLikeInFirestore,
 } from '../services/memoryWallService';
+import {
+  buildDefaultGymCategoriesPreview,
+  buildDefaultGymMuscleGroupsPreview,
+  buildDefaultGymSettings,
+  getGymSettingsFromFirestore,
+  getUserGymFavoritesFromFirestore,
+  initializeDefaultGymTaxonomyInFirestore,
+  listGymCategoriesFromFirestore,
+  listGymEquipmentFromFirestore,
+  listGymMuscleGroupsFromFirestore,
+  saveGymCategoryInFirestore,
+  saveGymEquipmentInFirestore,
+  saveGymMuscleGroupInFirestore,
+  saveGymSettingsInFirestore,
+  toggleGymEquipmentStatusInFirestore,
+  toggleUserGymFavoriteInFirestore,
+  updateGymEquipmentOrderInFirestore,
+} from '../services/gymService';
+import {
+  getOwnGymProfessionalProfileFromFirestore,
+  getOwnGymResidentProfileFromFirestore,
+  inviteResidentByProfessionalInFirestore,
+  listAllGymProfessionalsForMasterFromFirestore,
+  listApprovedGymProfessionalsFromFirestore,
+  listApprovedTenantMembersZeroPii,
+  listGymProfessionalVerificationsFromFirestore,
+  listProfessionalGymLinksFromFirestore,
+  listResidentGymLinksFromFirestore,
+  registerGymProfessionalByMasterInFirestore,
+  requestProfessionalLinkByResidentInFirestore,
+  respondToGymLinkInFirestore,
+  saveGymCrefVerificationByMasterInFirestore,
+  saveOwnGymResidentProfileInFirestore,
+  submitOwnGymProfessionalApplicationInFirestore,
+  updateProfessionalLinkNotesInFirestore,
+  verifyPersonalPortalSessionWithBackend,
+} from '../services/gymProfessionalService';
 
 function buildInitialDemoSponsorCampaigns(): Record<string, SponsorCampaign[]> {
   const map: Record<string, SponsorCampaign[]> = {};
@@ -525,13 +585,107 @@ interface TenantContextValue {
   unreadNotificationsCount: number;
   markAllNotificationsRead: () => Promise<void>;
   isResidentCloudSynced: boolean;
+  // Academia Conecta (Ciclo C22)
+  gymSettings: GymSettings;
+  gymCategories: GymEquipmentCategory[];
+  gymMuscleGroups: GymMuscleGroup[];
+  gymEquipment: GymEquipment[];
+  adminGymEquipment: GymEquipment[];
+  favoriteGymEquipmentIds: string[];
+  gymLoading: boolean;
+  refreshGymModule: () => Promise<void>;
+  saveGymSettings: (input: {
+    enabled: boolean;
+    institutionalNotice: string;
+    safetyGuidelines: string;
+    allowResidentFavorites: boolean;
+    currentTermVersion?: string;
+    practiceTermText?: string;
+    professionalTermText?: string;
+    dataSharingTermText?: string;
+    legalReviewPending?: boolean;
+  }) => Promise<{ ok: boolean; message: string }>;
+  initializeGymTaxonomy: () => Promise<{ ok: boolean; message: string }>;
+  saveGymCategory: (
+    input: GymCategoryUpsertInput,
+  ) => Promise<{ ok: boolean; message: string }>;
+  saveGymMuscleGroup: (
+    input: GymMuscleGroupUpsertInput,
+  ) => Promise<{ ok: boolean; message: string }>;
+  saveGymEquipment: (
+    input: GymEquipmentUpsertInput,
+  ) => Promise<{ ok: boolean; message: string; equipment?: GymEquipment }>;
+  toggleGymEquipmentStatus: (
+    equipmentId: string,
+    nextStatus: GymEquipmentStatus,
+  ) => Promise<{ ok: boolean; message: string }>;
+  reorderGymEquipment: (
+    equipmentId: string,
+    nextOrder: number,
+  ) => Promise<{ ok: boolean; message: string }>;
+  toggleFavoriteGymEquipment: (equipmentId: string) => Promise<void>;
+  // Academia Conecta — Personal Trainers, CREF, Portal Profissional & Vínculos (Ciclo C23)
+  gymProfessionals: GymProfessional[];
+  adminGymProfessionals: GymProfessional[];
+  adminGymVerifications: Record<string, GymProfessionalVerificationDossier>;
+  ownGymProfessional: GymProfessional | null;
+  ownGymResidentProfile: GymResidentProfile | null;
+  residentGymLinks: GymProfessionalLink[];
+  professionalGymLinks: GymProfessionalLink[];
+  approvedMembersDirectory: ApprovedResidentSummary[];
+  personalBackendVerification: GymPersonalBackendVerification | null;
+  gymProfessionalsLoading: boolean;
+  refreshGymProfessionals: () => Promise<void>;
+  verifyPersonalPortalSession: () => Promise<GymPersonalBackendVerification>;
+  submitOwnGymProfessionalApplication: (
+    input: Omit<GymProfessionalUpsertInput, 'tenantId' | 'userId'>,
+  ) => Promise<{ ok: boolean; message: string; professional?: GymProfessional }>;
+  registerGymProfessionalByMaster: (
+    input: Omit<GymProfessionalUpsertInput, 'tenantId'>,
+  ) => Promise<{ ok: boolean; message: string; professional?: GymProfessional }>;
+  saveGymCrefVerificationByMaster: (
+    input: Omit<GymCrefVerificationInput, 'tenantId'>,
+  ) => Promise<{ ok: boolean; message: string; professional?: GymProfessional }>;
+  saveOwnGymResidentProfile: (
+    input: Omit<GymResidentProfileInput, 'tenantId' | 'userId'>,
+  ) => Promise<{ ok: boolean; message: string; profile?: GymResidentProfile }>;
+  requestProfessionalLink: (
+    professional: GymProfessional,
+    requestMessage?: string,
+  ) => Promise<{ ok: boolean; message: string; link?: GymProfessionalLink }>;
+  inviteResidentToGymLink: (
+    residentUserId: string,
+    residentName: string,
+    requestMessage?: string,
+  ) => Promise<{ ok: boolean; message: string; link?: GymProfessionalLink }>;
+  respondToGymLink: (params: {
+    link: GymProfessionalLink;
+    actorRole: 'resident' | 'professional';
+    decision: 'accept' | 'decline' | 'end' | 'revoke';
+    reason?: string;
+  }) => Promise<{ ok: boolean; message: string; link?: GymProfessionalLink }>;
+  updateProfessionalLinkNotes: (
+    linkId: string,
+    professionalNotes: string,
+  ) => Promise<{ ok: boolean; message: string }>;
 }
 
 const TenantContext = createContext<TenantContextValue | null>(null);
 
 export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [tenants, setTenants] = useState<Tenant[]>(DEMO_TENANTS);
-  const [activeTenantId, setActiveTenantId] = useState<string>('chacara-das-nascentes');
+  const demoEnabled = isDemoDataEnabled();
+  const initialDefaultTenantId = getDefaultTenantId();
+  const productionBaseTenant: Tenant = {
+    ...DEMO_TENANTS[0],
+    tenantId: initialDefaultTenantId,
+    slug: initialDefaultTenantId,
+    isDemoData: false,
+  };
+
+  const [tenants, setTenants] = useState<Tenant[]>(() =>
+    demoEnabled ? DEMO_TENANTS : [productionBaseTenant],
+  );
+  const [activeTenantId, setActiveTenantId] = useState<string>(initialDefaultTenantId);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -544,90 +698,140 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [residentMembership, setResidentMembership] = useState<MembershipRecord | null>(null);
   const [residentPrivateProfile, setResidentPrivateProfile] =
     useState<ResidentPrivateRecord | null>(null);
-  const [demoDirectory, setDemoDirectory] = useState<ResidentDirectoryItem[]>(
-    DEMO_RESIDENTS_DIRECTORY,
+  const [demoDirectory, setDemoDirectory] = useState<ResidentDirectoryItem[]>(() =>
+    demoEnabled ? DEMO_RESIDENTS_DIRECTORY : [],
   );
   const [firestoreDirectory, setFirestoreDirectory] = useState<ResidentDirectoryItem[]>([]);
 
-  const [demoEvents, setDemoEvents] = useState<CommunityEvent[]>(DEMO_EVENTS);
+  const [demoEvents, setDemoEvents] = useState<CommunityEvent[]>(() =>
+    demoEnabled ? DEMO_EVENTS : [],
+  );
   const [firestoreEvents, setFirestoreEvents] = useState<CommunityEvent[]>([]);
-  const [demoAnnouncements, setDemoAnnouncements] = useState<Announcement[]>(DEMO_ANNOUNCEMENTS);
+  const [demoAnnouncements, setDemoAnnouncements] = useState<Announcement[]>(() =>
+    demoEnabled ? DEMO_ANNOUNCEMENTS : [],
+  );
   const [firestoreAnnouncements, setFirestoreAnnouncements] = useState<Announcement[]>([]);
   const [notificationSubscription, setNotificationSubscription] =
     useState<NotificationSubscriptionRecord | null>(null);
   const [tenantNotificationSubscriptions, setTenantNotificationSubscriptions] = useState<
     NotificationSubscriptionRecord[]
   >([]);
-  const [demoFoodPartners, setDemoFoodPartners] = useState<FoodPartner[]>(DEMO_FOOD_PARTNERS);
+  const [demoFoodPartners, setDemoFoodPartners] = useState<FoodPartner[]>(() =>
+    demoEnabled ? DEMO_FOOD_PARTNERS : [],
+  );
   const [firestoreFoodPartners, setFirestoreFoodPartners] = useState<FoodPartner[]>([]);
-  const [demoFoodSchedules, setDemoFoodSchedules] =
-    useState<FoodTruckSchedule[]>(DEMO_FOOD_SCHEDULES);
+  const [demoFoodSchedules, setDemoFoodSchedules] = useState<FoodTruckSchedule[]>(() =>
+    demoEnabled ? DEMO_FOOD_SCHEDULES : [],
+  );
   const [firestoreFoodSchedules, setFirestoreFoodSchedules] = useState<FoodTruckSchedule[]>([]);
-  const [demoPets, setDemoPets] = useState<CommunityPet[]>(DEMO_PETS);
+  const [demoPets, setDemoPets] = useState<CommunityPet[]>(() => (demoEnabled ? DEMO_PETS : []));
   const [firestorePets, setFirestorePets] = useState<CommunityPet[]>([]);
   const [eventConfirmationsByEventId, setEventConfirmationsByEventId] = useState<
     Record<string, EventConfirmationRecord[]>
-  >(buildInitialDemoConfirmations);
+  >(() => (demoEnabled ? buildInitialDemoConfirmations() : {}));
   const [adminFirestoreSuggestions, setAdminFirestoreSuggestions] = useState<ResidentSuggestion[]>(
     [],
   );
   const [menuItemsByPartnerId, setMenuItemsByPartnerId] = useState<
     Record<string, FoodMenuItem[]>
-  >(buildInitialDemoMenuItems);
-  const [demoSponsors, setDemoSponsors] = useState<Sponsor[]>(DEMO_SPONSORS);
+  >(() => (demoEnabled ? buildInitialDemoMenuItems() : {}));
+  const [demoSponsors, setDemoSponsors] = useState<Sponsor[]>(() =>
+    demoEnabled ? DEMO_SPONSORS : [],
+  );
   const [firestoreSponsors, setFirestoreSponsors] = useState<Sponsor[]>([]);
-  const [demoCommercialGuide, setDemoCommercialGuide] =
-    useState<CommercialGuideItem[]>(DEMO_COMMERCIAL_GUIDE);
+  const [demoCommercialGuide, setDemoCommercialGuide] = useState<CommercialGuideItem[]>(() =>
+    demoEnabled ? DEMO_COMMERCIAL_GUIDE : [],
+  );
   const [firestoreCommercialGuide, setFirestoreCommercialGuide] = useState<CommercialGuideItem[]>(
     [],
   );
-  const [demoMemoryAlbums, setDemoMemoryAlbums] = useState<MemoryAlbum[]>(DEMO_MEMORY_ALBUMS);
+  const [demoMemoryAlbums, setDemoMemoryAlbums] = useState<MemoryAlbum[]>(() =>
+    demoEnabled ? DEMO_MEMORY_ALBUMS : [],
+  );
   const [firestoreMemoryAlbums, setFirestoreMemoryAlbums] = useState<MemoryAlbum[]>([]);
-  const [demoMemoryPhotos, setDemoMemoryPhotos] = useState<MemoryPhoto[]>(DEMO_MEMORY_PHOTOS);
+  const [demoMemoryPhotos, setDemoMemoryPhotos] = useState<MemoryPhoto[]>(() =>
+    demoEnabled ? DEMO_MEMORY_PHOTOS : [],
+  );
   const [firestoreMemoryPhotos, setFirestoreMemoryPhotos] = useState<MemoryPhoto[]>([]);
   const [likedMemoryPhotoIds, setLikedMemoryPhotoIds] = useState<string[]>([]);
+  const [gymSettings, setGymSettings] = useState<GymSettings>(() =>
+    buildDefaultGymSettings(initialDefaultTenantId),
+  );
+  const [firestoreGymCategories, setFirestoreGymCategories] = useState<GymEquipmentCategory[]>([]);
+  const [firestoreGymMuscleGroups, setFirestoreGymMuscleGroups] = useState<GymMuscleGroup[]>([]);
+  const [firestoreGymEquipment, setFirestoreGymEquipment] = useState<GymEquipment[]>([]);
+  const [favoriteGymEquipmentIds, setFavoriteGymEquipmentIds] = useState<string[]>([]);
+  const [gymLoading, setGymLoading] = useState<boolean>(false);
+  const [gymProfessionals, setGymProfessionals] = useState<GymProfessional[]>([]);
+  const [adminGymProfessionals, setAdminGymProfessionals] = useState<GymProfessional[]>([]);
+  const [adminGymVerifications, setAdminGymVerifications] = useState<
+    Record<string, GymProfessionalVerificationDossier>
+  >({});
+  const [ownGymProfessional, setOwnGymProfessional] = useState<GymProfessional | null>(null);
+  const [ownGymResidentProfile, setOwnGymResidentProfile] = useState<GymResidentProfile | null>(
+    null,
+  );
+  const [residentGymLinks, setResidentGymLinks] = useState<GymProfessionalLink[]>([]);
+  const [professionalGymLinks, setProfessionalGymLinks] = useState<GymProfessionalLink[]>([]);
+  const [approvedMembersDirectory, setApprovedMembersDirectory] = useState<
+    ApprovedResidentSummary[]
+  >([]);
+  const [personalBackendVerification, setPersonalBackendVerification] =
+    useState<GymPersonalBackendVerification | null>(null);
+  const [gymProfessionalsLoading, setGymProfessionalsLoading] = useState<boolean>(false);
   const [campaignsBySponsorId, setCampaignsBySponsorId] = useState<
     Record<string, SponsorCampaign[]>
-  >(buildInitialDemoSponsorCampaigns);
+  >(() => (demoEnabled ? buildInitialDemoSponsorCampaigns() : {}));
   const [trackedSponsorViewIds, setTrackedSponsorViewIds] = useState<string[]>([]);
-  const [eventSchedulesByEventId, setEventSchedulesByEventId] =
-    useState<Record<string, EventScheduleItem[]>>(DEMO_EVENT_SCHEDULES);
-  const [polls, setPolls] = useState<CommunityPoll[]>(DEMO_POLLS);
+  const [eventSchedulesByEventId, setEventSchedulesByEventId] = useState<
+    Record<string, EventScheduleItem[]>
+  >(() => (demoEnabled ? DEMO_EVENT_SCHEDULES : {}));
+  const [polls, setPolls] = useState<CommunityPoll[]>(() => (demoEnabled ? DEMO_POLLS : []));
   const [votedPolls, setVotedPolls] = useState<Record<string, string>>({});
-  const [rsvps, setRsvps] = useState<Record<string, RsvpRecord>>({
-    'evt-natal-encantado-2026': {
-      eventId: 'evt-natal-encantado-2026',
-      displayName: 'Família Moradora',
-      adultsCount: 2,
-      childrenCount: 1,
-      guestsCount: 0,
-      status: 'confirmed',
-      confirmedAt: '05/12/2026',
-      persistedToFirestore: false,
-    },
-  });
-  const [favoriteEventIds, setFavoriteEventIds] = useState<string[]>([
-    'evt-natal-encantado-2026',
-  ]);
-  const [favoritePartnerIds, setFavoritePartnerIds] = useState<string[]>([
-    'fp-parrilla-nascentes',
-  ]);
+  const [rsvps, setRsvps] = useState<Record<string, RsvpRecord>>((): Record<string, RsvpRecord> =>
+    demoEnabled
+      ? {
+          'evt-natal-encantado-2026': {
+            eventId: 'evt-natal-encantado-2026',
+            displayName: 'Família Moradora',
+            adultsCount: 2,
+            childrenCount: 1,
+            guestsCount: 0,
+            status: 'confirmed',
+            confirmedAt: '05/12/2026',
+            persistedToFirestore: false,
+          },
+        }
+      : {},
+  );
+  const [favoriteEventIds, setFavoriteEventIds] = useState<string[]>(() =>
+    demoEnabled ? ['evt-natal-encantado-2026'] : [],
+  );
+  const [favoritePartnerIds, setFavoritePartnerIds] = useState<string[]>(() =>
+    demoEnabled ? ['fp-parrilla-nascentes'] : [],
+  );
   const [readAnnouncementIds, setReadAnnouncementIds] = useState<string[]>([]);
-  const [demoSuggestions, setDemoSuggestions] = useState<ResidentSuggestion[]>([
-    {
-      suggestionId: 'sug-demo-01',
-      tenantId: 'chacara-das-nascentes',
-      userId: 'resident-demo-uid',
-      authorDisplayName: 'Família Moradora',
-      category: 'Eventos & Programação',
-      message: 'Incluir oficina de pintura em madeira para as crianças durante o Natal Encantado.',
-      status: 'in_review',
-      adminReply: 'Recebido pela Comissão de Eventos! Estamos verificando monitores infantis para o espaço kids.',
-      repliedByName: 'Gestão Comunitária',
-      createdAtLabel: '04/12/2026',
-      isDemoData: true,
-    },
-  ]);
+  const [demoSuggestions, setDemoSuggestions] = useState<ResidentSuggestion[]>(() =>
+    demoEnabled
+      ? [
+          {
+            suggestionId: 'sug-demo-01',
+            tenantId: 'chacara-das-nascentes',
+            userId: 'resident-demo-uid',
+            authorDisplayName: 'Família Moradora',
+            category: 'Eventos & Programação',
+            message:
+              'Incluir oficina de pintura em madeira para as crianças durante o Natal Encantado.',
+            status: 'in_review',
+            adminReply:
+              'Recebido pela Comissão de Eventos! Estamos verificando monitores infantis para o espaço kids.',
+            repliedByName: 'Gestão Comunitária',
+            createdAtLabel: '04/12/2026',
+            isDemoData: true,
+          },
+        ]
+      : [],
+  );
   const [firestoreSuggestions, setFirestoreSuggestions] = useState<ResidentSuggestion[]>([]);
   const [isResidentCloudSynced, setIsResidentCloudSynced] = useState<boolean>(false);
 
@@ -858,6 +1062,93 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (photosRes.status === 'fulfilled') setFirestoreMemoryPhotos(photosRes.value);
   }, [activeTenant.tenantId, firebaseUser]);
 
+  const refreshGymModule = useCallback(async () => {
+    if (!firebaseUser || !firebaseUser.emailVerified) return;
+    setGymLoading(true);
+    try {
+      const [settingsRes, catsRes, mgsRes, eqRes, favsRes] = await Promise.allSettled([
+        getGymSettingsFromFirestore(activeTenant.tenantId),
+        listGymCategoriesFromFirestore(activeTenant.tenantId),
+        listGymMuscleGroupsFromFirestore(activeTenant.tenantId),
+        listGymEquipmentFromFirestore(activeTenant.tenantId),
+        getUserGymFavoritesFromFirestore(activeTenant.tenantId, firebaseUser.uid),
+      ]);
+      if (settingsRes.status === 'fulfilled') setGymSettings(settingsRes.value);
+      if (catsRes.status === 'fulfilled') setFirestoreGymCategories(catsRes.value);
+      if (mgsRes.status === 'fulfilled') setFirestoreGymMuscleGroups(mgsRes.value);
+      if (eqRes.status === 'fulfilled') setFirestoreGymEquipment(eqRes.value);
+      if (favsRes.status === 'fulfilled') setFavoriteGymEquipmentIds(favsRes.value);
+    } finally {
+      setGymLoading(false);
+    }
+  }, [activeTenant.tenantId, firebaseUser]);
+
+  const refreshGymProfessionals = useCallback(async () => {
+    if (!firebaseUser || !firebaseUser.emailVerified) return;
+    setGymProfessionalsLoading(true);
+    try {
+      const [approvedRes, ownProfRes, ownResidentRes, resLinksRes] = await Promise.allSettled([
+        listApprovedGymProfessionalsFromFirestore(activeTenant.tenantId),
+        getOwnGymProfessionalProfileFromFirestore(activeTenant.tenantId, firebaseUser.uid),
+        getOwnGymResidentProfileFromFirestore(activeTenant.tenantId, firebaseUser.uid),
+        listResidentGymLinksFromFirestore(activeTenant.tenantId, firebaseUser.uid),
+      ]);
+
+      if (approvedRes.status === 'fulfilled') setGymProfessionals(approvedRes.value);
+      const resolvedOwnProf = ownProfRes.status === 'fulfilled' ? ownProfRes.value : null;
+      if (ownProfRes.status === 'fulfilled') setOwnGymProfessional(resolvedOwnProf);
+      if (ownResidentRes.status === 'fulfilled') setOwnGymResidentProfile(ownResidentRes.value);
+      if (resLinksRes.status === 'fulfilled') setResidentGymLinks(resLinksRes.value);
+
+      const isMaster = canManageGymMaster(activeRole);
+      const isActiveProf = isGymProfessionalActiveAndVerified(resolvedOwnProf);
+
+      const extraTasks: Array<Promise<void>> = [];
+      if (isMaster) {
+        extraTasks.push(
+          listAllGymProfessionalsForMasterFromFirestore(activeTenant.tenantId)
+            .then((items) => setAdminGymProfessionals(items))
+            .catch(() => {}),
+        );
+        extraTasks.push(
+          listGymProfessionalVerificationsFromFirestore(activeTenant.tenantId)
+            .then((map) => setAdminGymVerifications(map))
+            .catch(() => {}),
+        );
+      }
+      if (isActiveProf) {
+        extraTasks.push(
+          listProfessionalGymLinksFromFirestore(activeTenant.tenantId, firebaseUser.uid)
+            .then((links) => setProfessionalGymLinks(links))
+            .catch(() => {}),
+        );
+      } else {
+        setProfessionalGymLinks([]);
+      }
+      if (isMaster || isActiveProf) {
+        extraTasks.push(
+          listApprovedTenantMembersZeroPii(activeTenant.tenantId)
+            .then((members) => setApprovedMembersDirectory(members))
+            .catch(() => {}),
+        );
+      } else {
+        setApprovedMembersDirectory([]);
+      }
+
+      if (extraTasks.length > 0) {
+        await Promise.allSettled(extraTasks);
+      }
+    } finally {
+      setGymProfessionalsLoading(false);
+    }
+  }, [activeRole, activeTenant.tenantId, firebaseUser]);
+
+  const verifyPersonalPortalSession = useCallback(async (): Promise<GymPersonalBackendVerification> => {
+    const result = await verifyPersonalPortalSessionWithBackend(activeTenant.tenantId);
+    setPersonalBackendVerification(result);
+    return result;
+  }, [activeTenant.tenantId]);
+
   const refreshFoodSchedules = useCallback(async () => {
     if (!firebaseUser || !firebaseUser.emailVerified) return;
     try {
@@ -1030,6 +1321,39 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       void refreshMemoryWall();
     }
   }, [activeRole, firebaseUser, refreshMemoryWall]);
+
+  useEffect(() => {
+    if (
+      firebaseUser &&
+      firebaseUser.emailVerified &&
+      (approvalStatus === ApprovalStatus.APPROVED || canManageGymMaster(activeRole))
+    ) {
+      void refreshGymModule();
+      void refreshGymProfessionals();
+    } else if (!firebaseUser) {
+      setFirestoreGymEquipment([]);
+      setFirestoreGymCategories([]);
+      setFirestoreGymMuscleGroups([]);
+      setFavoriteGymEquipmentIds([]);
+      setGymSettings(buildDefaultGymSettings(activeTenant.tenantId));
+      setGymProfessionals([]);
+      setAdminGymProfessionals([]);
+      setAdminGymVerifications({});
+      setOwnGymProfessional(null);
+      setOwnGymResidentProfile(null);
+      setResidentGymLinks([]);
+      setProfessionalGymLinks([]);
+      setApprovedMembersDirectory([]);
+      setPersonalBackendVerification(null);
+    }
+  }, [
+    activeRole,
+    activeTenant.tenantId,
+    approvalStatus,
+    firebaseUser,
+    refreshGymModule,
+    refreshGymProfessionals,
+  ]);
 
   useEffect(() => {
     if (
@@ -3282,6 +3606,474 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     await persistPreferencesIfAllowed(favoriteEventIds, favoritePartnerIds, nextRead);
   };
 
+  // --- Academia Conecta (Ciclo C22) ---
+  const effectiveGymCategories: GymEquipmentCategory[] =
+    firestoreGymCategories.length > 0
+      ? firestoreGymCategories
+      : buildDefaultGymCategoriesPreview(activeTenant.tenantId);
+
+  const effectiveGymMuscleGroups: GymMuscleGroup[] =
+    firestoreGymMuscleGroups.length > 0
+      ? firestoreGymMuscleGroups
+      : buildDefaultGymMuscleGroupsPreview(activeTenant.tenantId);
+
+  const adminGymEquipment: GymEquipment[] = sortGymEquipment(firestoreGymEquipment);
+  const residentGymEquipment: GymEquipment[] = adminGymEquipment.filter(
+    (item) => item.status === 'published',
+  );
+
+  const saveGymSettings = async (input: {
+    enabled: boolean;
+    institutionalNotice: string;
+    safetyGuidelines: string;
+    allowResidentFavorites: boolean;
+    currentTermVersion?: string;
+    practiceTermText?: string;
+    professionalTermText?: string;
+    dataSharingTermText?: string;
+    legalReviewPending?: boolean;
+  }): Promise<{ ok: boolean; message: string }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode alterar configurações da Academia Conecta.' };
+    }
+    try {
+      const saved = await saveGymSettingsInFirestore({
+        tenantId: activeTenant.tenantId,
+        ...input,
+      });
+      setGymSettings(saved);
+      return { ok: true, message: 'Configurações da Academia Conecta salvas no Cloud Firestore.' };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Falha ao salvar configurações da academia.',
+      };
+    }
+  };
+
+  const initializeGymTaxonomy = async (): Promise<{ ok: boolean; message: string }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode inicializar a taxonomia.' };
+    }
+    try {
+      const res = await initializeDefaultGymTaxonomyInFirestore(activeTenant.tenantId);
+      setFirestoreGymCategories(res.categories);
+      setFirestoreGymMuscleGroups(res.muscleGroups);
+      return {
+        ok: true,
+        message: 'Categorias e grupos musculares padrão gravados no Cloud Firestore.',
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Erro ao inicializar categorias e grupos.',
+      };
+    }
+  };
+
+  const saveGymCategory = async (
+    input: GymCategoryUpsertInput,
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode gerenciar categorias.' };
+    }
+    const existsInFirestore = firestoreGymCategories.some(
+      (c) => c.categoryId === input.categoryId && !c.isDefaultPreview,
+    );
+    try {
+      const saved = await saveGymCategoryInFirestore(input, existsInFirestore);
+      setFirestoreGymCategories((prev) =>
+        sortGymCategories([
+          ...prev.filter((c) => c.categoryId !== saved.categoryId),
+          saved,
+        ]),
+      );
+      return { ok: true, message: `Categoria "${saved.name}" salva com sucesso.` };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Erro ao salvar categoria.',
+      };
+    }
+  };
+
+  const saveGymMuscleGroup = async (
+    input: GymMuscleGroupUpsertInput,
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode gerenciar grupos musculares.' };
+    }
+    const existsInFirestore = firestoreGymMuscleGroups.some(
+      (m) => m.muscleGroupId === input.muscleGroupId && !m.isDefaultPreview,
+    );
+    try {
+      const saved = await saveGymMuscleGroupInFirestore(input, existsInFirestore);
+      setFirestoreGymMuscleGroups((prev) =>
+        sortGymMuscleGroups([
+          ...prev.filter((m) => m.muscleGroupId !== saved.muscleGroupId),
+          saved,
+        ]),
+      );
+      return { ok: true, message: `Grupo muscular "${saved.name}" salvo com sucesso.` };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Erro ao salvar grupo muscular.',
+      };
+    }
+  };
+
+  const saveGymEquipment = async (
+    input: GymEquipmentUpsertInput,
+  ): Promise<{ ok: boolean; message: string; equipment?: GymEquipment }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode cadastrar ou editar equipamentos.' };
+    }
+    const existsInFirestore = firestoreGymEquipment.some(
+      (item) => item.equipmentId === input.equipmentId,
+    );
+    const actorName =
+      residentMembership?.displayName ||
+      firebaseUser?.displayName ||
+      firebaseUser?.email ||
+      'Gestor Master';
+    try {
+      const saved = await saveGymEquipmentInFirestore(input, existsInFirestore, actorName);
+      setFirestoreGymEquipment((prev) =>
+        sortGymEquipment([
+          ...prev.filter((item) => item.equipmentId !== saved.equipmentId),
+          saved,
+        ]),
+      );
+      return {
+        ok: true,
+        message: `Equipamento "${saved.name}" ${existsInFirestore ? 'atualizado' : 'cadastrado'} no Cloud Firestore.`,
+        equipment: saved,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Erro ao salvar equipamento.',
+      };
+    }
+  };
+
+  const toggleGymEquipmentStatus = async (
+    equipmentId: string,
+    nextStatus: GymEquipmentStatus,
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode alterar o status de equipamentos.' };
+    }
+    const target = firestoreGymEquipment.find((e) => e.equipmentId === equipmentId);
+    if (!target) {
+      return { ok: false, message: 'Equipamento não encontrado no catálogo.' };
+    }
+    try {
+      await toggleGymEquipmentStatusInFirestore(
+        activeTenant.tenantId,
+        equipmentId,
+        target.name,
+        nextStatus,
+      );
+      setFirestoreGymEquipment((prev) =>
+        sortGymEquipment(
+          prev.map((e) =>
+            e.equipmentId === equipmentId
+              ? { ...e, status: nextStatus, updatedAtIso: new Date().toISOString() }
+              : e,
+          ),
+        ),
+      );
+      return {
+        ok: true,
+        message:
+          nextStatus === 'published'
+            ? `"${target.name}" publicado no catálogo da academia.`
+            : `"${target.name}" desativado com preservação integral do histórico.`,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Erro ao atualizar status do equipamento.',
+      };
+    }
+  };
+
+  const reorderGymEquipment = async (
+    equipmentId: string,
+    nextOrder: number,
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Gestor Master pode reordenar equipamentos.' };
+    }
+    try {
+      const clamped = Math.max(0, Math.min(999, Math.trunc(nextOrder)));
+      await updateGymEquipmentOrderInFirestore(activeTenant.tenantId, equipmentId, clamped);
+      setFirestoreGymEquipment((prev) =>
+        sortGymEquipment(
+          prev.map((e) =>
+            e.equipmentId === equipmentId ? { ...e, displayOrder: clamped } : e,
+          ),
+        ),
+      );
+      return { ok: true, message: 'Ordem de exibição atualizada.' };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Erro ao atualizar ordem.',
+      };
+    }
+  };
+
+  const toggleFavoriteGymEquipment = async (equipmentId: string): Promise<void> => {
+    if (!firebaseUser || !firebaseUser.emailVerified) return;
+    const optimistic = favoriteGymEquipmentIds.includes(equipmentId)
+      ? favoriteGymEquipmentIds.filter((id) => id !== equipmentId)
+      : [...favoriteGymEquipmentIds, equipmentId];
+    setFavoriteGymEquipmentIds(optimistic);
+    try {
+      const persisted = await toggleUserGymFavoriteInFirestore(
+        activeTenant.tenantId,
+        firebaseUser.uid,
+        equipmentId,
+        favoriteGymEquipmentIds,
+      );
+      setFavoriteGymEquipmentIds(persisted);
+    } catch {
+      // Reverte em caso de falha de persistência
+      setFavoriteGymEquipmentIds(favoriteGymEquipmentIds);
+    }
+  };
+
+  // =========================================================================
+  // ACADEMIA CONECTA — PERSONAL TRAINERS, CREF, PORTAL & VÍNCULOS (CICLO C23)
+  // =========================================================================
+
+  const submitOwnGymProfessionalApplication = async (
+    input: Omit<GymProfessionalUpsertInput, 'tenantId' | 'userId'>,
+  ): Promise<{ ok: boolean; message: string; professional?: GymProfessional }> => {
+    if (!firebaseUser || !firebaseUser.emailVerified) {
+      return { ok: false, message: 'Faça login com e-mail verificado para enviar seu cadastro profissional.' };
+    }
+    try {
+      const prof = await submitOwnGymProfessionalApplicationInFirestore({
+        ...input,
+        tenantId: activeTenant.tenantId,
+        userId: firebaseUser.uid,
+      });
+      setOwnGymProfessional(prof);
+      await refreshGymProfessionals();
+      return {
+        ok: true,
+        message:
+          prof.approvalStatus === 'approved'
+            ? 'Perfil profissional atualizado com sucesso.'
+            : 'Solicitação enviada! O Master realizará a verificação manual do CREF e aprovação.',
+        professional: prof,
+      };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const registerGymProfessionalByMaster = async (
+    input: Omit<GymProfessionalUpsertInput, 'tenantId'>,
+  ): Promise<{ ok: boolean; message: string; professional?: GymProfessional }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Master pode cadastrar profissionais moradores.' };
+    }
+    try {
+      const prof = await registerGymProfessionalByMasterInFirestore({
+        ...input,
+        tenantId: activeTenant.tenantId,
+      });
+      await refreshGymProfessionals();
+      return {
+        ok: true,
+        message: `Profissional "${prof.fullName}" registrado com sucesso. Realize a verificação manual do CREF para ativar o selo e o portal.`,
+        professional: prof,
+      };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const saveGymCrefVerificationByMaster = async (
+    input: Omit<GymCrefVerificationInput, 'tenantId'>,
+  ): Promise<{ ok: boolean; message: string; professional?: GymProfessional }> => {
+    if (!canManageGymMaster(activeRole)) {
+      return { ok: false, message: 'Somente o Master pode registrar verificações de CREF e controlar acessos.' };
+    }
+    try {
+      const masterName =
+        residentMembership?.displayName ||
+        firebaseUser?.displayName ||
+        firebaseUser?.email ||
+        'Gestor Master';
+      const { professional, dossier } = await saveGymCrefVerificationByMasterInFirestore(
+        {
+          ...input,
+          tenantId: activeTenant.tenantId,
+        },
+        masterName,
+      );
+      setAdminGymVerifications((prev) => ({ ...prev, [dossier.userId]: dossier }));
+      await refreshGymProfessionals();
+      return {
+        ok: true,
+        message: professional.professionalPortalEnabled
+          ? `CREF verificado e Portal do Personal Trainer ativado para ${professional.fullName}.`
+          : `Status atualizado para ${professional.fullName} (Portal Profissional: bloqueado).`,
+        professional,
+      };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const saveOwnGymResidentProfile = async (
+    input: Omit<GymResidentProfileInput, 'tenantId' | 'userId'>,
+  ): Promise<{ ok: boolean; message: string; profile?: GymResidentProfile }> => {
+    if (!firebaseUser || !firebaseUser.emailVerified) {
+      return { ok: false, message: 'Autenticação obrigatória para salvar sua modalidade de acompanhamento.' };
+    }
+    try {
+      const profile = await saveOwnGymResidentProfileInFirestore({
+        ...input,
+        tenantId: activeTenant.tenantId,
+        userId: firebaseUser.uid,
+      });
+      setOwnGymResidentProfile(profile);
+      return {
+        ok: true,
+        message: 'Modalidade de acompanhamento atualizada com sucesso.',
+        profile,
+      };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const requestProfessionalLink = async (
+    professional: GymProfessional,
+    requestMessage?: string,
+  ): Promise<{ ok: boolean; message: string; link?: GymProfessionalLink }> => {
+    if (!firebaseUser || !firebaseUser.emailVerified) {
+      return { ok: false, message: 'Faça login para solicitar acompanhamento profissional.' };
+    }
+    try {
+      const residentName =
+        residentMembership?.displayName ||
+        residentPrivateProfile?.fullName ||
+        firebaseUser.displayName ||
+        'Morador';
+      const residentLotLabel = residentPrivateProfile?.houseNumber
+        ? `Lote ${residentPrivateProfile.houseNumber}`
+        : '';
+      const link = await requestProfessionalLinkByResidentInFirestore({
+        tenantId: activeTenant.tenantId,
+        professional,
+        residentUserId: firebaseUser.uid,
+        residentName,
+        residentLotLabel,
+        requestMessage,
+      });
+      await refreshGymProfessionals();
+      return {
+        ok: true,
+        message: `Solicitação enviada para ${professional.fullName}. O vínculo será ativado após aceite do profissional.`,
+        link,
+      };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const inviteResidentToGymLink = async (
+    residentUserId: string,
+    residentName: string,
+    requestMessage?: string,
+  ): Promise<{ ok: boolean; message: string; link?: GymProfessionalLink }> => {
+    if (!firebaseUser || !ownGymProfessional || !isGymProfessionalActiveAndVerified(ownGymProfessional)) {
+      return {
+        ok: false,
+        message: 'Apenas profissionais ativos com CREF verificado podem convidar moradores.',
+      };
+    }
+    try {
+      const link = await inviteResidentByProfessionalInFirestore({
+        tenantId: activeTenant.tenantId,
+        professional: ownGymProfessional,
+        residentUserId,
+        residentName,
+        requestMessage,
+      });
+      await refreshGymProfessionals();
+      return {
+        ok: true,
+        message: `Convite enviado para ${residentName}. O acompanhamento será ativado somente após aceite e autorização do morador.`,
+        link,
+      };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const respondToGymLink = async (params: {
+    link: GymProfessionalLink;
+    actorRole: 'resident' | 'professional';
+    decision: 'accept' | 'decline' | 'end' | 'revoke';
+    reason?: string;
+  }): Promise<{ ok: boolean; message: string; link?: GymProfessionalLink }> => {
+    if (!firebaseUser) {
+      return { ok: false, message: 'Autenticação obrigatória.' };
+    }
+    try {
+      const updated = await respondToGymLinkInFirestore({
+        tenantId: activeTenant.tenantId,
+        ...params,
+      });
+      if (params.actorRole === 'resident' && params.decision === 'accept') {
+        await saveOwnGymResidentProfileInFirestore({
+          tenantId: activeTenant.tenantId,
+          userId: firebaseUser.uid,
+          modality: 'community_professional',
+          selfGuidedTermAccepted: ownGymResidentProfile?.selfGuidedTermAccepted || false,
+          activeLinkId: updated.linkId,
+          activeProfessionalUserId: updated.professionalUserId,
+        }).catch(() => {});
+      }
+      await refreshGymProfessionals();
+      const labels: Record<typeof params.decision, string> = {
+        accept: 'Vínculo bilateral ativado com sucesso.',
+        decline: 'Solicitação/convite recusado.',
+        end: 'Acompanhamento encerrado. Histórico preservado e acesso revogado imediatamente.',
+        revoke: 'Autorização revogada imediatamente. Histórico preservado.',
+      };
+      return { ok: true, message: labels[params.decision], link: updated };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
+  const updateProfessionalLinkNotes = async (
+    linkId: string,
+    professionalNotes: string,
+  ): Promise<{ ok: boolean; message: string }> => {
+    try {
+      await updateProfessionalLinkNotesInFirestore({
+        tenantId: activeTenant.tenantId,
+        linkId,
+        professionalNotes,
+      });
+      await refreshGymProfessionals();
+      return { ok: true, message: 'Observações profissionais salvas com sucesso.' };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+    }
+  };
+
   return (
     <TenantContext.Provider
       value={{
@@ -3395,6 +4187,42 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         unreadNotificationsCount,
         markAllNotificationsRead,
         isResidentCloudSynced,
+        gymSettings,
+        gymCategories: effectiveGymCategories,
+        gymMuscleGroups: effectiveGymMuscleGroups,
+        gymEquipment: residentGymEquipment,
+        adminGymEquipment,
+        favoriteGymEquipmentIds,
+        gymLoading,
+        refreshGymModule,
+        saveGymSettings,
+        initializeGymTaxonomy,
+        saveGymCategory,
+        saveGymMuscleGroup,
+        saveGymEquipment,
+        toggleGymEquipmentStatus,
+        reorderGymEquipment,
+        toggleFavoriteGymEquipment,
+        gymProfessionals,
+        adminGymProfessionals,
+        adminGymVerifications,
+        ownGymProfessional,
+        ownGymResidentProfile,
+        residentGymLinks,
+        professionalGymLinks,
+        approvedMembersDirectory,
+        personalBackendVerification,
+        gymProfessionalsLoading,
+        refreshGymProfessionals,
+        verifyPersonalPortalSession,
+        submitOwnGymProfessionalApplication,
+        registerGymProfessionalByMaster,
+        saveGymCrefVerificationByMaster,
+        saveOwnGymResidentProfile,
+        requestProfessionalLink,
+        inviteResidentToGymLink,
+        respondToGymLink,
+        updateProfessionalLinkNotes,
       }}
     >
       {children}

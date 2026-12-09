@@ -38,6 +38,7 @@ import {
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
 import { compressMemoryImageFile } from '../../services/memoryWallService';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 
 function buildSlugId(prefix: string, raw: string): string {
   const base = raw
@@ -877,6 +878,7 @@ export const AdminMemoriesManager: React.FC = () => {
                 />
               </label>
             </div>
+            <ImageUploadSpecBadge specKey="memoryPhoto" />
             <input
               type="text"
               required
@@ -1065,6 +1067,7 @@ export const AdminMemoriesManager: React.FC = () => {
                     />
                   </label>
                 </div>
+                <ImageUploadSpecBadge specKey="memoryAlbumCover" />
                 <input
                   type="text"
                   value={albumCoverUrl}

@@ -18,6 +18,7 @@ import {
   Camera,
   CheckCircle2,
   Compass,
+  Dumbbell,
   FileSpreadsheet,
   Gift,
   HeartHandshake,
@@ -43,6 +44,7 @@ import { AdminGastronomyManager } from '../components/admin/AdminGastronomyManag
 import { AdminSponsorsManager } from '../components/admin/AdminSponsorsManager';
 import { AdminCommercialGuideManager } from '../components/admin/AdminCommercialGuideManager';
 import { AdminMemoriesManager } from '../components/admin/AdminMemoriesManager';
+import { AdminGymManager } from '../components/admin/AdminGymManager';
 import { AdminParticipationManager } from '../components/admin/AdminParticipationManager';
 import { AdminGiveawaysPollsManager } from '../components/admin/AdminGiveawaysPollsManager';
 import { AdminReportsAuditManager } from '../components/admin/AdminReportsAuditManager';
@@ -69,6 +71,7 @@ type AdminSectionId =
   | 'sponsors'
   | 'commercial_guide'
   | 'memories'
+  | 'gym'
   | 'communication'
   | 'participation'
   | 'giveaways'
@@ -91,6 +94,7 @@ const ADMIN_MENU_ITEMS: Array<{
   { id: 'sponsors', label: 'Patrocinadores', cycle: 'C15', icon: Award },
   { id: 'commercial_guide', label: 'Guia Comercial', cycle: 'C16', icon: Store },
   { id: 'memories', label: 'Mural de Memórias', cycle: 'C17', icon: Camera },
+  { id: 'gym', label: 'Academia Conecta', cycle: 'C22', icon: Dumbbell },
   { id: 'communication', label: 'Comunicação', cycle: 'C05', icon: Megaphone },
   { id: 'participation', label: 'Participação', cycle: 'C08', icon: HeartHandshake },
   { id: 'giveaways', label: 'Sorteios', cycle: 'C10', icon: Gift },
@@ -1106,6 +1110,11 @@ export const AdminDashboard: React.FC = () => {
                   1E3. CICLO C17: MURAL DE MEMÓRIAS & MODERAÇÃO
                   ============================================================= */}
               {activeSection === 'memories' && <AdminMemoriesManager />}
+
+              {/* =============================================================
+                  1E4. CICLO C22: ACADEMIA CONECTA (EQUIPAMENTOS, VÍDEOS & QR)
+                  ============================================================= */}
+              {activeSection === 'gym' && <AdminGymManager />}
 
               {/* =============================================================
                   1F. CICLO C08: PARTICIPAÇÃO, RSVP & OUVIDORIA

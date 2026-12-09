@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Compass,
   Crown,
+  Dumbbell,
   ExternalLink,
   Gift,
   Globe,
@@ -85,8 +86,9 @@ import { ResidentChacaraPass } from '../components/pass/ResidentChacaraPass';
 import { ResidentRafflesPolls } from '../components/community/ResidentRafflesPolls';
 import { ResidentCommercialGuide } from '../components/community/ResidentCommercialGuide';
 import { ResidentMemoriesWall } from '../components/community/ResidentMemoriesWall';
+import { ResidentGymHub } from '../components/gym/ResidentGymHub';
 
-type ResidentTab = 'home' | 'events' | 'pass' | 'gastronomy' | 'community' | 'profile';
+type ResidentTab = 'home' | 'events' | 'pass' | 'gastronomy' | 'gym' | 'community' | 'profile';
 
 export const ResidentApp: React.FC = () => {
   const {
@@ -133,15 +135,18 @@ export const ResidentApp: React.FC = () => {
 
   const [searchParams] = useSearchParams();
   const initialTabParam = searchParams.get('tab');
+  const initialGymEqParam = searchParams.get('eq') || undefined;
   const [activeTab, setActiveTab] = useState<ResidentTab>(
     initialTabParam === 'pass'
       ? 'pass'
-      : initialTabParam === 'benefits' ||
-          initialTabParam === 'sponsors' ||
-          initialTabParam === 'guide' ||
-          initialTabParam === 'memories'
-        ? 'community'
-        : 'home',
+      : initialTabParam === 'gym'
+        ? 'gym'
+        : initialTabParam === 'benefits' ||
+            initialTabParam === 'sponsors' ||
+            initialTabParam === 'guide' ||
+            initialTabParam === 'memories'
+          ? 'community'
+          : 'home',
   );
 
   const [gastronomySubTab, setGastronomySubTab] = useState<'calendar' | 'directory'>('calendar');
@@ -164,6 +169,8 @@ export const ResidentApp: React.FC = () => {
     const tabParam = searchParams.get('tab');
     if (tabParam === 'pass') {
       setActiveTab('pass');
+    } else if (tabParam === 'gym') {
+      setActiveTab('gym');
     } else if (tabParam === 'benefits') {
       setCommunitySubTab('benefits');
       setActiveTab('community');
@@ -571,6 +578,17 @@ export const ResidentApp: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab('gym')}
+              className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'gym'
+                  ? 'text-[#C8AD77] underline underline-offset-8 decoration-2'
+                  : 'hover:text-white'
+              }`}
+            >
+              Academia
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab('community')}
               className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'community'
@@ -838,7 +856,7 @@ export const ResidentApp: React.FC = () => {
                       Central Digital · Sem banners físicos
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
                     {[
                       {
                         label: 'Chácara Pass',
@@ -851,6 +869,12 @@ export const ResidentApp: React.FC = () => {
                         sub: `${events.length} eventos`,
                         icon: Calendar,
                         onClick: () => setActiveTab('events'),
+                      },
+                      {
+                        label: 'Academia',
+                        sub: 'Equipamentos & QR',
+                        icon: Dumbbell,
+                        onClick: () => setActiveTab('gym'),
                       },
                       {
                         label: 'Food Trucks',
@@ -2811,6 +2835,7 @@ export const ResidentApp: React.FC = () => {
                 ABA 3B: CHÁCARA PASS DIGITAL — PASSAPORTE ILUSTRADO (CICLO C09)
                 =============================================================== */}
             {activeTab === 'pass' && <ResidentChacaraPass />}
+            {activeTab === 'gym' && <ResidentGymHub initialEquipmentId={initialGymEqParam} />}
           </>
         ) : null}
       </main>
@@ -3774,11 +3799,12 @@ export const ResidentApp: React.FC = () => {
         aria-label="Navegação inferior do morador"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#143D30]/10 pb-safe"
       >
-        <div className="grid grid-cols-6 items-center h-16 max-w-lg mx-auto">
+        <div className="grid grid-cols-7 items-center h-16 max-w-xl mx-auto">
           {[
             { id: 'home' as ResidentTab, label: 'Início', icon: Home },
             { id: 'events' as ResidentTab, label: 'Eventos', icon: Calendar },
             { id: 'pass' as ResidentTab, label: 'Pass', icon: Compass },
+            { id: 'gym' as ResidentTab, label: 'Academia', icon: Dumbbell },
             { id: 'gastronomy' as ResidentTab, label: 'Trucks', icon: Truck },
             { id: 'community' as ResidentTab, label: 'Bairro', icon: HeartHandshake },
             { id: 'profile' as ResidentTab, label: 'Perfil', icon: User },

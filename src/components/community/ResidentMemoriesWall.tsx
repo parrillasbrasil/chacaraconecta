@@ -29,6 +29,7 @@ import {
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
 import { compressMemoryImageFile } from '../../services/memoryWallService';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 
 interface ResidentMemoriesWallProps {
   initialAlbumId?: string | null;
@@ -718,6 +719,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                     className="hidden"
                   />
                 </label>
+                <ImageUploadSpecBadge specKey="memoryPhoto" className="mt-2" />
                 {photoDataUrl && (
                   <img
                     src={photoDataUrl}

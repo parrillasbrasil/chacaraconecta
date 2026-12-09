@@ -42,7 +42,7 @@ import {
 import { VISUAL_ASSETS } from '../../data/demoData';
 import { compressStampOrRewardImage } from '../../services/chacaraPassService';
 import { useTenant } from '../../context/TenantContext';
-import { ResilientImage } from '../ui/DesignSystem';
+import { ImageUploadSpecBadge, ResilientImage } from '../ui/DesignSystem';
 import { EventQrCodeModal } from './EventQrCodeModal';
 
 const COVER_PRESETS = [
@@ -1009,6 +1009,7 @@ export const AdminEventsManager: React.FC = () => {
                       className="rounded-xl border border-[#143D30]/20 bg-white px-3 py-2.5 font-mono text-[#242424]"
                     />
                   </div>
+                  <ImageUploadSpecBadge specKey="eventCover" className="mt-2" />
                 </div>
 
                 <div className="sm:col-span-2">
@@ -1171,6 +1172,7 @@ export const AdminEventsManager: React.FC = () => {
                           ou escolha uma ilustração oficial da Edição 2027:
                         </span>
                       </div>
+                      <ImageUploadSpecBadge specKey="chacaraPassStamp" />
 
                       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         {(

@@ -641,6 +641,7 @@ export async function dispatchServerWebPushNotification(params: {
         Authorization: `Bearer ${idToken}`,
       },
       body: JSON.stringify({
+        tenantId: params.tenantId,
         title: params.title,
         body: params.body,
         url: params.url || '/',

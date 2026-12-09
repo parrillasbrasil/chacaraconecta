@@ -58,6 +58,7 @@ import {
   updatePassCheckinStatusInFirestore,
 } from '../../services/chacaraPassService';
 import { DEMO_PASS_CHECKINS } from '../../data/demoData';
+import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
 import { ResilientImage } from '../ui/DesignSystem';
 
@@ -187,7 +188,9 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
         setWindowEndInput(isoToLocalDateTimeInput(endIso));
         setQrMode('static');
         setRotationSeconds(60);
-        setCheckins(DEMO_PASS_CHECKINS.filter((c) => c.eventId === event.eventId));
+        setCheckins(
+          isDemoDataEnabled() ? DEMO_PASS_CHECKINS.filter((c) => c.eventId === event.eventId) : [],
+        );
       }
     } catch (err) {
       setFeedback({

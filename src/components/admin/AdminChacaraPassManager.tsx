@@ -83,8 +83,9 @@ import {
   DEMO_PASS_EDITIONS,
   DEMO_PASS_REWARDS,
 } from '../../data/demoData';
+import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
-import { ResilientImage } from '../ui/DesignSystem';
+import { ImageUploadSpecBadge, ResilientImage } from '../ui/DesignSystem';
 import { EventQrCodeModal } from './EventQrCodeModal';
 
 type PassAdminSubTab = 'metrics' | 'qr_checkins' | 'edition' | 'rewards' | 'audit';
@@ -124,9 +125,16 @@ export const AdminChacaraPassManager: React.FC = () => {
   );
 
   // Estado dos dados do Chácara Pass
-  const [editions, setEditions] = useState<PassEdition[]>(DEMO_PASS_EDITIONS);
-  const [checkins, setCheckins] = useState<PassCheckin[]>(DEMO_PASS_CHECKINS);
-  const [rewards, setRewards] = useState<PassReward[]>(DEMO_PASS_REWARDS);
+  const allowDemo = isDemoDataEnabled();
+  const [editions, setEditions] = useState<PassEdition[]>(() =>
+    allowDemo ? DEMO_PASS_EDITIONS : [],
+  );
+  const [checkins, setCheckins] = useState<PassCheckin[]>(() =>
+    allowDemo ? DEMO_PASS_CHECKINS : [],
+  );
+  const [rewards, setRewards] = useState<PassReward[]>(() =>
+    allowDemo ? DEMO_PASS_REWARDS : [],
+  );
   const [redemptions, setRedemptions] = useState<PassRewardRedemption[]>([]);
   const [auditLogs, setAuditLogs] = useState<PassAuditLog[]>([]);
 
@@ -175,7 +183,8 @@ export const AdminChacaraPassManager: React.FC = () => {
           listAllTenantPassRedemptionsFromFirestore(activeTenant.tenantId).catch(() => []),
           listPassAuditLogsFromFirestore(activeTenant.tenantId).catch(() => []),
         ]);
-        const effectiveEditions = edList.length > 0 ? edList : DEMO_PASS_EDITIONS;
+        const effectiveEditions =
+          edList.length > 0 ? edList : allowDemo ? DEMO_PASS_EDITIONS : [];
         setEditions(effectiveEditions);
         setCheckins(ckList);
         setRewards(rwList);
@@ -192,16 +201,16 @@ export const AdminChacaraPassManager: React.FC = () => {
           setEdStatus(activeEd.status);
         }
       } else {
-        setEditions(DEMO_PASS_EDITIONS);
-        setCheckins(DEMO_PASS_CHECKINS);
-        setRewards(DEMO_PASS_REWARDS);
+        setEditions(allowDemo ? DEMO_PASS_EDITIONS : []);
+        setCheckins(allowDemo ? DEMO_PASS_CHECKINS : []);
+        setRewards(allowDemo ? DEMO_PASS_REWARDS : []);
         setRedemptions([]);
         setAuditLogs([]);
       }
     } finally {
       setLoading(false);
     }
-  }, [activeTenant.tenantId, canManage, isLiveSession, selectedYear]);
+  }, [activeTenant.tenantId, allowDemo, canManage, isLiveSession, selectedYear]);
 
   useEffect(() => {
     void loadAllPassAdminData();
@@ -220,8 +229,8 @@ export const AdminChacaraPassManager: React.FC = () => {
     if (matched.length > 0) {
       return [...matched].sort((a, b) => a.startDate.localeCompare(b.startDate));
     }
-    return isLiveSession ? [] : DEMO_PASS_2027_EVENTS;
-  }, [events, isLiveSession, selectedYear]);
+    return isLiveSession || !allowDemo ? [] : DEMO_PASS_2027_EVENTS;
+  }, [allowDemo, events, isLiveSession, selectedYear]);
 
   const officialEvents = useMemo(
     () =>
@@ -1914,6 +1923,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                       />
                     )}
                   </div>
+                  <ImageUploadSpecBadge specKey="chacaraPassReward" className="mt-2" />
                 </div>
 
                 <div className="sm:col-span-2">

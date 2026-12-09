@@ -42,6 +42,7 @@ import {
 import { VISUAL_ASSETS } from '../../data/demoData';
 import { useTenant } from '../../context/TenantContext';
 import { FoodTruckCalendarView } from '../community/FoodTruckCalendarView';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 
 const COVER_PRESETS = [
   { label: 'Parrilla na Brasa', url: VISUAL_ASSETS.parrillaArtesanal },
@@ -972,6 +973,7 @@ export const AdminGastronomyManager: React.FC = () => {
                   onChange={(e) => setPartnerForm({ ...partnerForm, coverImage: e.target.value })}
                   className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2 text-[11px] font-mono text-[#242424]"
                 />
+                <ImageUploadSpecBadge specKey="gastronomyCover" />
               </div>
 
               {/* Opções Alimentares e Status de Hoje */}

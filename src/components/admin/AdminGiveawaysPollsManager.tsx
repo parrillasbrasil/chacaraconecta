@@ -43,6 +43,7 @@ import {
   saveRaffleInFirestore,
 } from '../../services/communityEngageService';
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
+import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
 
 type ManagerTab = 'raffles' | 'polls';
@@ -95,16 +96,17 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
+      const allowDemo = isDemoDataEnabled();
       if (isLive) {
         const [liveRaffles, livePolls] = await Promise.all([
           listTenantRafflesFromFirestore(activeTenant.tenantId).catch(() => []),
           listTenantPollsFromFirestore(activeTenant.tenantId).catch(() => []),
         ]);
-        setRaffles(liveRaffles.length > 0 ? liveRaffles : DEMO_RAFFLES);
-        setPolls(livePolls.length > 0 ? livePolls : DEMO_POLLS);
+        setRaffles(liveRaffles.length > 0 || !allowDemo ? liveRaffles : DEMO_RAFFLES);
+        setPolls(livePolls.length > 0 || !allowDemo ? livePolls : DEMO_POLLS);
       } else {
-        setRaffles(DEMO_RAFFLES);
-        setPolls(DEMO_POLLS);
+        setRaffles(allowDemo ? DEMO_RAFFLES : []);
+        setPolls(allowDemo ? DEMO_POLLS : []);
       }
     } finally {
       setLoading(false);

@@ -1,26 +1,45 @@
-version: '3.8'
-
+# ============================================================================
+# CHÁCARA CONECTA — DOCKER COMPOSE (COOLIFY / TRAEFIK / PRODUÇÃO)
+# Desenvolvido por MODTRAX
+#
+# - Não publica portas diretamente no host (Traefik roteia internamente para 3000)
+# - Separa rigorosamente variáveis públicas de Buildtime (build.args)
+#   das variáveis de Runtime do servidor (environment)
+# ============================================================================
 services:
   chacara-conecta:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: chacara-conecta-app
+      args:
+        - VITE_APP_ENV=production
+        - VITE_APP_VERSION=1.4.0
+        - VITE_APP_CYCLE=C25
+        - VITE_DEFAULT_TENANT_ID=chacara-das-nascentes
+        - VITE_ENABLE_DEMO_DATA=false
+        - VITE_FIREBASE_API_KEY=${VITE_FIREBASE_API_KEY}
+        - VITE_FIREBASE_AUTH_DOMAIN=${VITE_FIREBASE_AUTH_DOMAIN:-chacaraconecta.firebaseapp.com}
+        - VITE_FIREBASE_PROJECT_ID=${VITE_FIREBASE_PROJECT_ID:-chacaraconecta}
+        - VITE_FIREBASE_STORAGE_BUCKET=${VITE_FIREBASE_STORAGE_BUCKET:-chacaraconecta.firebasestorage.app}
+        - VITE_FIREBASE_MESSAGING_SENDER_ID=${VITE_FIREBASE_MESSAGING_SENDER_ID:-787577647272}
+        - VITE_FIREBASE_APP_ID=${VITE_FIREBASE_APP_ID:-1:787577647272:web:13e3d6d0195fd5e279129d}
+        - VITE_FIREBASE_MEASUREMENT_ID=${VITE_FIREBASE_MEASUREMENT_ID:-G-82BQY5MX7Y}
+        - VITE_FIREBASE_DATABASE_ID=${VITE_FIREBASE_DATABASE_ID:-(default)}
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - VITE_APP_VERSION=1.0.0
-      - VITE_APP_CYCLE=C21
-      - VITE_DEFAULT_TENANT_ID=chacara-das-nascentes
-      - VITE_ENABLE_DEMO_DATA=false
+      - APP_URL=${APP_URL:-https://chacaraconecta.com.br}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-chacaraconecta}
+      - FIREBASE_DATABASE_ID=${FIREBASE_DATABASE_ID:-(default)}
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
       - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:contato@modtrax.com.br}
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/ready"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/ready"]
       interval: 30s
       timeout: 5s
+      start_period: 15s
       retries: 3

@@ -1,56 +1,78 @@
 # Arquitetura Multi-Tenant, RBAC e Segurança LGPD — CHÁCARA CONECTA
 
-**Desenvolvido por:** MODTRAX | **Versão:** 0.1.0 | **Ciclo:** C07
+**Desenvolvido por:** MODTRAX | **Versão:** 1.3.0 | **Ciclo Atual:** C24 (Academia Conecta & Portal do Personal Trainer)
 
 ---
 
 ## 1. Visão Arquitetural e Estratégia Multi-Tenant
 
-O **Chácara Conecta** foi projetado desde sua fundação (Ciclo C00) como uma plataforma SaaS multi-tenant para comunidades e bairros planejados, tendo o **Chácara das Nascentes** como tenant inaugural (`tenantId: "chacara-das-nascentes"`).
+O **Chácara Conecta** foi projetado desde sua fundação (Ciclo C00) como uma plataforma SaaS multi-tenant — iniciativa particular e independente de moradores — voltada a eventos, gastronomia, entretenimento, divulgação comercial, relacionamento comunitário e bem-estar (**Academia Conecta**), tendo a **Chácara das Nascentes** como tenant inaugural (`tenantId: "chacara-das-nascentes"`).
 
 ### Estratégia de Isolamento Multi-Tenant ("Silo Lógico Hierárquico")
 
 1. **Hierarquia por Subcoleções de Tenant:**
-   Todos os recursos comunitários residem sob `/tenants/{tenantId}/...` (ex.: `/events/{eventId}`, `/events/{eventId}/schedules/{scheduleId}`, `/events/{eventId}/confirmations/{userId}`, `/announcements/{announcementId}`, `/notificationSubscriptions/{userId}`, `/suggestions/{suggestionId}`, `/residentPreferences/{userId}`, `/foodPartners/{partnerId}`, `/foodPartners/{partnerId}/menuItems/{itemId}`, `/sponsors/{sponsorId}`, `/sponsors/{sponsorId}/campaigns/{campaignId}`).
-2. **Proibição de Confiança no `tenantId` do Cliente:**
-   Nenhuma operação de leitura ou escrita confia apenas no `tenantId` enviado pelo frontend. O acesso depende da existência verificada no servidor/regras de um documento `/tenants/{tenantId}/memberships/{request.auth.uid}` com `status == "approved"` e `role` compatível.
+   Todos os recursos comunitários residem sob `/tenants/{tenantId}/...` (eventos, programações, confirmações, comunicados, assinaturas push, sugestões, preferências, food trucks e cardápios, patrocinadores C15, guia comercial externo C16, mural de memórias C17, Chácara Pass C14, sorteios/enquetes C10, auditoria operacional C11 e Academia Conecta C22+).
+2. **Proibição de Confiança no `tenantId` ou Permissões do Cliente:**
+   Nenhuma operação de leitura ou escrita confia apenas em dados enviados pelo frontend. O acesso depende de verificação nas **Cloud Firestore Security Rules** e em rotas backend protegidas por **Firebase ID Token** validando `/tenants/{tenantId}/memberships/{request.auth.uid}` com `status == "approved"` e papel/capacidade compatível.
 3. **Customização por Tenant:**
    Cada registro em `/tenants/{tenantId}` define nome próprio, slug, slogan, paleta cromática (`primaryColor`, `secondaryColor`, `accentColor`), módulos ativos e configurações independentes.
 
 ---
 
-## 2. Matriz RBAC (11 Perfis e Separação de Responsabilidades)
+## 2. Governança de Perfis (3 Perfis Oficiais de Cadastro)
 
-Conforme a Seção 20 do Master Prompt P00, a administração oficial do bairro e a comissão organizadora de eventos possuem papéis distintos:
+Mantendo a decisão permanente da plataforma (Ciclo C08 em diante), existem exatamente **3 tipos oficiais de cadastro**, sem escopo financeiro, administrativo ou Chácara TV:
 
-| Perfil (`UserRole`) | Escopo de Atuação | Acesso a PII (LGPD) | Acesso Financeiro |
+| Perfil Oficial | Papel Interno (`UserRole`) | Escopo de Atuação | Acesso a PII (LGPD) |
 | :--- | :--- | :--- | :--- |
-| `super_admin_modtrax` | Governança multi-tenant, provisionamento de comunidades e auditoria técnica | Sim (Auditoria) | Sim |
-| `community_admin` | Aprovação cadastral de moradores, comunicados oficiais e governança do tenant | Sim (Validação residencial) | Sim |
-| `event_committee_manager` | Gestão estratégica de eventos, orçamentos por evento e patrocinadores | Não (Apenas agregados) | Sim (Eventos) |
-| `event_organizer` | Operação de eventos, programação, atrações e estimativa de público | Não | Não |
-| `communication_manager` | Publicação centralizada de comunicados (App, TV, Push, WhatsApp) | Não | Não |
-| `digital_media_manager` | Gestão de dispositivos Chácara TV, pareamento e playlists 16:9 | Não | Não |
-| `financial_manager` | Contas a pagar/receber, fluxo de caixa e relatórios de prestação de contas | Não | Sim |
-| `food_partner` | Atualização de cardápio próprio, horários e declaração de alergênicos | Não | Não |
-| `sponsor` | Visualização de campanhas contratadas e métricas de exposição | Não | Não |
-| `resident` | Acesso ao App dos Moradores (após aprovação cadastral) | Apenas próprios dados | Apenas relatórios públicos aprovados |
-| `digital_signage_device` | Reprodução restrita a playlists públicas 16:9 da Chácara TV | **Bloqueio Total (Zero PII)** | **Bloqueio Total** |
+| **Morador** | `resident` | Acesso ao App dos Moradores, Chácara Pass, Guia Comercial, Mural de Memórias e Academia Conecta (após aprovação cadastral) | Apenas próprios dados |
+| **Gestor geral** | `community_admin` (e `super_admin_modtrax`) | Aprovação de moradores, eventos, comunicação, patrocinadores, guia comercial, moderação do mural, Academia Conecta Master e auditoria operacional | Validação cadastral e auditoria (sem acesso indiscriminado a fichas/mensagens privadas da academia) |
+| **Gestor agenda trucks** | `food_schedule_manager` | Gestão operacional do calendário de Food Trucks e agenda gastronômica | Não |
 
 ---
 
 ## 3. Segurança e Conformidade LGPD (Lei nº 13.709/2018)
 
-1. **Minimização de Dados:** Não são solicitados CPF, RG ou documentos pessoais sem necessidade comprovada.
+1. **Minimização de Dados:** Cadastro simplificado de morador (Nome, Lote, Celular e E-mail), sem solicitação de CPF, RG ou documentos pessoais.
 2. **Split Collection (Isolamento de PII):**
    - `/users/{userId}` armazena apenas metadados não sensíveis.
-   - `/tenants/{tenantId}/residentsPrivate/{userId}` armazena nome completo, telefone, rua e número da residência com acesso restrito a `isOwner(userId) || isTenantAdmin(tenantId)`.
-3. **Proteção da Chácara TV:** O player 16:9 (`digital_signage_device`) consome exclusivamente slides institucionais, eventos, gastronomia e patrocinadores. Nenhum dado de morador trafega para os televisores.
-4. **Prevenção de Autoaprovação:** Ao se cadastrar, o morador só pode criar seu vínculo com `role == 'resident'` e `status == 'pending_approval'`.
+   - `/tenants/{tenantId}/residentsPrivate/{userId}` armazena dados residenciais privados com acesso restrito a `isOwner(userId) || isTenantAdmin(tenantId)`.
+   - Dados privados da Academia Conecta (`gymEquipmentFavorites`, `gymResidentProfiles`, `gymWorkoutPlans`, `gymWorkoutTemplates`, `gymWorkoutSessions`, `gymProfessionalAgenda` e `gymWorkoutMessages`) possuem controle estrito por titularidade e vínculo bilateral autorizado.
+3. **Prevenção de Autoaprovação:** Ao se cadastrar, o usuário só pode criar seu vínculo com `role == 'resident'` e `status == 'pending_approval'`. Nenhuma permissão administrativa ou capacidade profissional (CREF) pode ser autoconcedida pelo frontend.
 
 ---
 
 ## 4. Arquitetura Mobile (PWA iOS + Android Capacitor)
 
-- **iPhone / iOS (PWA Standalone):** Web App Manifest completo (`display: standalone`), ícones PNG (`180x180`, `192x192`, `512x512` e `maskable`), Service Worker Workbox e fluxo orientado para "Adicionar à Tela de Início" no Safari.
-- **Android (Capacitor):** Preparado em `capacitor.config.json` sob o identificador `br.com.modtrax.chacaraconecta`, respeitando áreas seguras (`safe-area-inset`) para futura geração de APK/AAB no Ciclo C13.
+- **iPhone / iOS (PWA Standalone):** Web App Manifest completo (`display: standalone`), App Shortcuts (C20), ícones PNG (`180x180`, `192x192`, `512x512` e `maskable`), Service Worker Workbox + Web Push (`/sw-push.js`) e fluxo orientado para "Adicionar à Tela de Início" no Safari.
+- **Android (Capacitor):** Estruturado em `capacitor.config.json` sob o identificador `br.com.modtrax.chacaraconecta`, respeitando áreas seguras (`safe-area-inset`).
+
+---
+
+## 5. Arquitetura do Módulo Academia Conecta & Portal Exclusivo do Personal Trainer (C22–C25)
+
+Iniciativa particular e independente de moradores (sem vínculo com a Administração da Chácara das Nascentes, sem controle de acesso físico, sem reserva de academia/equipamentos, sem intermediação financeira e sem uso de IA para prescrição ou diagnóstico).
+
+### 5.1 Entregue no Ciclo C22 (`v1.1.0`)
+- `/tenants/{tenantId}/gymSettings/{settingId}` — Configurações, aviso de independência institucional e orientações gerais de segurança.
+- `/tenants/{tenantId}/gymEquipmentCategories/{categoryId}` e `/tenants/{tenantId}/gymMuscleGroups/{muscleGroupId}` — Taxonomia configurável pelo Master.
+- `/tenants/{tenantId}/gymEquipment/{equipmentId}` — Catálogo com fotos comprimidas, player seguro de vídeo demonstrativo (allowlist estrita YouTube/Vimeo/HTTPS), QR Code persistente zero-PII (`/academia/equipamento/:equipmentId?t={tenantId}`) e bloqueio de exclusão física (`allow delete: if false`).
+- `/tenants/{tenantId}/gymEquipmentFavorites/{userId}` — Favoritos privados acessíveis exclusivamente ao próprio titular.
+
+### 5.2 Entregue no Ciclo C23 (`v1.2.0`) — Personal Trainers, CREF, Portal Profissional & Vínculos
+- **Autenticação Unificada (Zero Duplicação):** As rotas exclusivas `/academia/personal/login` e `/academia/personal` reutilizam integralmente o **Firebase Authentication** existente (e-mail/senha individual, verificação de e-mail, recuperação de senha e encerramento de sessão) e permitem alternância fluida na mesma conta entre **Área do Morador** e **Portal do Personal Trainer**.
+- **Validação Autoritativa no Backend & Firestore Rules:** O endpoint `POST /api/v1/gym/personal/verify-session` verifica criptograficamente o Firebase ID Token (`RS256` + `email_verified`) e valida diretamente no Firestore a associação aprovada do morador e os atributos de `/tenants/{tenantId}/gymProfessionals/{userId}` (`approvalStatus == 'approved'`, `verificationStatus == 'verified'`, `professionalPortalEnabled == true`). O dossiê interno de verificação manual CREF reside em `/tenants/{tenantId}/gymProfessionalVerifications/{userId}` (estritamente restrito ao Master).
+- **Modalidades & Vínculos Bilaterais Consentidos:** `/tenants/{tenantId}/gymResidentProfiles/{userId}` (privado ao titular — Modalidades A com termo `v1.0-c23`, B declaratório externo e C com personal verificado) e `/tenants/{tenantId}/gymProfessionalLinks/{linkId}` (`professionalUserId_residentUserId`, exigindo aceite bilateral e bloqueando imediatamente o acesso em caso de encerramento, revogação ou suspensão pelo Master, com `allow delete: if false` preservando o histórico).
+
+### 5.3 Entregue no Ciclo C24 (`v1.3.0`) — Prescrições Versionadas, Biblioteca Privada, Execução Guiada, Agenda, Comunicação e Termos
+- `/tenants/{tenantId}/gymWorkoutPlans/{planId}` + subcoleção imutável `/versions/{versionId}` (`allow update, delete: if false`): fichas pessoais (`resident_self`), externas (`resident_external`) e prescritas (`professional_prescribed` vinculadas ao catálogo de equipamentos de C22 ou sem equipamento, zero IA), com identificação imutável de autoria/CREF/conselho/versão/revisão; cópias adaptadas pelo aluno exigem termo versionado e removem autoria profissional original.
+- `/tenants/{tenantId}/gymWorkoutTemplates/{templateId}`: biblioteca estritamente privada de cada profissional (`professionalUserId == request.auth.uid`); a aplicação de um modelo cria ficha individualizada revisada antes da publicação.
+- `/tenants/{tenantId}/gymWorkoutSessions/{sessionId}`: execução vinculada à versão exata da ficha utilizada na sessão, com recuperação automática de sessão interrompida (`localStorage` + confirmação no Firestore).
+- `/tenants/{tenantId}/gymProfessionalAgenda/{agendaId}`: agenda privada de atendimentos, revisões, datas de atualização, acompanhamentos presenciais e lembretes (explicitamente sem reserva física de academia/equipamentos).
+- `/tenants/{tenantId}/gymWorkoutMessages/{messageId}`: comunicação privada vinculada à ficha, acessível apenas ao aluno e profissional com vínculo ativo (`hasActiveBilateralGymLink`; não é canal médico/emergencial).
+- `/tenants/{tenantId}/gymLiabilityAcceptances/{acceptanceId}`: aceite imutável e versionado de termos de ciência/responsabilidade com hash FNV-1a verificável.
+
+### 5.4 Arquitetura Planejada — Ciclo C25 (Aguardando Aprovação)
+- **Evolução Real, Notificações, Governança LGPD & Testes de Segurança (C25):** Indicadores e gráficos estritamente sobre dados reais de treino (zero diagnóstico clínico ou recomendação automática), notificações de novas fichas/revisões/agenda/mensagens, governança do Master restrita a agregados/auditoria (sem acesso indiscriminado a conversas ou fichas privadas) e suíte completa de testes de segurança do Portal Profissional.
+
+

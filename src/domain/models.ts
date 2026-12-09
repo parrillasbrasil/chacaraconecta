@@ -7,8 +7,8 @@
  * `firebase-blueprint.json` e `firestore.rules`.
  */
 
-export const APP_VERSION = '1.0.0';
-export const APP_CYCLE = 'C21';
+export const APP_VERSION = '1.4.0';
+export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
 // ============================================================================
@@ -127,6 +127,25 @@ export const FIRESTORE_ENTITIES_CATALOG = [
   { collection: 'memoryAlbums', path: '/tenants/{tenantId}/memoryAlbums/{albumId}', scope: 'Tenant Mural de Memórias', piiLevel: 'Nenhum', cycle: 'C17' },
   { collection: 'memoryPhotos', path: '/tenants/{tenantId}/memoryPhotos/{photoId}', scope: 'Tenant Mural de Memórias (Moderado)', piiLevel: 'Baixo', cycle: 'C17' },
   { collection: 'memoryPhotoLikes', path: '/tenants/{tenantId}/memoryPhotos/{photoId}/likes/{userId}', scope: 'Subcoleção Curtida Única', piiLevel: 'Isolado (Titular/Admin)', cycle: 'C17' },
+  { collection: 'gymSettings', path: '/tenants/{tenantId}/gymSettings/config', scope: 'Tenant Academia Conecta', piiLevel: 'Nenhum', cycle: 'C22' },
+  { collection: 'gymEquipmentCategories', path: '/tenants/{tenantId}/gymEquipmentCategories/{categoryId}', scope: 'Tenant Academia Conecta', piiLevel: 'Nenhum', cycle: 'C22' },
+  { collection: 'gymMuscleGroups', path: '/tenants/{tenantId}/gymMuscleGroups/{muscleGroupId}', scope: 'Tenant Academia Conecta', piiLevel: 'Nenhum', cycle: 'C22' },
+  { collection: 'gymEquipment', path: '/tenants/{tenantId}/gymEquipment/{equipmentId}', scope: 'Tenant Academia Conecta', piiLevel: 'Nenhum', cycle: 'C22' },
+  { collection: 'gymEquipmentFavorites', path: '/tenants/{tenantId}/gymEquipmentFavorites/{userId}', scope: 'Tenant Favoritos Privados', piiLevel: 'Isolado (Titular)', cycle: 'C22' },
+  { collection: 'gymProfessionals', path: '/tenants/{tenantId}/gymProfessionals/{userId}', scope: 'Tenant Personal Trainers', piiLevel: 'Profissional / CREF', cycle: 'C23' },
+  { collection: 'gymProfessionalVerifications', path: '/tenants/{tenantId}/gymProfessionalVerifications/{userId}', scope: 'Tenant Auditoria CREF', piiLevel: 'Restrito Master', cycle: 'C23' },
+  { collection: 'gymResidentProfiles', path: '/tenants/{tenantId}/gymResidentProfiles/{userId}', scope: 'Tenant Modalidade Treino', piiLevel: 'Isolado (Titular)', cycle: 'C23' },
+  { collection: 'gymProfessionalLinks', path: '/tenants/{tenantId}/gymProfessionalLinks/{linkId}', scope: 'Tenant Vínculos Bilaterais', piiLevel: 'Restrito às Partes', cycle: 'C23' },
+  { collection: 'gymWorkoutPlans', path: '/tenants/{tenantId}/gymWorkoutPlans/{planId}', scope: 'Tenant Fichas Versionadas', piiLevel: 'Isolado (Titular/Personal)', cycle: 'C24' },
+  { collection: 'gymWorkoutPlanVersions', path: '/tenants/{tenantId}/gymWorkoutPlans/{planId}/versions/{versionId}', scope: 'Subcoleção Versões Imutáveis', piiLevel: 'Isolado (Titular/Personal)', cycle: 'C24' },
+  { collection: 'gymWorkoutTemplates', path: '/tenants/{tenantId}/gymWorkoutTemplates/{templateId}', scope: 'Tenant Biblioteca Personal', piiLevel: 'Isolado (Personal)', cycle: 'C24' },
+  { collection: 'gymWorkoutSessions', path: '/tenants/{tenantId}/gymWorkoutSessions/{sessionId}', scope: 'Tenant Execução de Treino', piiLevel: 'Isolado (Titular/Personal)', cycle: 'C24' },
+  { collection: 'gymProfessionalAgenda', path: '/tenants/{tenantId}/gymProfessionalAgenda/{agendaId}', scope: 'Tenant Agenda Personal', piiLevel: 'Isolado (Personal/Aluno)', cycle: 'C24' },
+  { collection: 'gymWorkoutMessages', path: '/tenants/{tenantId}/gymWorkoutMessages/{messageId}', scope: 'Tenant Comunicação na Ficha', piiLevel: 'Isolado (Titular/Personal)', cycle: 'C24' },
+  { collection: 'gymLiabilityAcceptances', path: '/tenants/{tenantId}/gymLiabilityAcceptances/{acceptanceId}', scope: 'Tenant Termos Versionados', piiLevel: 'Auditoria Legal', cycle: 'C24' },
+  { collection: 'gymNotifications', path: '/tenants/{tenantId}/gymNotifications/{notificationId}', scope: 'Tenant Notificações Academia', piiLevel: 'Isolado (Destinatário)', cycle: 'C25' },
+  { collection: 'gymNotificationPreferences', path: '/tenants/{tenantId}/gymNotificationPreferences/{userId}', scope: 'Tenant Preferências Notificação Academia', piiLevel: 'Isolado (Titular)', cycle: 'C25' },
+  { collection: 'gymAggregatedMetrics', path: '/tenants/{tenantId}/gymAggregatedMetrics/{metricId}', scope: 'Tenant Indicadores Agregados Academia', piiLevel: 'Nenhum (Agregado k-anônimo)', cycle: 'C25' },
   { collection: 'auditLogs', path: '/tenants/{tenantId}/auditLogs/{auditId}', scope: 'Tenant Auditoria Operacional', piiLevel: 'Restrito Admin', cycle: 'C11' },
   { collection: 'systemSettings', path: '/tenants/{tenantId}/systemSettings/{settingId}', scope: 'Tenant Configuração', piiLevel: 'Restrito Admin', cycle: 'C00/C01' },
 ] as const;
@@ -2580,6 +2599,7 @@ export type TenantAuditModule =
   | 'gastronomy'
   | 'commercial_guide'
   | 'memories'
+  | 'gym'
   | 'system';
 
 export interface TenantAuditLogRecord {
@@ -3009,6 +3029,2437 @@ export function sortMemoryPhotos(photos: MemoryPhoto[]): MemoryPhoto[] {
     return a.caption.localeCompare(b.caption, 'pt-BR');
   });
 }
+
+// ============================================================================
+// 13. ACADEMIA CONECTA — EQUIPAMENTOS, TAXONOMIA, VÍDEOS E QR CODES (CICLO C22)
+// ============================================================================
+
+export type GymEquipmentStatus = 'published' | 'disabled';
+export type GymVideoSourceType = 'none' | 'youtube' | 'vimeo' | 'https_url';
+
+export const GYM_EQUIPMENT_STATUS_LABELS: Record<GymEquipmentStatus, string> = {
+  published: 'Publicado',
+  disabled: 'Desativado',
+};
+
+export const GYM_VIDEO_SOURCE_LABELS: Record<GymVideoSourceType, string> = {
+  none: 'Sem vídeo vinculado',
+  youtube: 'YouTube (Embed Seguro)',
+  vimeo: 'Vimeo (Embed Seguro)',
+  https_url: 'URL HTTPS de Vídeo Direto',
+};
+
+export const GYM_DEMO_VIDEO_DISCLAIMER =
+  'Conteúdo exclusivamente demonstrativo e informativo. Não constitui prescrição individualizada de treino, carga ou conduta médica e não substitui orientação de profissional de Educação Física (CREF).';
+
+export const DEFAULT_GYM_INSTITUTIONAL_NOTICE =
+  'A Academia Conecta é uma iniciativa particular e independente de moradores da Chácara das Nascentes, sem vínculo administrativo ou institucional com a Administração do bairro. O módulo não controla acesso físico, não realiza reservas de equipamentos, não gerencia manutenção e não prescreve treinos automaticamente.';
+
+export const DEFAULT_GYM_SAFETY_GUIDELINES =
+  '1. Consulte um médico e um profissional de Educação Física (CREF) antes de iniciar ou alterar sua rotina de exercícios.\n2. Confira travas, pinos, assentos e regulagens de cada equipamento antes de iniciar o movimento.\n3. Respeite seus limites individuais e interrompa o exercício diante de dor aguda, tontura ou desconforto.\n4. Os vídeos e instruções exibidos aqui têm caráter exclusivamente demonstrativo e informativo.\n5. A instalação física de etiquetas QR Code nos equipamentos depende de autorização prévia para uso em áreas comuns.';
+
+export const DEFAULT_GYM_CATEGORIES: Array<{
+  categoryId: string;
+  name: string;
+  description: string;
+  displayOrder: number;
+}> = [
+  {
+    categoryId: 'cat-musculacao',
+    name: 'Musculação',
+    description: 'Máquinas guiadas, polias e estações articuladas de treinamento resistido.',
+    displayOrder: 1,
+  },
+  {
+    categoryId: 'cat-cardio',
+    name: 'Cardio',
+    description: 'Esteiras, bicicletas ergométricas, elípticos e remo indoor.',
+    displayOrder: 2,
+  },
+  {
+    categoryId: 'cat-pesos-livres',
+    name: 'Pesos livres',
+    description: 'Halteres, anilhas, barras, bancos ajustáveis e kettlebells.',
+    displayOrder: 3,
+  },
+  {
+    categoryId: 'cat-funcional',
+    name: 'Funcional',
+    description: 'Estações de treinamento funcional, cordas, caixas e fitas suspensas.',
+    displayOrder: 4,
+  },
+  {
+    categoryId: 'cat-alongamento',
+    name: 'Alongamento',
+    description: 'Colchonetes, rolos de mobilidade e equipamentos de flexibilidade.',
+    displayOrder: 5,
+  },
+  {
+    categoryId: 'cat-acessorios',
+    name: 'Acessórios',
+    description: 'Puxadores, caneleiras, elásticos, cintos e suportes auxiliares.',
+    displayOrder: 6,
+  },
+];
+
+export const DEFAULT_GYM_MUSCLE_GROUPS: Array<{
+  muscleGroupId: string;
+  name: string;
+  displayOrder: number;
+}> = [
+  { muscleGroupId: 'mg-peitoral', name: 'Peitoral', displayOrder: 1 },
+  { muscleGroupId: 'mg-costas', name: 'Costas', displayOrder: 2 },
+  { muscleGroupId: 'mg-ombros', name: 'Ombros', displayOrder: 3 },
+  { muscleGroupId: 'mg-biceps', name: 'Bíceps', displayOrder: 4 },
+  { muscleGroupId: 'mg-triceps', name: 'Tríceps', displayOrder: 5 },
+  { muscleGroupId: 'mg-abdomen', name: 'Abdômen', displayOrder: 6 },
+  { muscleGroupId: 'mg-quadriceps', name: 'Quadríceps', displayOrder: 7 },
+  { muscleGroupId: 'mg-posteriores', name: 'Posteriores de coxa', displayOrder: 8 },
+  { muscleGroupId: 'mg-gluteos', name: 'Glúteos', displayOrder: 9 },
+  { muscleGroupId: 'mg-panturrilhas', name: 'Panturrilhas', displayOrder: 10 },
+  { muscleGroupId: 'mg-corpo-inteiro', name: 'Corpo inteiro', displayOrder: 11 },
+];
+
+export interface GymSettings {
+  settingId: 'config';
+  tenantId: string;
+  enabled: boolean;
+  institutionalNotice: string;
+  safetyGuidelines: string;
+  allowResidentFavorites: boolean;
+  currentTermVersion?: string;
+  practiceTermText?: string;
+  professionalTermText?: string;
+  dataSharingTermText?: string;
+  legalReviewPending?: boolean;
+  notificationsEnabled?: boolean;
+  lockScreenNeutralPreview?: boolean;
+  requireAdultConfirmation?: boolean;
+  updatedBy: string;
+  updatedAtIso?: string;
+}
+
+export interface GymEquipmentCategory {
+  categoryId: string;
+  tenantId: string;
+  name: string;
+  description?: string;
+  displayOrder: number;
+  active: boolean;
+  isDefaultPreview?: boolean;
+}
+
+export interface GymMuscleGroup {
+  muscleGroupId: string;
+  tenantId: string;
+  name: string;
+  displayOrder: number;
+  active: boolean;
+  isDefaultPreview?: boolean;
+}
+
+export interface GymEquipment {
+  equipmentId: string;
+  tenantId: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  manufacturer?: string;
+  model?: string;
+  description: string;
+  quantity: number;
+  primaryPhotoUrl?: string;
+  additionalPhotoUrls: string[];
+  muscleGroupIds: string[];
+  muscleGroupNames: string[];
+  videoSourceType: GymVideoSourceType;
+  videoUrl?: string;
+  usageInstructions?: string;
+  adjustmentInstructions?: string;
+  safetyGuidelines?: string;
+  contentSource?: string;
+  displayOrder: number;
+  status: GymEquipmentStatus;
+  createdByUserId: string;
+  createdByName: string;
+  updatedAtIso?: string;
+  isDemoData?: boolean;
+}
+
+export interface GymEquipmentUpsertInput {
+  equipmentId: string;
+  tenantId: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  manufacturer?: string;
+  model?: string;
+  description: string;
+  quantity: number;
+  primaryPhotoUrl?: string;
+  additionalPhotoUrls: string[];
+  muscleGroupIds: string[];
+  muscleGroupNames: string[];
+  videoSourceType: GymVideoSourceType;
+  videoUrl?: string;
+  usageInstructions?: string;
+  adjustmentInstructions?: string;
+  safetyGuidelines?: string;
+  contentSource?: string;
+  displayOrder: number;
+  status: GymEquipmentStatus;
+}
+
+export interface GymCategoryUpsertInput {
+  categoryId: string;
+  tenantId: string;
+  name: string;
+  description?: string;
+  displayOrder: number;
+  active: boolean;
+}
+
+export interface GymMuscleGroupUpsertInput {
+  muscleGroupId: string;
+  tenantId: string;
+  name: string;
+  displayOrder: number;
+  active: boolean;
+}
+
+export interface ResolvedGymVideo {
+  valid: boolean;
+  sourceType: GymVideoSourceType;
+  normalizedUrl: string;
+  embedUrl?: string;
+  directVideoUrl?: string;
+  error?: string;
+}
+
+/**
+ * Permissão exclusiva do Gestor Master do tenant (COMMUNITY_ADMIN) ou Super Admin MODTRAX
+ * para administrar o módulo Academia Conecta (Seção 5 — Matriz de Permissões).
+ */
+export function canManageGymMaster(role: UserRole): boolean {
+  return [UserRole.SUPER_ADMIN_MODTRAX, UserRole.COMMUNITY_ADMIN].includes(role);
+}
+
+/**
+ * Valida e resolve com segurança links de vídeo demonstrativo da Academia Conecta.
+ * Bloqueia estritamente injeção de HTML/iframe/script, protocolos inseguros (javascript:, data:, http:)
+ * e domínios fora da allowlist de players seguros.
+ */
+export function validateAndResolveGymVideoUrl(
+  rawUrl: string | undefined,
+  sourceType: GymVideoSourceType,
+): ResolvedGymVideo {
+  const trimmed = (rawUrl || '').trim();
+
+  if (sourceType === 'none') {
+    return { valid: true, sourceType: 'none', normalizedUrl: '' };
+  }
+
+  if (!trimmed) {
+    return {
+      valid: false,
+      sourceType,
+      normalizedUrl: '',
+      error: 'Informe a URL HTTPS do vídeo demonstrativo ou selecione "Sem vídeo vinculado".',
+    };
+  }
+
+  if (trimmed.length > 500) {
+    return {
+      valid: false,
+      sourceType,
+      normalizedUrl: '',
+      error: 'A URL do vídeo deve ter no máximo 500 caracteres.',
+    };
+  }
+
+  // Bloqueio explícito de HTML, iframes arbitrários e scripts
+  if (/[<>"'`]/.test(trimmed) || /javascript:|data:|vbscript:/i.test(trimmed)) {
+    return {
+      valid: false,
+      sourceType,
+      normalizedUrl: '',
+      error: 'Não é permitido inserir código HTML, iframe arbitrário ou scripts no campo de vídeo.',
+    };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      valid: false,
+      sourceType,
+      normalizedUrl: '',
+      error: 'Informe uma URL válida iniciada com https://.',
+    };
+  }
+
+  if (parsed.protocol !== 'https:') {
+    return {
+      valid: false,
+      sourceType,
+      normalizedUrl: '',
+      error: 'Somente URLs seguras com protocolo HTTPS são permitidas para vídeos.',
+    };
+  }
+
+  const host = parsed.hostname.toLowerCase();
+
+  if (sourceType === 'youtube') {
+    const allowedYoutubeHosts = [
+      'youtube.com',
+      'www.youtube.com',
+      'm.youtube.com',
+      'youtu.be',
+      'www.youtube-nocookie.com',
+      'youtube-nocookie.com',
+    ];
+    if (!allowedYoutubeHosts.includes(host)) {
+      return {
+        valid: false,
+        sourceType,
+        normalizedUrl: '',
+        error: 'Informe um link oficial do YouTube (youtube.com ou youtu.be).',
+      };
+    }
+
+    let videoId = '';
+    if (host === 'youtu.be') {
+      videoId = parsed.pathname.replace(/^\/+/, '').split('/')[0] || '';
+    } else if (parsed.pathname.startsWith('/watch')) {
+      videoId = parsed.searchParams.get('v') || '';
+    } else if (parsed.pathname.startsWith('/embed/')) {
+      videoId = parsed.pathname.replace('/embed/', '').split('/')[0] || '';
+    } else if (parsed.pathname.startsWith('/shorts/')) {
+      videoId = parsed.pathname.replace('/shorts/', '').split('/')[0] || '';
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      return {
+        valid: false,
+        sourceType,
+        normalizedUrl: '',
+        error: 'Não foi possível identificar um ID de vídeo válido do YouTube nessa URL.',
+      };
+    }
+
+    const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
+    return {
+      valid: true,
+      sourceType: 'youtube',
+      normalizedUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      embedUrl,
+    };
+  }
+
+  if (sourceType === 'vimeo') {
+    const allowedVimeoHosts = ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'];
+    if (!allowedVimeoHosts.includes(host)) {
+      return {
+        valid: false,
+        sourceType,
+        normalizedUrl: '',
+        error: 'Informe um link oficial do Vimeo (vimeo.com ou player.vimeo.com).',
+      };
+    }
+
+    const match = parsed.pathname.match(/\/(?:video\/)?(\d{5,15})(?:\/|$)/);
+    if (!match) {
+      return {
+        valid: false,
+        sourceType,
+        normalizedUrl: '',
+        error: 'Não foi possível identificar um ID numérico válido do Vimeo nessa URL.',
+      };
+    }
+    const videoId = match[1];
+    return {
+      valid: true,
+      sourceType: 'vimeo',
+      normalizedUrl: `https://vimeo.com/${videoId}`,
+      embedUrl: `https://player.vimeo.com/video/${videoId}?dnt=1`,
+    };
+  }
+
+  if (sourceType === 'https_url') {
+    const pathnameLower = parsed.pathname.toLowerCase();
+    const isDirectVideoExt = /\.(mp4|webm|mov|m4v)$/.test(pathnameLower);
+    const isTrustedStorageHost =
+      host === 'firebasestorage.googleapis.com' ||
+      host === 'storage.googleapis.com' ||
+      host.endsWith('.firebasestorage.app');
+
+    if (!isDirectVideoExt && !isTrustedStorageHost) {
+      return {
+        valid: false,
+        sourceType,
+        normalizedUrl: '',
+        error:
+          'Para URL direta HTTPS, informe um arquivo de vídeo (.mp4, .webm, .mov) ou link do Firebase Storage.',
+      };
+    }
+
+    return {
+      valid: true,
+      sourceType: 'https_url',
+      normalizedUrl: parsed.toString(),
+      directVideoUrl: parsed.toString(),
+    };
+  }
+
+  return {
+    valid: false,
+    sourceType,
+    normalizedUrl: '',
+    error: 'Tipo de fonte de vídeo inválido.',
+  };
+}
+
+/**
+ * Monta a URL persistente e sem PII do QR Code individual de um equipamento da Academia Conecta.
+ */
+export function buildGymEquipmentQrUrl(
+  origin: string,
+  tenantId: string,
+  equipmentId: string,
+): string {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  const search = new URLSearchParams({ t: tenantId });
+  return `${cleanOrigin}/academia/equipamento/${encodeURIComponent(equipmentId)}?${search.toString()}`;
+}
+
+/**
+ * Faz parse seguro de uma URL de QR Code de equipamento da Academia Conecta.
+ */
+export function parseGymEquipmentQrUrl(
+  raw: string,
+): { tenantId: string; equipmentId: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  try {
+    const url =
+      trimmed.startsWith('https://') || trimmed.startsWith('http://')
+        ? new URL(trimmed)
+        : trimmed.startsWith('/academia/equipamento/')
+          ? new URL(`https://chacara.local${trimmed}`)
+          : null;
+    if (!url) return null;
+    const match = url.pathname.match(/^\/academia\/equipamento\/([a-zA-Z0-9_-]{3,128})$/);
+    if (!match) return null;
+    const equipmentId = match[1];
+    const tenantId = (url.searchParams.get('t') || '').trim();
+    if (!isValidResourceId(equipmentId) || (tenantId && !isValidResourceId(tenantId))) {
+      return null;
+    }
+    return { tenantId, equipmentId };
+  } catch {
+    return null;
+  }
+}
+
+export function validateGymSettingsInput(input: {
+  tenantId?: string;
+  enabled: boolean;
+  institutionalNotice: string;
+  safetyGuidelines: string;
+  allowResidentFavorites: boolean;
+  currentTermVersion?: string;
+  practiceTermText?: string;
+  professionalTermText?: string;
+  dataSharingTermText?: string;
+  legalReviewPending?: boolean;
+  notificationsEnabled?: boolean;
+  lockScreenNeutralPreview?: boolean;
+  requireAdultConfirmation?: boolean;
+}): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (input.tenantId !== undefined && (!isValidResourceId(input.tenantId) || input.tenantId.length < 3)) {
+    errors.push('Identificador da comunidade (tenantId) inválido.');
+  }
+  const notice = input.institutionalNotice.trim();
+  if (notice.length < 20 || notice.length > 2000) {
+    errors.push('O aviso institucional deve ter entre 20 e 2000 caracteres.');
+  }
+  const safety = input.safetyGuidelines.trim();
+  if (safety.length < 20 || safety.length > 3000) {
+    errors.push('As orientações gerais de segurança devem ter entre 20 e 3000 caracteres.');
+  }
+  if (input.currentTermVersion !== undefined) {
+    const v = input.currentTermVersion.trim();
+    if (v.length < 2 || v.length > 40) {
+      errors.push('A versão do termo de ciência deve ter entre 2 e 40 caracteres.');
+    }
+  }
+  if (input.practiceTermText !== undefined) {
+    const t = input.practiceTermText.trim();
+    if (t.length < 20 || t.length > 4000) {
+      errors.push('O texto do Termo de Ciência deve ter entre 20 e 4000 caracteres.');
+    }
+  }
+  if (input.professionalTermText !== undefined) {
+    const t = input.professionalTermText.trim();
+    if (t.length < 20 || t.length > 4000) {
+      errors.push('O texto do Termo de Prescrição Profissional deve ter entre 20 e 4000 caracteres.');
+    }
+  }
+  if (input.dataSharingTermText !== undefined) {
+    const t = input.dataSharingTermText.trim();
+    if (t.length < 20 || t.length > 4000) {
+      errors.push('O texto do Termo de Compartilhamento de Dados deve ter entre 20 e 4000 caracteres.');
+    }
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymCategoryInput(
+  input: GymCategoryUpsertInput,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.categoryId) || input.categoryId.length < 3) {
+    errors.push('Identificador da categoria inválido.');
+  }
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade inválido.');
+  }
+  const name = input.name.trim();
+  if (name.length < 2 || name.length > 80) {
+    errors.push('O nome da categoria deve ter entre 2 e 80 caracteres.');
+  }
+  if (input.description && input.description.trim().length > 300) {
+    errors.push('A descrição da categoria deve ter no máximo 300 caracteres.');
+  }
+  if (!Number.isInteger(input.displayOrder) || input.displayOrder < 0 || input.displayOrder > 999) {
+    errors.push('A ordem de exibição deve ser um número inteiro entre 0 e 999.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymMuscleGroupInput(
+  input: GymMuscleGroupUpsertInput,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.muscleGroupId) || input.muscleGroupId.length < 3) {
+    errors.push('Identificador do grupo muscular inválido.');
+  }
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade inválido.');
+  }
+  const name = input.name.trim();
+  if (name.length < 2 || name.length > 80) {
+    errors.push('O nome do grupo muscular deve ter entre 2 e 80 caracteres.');
+  }
+  if (!Number.isInteger(input.displayOrder) || input.displayOrder < 0 || input.displayOrder > 999) {
+    errors.push('A ordem de exibição deve ser um número inteiro entre 0 e 999.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymEquipmentInput(
+  input: GymEquipmentUpsertInput,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.equipmentId) || input.equipmentId.length < 3) {
+    errors.push('Identificador do equipamento inválido.');
+  }
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade inválido.');
+  }
+  const name = input.name.trim();
+  if (name.length < 2 || name.length > 120) {
+    errors.push('O nome do equipamento deve ter entre 2 e 120 caracteres.');
+  }
+  if (!isValidResourceId(input.categoryId) || input.categoryId.length < 3) {
+    errors.push('Selecione uma categoria válida para o equipamento.');
+  }
+  if (input.categoryName.trim().length < 2 || input.categoryName.trim().length > 80) {
+    errors.push('Nome da categoria inválido.');
+  }
+  if (input.manufacturer && input.manufacturer.trim().length > 100) {
+    errors.push('O fabricante deve ter no máximo 100 caracteres.');
+  }
+  if (input.model && input.model.trim().length > 100) {
+    errors.push('O modelo deve ter no máximo 100 caracteres.');
+  }
+  const description = input.description.trim();
+  if (description.length < 5 || description.length > 1000) {
+    errors.push('A descrição do equipamento deve ter entre 5 e 1000 caracteres.');
+  }
+  if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > 500) {
+    errors.push('A quantidade informativa deve ser um inteiro entre 1 e 500.');
+  }
+  if (input.primaryPhotoUrl && input.primaryPhotoUrl.length > 350000) {
+    errors.push('A foto principal excede o limite de tamanho otimizado.');
+  }
+  if (input.additionalPhotoUrls.length > 4) {
+    errors.push('Adicione no máximo 4 fotos complementares por equipamento.');
+  }
+  for (const extra of input.additionalPhotoUrls) {
+    if (extra.length > 350000) {
+      errors.push('Uma das fotos complementares excede o limite de tamanho otimizado.');
+      break;
+    }
+  }
+  if (!Array.isArray(input.muscleGroupIds) || input.muscleGroupIds.length < 1 || input.muscleGroupIds.length > 12) {
+    errors.push('Selecione entre 1 e 12 grupos musculares para o equipamento.');
+  }
+  if (
+    !Array.isArray(input.muscleGroupNames) ||
+    input.muscleGroupNames.length !== input.muscleGroupIds.length
+  ) {
+    errors.push('Os nomes dos grupos musculares selecionados estão inconsistentes.');
+  }
+  const videoCheck = validateAndResolveGymVideoUrl(input.videoUrl, input.videoSourceType);
+  if (!videoCheck.valid && videoCheck.error) {
+    errors.push(videoCheck.error);
+  }
+  if (input.usageInstructions && input.usageInstructions.trim().length > 2000) {
+    errors.push('As instruções de utilização devem ter no máximo 2000 caracteres.');
+  }
+  if (input.adjustmentInstructions && input.adjustmentInstructions.trim().length > 1500) {
+    errors.push('As instruções de regulagem devem ter no máximo 1500 caracteres.');
+  }
+  if (input.safetyGuidelines && input.safetyGuidelines.trim().length > 1500) {
+    errors.push('As orientações de segurança devem ter no máximo 1500 caracteres.');
+  }
+  if (input.contentSource && input.contentSource.trim().length > 240) {
+    errors.push('A fonte do conteúdo deve ter no máximo 240 caracteres.');
+  }
+  if (!Number.isInteger(input.displayOrder) || input.displayOrder < 0 || input.displayOrder > 999) {
+    errors.push('A ordem de exibição deve ser um número inteiro entre 0 e 999.');
+  }
+  if (!['published', 'disabled'].includes(input.status)) {
+    errors.push('Status do equipamento inválido (use Publicado ou Desativado).');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function sortGymCategories(items: GymEquipmentCategory[]): GymEquipmentCategory[] {
+  return [...items].sort((a, b) => {
+    if (a.active !== b.active) return a.active ? -1 : 1;
+    const orderDiff = (a.displayOrder ?? 10) - (b.displayOrder ?? 10);
+    if (orderDiff !== 0) return orderDiff;
+    return a.name.localeCompare(b.name, 'pt-BR');
+  });
+}
+
+export function sortGymMuscleGroups(items: GymMuscleGroup[]): GymMuscleGroup[] {
+  return [...items].sort((a, b) => {
+    if (a.active !== b.active) return a.active ? -1 : 1;
+    const orderDiff = (a.displayOrder ?? 10) - (b.displayOrder ?? 10);
+    if (orderDiff !== 0) return orderDiff;
+    return a.name.localeCompare(b.name, 'pt-BR');
+  });
+}
+
+export function sortGymEquipment(items: GymEquipment[]): GymEquipment[] {
+  return [...items].sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'published' ? -1 : 1;
+    const orderDiff = (a.displayOrder ?? 10) - (b.displayOrder ?? 10);
+    if (orderDiff !== 0) return orderDiff;
+    return a.name.localeCompare(b.name, 'pt-BR');
+  });
+}
+
+// ============================================================================
+// 14. ACADEMIA CONECTA — PERSONAL TRAINERS MORADORES, VERIFICAÇÃO CREF,
+//     PORTAL PROFISSIONAL & VÍNCULOS BILATERAIS (CICLO C23)
+// ============================================================================
+
+export type GymProfessionalApprovalStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'suspended'
+  | 'revoked'
+  | 'update_requested';
+
+export type GymCrefVerificationStatus =
+  | 'incomplete'
+  | 'pending_review'
+  | 'in_verification'
+  | 'verified'
+  | 'rejected'
+  | 'suspended';
+
+export type GymTrainingModality =
+  | 'self_guided'
+  | 'external_professional'
+  | 'community_professional';
+
+export type GymProfessionalLinkStatus =
+  | 'requested'
+  | 'awaiting_acceptance'
+  | 'active'
+  | 'declined'
+  | 'ended'
+  | 'revoked';
+
+export const GYM_PROFESSIONAL_APPROVAL_LABELS: Record<GymProfessionalApprovalStatus, string> = {
+  pending: 'Aguardando aprovação',
+  approved: 'Aprovado',
+  rejected: 'Reprovado',
+  suspended: 'Suspenso',
+  revoked: 'Revogado',
+  update_requested: 'Atualização cadastral solicitada',
+};
+
+export const GYM_CREF_VERIFICATION_LABELS: Record<GymCrefVerificationStatus, string> = {
+  incomplete: 'Cadastro incompleto',
+  pending_review: 'Aguardando análise',
+  in_verification: 'Em verificação',
+  verified: 'CREF verificado',
+  rejected: 'Reprovado',
+  suspended: 'Suspenso',
+};
+
+export const GYM_TRAINING_MODALITY_LABELS: Record<GymTrainingModality, string> = {
+  self_guided: 'Modalidade A — Treino por conta própria',
+  external_professional: 'Modalidade B — Acompanhamento profissional externo',
+  community_professional: 'Modalidade C — Acompanhamento por personal trainer do Chácara',
+};
+
+export const GYM_PROFESSIONAL_LINK_STATUS_LABELS: Record<GymProfessionalLinkStatus, string> = {
+  requested: 'Solicitado',
+  awaiting_acceptance: 'Aguardando aceite',
+  active: 'Ativo',
+  declined: 'Recusado',
+  ended: 'Encerrado',
+  revoked: 'Revogado',
+};
+
+export const GYM_SELF_GUIDED_TERM_VERSION = 'v1.0-c23';
+
+export const GYM_SELF_GUIDED_TERM_TEXT =
+  'Declaro que optei por organizar meus próprios exercícios na Academia Conecta por conta própria, sob minha inteira responsabilidade. Estou ciente de que o Chácara Conecta é uma iniciativa particular e independente de moradores (sem vínculo com a Administração da Chácara das Nascentes), não prescreve exercícios, cargas ou condutas clínicas e não substitui avaliação médica nem orientação de profissional de Educação Física (CREF).';
+
+export const GYM_CREF_BADGE_DISCLAIMER =
+  'Verificação cadastral realizada manualmente nos canais oficiais do sistema CONFEF/CREF. O selo representa exclusivamente a conferência do registro informado e não constitui certificação de qualidade, garantia de resultado ou vínculo com a Administração da Chácara das Nascentes.';
+
+export const GYM_EXTERNAL_PROFESSIONAL_DISCLAIMER =
+  'Dados declarados exclusivamente pelo morador. Este profissional externo não passou por verificação da plataforma, não recebe acesso aos seus dados e não prescreve treinos dentro do aplicativo.';
+
+export const GYM_PORTAL_INDEPENDENCE_NOTICE =
+  'O Portal do Personal Trainer faz parte do Chácara Conecta — iniciativa particular e independente de moradores, sem vínculo com a Administração da Chácara das Nascentes. Não administra a academia, não controla acesso físico, não realiza reservas de equipamentos e não intermedeia pagamentos ou comissões.';
+
+export const GYM_PROFESSIONAL_SPECIALTIES_SUGGESTIONS = [
+  'Musculação',
+  'Hipertrofia',
+  'Emagrecimento',
+  'Condicionamento físico',
+  'Terceira idade / Longevidade',
+  'Mobilidade e postura',
+  'Treinamento funcional',
+  'Reabilitação funcional',
+  'Treinamento feminino',
+  'Corrida e resistência',
+] as const;
+
+export const GYM_PROFESSIONAL_SERVICE_MODES = [
+  'Presencial na academia do bairro',
+  'Prescrição e acompanhamento de ficha',
+  'Avaliação física e postural',
+  'Acompanhamento híbrido',
+] as const;
+
+export const BRAZILIAN_UFS = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
+  'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
+  'SP', 'SE', 'TO',
+] as const;
+
+export interface GymProfessional {
+  professionalId: string;
+  userId: string;
+  tenantId: string;
+  fullName: string;
+  lotLabel?: string;
+  photoUrl?: string;
+  crefNumber: string;
+  regionalCouncil: string;
+  councilState: string;
+  specialties: string[];
+  bio: string;
+  additionalTraining?: string;
+  experienceSummary?: string;
+  serviceModes: string[];
+  availabilityHours?: string;
+  whatsapp?: string;
+  instagram?: string;
+  websiteUrl?: string;
+  publishAuthorized: boolean;
+  approvalStatus: GymProfessionalApprovalStatus;
+  verificationStatus: GymCrefVerificationStatus;
+  professionalPortalEnabled: boolean;
+  crefOfficialSource?: string;
+  crefVerifiedAt?: string;
+  crefVerifiedByUserId?: string;
+  crefVerifiedByName?: string;
+  crefVerificationResult?: string;
+  crefNextReviewAt?: string;
+  updateRequestNote?: string;
+  createdByUserId: string;
+  updatedAtIso?: string;
+}
+
+export interface GymProfessionalUpsertInput {
+  userId: string;
+  tenantId: string;
+  fullName: string;
+  lotLabel?: string;
+  photoUrl?: string;
+  crefNumber: string;
+  regionalCouncil: string;
+  councilState: string;
+  specialties: string[];
+  bio: string;
+  additionalTraining?: string;
+  experienceSummary?: string;
+  serviceModes: string[];
+  availabilityHours?: string;
+  whatsapp?: string;
+  instagram?: string;
+  websiteUrl?: string;
+  publishAuthorized: boolean;
+}
+
+export interface GymProfessionalVerificationDossier {
+  userId: string;
+  tenantId: string;
+  crefNumber: string;
+  regionalCouncil: string;
+  councilState: string;
+  officialSource: string;
+  verifiedAt: string;
+  verifiedByUserId: string;
+  verifiedByName: string;
+  result: GymCrefVerificationStatus;
+  internalNotes?: string;
+  nextReviewDate?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymCrefVerificationInput {
+  userId: string;
+  tenantId: string;
+  crefNumber: string;
+  regionalCouncil: string;
+  councilState: string;
+  officialSource: string;
+  verifiedAt: string;
+  result: GymCrefVerificationStatus;
+  approvalStatus: GymProfessionalApprovalStatus;
+  professionalPortalEnabled: boolean;
+  internalNotes?: string;
+  nextReviewDate?: string;
+  updateRequestNote?: string;
+}
+
+export interface GymResidentProfile {
+  userId: string;
+  tenantId: string;
+  modality: GymTrainingModality;
+  selfGuidedTermAccepted: boolean;
+  selfGuidedTermVersion?: string;
+  selfGuidedTermAcceptedAt?: string;
+  externalProfessionalName?: string;
+  externalCrefNumber?: string;
+  externalRegionalCouncil?: string;
+  externalCouncilState?: string;
+  externalContact?: string;
+  externalStartDate?: string;
+  externalNotes?: string;
+  externalDeclaredByResident: boolean;
+  activeLinkId?: string;
+  activeProfessionalUserId?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymResidentProfileInput {
+  userId: string;
+  tenantId: string;
+  modality: GymTrainingModality;
+  selfGuidedTermAccepted: boolean;
+  externalProfessionalName?: string;
+  externalCrefNumber?: string;
+  externalRegionalCouncil?: string;
+  externalCouncilState?: string;
+  externalContact?: string;
+  externalStartDate?: string;
+  externalNotes?: string;
+  activeLinkId?: string;
+  activeProfessionalUserId?: string;
+}
+
+export interface GymProfessionalLink {
+  linkId: string;
+  tenantId: string;
+  professionalUserId: string;
+  professionalName: string;
+  professionalCref: string;
+  residentUserId: string;
+  residentName: string;
+  residentLotLabel?: string;
+  initiatedBy: 'resident' | 'professional';
+  status: GymProfessionalLinkStatus;
+  residentAuthorizedDataShare: boolean;
+  residentAuthorizedAt?: string;
+  professionalAccepted: boolean;
+  professionalAcceptedAt?: string;
+  requestMessage?: string;
+  professionalNotes?: string;
+  endedByUserId?: string;
+  endedReason?: string;
+  endedAt?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymPersonalBackendVerification {
+  authorized: boolean;
+  code:
+    | 'ok'
+    | 'unauthenticated'
+    | 'invalid_token'
+    | 'email_unverified'
+    | 'membership_not_approved'
+    | 'not_registered'
+    | 'pending_approval'
+    | 'cref_not_verified'
+    | 'suspended'
+    | 'revoked'
+    | 'update_requested'
+    | 'server_error';
+  message: string;
+  uid?: string;
+  email?: string;
+  tenantId?: string;
+  crefNumber?: string;
+  regionalCouncil?: string;
+  councilState?: string;
+  approvalStatus?: GymProfessionalApprovalStatus;
+  verificationStatus?: GymCrefVerificationStatus;
+  verifiedAtIso?: string;
+}
+
+export interface ApprovedResidentSummary {
+  userId: string;
+  displayName: string;
+  role: UserRole;
+  status: ApprovalStatus;
+}
+
+export function buildGymProfessionalLinkId(
+  professionalUserId: string,
+  residentUserId: string,
+): string {
+  return `${professionalUserId.trim()}_${residentUserId.trim()}`;
+}
+
+export function isGymProfessionalActiveAndVerified(prof: GymProfessional | null | undefined): boolean {
+  if (!prof) return false;
+  return (
+    prof.approvalStatus === 'approved' &&
+    prof.verificationStatus === 'verified' &&
+    prof.professionalPortalEnabled === true
+  );
+}
+
+export function validateSafeHttpsWebsiteUrl(raw?: string): { valid: boolean; normalized: string; error?: string } {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return { valid: true, normalized: '' };
+  if (trimmed.length > 300) {
+    return { valid: false, normalized: '', error: 'A URL do site deve ter no máximo 300 caracteres.' };
+  }
+  if (/[\s<>"']/.test(trimmed)) {
+    return { valid: false, normalized: '', error: 'A URL do site contém caracteres inválidos.' };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') {
+      return { valid: false, normalized: '', error: 'Informe apenas endereços de site seguros iniciados com https://.' };
+    }
+    return { valid: true, normalized: parsed.toString() };
+  } catch {
+    return { valid: false, normalized: '', error: 'Informe uma URL de site válida (ex: https://seusite.com.br).' };
+  }
+}
+
+export function validateGymProfessionalInput(
+  input: GymProfessionalUpsertInput,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.userId)) {
+    errors.push('Identificador do morador (userId) inválido.');
+  }
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade (tenantId) inválido.');
+  }
+  const fullName = input.fullName.trim();
+  if (fullName.length < 2 || fullName.length > 120) {
+    errors.push('O nome completo deve ter entre 2 e 120 caracteres.');
+  }
+  const cref = input.crefNumber.trim();
+  if (cref.length < 4 || cref.length > 40) {
+    errors.push('Informe um número de CREF válido (entre 4 e 40 caracteres).');
+  }
+  const council = input.regionalCouncil.trim();
+  if (council.length < 2 || council.length > 40) {
+    errors.push('Informe o Conselho Regional (ex: CREF2/RS).');
+  }
+  const uf = input.councilState.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(uf)) {
+    errors.push('Selecione uma UF válida com 2 letras (ex: RS, SP).');
+  }
+  const specialties = (input.specialties || []).map((s) => s.trim()).filter(Boolean);
+  if (specialties.length < 1 || specialties.length > 10) {
+    errors.push('Selecione entre 1 e 10 especialidades.');
+  }
+  const bio = input.bio.trim();
+  if (bio.length < 10 || bio.length > 1000) {
+    errors.push('A apresentação profissional deve ter entre 10 e 1000 caracteres.');
+  }
+  const modes = (input.serviceModes || []).map((m) => m.trim()).filter(Boolean);
+  if (modes.length < 1 || modes.length > 6) {
+    errors.push('Selecione entre 1 e 6 modalidades de atendimento.');
+  }
+  if (input.photoUrl && input.photoUrl.length > 350000) {
+    errors.push('A fotografia profissional excede o limite de tamanho otimizado.');
+  }
+  if (input.additionalTraining && input.additionalTraining.trim().length > 500) {
+    errors.push('Formação complementar deve ter no máximo 500 caracteres.');
+  }
+  if (input.experienceSummary && input.experienceSummary.trim().length > 600) {
+    errors.push('Experiência profissional deve ter no máximo 600 caracteres.');
+  }
+  if (input.availabilityHours && input.availabilityHours.trim().length > 240) {
+    errors.push('Horários de atendimento devem ter no máximo 240 caracteres.');
+  }
+  if (input.whatsapp && input.whatsapp.trim().length > 40) {
+    errors.push('WhatsApp deve ter no máximo 40 caracteres.');
+  }
+  if (input.instagram && input.instagram.trim().length > 80) {
+    errors.push('Instagram deve ter no máximo 80 caracteres.');
+  }
+  const siteCheck = validateSafeHttpsWebsiteUrl(input.websiteUrl);
+  if (!siteCheck.valid && siteCheck.error) {
+    errors.push(siteCheck.error);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymCrefVerificationInput(
+  input: GymCrefVerificationInput,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.userId)) errors.push('Identificador do profissional inválido.');
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade inválido.');
+  }
+  if (input.crefNumber.trim().length < 4 || input.crefNumber.trim().length > 40) {
+    errors.push('Número do CREF inválido.');
+  }
+  if (input.regionalCouncil.trim().length < 2 || input.regionalCouncil.trim().length > 40) {
+    errors.push('Conselho regional inválido.');
+  }
+  if (!/^[A-Z]{2}$/.test(input.councilState.trim().toUpperCase())) {
+    errors.push('UF do conselho inválida.');
+  }
+  if (input.officialSource.trim().length < 3 || input.officialSource.trim().length > 200) {
+    errors.push('Informe a fonte oficial consultada (ex: Portal CONFEF/CREF).');
+  }
+  if (input.verifiedAt.trim().length < 4 || input.verifiedAt.trim().length > 40) {
+    errors.push('Informe a data da verificação.');
+  }
+  if (
+    input.professionalPortalEnabled &&
+    (input.approvalStatus !== 'approved' || input.result !== 'verified')
+  ) {
+    errors.push(
+      'O Portal do Personal Trainer só pode ser ativado quando o cadastro estiver Aprovado e o CREF estiver Verificado.',
+    );
+  }
+  if (input.internalNotes && input.internalNotes.trim().length > 800) {
+    errors.push('Observações internas devem ter no máximo 800 caracteres.');
+  }
+  if (input.updateRequestNote && input.updateRequestNote.trim().length > 400) {
+    errors.push('A mensagem de solicitação de atualização deve ter no máximo 400 caracteres.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymResidentProfileInput(
+  input: GymResidentProfileInput,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.userId)) errors.push('Usuário inválido.');
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Comunidade inválida.');
+  }
+  if (
+    !['self_guided', 'external_professional', 'community_professional'].includes(input.modality)
+  ) {
+    errors.push('Modalidade de acompanhamento inválida.');
+  }
+  if (input.modality === 'self_guided' && !input.selfGuidedTermAccepted) {
+    errors.push(
+      'Para treinar por conta própria (Modalidade A), é obrigatório ler e aceitar o termo de ciência e responsabilidade.',
+    );
+  }
+  if (input.modality === 'external_professional') {
+    const extName = (input.externalProfessionalName || '').trim();
+    if (extName.length < 2 || extName.length > 120) {
+      errors.push('Informe o nome do profissional externo (entre 2 e 120 caracteres).');
+    }
+    if (input.externalCrefNumber && input.externalCrefNumber.trim().length > 40) {
+      errors.push('Número de CREF do profissional externo deve ter no máximo 40 caracteres.');
+    }
+    if (input.externalNotes && input.externalNotes.trim().length > 600) {
+      errors.push('Observações sobre o acompanhamento externo devem ter no máximo 600 caracteres.');
+    }
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function sortGymProfessionals(items: GymProfessional[]): GymProfessional[] {
+  return [...items].sort((a, b) => {
+    const aActive = isGymProfessionalActiveAndVerified(a) ? 0 : 1;
+    const bActive = isGymProfessionalActiveAndVerified(b) ? 0 : 1;
+    if (aActive !== bActive) return aActive - bActive;
+    return a.fullName.localeCompare(b.fullName, 'pt-BR');
+  });
+}
+
+// ============================================================================
+// 15. ACADEMIA CONECTA — FICHAS DE TREINO VERSIONADAS, EXECUÇÃO GUIADA,
+//     BIBLIOTECA DE MODELOS, AGENDA, COMUNICAÇÃO E TERMOS (CICLO C24)
+// ============================================================================
+
+export type GymWorkoutDivision = 'A' | 'B' | 'C' | 'D' | 'custom';
+
+export type GymWeekday = 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab' | 'dom';
+
+export type GymWorkoutOrigin =
+  | 'resident_self'
+  | 'resident_external'
+  | 'professional_prescribed';
+
+export type GymWorkoutPlanStatus = 'active' | 'scheduled' | 'archived';
+
+export type GymWorkoutSessionStatus =
+  | 'in_progress'
+  | 'paused'
+  | 'completed'
+  | 'interrupted';
+
+export type GymAgendaItemType =
+  | 'atendimento'
+  | 'revisao_treino'
+  | 'atualizacao_ficha'
+  | 'acompanhamento_presencial'
+  | 'lembrete';
+
+export type GymProfessionalAgendaType = GymAgendaItemType;
+
+export type GymAgendaItemStatus = 'scheduled' | 'completed' | 'cancelled';
+
+export type GymProfessionalAgendaStatus = GymAgendaItemStatus;
+
+export type GymWorkoutMessageSenderRole = 'resident' | 'professional';
+
+export type GymWorkoutMessageCategory =
+  | 'duvida_exercicio'
+  | 'observacao_execucao'
+  | 'solicitar_revisao'
+  | 'solicitar_substituicao'
+  | 'relatar_dificuldade'
+  | 'resposta_profissional';
+
+export type GymWorkoutMessageStatus = 'open' | 'resolved';
+
+export type GymLiabilityTermType =
+  | 'workout_practice'
+  | 'personal_adapted_copy'
+  | 'professional_prescription'
+  | 'data_sharing';
+
+export const GYM_WEEKDAY_LABELS: Record<GymWeekday, string> = {
+  seg: 'Seg',
+  ter: 'Ter',
+  qua: 'Qua',
+  qui: 'Qui',
+  sex: 'Sex',
+  sab: 'Sáb',
+  dom: 'Dom',
+};
+
+export const GYM_WORKOUT_DIVISION_LABELS: Record<GymWorkoutDivision, string> = {
+  A: 'Treino A',
+  B: 'Treino B',
+  C: 'Treino C',
+  D: 'Treino D',
+  custom: 'Divisão personalizada',
+};
+
+export const GYM_WORKOUT_ORIGIN_LABELS: Record<GymWorkoutOrigin, string> = {
+  resident_self: 'Criado pelo próprio morador',
+  resident_external: 'Registrado pelo morador com orientação externa declarada',
+  professional_prescribed: 'Prescrito por personal trainer habilitado no Chácara Conecta',
+};
+
+export const GYM_WORKOUT_PLAN_STATUS_LABELS: Record<GymWorkoutPlanStatus, string> = {
+  active: 'Vigente',
+  scheduled: 'Programado',
+  archived: 'Arquivado',
+};
+
+export const GYM_WORKOUT_SESSION_STATUS_LABELS: Record<GymWorkoutSessionStatus, string> = {
+  in_progress: 'Em execução',
+  paused: 'Pausada',
+  completed: 'Concluída',
+  interrupted: 'Interrompida',
+};
+
+export const GYM_AGENDA_ITEM_TYPE_LABELS: Record<GymAgendaItemType, string> = {
+  atendimento: 'Atendimento individual',
+  revisao_treino: 'Revisão de treino',
+  atualizacao_ficha: 'Atualização de ficha',
+  acompanhamento_presencial: 'Acompanhamento presencial',
+  lembrete: 'Lembrete personalizado',
+};
+
+export const GYM_AGENDA_TYPE_LABELS = GYM_AGENDA_ITEM_TYPE_LABELS;
+
+export const GYM_AGENDA_ITEM_STATUS_LABELS: Record<GymAgendaItemStatus, string> = {
+  scheduled: 'Agendado',
+  completed: 'Concluído',
+  cancelled: 'Cancelado',
+};
+
+export const GYM_AGENDA_STATUS_LABELS = GYM_AGENDA_ITEM_STATUS_LABELS;
+
+export const GYM_WORKOUT_MESSAGE_CATEGORY_LABELS: Record<GymWorkoutMessageCategory, string> = {
+  duvida_exercicio: 'Dúvida sobre exercício',
+  observacao_execucao: 'Observação sobre execução',
+  solicitar_revisao: 'Solicitação de revisão do treino',
+  solicitar_substituicao: 'Solicitação de substituição de exercício',
+  relatar_dificuldade: 'Relato de dificuldade na execução',
+  resposta_profissional: 'Orientação do personal trainer',
+};
+
+export const GYM_MESSAGE_CATEGORY_LABELS = GYM_WORKOUT_MESSAGE_CATEGORY_LABELS;
+
+export const GYM_CURRENT_LIABILITY_TERM_VERSION = 'v1.0-c24';
+
+export const GYM_LEGAL_REVIEW_PENDING_NOTICE =
+  'Minuta sujeita a revisão jurídica antes da publicação definitiva.';
+
+/**
+ * Texto base obrigatório da Seção C24.5:
+ * TERMO DE CIÊNCIA — PRÁTICA DE EXERCÍCIOS FÍSICOS
+ */
+export const DEFAULT_GYM_PRACTICE_LIABILITY_TERM_TEXT = `TERMO DE CIÊNCIA — PRÁTICA DE EXERCÍCIOS FÍSICOS
+
+O Chácara Conecta é uma iniciativa particular e independente, criada por um morador para os moradores, sem qualquer vínculo com a Administração da Chácara das Nascentes.
+
+O módulo Academia Conecta tem finalidade informativa e organizacional.
+
+A prática de atividades físicas envolve riscos inerentes. Os vídeos têm caráter exclusivamente demonstrativo e não substituem avaliação médica nem acompanhamento de profissional de Educação Física devidamente registrado no CREF.
+
+Quando o morador optar por criar ou executar treinos por conta própria, declara estar ciente de que a escolha dos exercícios, cargas, repetições, intervalos e intensidade é de sua exclusiva responsabilidade.
+
+Quando o treino for prescrito por profissional de Educação Física, a responsabilidade técnica pela prescrição pertence exclusivamente ao profissional identificado no aplicativo.
+
+Recomenda-se avaliação médica prévia e orientação profissional adequada antes de iniciar qualquer programa de exercícios.`;
+
+export const DEFAULT_GYM_ADAPTED_COPY_TERM_TEXT = `TERMO DE CIÊNCIA — CÓPIA PESSOAL ADAPTADA DE FICHA PROFISSIONAL
+
+Declaro estar ciente de que estou criando uma cópia pessoal adaptada a partir de uma ficha anteriormente prescrita. Ao realizar alterações por conta própria, a nova ficha passa a ter autoria do próprio morador, deixando de manter a responsabilidade técnica e a autoria do personal trainer original.`;
+
+export const DEFAULT_GYM_PROFESSIONAL_RESPONSIBILITY_TERM_TEXT =
+  'Declaro que sou profissional de Educação Física com registro CREF ativo e regular, e que toda prescrição de exercícios, cargas, séries, repetições, intervalos e orientações publicada por mim no Portal do Personal Trainer é realizada sob minha exclusiva responsabilidade técnica e ética profissional, sem utilização de prescrição automatizada por inteligência artificial.';
+
+export const DEFAULT_GYM_DATA_SHARING_TERM_TEXT =
+  'Autorizo o compartilhamento privado das minhas fichas de treino, histórico de sessões executadas e mensagens vinculadas às fichas exclusivamente com o personal trainer morador vinculado. Estou ciente de que posso encerrar o vínculo e revogar este acesso a qualquer momento.';
+
+export const GYM_AGENDA_NO_RESERVATION_DISCLAIMER =
+  'Esta agenda é um recurso organizacional privado do Personal Trainer e NÃO representa reserva da academia comunitária ou de seus equipamentos.';
+
+export const GYM_COMMUNICATION_NON_MEDICAL_DISCLAIMER =
+  'Canal privado para dúvidas técnicas e observações sobre a ficha de treino. Este recurso NÃO constitui canal de atendimento médico, clínico ou de emergência.';
+
+export const GYM_COMMUNICATION_NON_EMERGENCY_DISCLAIMER = GYM_COMMUNICATION_NON_MEDICAL_DISCLAIMER;
+
+/**
+ * Calcula um hash determinístico verificável (FNV-1a 32-bit hex + tamanho) do texto exato e versão aceitos pelo usuário (C24.5).
+ */
+export function computeVerifiableTermHash(termText: string, termVersion: string): string {
+  const normalized = `${(termVersion || 'v1.0-c24').trim()}::${(termText || '').trim().replace(/\r\n/g, '\n')}`;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < normalized.length; i++) {
+    h ^= normalized.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  const hex = h.toString(16).padStart(8, '0');
+  return `fnv1a-${hex}-len${normalized.length}`;
+}
+
+export interface GymWorkoutExerciseItem {
+  exerciseId: string;
+  order: number;
+  name: string;
+  equipmentId?: string;
+  equipmentName?: string;
+  equipmentVideoUrl?: string;
+  equipmentVideoSourceType?: GymVideoSourceType;
+  sets: number;
+  reps: string;
+  load?: string;
+  restSeconds: number;
+  durationMinutes?: number;
+  notes?: string;
+}
+
+export interface GymWorkoutPlan {
+  planId: string;
+  tenantId: string;
+  residentUserId: string;
+  residentName: string;
+  residentUnitLabel?: string;
+  title: string;
+  objective: string;
+  division: GymWorkoutDivision;
+  customDivisionLabel?: string;
+  weekdays: GymWeekday[];
+  origin: GymWorkoutOrigin;
+  status: GymWorkoutPlanStatus;
+  versionNumber: number;
+  startDate?: string;
+  reviewDate?: string;
+  effectiveFrom?: string;
+  generalNotes?: string;
+  externalProfessionalDeclaration?: string;
+  linkId?: string;
+  professionalUserId?: string;
+  professionalName?: string;
+  professionalCrefNumber?: string;
+  professionalCrefRegion?: string;
+  adaptedFromPlanId?: string;
+  adaptedFromVersion?: number;
+  adaptedFromProfessionalName?: string;
+  exercises: GymWorkoutExerciseItem[];
+  publishedAtIso?: string;
+  createdByUserId: string;
+  createdByName: string;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymWorkoutPlanVersion {
+  versionId: string;
+  planId: string;
+  tenantId: string;
+  residentUserId: string;
+  professionalUserId?: string;
+  professionalName?: string;
+  professionalCrefNumber?: string;
+  professionalCrefRegion?: string;
+  versionNumber: number;
+  origin: GymWorkoutOrigin;
+  title: string;
+  objective: string;
+  division: GymWorkoutDivision;
+  weekdays: GymWeekday[];
+  startDate?: string;
+  reviewDate?: string;
+  generalNotes?: string;
+  exercises: GymWorkoutExerciseItem[];
+  changeSummary: string;
+  createdByUserId: string;
+  createdByName: string;
+  createdAtIso?: string;
+}
+
+export interface GymWorkoutTemplate {
+  templateId: string;
+  tenantId: string;
+  professionalUserId: string;
+  title: string;
+  category: string;
+  objective: string;
+  division: GymWorkoutDivision;
+  weekdays: GymWeekday[];
+  generalNotes?: string;
+  exercises: GymWorkoutExerciseItem[];
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymWorkoutExerciseExecutionRecord {
+  exerciseId: string;
+  name: string;
+  equipmentId?: string;
+  equipmentName?: string;
+  completed: boolean;
+  plannedSets: number;
+  completedSets: number;
+  plannedReps: string;
+  recordedReps: string;
+  plannedLoad: string;
+  recordedLoad: string;
+  notes?: string;
+}
+
+export interface GymWorkoutSession {
+  sessionId: string;
+  tenantId: string;
+  residentUserId: string;
+  residentName: string;
+  planId: string;
+  planTitle: string;
+  planVersion: number;
+  division: GymWorkoutDivision;
+  origin: GymWorkoutOrigin;
+  linkId?: string;
+  professionalUserId?: string;
+  status: GymWorkoutSessionStatus;
+  startedAtIso: string;
+  endedAtIso?: string;
+  durationSeconds: number;
+  totalExercisesPlanned: number;
+  completedExercisesCount: number;
+  totalSetsRecorded: number;
+  executedExercises: GymWorkoutExerciseExecutionRecord[];
+  residentNotes?: string;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
+export interface InterruptedWorkoutSessionLocalDraft {
+  sessionId: string;
+  tenantId: string;
+  residentUserId: string;
+  residentName: string;
+  planId: string;
+  planTitle: string;
+  planVersion: number;
+  division: GymWorkoutDivision;
+  origin: GymWorkoutOrigin;
+  linkId?: string;
+  professionalUserId?: string;
+  startedAtIso: string;
+  savedAtIso?: string;
+  updatedAtIso?: string;
+  elapsedSeconds: number;
+  currentExerciseIndex: number;
+  isPaused?: boolean;
+  executedExercises: GymWorkoutExerciseExecutionRecord[];
+  residentNotes?: string;
+}
+
+export interface GymProfessionalAgendaItem {
+  agendaId: string;
+  tenantId: string;
+  professionalUserId: string;
+  professionalName: string;
+  residentUserId?: string;
+  residentName?: string;
+  linkId?: string;
+  planId?: string;
+  itemType: GymAgendaItemType;
+  title: string;
+  scheduledDate: string;
+  scheduledTime?: string;
+  notes?: string;
+  notifyResident: boolean;
+  status: GymAgendaItemStatus;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymWorkoutMessage {
+  messageId: string;
+  tenantId: string;
+  planId: string;
+  planTitle: string;
+  planVersion: number;
+  linkId: string;
+  residentUserId: string;
+  residentName: string;
+  professionalUserId: string;
+  professionalName: string;
+  senderUserId: string;
+  senderRole: GymWorkoutMessageSenderRole;
+  senderName: string;
+  category: GymWorkoutMessageCategory;
+  exerciseName?: string;
+  messageText: string;
+  status: GymWorkoutMessageStatus;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
+export interface GymLiabilityAcceptance {
+  acceptanceId: string;
+  tenantId: string;
+  userId: string;
+  userDisplayName: string;
+  termType: GymLiabilityTermType;
+  termVersion: string;
+  termHash: string;
+  modality: string;
+  acceptedCheckbox: boolean;
+  acceptedAtIso: string;
+  createdAtIso?: string;
+}
+
+export function validateGymWorkoutExerciseItems(
+  exercises: GymWorkoutExerciseItem[],
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!Array.isArray(exercises) || exercises.length < 1 || exercises.length > 40) {
+    errors.push('A ficha de treino deve conter entre 1 e 40 exercícios.');
+    return { valid: false, errors };
+  }
+  exercises.forEach((ex, index) => {
+    const label = `Exercício #${index + 1}`;
+    if (!ex.name || ex.name.trim().length < 2 || ex.name.trim().length > 140) {
+      errors.push(`${label}: informe o nome do exercício (2 a 140 caracteres).`);
+    }
+    if (!Number.isInteger(ex.sets) || ex.sets < 1 || ex.sets > 30) {
+      errors.push(`${label}: o número de séries deve ser um inteiro entre 1 e 30.`);
+    }
+    if (!ex.reps || ex.reps.trim().length < 1 || ex.reps.trim().length > 60) {
+      errors.push(`${label}: informe as repetições (ex: 10-12, 15, Até a falha).`);
+    }
+    if (!Number.isInteger(ex.restSeconds) || ex.restSeconds < 0 || ex.restSeconds > 1800) {
+      errors.push(`${label}: o intervalo de descanso deve estar entre 0 e 1800 segundos.`);
+    }
+    if (ex.load && ex.load.trim().length > 60) {
+      errors.push(`${label}: a carga informada deve ter no máximo 60 caracteres.`);
+    }
+    if (ex.notes && ex.notes.trim().length > 600) {
+      errors.push(`${label}: as observações individuais devem ter no máximo 600 caracteres.`);
+    }
+  });
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymWorkoutPlanInput(input: {
+  title: string;
+  objective?: string;
+  division: GymWorkoutDivision;
+  weekdays: string[];
+  origin: GymWorkoutOrigin;
+  status: GymWorkoutPlanStatus;
+  exercises: GymWorkoutExerciseItem[];
+  externalProfessionalDeclaration?: string;
+  linkId?: string;
+  professionalUserId?: string;
+  professionalName?: string;
+  professionalCrefNumber?: string;
+  professionalCrefRegion?: string;
+}): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  const title = (input.title || '').trim();
+  if (title.length < 2 || title.length > 140) {
+    errors.push('O nome do treino deve ter entre 2 e 140 caracteres.');
+  }
+  const objective = (input.objective || '').trim();
+  if (objective.length < 2 || objective.length > 400) {
+    errors.push('O objetivo do treino deve ter entre 2 e 400 caracteres.');
+  }
+  if (!['A', 'B', 'C', 'D', 'custom'].includes(input.division)) {
+    errors.push('Divisão de treino inválida (use A, B, C, D ou Personalizada).');
+  }
+  if (!Array.isArray(input.weekdays) || input.weekdays.length < 1 || input.weekdays.length > 7) {
+    errors.push('Selecione pelo menos 1 dia da semana para o treino.');
+  }
+  if (!['resident_self', 'resident_external', 'professional_prescribed'].includes(input.origin)) {
+    errors.push('Origem da ficha de treino inválida.');
+  }
+  if (!['active', 'scheduled', 'archived'].includes(input.status)) {
+    errors.push('Status da ficha de treino inválido.');
+  }
+
+  if (input.origin === 'resident_external') {
+    if (!input.externalProfessionalDeclaration || input.externalProfessionalDeclaration.trim().length < 3) {
+      errors.push('Para treino com acompanhamento externo (Modalidade B), informe a identificação declarada do profissional externo.');
+    }
+  }
+
+  if (input.origin === 'professional_prescribed') {
+    if (!input.linkId || input.linkId.trim().length < 3) {
+      errors.push('Prescrição profissional exige vínculo bilateral ativo.');
+    }
+    if (!input.professionalUserId || !isValidResourceId(input.professionalUserId)) {
+      errors.push('Prescrição profissional exige identificação do personal trainer responsável.');
+    }
+    if (!input.professionalName || input.professionalName.trim().length < 2) {
+      errors.push('Prescrição profissional exige o nome do personal trainer responsável.');
+    }
+    if (!input.professionalCrefNumber || input.professionalCrefNumber.trim().length < 4) {
+      errors.push('Prescrição profissional exige o número do CREF verificado.');
+    }
+    if (!input.professionalCrefRegion || input.professionalCrefRegion.trim().length < 2) {
+      errors.push('Prescrição profissional exige o conselho regional (CREF/UF).');
+    }
+  }
+
+  const exValidation = validateGymWorkoutExerciseItems(input.exercises);
+  if (!exValidation.valid) {
+    errors.push(...exValidation.errors);
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymWorkoutTemplateInput(input: {
+  title: string;
+  category: string;
+  objective: string;
+  division: GymWorkoutDivision;
+  weekdays: string[];
+  exercises: GymWorkoutExerciseItem[];
+}): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!input.title || input.title.trim().length < 2 || input.title.trim().length > 140) {
+    errors.push('O nome do modelo deve ter entre 2 e 140 caracteres.');
+  }
+  if (!input.category || input.category.trim().length < 2 || input.category.trim().length > 80) {
+    errors.push('Informe a categoria do modelo (2 a 80 caracteres).');
+  }
+  if (!input.objective || input.objective.trim().length < 2 || input.objective.trim().length > 400) {
+    errors.push('Informe o objetivo do modelo (2 a 400 caracteres).');
+  }
+  if (!['A', 'B', 'C', 'D', 'custom'].includes(input.division)) {
+    errors.push('Divisão sugerida inválida.');
+  }
+  if (!Array.isArray(input.weekdays) || input.weekdays.length < 1 || input.weekdays.length > 7) {
+    errors.push('Selecione entre 1 e 7 dias da semana sugeridos.');
+  }
+  const exValidation = validateGymWorkoutExerciseItems(input.exercises);
+  if (!exValidation.valid) {
+    errors.push(...exValidation.errors);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymProfessionalAgendaItemInput(input: {
+  itemType: GymAgendaItemType;
+  title: string;
+  scheduledDate: string;
+  scheduledTime?: string;
+  residentUserId?: string;
+  linkId?: string;
+  notifyResident: boolean;
+  status: GymAgendaItemStatus;
+  notes?: string;
+}): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (
+    ![
+      'atendimento',
+      'revisao_treino',
+      'atualizacao_ficha',
+      'acompanhamento_presencial',
+      'lembrete',
+    ].includes(input.itemType)
+  ) {
+    errors.push('Tipo de compromisso da agenda inválido.');
+  }
+  if (!input.title || input.title.trim().length < 2 || input.title.trim().length > 160) {
+    errors.push('O título do compromisso deve ter entre 2 e 160 caracteres.');
+  }
+  if (!input.scheduledDate || input.scheduledDate.trim().length < 4 || input.scheduledDate.trim().length > 20) {
+    errors.push('Informe uma data válida para o compromisso.');
+  }
+  if (input.notifyResident && (!input.residentUserId || !input.linkId)) {
+    errors.push('Para notificar um aluno sobre o compromisso, selecione um aluno com vínculo ativo.');
+  }
+  if (!['scheduled', 'completed', 'cancelled'].includes(input.status)) {
+    errors.push('Status do compromisso inválido.');
+  }
+  if (input.notes && input.notes.trim().length > 1000) {
+    errors.push('As observações da agenda devem ter no máximo 1000 caracteres.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymWorkoutMessageInput(input: {
+  planId: string;
+  linkId: string;
+  category: GymWorkoutMessageCategory;
+  messageText: string;
+}): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!input.planId || input.planId.trim().length < 3) {
+    errors.push('Selecione uma ficha de treino válida.');
+  }
+  if (!input.linkId || input.linkId.trim().length < 3) {
+    errors.push('Vínculo bilateral ativo obrigatório para enviar mensagens.');
+  }
+  if (
+    ![
+      'duvida_exercicio',
+      'observacao_execucao',
+      'solicitar_revisao',
+      'solicitar_substituicao',
+      'relatar_dificuldade',
+      'resposta_profissional',
+    ].includes(input.category)
+  ) {
+    errors.push('Categoria de comunicação inválida.');
+  }
+  const text = (input.messageText || '').trim();
+  if (text.length < 2 || text.length > 1200) {
+    errors.push('A mensagem deve ter entre 2 e 1200 caracteres.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymLiabilityAcceptanceInput(input: {
+  termType: GymLiabilityTermType;
+  termVersion: string;
+  termText: string;
+  modality: string;
+  acceptedCheckbox: boolean;
+}): { valid: boolean; errors: string[]; termHash: string } {
+  const errors: string[] = [];
+  if (!input.acceptedCheckbox) {
+    errors.push('É obrigatório marcar a caixa de confirmação declarando que leu e concorda com o termo.');
+  }
+  if (!input.termVersion || input.termVersion.trim().length < 2) {
+    errors.push('Versão do termo inválida.');
+  }
+  if (!input.termText || input.termText.trim().length < 20) {
+    errors.push('Texto do termo inválido.');
+  }
+  if (!input.modality || input.modality.trim().length < 2) {
+    errors.push('Modalidade do termo inválida.');
+  }
+  const termHash = computeVerifiableTermHash(input.termText || '', input.termVersion || 'v1.0-c24');
+  return { valid: errors.length === 0, errors, termHash };
+}
+
+// ============================================================================
+// 16. ACADEMIA CONECTA — EVOLUÇÃO, HISTÓRICO, NOTIFICAÇÕES, PRIVACIDADE LGPD
+//     E INDICADORES AGREGADOS DO MASTER (CICLO C25)
+// ============================================================================
+
+export const GYM_K_ANONYMITY_THRESHOLD = 5;
+
+export const GYM_EVOLUTION_NON_CLINICAL_DISCLAIMER =
+  'Indicadores gerados exclusivamente a partir dos seus registros reais de execução na Academia Conecta. Este painel não realiza interpretações clínicas, não emite recomendações automáticas por inteligência artificial, não possui rankings físicos entre moradores e não gera pontos ou recompensas no Chácara Pass.';
+
+export const GYM_ADULT_ONLY_WORKOUT_NOTICE =
+  'O módulo de criação e acompanhamento de treinos da Academia Conecta é destinado inicialmente a moradores adultos (18+). Praticantes menores de idade devem treinar apenas com autorização expressa dos responsáveis legais e acompanhamento presencial qualificado.';
+
+export const GYM_DATA_RETENTION_POLICY_SUMMARY =
+  'Seus registros de treino, histórico de cargas e preferências de notificação são estritamente privados ao seu usuário (e compartilhados apenas enquanto houver vínculo bilateral ativo com um Personal Trainer verificado). Você pode exportar integralmente seus dados (JSON/CSV), excluir sessões individuais ou fichas criadas por conta própria a qualquer momento. Prescrições assinadas por Personal Trainer e registros de aceite de termos preservam autoria e trilha de auditoria conforme política de retenção legal.';
+
+export const GYM_PROHIBITED_CLINICAL_DATA_CATEGORIES = [
+  'Diagnósticos médicos ou laudos clínicos',
+  'Exames laboratoriais ou de imagem',
+  'Fotos corporais ou comparativos físicos',
+  'Medidas biométricas clínicas ou composição corporal',
+  'Histórico de doenças, patologias ou cirurgias',
+  'Lista de medicações controladas ou de uso contínuo',
+  'Avaliações médicas, fisioterapêuticas ou clínicas',
+] as const;
+
+export const GYM_PROHIBITED_CLINICAL_FIELD_KEYS = [
+  'medicalDiagnosis',
+  'clinicalExam',
+  'bodyPhotoUrl',
+  'bodyFatPercent',
+  'biometrics',
+  'diseases',
+  'medications',
+  'clinicalAssessment',
+  'medicalRecord',
+] as const;
+
+export function assertNoProhibitedClinicalFields(
+  payload: Record<string, unknown>,
+): { valid: boolean; forbiddenFound: string[] } {
+  const keys = Object.keys(payload);
+  const forbiddenSet = new Set<string>(GYM_PROHIBITED_CLINICAL_FIELD_KEYS);
+  const forbiddenFound = keys.filter((k) => forbiddenSet.has(k));
+  return { valid: forbiddenFound.length === 0, forbiddenFound };
+}
+
+export type GymNotificationEventType =
+  | 'link_request_received'
+  | 'link_request_accepted'
+  | 'workout_plan_published'
+  | 'workout_plan_updated'
+  | 'workout_reminder'
+  | 'link_ended'
+  | 'terms_updated'
+  | 'professional_update_requested';
+
+export const ALL_GYM_NOTIFICATION_EVENT_TYPES: GymNotificationEventType[] = [
+  'link_request_received',
+  'link_request_accepted',
+  'workout_plan_published',
+  'workout_plan_updated',
+  'workout_reminder',
+  'link_ended',
+  'terms_updated',
+  'professional_update_requested',
+];
+
+export const GYM_NOTIFICATION_EVENT_LABELS: Record<GymNotificationEventType, string> = {
+  link_request_received: 'Solicitação de acompanhamento recebida',
+  link_request_accepted: 'Solicitação de acompanhamento aceita',
+  workout_plan_published: 'Nova ficha de treino disponibilizada',
+  workout_plan_updated: 'Ficha de treino atualizada',
+  workout_reminder: 'Lembrete de treino configurado',
+  link_ended: 'Vínculo profissional encerrado',
+  terms_updated: 'Atualização de termos da Academia Conecta',
+  professional_update_requested: 'Atualização cadastral profissional solicitada',
+};
+
+export interface NeutralLockScreenCopy {
+  lockScreenTitle: string;
+  lockScreenBody: string;
+}
+
+/**
+ * Gera conteúdo estritamente neutro para exibição em tela bloqueada (C25.3).
+ * Nunca expõe exercícios, cargas, nomes de treinos, observações privadas ou dados pessoais.
+ */
+export function buildNeutralLockScreenNotificationCopy(
+  eventType: GymNotificationEventType,
+): NeutralLockScreenCopy {
+  const genericTitle = 'Chácara Conecta — Academia Conecta';
+  switch (eventType) {
+    case 'workout_reminder':
+      return {
+        lockScreenTitle: genericTitle,
+        lockScreenBody: 'Lembrete pessoal programado na Academia Conecta.',
+      };
+    case 'terms_updated':
+      return {
+        lockScreenTitle: genericTitle,
+        lockScreenBody: 'Há uma atualização de termos disponível na Academia Conecta.',
+      };
+    case 'professional_update_requested':
+      return {
+        lockScreenTitle: genericTitle,
+        lockScreenBody: 'Há um aviso cadastral pendente no Portal do Personal Trainer.',
+      };
+    case 'link_request_received':
+    case 'link_request_accepted':
+    case 'link_ended':
+    case 'workout_plan_published':
+    case 'workout_plan_updated':
+    default:
+      return {
+        lockScreenTitle: genericTitle,
+        lockScreenBody: 'Você recebeu uma nova atualização privada na Academia Conecta.',
+      };
+  }
+}
+
+export interface GymNotificationRecord {
+  notificationId: string;
+  tenantId: string;
+  recipientUserId: string;
+  senderUserId: string;
+  eventType: GymNotificationEventType;
+  title: string;
+  body: string;
+  lockScreenPreview: string;
+  relatedEntityId?: string;
+  read: boolean;
+  readAtIso?: string;
+  createdAtIso?: string;
+}
+
+export interface GymNotificationPreferences {
+  userId: string;
+  tenantId: string;
+  enabled: boolean;
+  lockScreenPrivateMode: boolean;
+  enabledEvents: Record<GymNotificationEventType, boolean>;
+  reminderEnabled: boolean;
+  reminderDays: GymWeekday[];
+  reminderTime: string;
+  updatedAtIso?: string;
+}
+
+export function buildDefaultGymNotificationPreferences(
+  tenantId: string,
+  userId: string,
+): GymNotificationPreferences {
+  return {
+    userId,
+    tenantId,
+    enabled: true,
+    lockScreenPrivateMode: true,
+    enabledEvents: {
+      link_request_received: true,
+      link_request_accepted: true,
+      workout_plan_published: true,
+      workout_plan_updated: true,
+      workout_reminder: true,
+      link_ended: true,
+      terms_updated: true,
+      professional_update_requested: true,
+    },
+    reminderEnabled: false,
+    reminderDays: ['seg', 'qua', 'sex'],
+    reminderTime: '07:00',
+  };
+}
+
+export function validateGymNotificationInput(input: {
+  notificationId: string;
+  tenantId: string;
+  recipientUserId: string;
+  senderUserId: string;
+  eventType: GymNotificationEventType;
+  title: string;
+  body: string;
+  lockScreenPreview: string;
+}): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(input.notificationId) || input.notificationId.length < 3) {
+    errors.push('Identificador da notificação inválido.');
+  }
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade inválido.');
+  }
+  if (!isValidResourceId(input.recipientUserId) || !isValidResourceId(input.senderUserId)) {
+    errors.push('Destinatário ou remetente inválido.');
+  }
+  if (!ALL_GYM_NOTIFICATION_EVENT_TYPES.includes(input.eventType)) {
+    errors.push('Tipo de evento de notificação inválido.');
+  }
+  const title = (input.title || '').trim();
+  if (title.length < 3 || title.length > 140) {
+    errors.push('O título da notificação deve ter entre 3 e 140 caracteres.');
+  }
+  const body = (input.body || '').trim();
+  if (body.length < 5 || body.length > 500) {
+    errors.push('O corpo da notificação deve ter entre 5 e 500 caracteres.');
+  }
+  const preview = (input.lockScreenPreview || '').trim();
+  if (preview.length < 5 || preview.length > 140) {
+    errors.push('O texto neutro de tela bloqueada deve ter entre 5 e 140 caracteres.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateGymNotificationPreferencesInput(
+  prefs: GymNotificationPreferences,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isValidResourceId(prefs.userId) || !isValidResourceId(prefs.tenantId)) {
+    errors.push('Usuário ou comunidade inválidos.');
+  }
+  if (!prefs.lockScreenPrivateMode) {
+    errors.push('O modo discreto para tela bloqueada é obrigatório na Academia Conecta.');
+  }
+  if (!/^\d{2}:\d{2}$/.test((prefs.reminderTime || '').trim())) {
+    errors.push('Informe um horário de lembrete válido no formato HH:MM.');
+  }
+  if (!Array.isArray(prefs.reminderDays) || prefs.reminderDays.length > 7) {
+    errors.push('Selecione entre 0 e 7 dias da semana para lembretes.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export type GymAggregatedMetricKind = 'summary' | 'equipment';
+
+export interface GymAggregatedMetricsSummary {
+  metricId: 'summary';
+  tenantId: string;
+  metricKind: 'summary';
+  totalSessionsRecorded: number;
+  totalEquipmentViews: number;
+  totalVideoViews: number;
+  activeLinksDelta: number;
+  updatedAtIso?: string;
+}
+
+export interface GymEquipmentAggregatedMetric {
+  metricId: string;
+  tenantId: string;
+  metricKind: 'equipment';
+  equipmentId: string;
+  equipmentName: string;
+  viewsCount: number;
+  videoViewsCount: number;
+  updatedAtIso?: string;
+}
+
+/**
+ * Aplica proteção de k-anonimato (C25.5) em métricas agregadas para impedir
+ * reidentificação de moradores em grupos pequenos.
+ */
+export function formatPrivacySafeMetric(
+  rawCount: number,
+  minThreshold: number = GYM_K_ANONYMITY_THRESHOLD,
+): { displayValue: string; suppressed: boolean; safeCount: number | null } {
+  const count = Math.max(0, Math.trunc(Number.isFinite(rawCount) ? rawCount : 0));
+  if (count === 0) {
+    return { displayValue: '0', suppressed: false, safeCount: 0 };
+  }
+  if (count < minThreshold) {
+    return {
+      displayValue: `< ${minThreshold} (privacidade)`,
+      suppressed: true,
+      safeCount: null,
+    };
+  }
+  return {
+    displayValue: String(count),
+    suppressed: false,
+    safeCount: count,
+  };
+}
+
+export type GymEvolutionDateRangePreset = '7d' | '30d' | '90d' | 'custom';
+
+export interface GymEvolutionDateFilter {
+  preset: GymEvolutionDateRangePreset;
+  customStartDate?: string; // YYYY-MM-DD
+  customEndDate?: string;   // YYYY-MM-DD
+  referenceDateIso?: string;
+}
+
+export interface GymWeeklyFrequencyPoint {
+  weekKey: string;
+  label: string;
+  sessionsCount: number;
+  completedCount: number;
+  totalMinutes: number;
+}
+
+export interface GymCalendarDayActivity {
+  dateKey: string; // YYYY-MM-DD
+  sessionsCount: number;
+  completedCount: number;
+  totalMinutes: number;
+}
+
+export interface GymExerciseProgressionPoint {
+  dateIso: string;
+  dateKey: string;
+  sessionId: string;
+  planTitle: string;
+  exerciseName: string;
+  equipmentName?: string;
+  rawLoad: string;
+  numericLoadKg: number | null;
+  completedSets: number;
+  repsRecorded: string;
+  completed: boolean;
+  notes?: string;
+}
+
+export interface GymEvolutionSummary {
+  startDateKey: string;
+  endDateKey: string;
+  totalDaysInRange: number;
+  totalSessions: number;
+  completedSessions: number;
+  interruptedSessions: number;
+  totalDurationSeconds: number;
+  totalDurationMinutes: number;
+  averageDurationMinutes: number;
+  distinctActiveDays: number;
+  weeklyFrequency: number;
+  monthlyFrequency: number;
+  weeklyBuckets: GymWeeklyFrequencyPoint[];
+  calendarDays: GymCalendarDayActivity[];
+  distinctExercises: string[];
+  filteredSessions: GymWorkoutSession[];
+}
+
+export function resolveGymEvolutionDateRange(filter: GymEvolutionDateFilter): {
+  startDateKey: string;
+  endDateKey: string;
+  totalDaysInRange: number;
+} {
+  const refDate = filter.referenceDateIso ? new Date(filter.referenceDateIso) : new Date();
+  const safeRef = Number.isNaN(refDate.getTime()) ? new Date() : refDate;
+  const endUtc = new Date(Date.UTC(safeRef.getUTCFullYear(), safeRef.getUTCMonth(), safeRef.getUTCDate()));
+
+  if (
+    filter.preset === 'custom' &&
+    filter.customStartDate &&
+    /^\d{4}-\d{2}-\d{2}$/.test(filter.customStartDate) &&
+    filter.customEndDate &&
+    /^\d{4}-\d{2}-\d{2}$/.test(filter.customEndDate)
+  ) {
+    const startKey =
+      filter.customStartDate <= filter.customEndDate
+        ? filter.customStartDate
+        : filter.customEndDate;
+    const endKey =
+      filter.customStartDate <= filter.customEndDate
+        ? filter.customEndDate
+        : filter.customStartDate;
+    const startMs = Date.parse(`${startKey}T00:00:00Z`);
+    const endMs = Date.parse(`${endKey}T00:00:00Z`);
+    const days = Math.max(1, Math.round((endMs - startMs) / 86400000) + 1);
+    return { startDateKey: startKey, endDateKey: endKey, totalDaysInRange: days };
+  }
+
+  const presetDays = filter.preset === '7d' ? 7 : filter.preset === '90d' ? 90 : 30;
+  const startUtc = new Date(endUtc.getTime() - (presetDays - 1) * 86400000);
+  const startDateKey = startUtc.toISOString().slice(0, 10);
+  const endDateKey = endUtc.toISOString().slice(0, 10);
+  return { startDateKey, endDateKey, totalDaysInRange: presetDays };
+}
+
+/**
+ * Extrai carga numérica em kg a partir de texto livre registrado pelo morador
+ * (ex: "40 kg", "22,5kg", "15 + 15" -> primeiro valor ou null se peso corporal).
+ */
+export function parseNumericLoadKg(rawLoad?: string): number | null {
+  if (!rawLoad) return null;
+  const cleaned = rawLoad.trim().toLowerCase().replace(',', '.');
+  if (!cleaned) return null;
+  if (/peso\s*corporal|sem\s*carga|el[áa]stico/i.test(cleaned)) return null;
+  const match = cleaned.match(/(\d+(?:\.\d+)?)/);
+  if (!match) return null;
+  const parsed = Number(match[1]);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 2000) return null;
+  return parsed;
+}
+
+/**
+ * Motor puro de indicadores de evolução (C25.1) baseado estritamente nos registros reais
+ * de execução do usuário — sem IA, sem interpretação clínica e sem recomendações automáticas.
+ */
+export function computeGymEvolutionMetrics(
+  sessions: GymWorkoutSession[],
+  filter: GymEvolutionDateFilter,
+): GymEvolutionSummary {
+  const { startDateKey, endDateKey, totalDaysInRange } = resolveGymEvolutionDateRange(filter);
+
+  const filteredSessions = sessions
+    .filter((s) => {
+      if (s.status !== 'completed' && s.status !== 'interrupted') return false;
+      const dateKey = (s.endedAtIso || s.startedAtIso || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return false;
+      return dateKey >= startDateKey && dateKey <= endDateKey;
+    })
+    .sort((a, b) =>
+      (b.endedAtIso || b.startedAtIso || '').localeCompare(
+        a.endedAtIso || a.startedAtIso || '',
+      ),
+    );
+
+  const completedSessions = filteredSessions.filter((s) => s.status === 'completed').length;
+  const interruptedSessions = filteredSessions.filter((s) => s.status === 'interrupted').length;
+  const totalSessions = filteredSessions.length;
+  const totalDurationSeconds = filteredSessions.reduce(
+    (acc, s) => acc + Math.max(0, Math.trunc(s.durationSeconds || 0)),
+    0,
+  );
+  const totalDurationMinutes = Math.round(totalDurationSeconds / 60);
+  const averageDurationMinutes =
+    totalSessions > 0 ? Math.round(totalDurationMinutes / totalSessions) : 0;
+
+  const calendarMap = new Map<string, GymCalendarDayActivity>();
+  const exerciseSet = new Set<string>();
+  const weekMap = new Map<string, GymWeeklyFrequencyPoint>();
+
+  for (const s of filteredSessions) {
+    const dateKey = (s.endedAtIso || s.startedAtIso || '').slice(0, 10);
+    const mins = Math.round(Math.max(0, s.durationSeconds || 0) / 60);
+
+    const dayEntry = calendarMap.get(dateKey) || {
+      dateKey,
+      sessionsCount: 0,
+      completedCount: 0,
+      totalMinutes: 0,
+    };
+    dayEntry.sessionsCount += 1;
+    if (s.status === 'completed') dayEntry.completedCount += 1;
+    dayEntry.totalMinutes += mins;
+    calendarMap.set(dateKey, dayEntry);
+
+    // Agrupa por semana iniciada na segunda-feira (UTC)
+    const d = new Date(`${dateKey}T00:00:00Z`);
+    const dayOfWeek = d.getUTCDay(); // 0=Dom..6=Sab
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(d.getTime() + diffToMonday * 86400000);
+    const weekKey = monday.toISOString().slice(0, 10);
+    const weekLabel = `${weekKey.slice(8, 10)}/${weekKey.slice(5, 7)}`;
+    const bucket = weekMap.get(weekKey) || {
+      weekKey,
+      label: weekLabel,
+      sessionsCount: 0,
+      completedCount: 0,
+      totalMinutes: 0,
+    };
+    bucket.sessionsCount += 1;
+    if (s.status === 'completed') bucket.completedCount += 1;
+    bucket.totalMinutes += mins;
+    weekMap.set(weekKey, bucket);
+
+    for (const ex of s.executedExercises || []) {
+      const cleanName = (ex.name || '').trim();
+      if (cleanName) exerciseSet.add(cleanName);
+    }
+  }
+
+  const weeksInRange = Math.max(1, totalDaysInRange / 7);
+  const monthsInRange = Math.max(1 / 30, totalDaysInRange / 30);
+  const weeklyFrequency = Number((totalSessions / weeksInRange).toFixed(1));
+  const monthlyFrequency = Number((totalSessions / monthsInRange).toFixed(1));
+
+  const weeklyBuckets = Array.from(weekMap.values()).sort((a, b) =>
+    a.weekKey.localeCompare(b.weekKey),
+  );
+  const calendarDays = Array.from(calendarMap.values()).sort((a, b) =>
+    a.dateKey.localeCompare(b.dateKey),
+  );
+  const distinctExercises = Array.from(exerciseSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  return {
+    startDateKey,
+    endDateKey,
+    totalDaysInRange,
+    totalSessions,
+    completedSessions,
+    interruptedSessions,
+    totalDurationSeconds,
+    totalDurationMinutes,
+    averageDurationMinutes,
+    distinctActiveDays: calendarMap.size,
+    weeklyFrequency,
+    monthlyFrequency,
+    weeklyBuckets,
+    calendarDays,
+    distinctExercises,
+    filteredSessions,
+  };
+}
+
+/**
+ * Constrói a série cronológica de registros reais (cargas, séries, repetições) para um exercício.
+ */
+export function buildGymExerciseProgression(
+  sessions: GymWorkoutSession[],
+  exerciseName: string,
+  filter: GymEvolutionDateFilter,
+): GymExerciseProgressionPoint[] {
+  const target = exerciseName.trim().toLowerCase();
+  if (!target) return [];
+
+  const { startDateKey, endDateKey } = resolveGymEvolutionDateRange(filter);
+  const points: GymExerciseProgressionPoint[] = [];
+
+  for (const s of sessions) {
+    if (s.status !== 'completed' && s.status !== 'interrupted') continue;
+    const dateIso = s.endedAtIso || s.startedAtIso || '';
+    const dateKey = dateIso.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+    if (dateKey < startDateKey || dateKey > endDateKey) continue;
+
+    for (const ex of s.executedExercises || []) {
+      if ((ex.name || '').trim().toLowerCase() === target) {
+        const rawLoad = (ex.recordedLoad || ex.plannedLoad || '').trim();
+        points.push({
+          dateIso,
+          dateKey,
+          sessionId: s.sessionId,
+          planTitle: s.planTitle,
+          exerciseName: ex.name,
+          equipmentName: ex.equipmentName,
+          rawLoad,
+          numericLoadKg: parseNumericLoadKg(rawLoad),
+          completedSets: ex.completedSets || 0,
+          repsRecorded: (ex.recordedReps || ex.plannedReps || '').trim(),
+          completed: Boolean(ex.completed),
+          notes: ex.notes,
+        });
+      }
+    }
+  }
+
+  return points.sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+}
+
+export interface ResidentGymLgpdExportPayload {
+  schemaVersion: string;
+  module: 'Academia Conecta';
+  exportedAtIso: string;
+  tenantId: string;
+  residentUserId: string;
+  residentName: string;
+  privacyGuarantees: {
+    prohibitedClinicalDataNotCollected: readonly string[];
+    retentionPolicy: string;
+    adultOnlyNotice: string;
+  };
+  residentProfile: GymResidentProfile | null;
+  notificationPreferences: GymNotificationPreferences | null;
+  professionalLinks: GymProfessionalLink[];
+  workoutPlans: GymWorkoutPlan[];
+  workoutSessions: GymWorkoutSession[];
+  liabilityAcceptances: GymLiabilityAcceptance[];
+}
+
+/**
+ * Monta o pacote estruturado de exportação LGPD (Art. 18 — Portabilidade / Acesso)
+ * estritamente filtrado ao titular autenticado (nunca inclui dados de outros moradores).
+ */
+export function buildResidentGymLgpdExportPayload(params: {
+  tenantId: string;
+  residentUserId: string;
+  residentName: string;
+  residentProfile: GymResidentProfile | null;
+  notificationPreferences: GymNotificationPreferences | null;
+  professionalLinks: GymProfessionalLink[];
+  workoutPlans: GymWorkoutPlan[];
+  workoutSessions: GymWorkoutSession[];
+  liabilityAcceptances: GymLiabilityAcceptance[];
+}): ResidentGymLgpdExportPayload {
+  return {
+    schemaVersion: APP_VERSION,
+    module: 'Academia Conecta',
+    exportedAtIso: new Date().toISOString(),
+    tenantId: params.tenantId,
+    residentUserId: params.residentUserId,
+    residentName: params.residentName,
+    privacyGuarantees: {
+      prohibitedClinicalDataNotCollected: GYM_PROHIBITED_CLINICAL_DATA_CATEGORIES,
+      retentionPolicy: GYM_DATA_RETENTION_POLICY_SUMMARY,
+      adultOnlyNotice: GYM_ADULT_ONLY_WORKOUT_NOTICE,
+    },
+    residentProfile:
+      params.residentProfile && params.residentProfile.userId === params.residentUserId
+        ? params.residentProfile
+        : null,
+    notificationPreferences:
+      params.notificationPreferences &&
+      params.notificationPreferences.userId === params.residentUserId
+        ? params.notificationPreferences
+        : null,
+    professionalLinks: params.professionalLinks.filter(
+      (l) => l.residentUserId === params.residentUserId,
+    ),
+    workoutPlans: params.workoutPlans.filter((p) => p.residentUserId === params.residentUserId),
+    workoutSessions: params.workoutSessions.filter(
+      (s) => s.residentUserId === params.residentUserId,
+    ),
+    liabilityAcceptances: params.liabilityAcceptances.filter(
+      (a) => a.userId === params.residentUserId,
+    ),
+  };
+}
+
+/**
+ * Converte sessões de treino próprias do titular em CSV estruturado para portabilidade LGPD.
+ */
+export function convertGymSessionsToCsv(
+  sessions: GymWorkoutSession[],
+  residentUserId: string,
+): string {
+  const escapeCsv = (val: string | number | boolean | undefined) =>
+    `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  const headers = [
+    'Data',
+    'Treino',
+    'Versao',
+    'Divisao',
+    'Origem',
+    'Status Sessao',
+    'Duracao (min)',
+    'Exercicio',
+    'Equipamento',
+    'Concluido',
+    'Series Realizadas',
+    'Repeticoes',
+    'Carga Registrada',
+    'Observacoes Exercicio',
+    'Observacoes Sessao',
+  ];
+
+  const rows: string[] = [];
+  const ownSessions = sessions
+    .filter((s) => s.residentUserId === residentUserId)
+    .sort((a, b) =>
+      (b.endedAtIso || b.startedAtIso || '').localeCompare(
+        a.endedAtIso || a.startedAtIso || '',
+      ),
+    );
+
+  for (const s of ownSessions) {
+    const dateStr = (s.endedAtIso || s.startedAtIso || '').slice(0, 10);
+    const durMin = Math.round(Math.max(0, s.durationSeconds || 0) / 60);
+    const statusLabel = GYM_WORKOUT_SESSION_STATUS_LABELS[s.status] || s.status;
+    const originLabel = GYM_WORKOUT_ORIGIN_LABELS[s.origin] || s.origin;
+    const exercises = s.executedExercises && s.executedExercises.length > 0 ? s.executedExercises : [];
+
+    if (exercises.length === 0) {
+      rows.push(
+        [
+          dateStr,
+          s.planTitle,
+          `v${s.planVersion}`,
+          s.division,
+          originLabel,
+          statusLabel,
+          durMin,
+          '-',
+          '-',
+          '-',
+          0,
+          '-',
+          '-',
+          '-',
+          s.residentNotes || '',
+        ]
+          .map(escapeCsv)
+          .join(','),
+      );
+    } else {
+      for (const ex of exercises) {
+        rows.push(
+          [
+            dateStr,
+            s.planTitle,
+            `v${s.planVersion}`,
+            s.division,
+            originLabel,
+            statusLabel,
+            durMin,
+            ex.name,
+            ex.equipmentName || 'Sem equipamento',
+            ex.completed ? 'Sim' : 'Nao',
+            ex.completedSets,
+            ex.recordedReps || ex.plannedReps || '',
+            ex.recordedLoad || ex.plannedLoad || '',
+            ex.notes || '',
+            s.residentNotes || '',
+          ]
+            .map(escapeCsv)
+            .join(','),
+        );
+      }
+    }
+  }
+
+  return [headers.map(escapeCsv).join(','), ...rows].join('\n');
+}
+
+
+
+
 
 
 

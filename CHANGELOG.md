@@ -4,6 +4,96 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.4.0] — Ciclo C25 (Academia Conecta — Minha Evolução, Histórico & Exportação LGPD, Notificações Discretas, Indicadores Agregados k-Anônimos, Auditoria, Testes §7 e Guias de Medidas de Imagens)
+
+### Adicionado
+- **Domínio, Schema, Índices e Segurança (`src/domain/models.ts`, `firebase-blueprint.json`, `firestore.indexes.json`, `firestore.rules`, `src/services/gymEvolutionService.ts`):**
+  - 3 novas coleções multi-tenant sob `/tenants/{tenantId}/` (total: 54 coleções): `gymNotifications/{notificationId}` (privada por destinatário com prévia neutra obrigatória na tela bloqueada), `gymNotificationPreferences/{userId}` (estritamente privada do titular) e `gymAggregatedMetrics/{metricId}` (contadores agregados privacidade-preservados lidos pelo Master).
+  - Regras de segurança validadas via `@firebase/eslint-plugin-security-rules` (0 erros, 0 avisos) com exclusão exclusiva pelo titular em `gymWorkoutSessions` e fichas próprias (`resident_self`/`resident_external`), preservando autoria profissional (`professional_prescribed`) e `auditLogs` imutáveis, e bloqueando leitura/escrita do Master sobre treinos, sessões, mensagens, notificações e preferências privadas.
+- **Minha Evolução, Histórico LGPD e Notificações Privadas (`ResidentGymEvolution.tsx`, `ResidentGymHub.tsx`, `ResidentGymWorkouts.tsx`):**
+  - **C25.1 (Minha Evolução):** métricas geradas exclusivamente a partir de execuções reais (filtros 7d, 30d, 90d e período personalizado, frequência semanal/mensal, calendário visual de 28 dias, duração total/média e progressão de carga/séries/repetições por exercício) — zero IA, zero diagnóstico clínico, zero ranking físico e zero pontos no Chácara Pass.
+  - **C25.2 (Histórico & LGPD):** consulta completa ao histórico individual, exportação estruturada em JSON e CSV filtrada estritamente para o titular (com registro de auditoria) e exclusão individual de sessões e fichas próprias pelo titular.
+  - **C25.3 (Notificações Discretas):** central de notificações cobrindo os 8 eventos do módulo com prévia neutra obrigatória na tela bloqueada e gestão granular de preferências.
+  - **C25.4 (Privacidade LGPD Reforçada):** confirmação de maioridade (18+) desmarcada por padrão no Termo de Ciência e bloqueio estrutural de dados clínicos, biométricos ou fotos corporais.
+- **Portal do Personal Trainer & Painel Master (`PersonalTrainerEvolutionTab.tsx`, `PersonalTrainerPortalPage.tsx`, `AdminGymAnalyticsAuditTab.tsx`, `AdminGymManager.tsx`):**
+  - Nova aba **Evolução & Alertas** no Portal do Personal exibindo evolução estritamente de alunos com vínculo bilateral ativo e autorização de compartilhamento.
+  - Nova aba **Indicadores & Auditoria (C25)** no Painel Master da Academia Conecta exibindo indicadores agregados com supressão por k-anonimato (`< 5`) e trilha imutável `auditLogs` (`module == 'gym'`), além de toggles de notificações, prévia neutra e maioridade 18+ em Configurações.
+- **Guias Padronizados de Medidas de Imagens (`DesignSystem.tsx` — `IMAGE_UPLOAD_SPECS` & `ImageUploadSpecBadge`):**
+  - Exibição padronizada de medidas recomendadas em pixels, proporção, formatos aceitos, tamanho máximo e dica de enquadramento diretamente ao lado de todos os 11 módulos com envio ou URL de imagem (Personal Trainer, Pet do Chácara, Equipamentos da Academia, Capas de Eventos, Carimbos e Recompensas do Chácara Pass, Logotipos e Banners de Patrocinadores, Guia Comercial Externo, Mural de Memórias e Gastronomia/Food Trucks).
+- **Testes Automatizados (`src/tests/c25GymEvolutionPrivacySecurity.test.ts`):**
+  - Nova suíte cobrindo C25.1–C25.5, todos os 15 cenários obrigatórios de segurança (§7) e a cobertura completa de guias de medidas de imagens.
+
+---
+
+## [1.3.0] — Ciclo C24 (Academia Conecta — Dashboard Profissional, Fichas Versionadas, Biblioteca de Modelos, Modo de Execução Guiada, Agenda Privada, Comunicação e Termos Versionados)
+
+### Adicionado
+- **Domínio, Schema, Índices e Segurança (`src/domain/models.ts`, `firebase-blueprint.json`, `firestore.indexes.json`, `firestore.rules`, `src/services/gymWorkoutService.ts`):**
+  - 7 novas coleções multi-tenant sob `/tenants/{tenantId}/`: `gymWorkoutPlans/{planId}`, subcoleção imutável `gymWorkoutPlans/{planId}/versions/{versionId}` (`allow update, delete: if false`), `gymWorkoutTemplates/{templateId}` (estritamente privada por profissional), `gymWorkoutSessions/{sessionId}` (vinculada a `planId` e `planVersion`), `gymProfessionalAgenda/{agendaId}` (privada do profissional com leitura opcional para aluno notificado), `gymWorkoutMessages/{messageId}` (privada entre aluno e profissional vinculados) e `gymLiabilityAcceptances/{acceptanceId}` (imutável com hash FNV-1a verificável).
+  - Regras de segurança compiladas e implantadas ao vivo no Cloud Firestore garantindo proteção contra falsificação de autoria profissional, exigência de vínculo bilateral ativo (`hasActiveBilateralGymLink`) e privacidade frente ao Master (Complemento §11).
+- **Portal Exclusivo do Personal Trainer (`src/environments/PersonalTrainerPortalPage.tsx`, `PersonalTrainerWorkoutsTab.tsx`, `PersonalTrainerTemplatesTab.tsx`, `PersonalTrainerAgendaTab.tsx`, `PersonalTrainerMessagesTab.tsx`):**
+  - **Dashboard Profissional (Complemento §2):** indicadores em tempo real de alunos ativos, solicitações pendentes, alunos com treinos ativos, treinos próximos da data de revisão, treinos aguardando atualização, últimas atividades dos alunos autorizados, agenda de acompanhamento, notificações/mensagens e atalhos rápidos.
+  - **Criação, Troca e Versionamento Imutável de Fichas (Complemento §§4, 5, 10):** criação de fichas individualizadas selecionando equipamentos do catálogo (aproveitando vídeo demonstrativo automaticamente) ou exercícios sem equipamento (zero IA), atualização gerando nova versão (`v{N+1}`), programação de entrada em vigor (`scheduled`), arquivamento e restauração de versão anterior como nova versão.
+  - **Biblioteca Privada de Modelos (Complemento §6):** salvar ficha como modelo, criar modelos personalizados por categoria, pesquisar, duplicar e aplicar modelo a aluno com personalização prévia (sem modificar fichas de outros alunos).
+  - **Agenda Privada (Complemento §8) & Comunicação nas Fichas (Complemento §9):** organização de atendimentos, revisões, datas de atualização, acompanhamentos presenciais e lembretes (com aviso explícito de que não representa reserva física da academia) + comunicação técnica privada por ficha (com aviso explícito de não ser canal médico/emergencial).
+- **Aplicativo dos Moradores & Painel Master (`ResidentGymWorkouts.tsx`, `ResidentGymExecution.tsx`, `ResidentGymHub.tsx`, `AdminGymManager.tsx`):**
+  - **Meus Treinos & Cópia Pessoal Adaptada (C24.1, C24.2 & Complemento §10):** criação/edição/duplicação/reordenação/arquivamento de fichas próprias (`Treino A, B, C, D` ou personalizado), visualização de fichas prescritas com identificação completa de CREF/Conselho/versão/revisão e fluxo de **Cópia Pessoal Adaptada** mediante aceite de termo específico.
+  - **Modo de Execução Guiada do Treino (C24.3):** player direto de vídeo demonstrativo do aparelho, registro de séries/repetições/carga, cronômetro de descanso baseado no intervalo da ficha, recuperação automática de sessão interrompida (`localStorage` + confirmação real no Firestore) e resumo ao finalizar.
+  - **Termos de Ciência e Responsabilidade Versionados (C24.5):** aceite obrigatório com checkbox desmarcado por padrão, hash criptográfico verificável e gestão das minutas versionadas pelo Master (com aviso de *"Minuta sujeita a revisão jurídica antes da publicação definitiva"*).
+- **Testes Automatizados (`src/tests/c24GymWorkoutsAndPortal.test.ts`):**
+  - 6 novos testes dedicados elevando a suíte total para **100/100 testes aprovados**.
+
+---
+
+## [Roadmap Restante — Aguardando Aprovação] — Ciclo C25
+- **Ciclo C25:** Acompanhamento de evolução baseado exclusivamente em dados reais (zero diagnóstico clínico/IA), notificações, privacidade LGPD reforçada, auditoria operacional e testes de segurança integrais do Portal Profissional.
+
+---
+
+## [1.2.0] — Ciclo C23 (Academia Conecta — Personal Trainers Moradores, Portal Profissional, Verificação Manual CREF e Vínculos Bilaterais)
+
+### Adicionado
+- **Domínio, Schema, Índices e Segurança (`src/domain/models.ts`, `firebase-blueprint.json`, `firestore.indexes.json`, `firestore.rules`):**
+  - Novas subcoleções multi-tenant `/tenants/{tenantId}/gymProfessionals/{userId}`, `/gymProfessionalVerifications/{userId}` (restrito ao Master com observações internas isoladas), `/gymResidentProfiles/{userId}` (estritamente privado ao titular) e `/gymProfessionalLinks/{linkId}` (vínculo bilateral determinístico `professionalUserId_residentUserId`).
+  - Regras endurecidas no Cloud Firestore impedindo autoaprovação, autoverificação de CREF e exclusão destrutiva (`allow delete: if false`), aplicando revogação imediata quando o profissional é suspenso pelo Master ou quando qualquer parte encerra o vínculo, validadas via `@firebase/eslint-plugin-security-rules` (0 erros) e implantadas ao vivo no Firebase.
+  - Leitura Zero-PII em `/memberships` para profissionais ativos verificados pesquisarem moradores aprovados ao enviar convites sem qualquer acesso a `residentsPrivate`.
+- **Autorização Autoritativa no Backend (`server.ts`, `src/services/gymProfessionalService.ts`):**
+  - Novo endpoint `POST /api/v1/gym/personal/verify-session` com rate limiting, verificação criptográfica de Firebase ID Token (`RS256` + `email_verified`) e checagem direta no Firestore (`membership.status == 'approved'`, `approvalStatus == 'approved'`, `verificationStatus == 'verified'`, `professionalPortalEnabled == true`).
+- **Portal Exclusivo do Personal Trainer (`src/environments/PersonalTrainerLoginPage.tsx`, `src/environments/PersonalTrainerPortalPage.tsx`, `src/App.tsx`):**
+  - Rotas dedicadas `/academia/personal/login` e `/academia/personal` reutilizando integralmente o Firebase Authentication existente (e-mail/senha individual, recuperação de senha, verificação de e-mail e logout) com alternância na mesma conta entre **Área do Morador** e **Portal do Personal Trainer**.
+  - Gestão completa de alunos ativos, busca, edição de observações profissionais relacionadas ao treino, recebimento/aceite/recusa de solicitações, envio de convites bilaterais (Zero PII), encerramento imediato com preservação de histórico e edição de perfil permitido (mantendo CREF bloqueado após aprovação).
+- **Aplicativo dos Moradores & Painel Master (`ResidentGymProfessionals.tsx`, `ResidentGymAccompaniment.tsx`, `ResidentGymHub.tsx`, `AdminGymProfessionalsTab.tsx`, `AdminGymManager.tsx`):**
+  - Guia gratuito de Personal Trainers moradores (busca por nome, filtro por especialidade, selo CREF verificado com aviso obrigatório, sem ranking) + formulário de solicitação gratuita de cadastro profissional.
+  - Modalidades A (treino por conta própria com aceite obrigatório do termo versionado `v1.0-c23`), B (acompanhamento profissional externo declaratório, nunca verificado e sem acesso à plataforma) e C (vínculo bilateral com personal do Chácara, aceite de convites com autorização LGPD e revogação imediata).
+  - Nova aba **Personal Trainers & CREF** no Painel Master da Academia Conecta para cadastro de profissionais moradores, verificação manual do CREF, ativação/suspensão imediata/revogação do Portal Profissional e solicitação de atualização cadastral.
+- **Testes Automatizados (`src/tests/c23GymProfessionals.test.ts`):**
+  - 6 novos testes dedicados elevando a suíte total para **94/94 testes aprovados**.
+
+---
+
+## [Roadmap Restante — Aguardando Aprovação] — Ciclos C24–C25
+- **Ciclo C24:** Dashboard Profissional completo, criação e troca versionada de fichas de treino (reutilizando o catálogo de equipamentos/vídeos de C22 + exercícios sem equipamento, zero IA), Biblioteca Privada de Modelos, execução de treino, Agenda Privada do Profissional (sem reserva da academia), Comunicação Privada vinculada às fichas e termos versionados.
+- **Ciclo C25:** Acompanhamento de evolução baseado exclusivamente em dados reais (zero diagnóstico clínico/IA), notificações, privacidade LGPD reforçada, auditoria operacional e testes de segurança integrais do Portal Profissional.
+
+---
+
+## [1.1.0] — Ciclo C22 (Academia Conecta — Equipamentos, Categorias, Grupos Musculares, Vídeos Demonstrativos e QR Codes)
+
+### Adicionado
+- **Domínio, Schema e Segurança (`src/domain/models.ts`, `firebase-blueprint.json`, `firestore.rules`, `firestore.indexes.json`):**
+  - Modelagem multi-tenant completa das coleções `/tenants/{tenantId}/gymSettings`, `/gymEquipmentCategories`, `/gymMuscleGroups`, `/gymEquipment` e `/gymEquipmentFavorites` (estritamente privado por titular).
+  - Regras endurecidas no Cloud Firestore com bloqueio de exclusão destrutiva em `gymEquipment` (`allow delete: if false` — desativação por status preserva histórico), isolamento multi-tenant e auditoria operacional imutável (`module: 'gym'`).
+  - Validador estrito `validateAndResolveGymVideoUrl` aceitando exclusivamente links oficiais YouTube (`youtube-nocookie.com`), Vimeo (`player.vimeo.com`) ou URLs HTTPS de vídeo direto, bloqueando HTML/iframe arbitrário e scripts (`javascript:`, `data:`, `vbscript:`).
+- **Painel Master (`src/components/admin/AdminGymManager.tsx`, `src/components/admin/GymEquipmentQrModal.tsx`, `AdminDashboard.tsx`):**
+  - Cadastro completo de equipamentos (nome, categoria, fabricante, modelo, descrição, quantidade informativa, foto principal + até 4 fotos complementares comprimidas, múltiplos grupos musculares, vídeo demonstrativo seguro, instruções de uso, regulagens, orientações de segurança, fonte do conteúdo, ordem e publicar/desativar).
+  - Gestão configurável de Categorias e Grupos Musculares + Configurações Institucionais (aviso de independência e orientações gerais de segurança).
+  - Geração de QR Code individual persistente (zero PII) e folha de etiquetas em lote com identidade visual Chácara Conecta, frase *"Escaneie e conheça este equipamento"*, exportação PNG em alta resolução, exportação vetorial SVG e impressão direta.
+- **Aplicativo dos Moradores & Rota QR (`src/components/gym/ResidentGymHub.tsx`, `src/components/gym/GymEquipmentDetailView.tsx`, `src/environments/GymEquipmentQrPage.tsx`, `ResidentApp.tsx`, `App.tsx`):**
+  - Nova aba **Academia** no App dos Moradores com Home estruturada (Seção 4), busca, filtros por categoria, grupo muscular e favoritos privados, galeria de fotos, player responsivo seguro com aviso demonstrativo obrigatório e seção de orientações/segurança.
+  - Rota dedicada `/academia/equipamento/:equipmentId` protegida por `AccessGate` para leitura direta via QR Code físico.
+
+---
+
 ## [1.0.0] — Ciclo C21 (Homologação Final da Expansão e Publicação Assistida)
 
 ### Homologado e Finalizado

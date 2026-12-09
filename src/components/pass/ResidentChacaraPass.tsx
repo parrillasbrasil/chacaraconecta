@@ -57,6 +57,7 @@ import {
   DEMO_PASS_CHECKINS,
   DEMO_PASS_EDITIONS,
 } from '../../data/demoData';
+import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
 import { ResilientImage } from '../ui/DesignSystem';
 import { QrScannerModal } from './QrScannerModal';
@@ -88,9 +89,12 @@ export const ResidentChacaraPass: React.FC = () => {
   const isApproved = approvalStatus === ApprovalStatus.APPROVED;
   const residentName = firebaseUser?.displayName || 'Família Moradora';
 
+  const allowDemo = isDemoDataEnabled();
   const [activeSubTab, setActiveSubTab] = useState<PassportPageTab>('stamps');
   const [loading, setLoading] = useState(true);
-  const [editions, setEditions] = useState<PassEdition[]>(DEMO_PASS_EDITIONS);
+  const [editions, setEditions] = useState<PassEdition[]>(() =>
+    allowDemo ? DEMO_PASS_EDITIONS : [],
+  );
   const [selectedEditionYear, setSelectedEditionYear] = useState<number>(2027);
   const [checkins, setCheckins] = useState<PassCheckin[]>([]);
   const [rewards, setRewards] = useState<PassReward[]>([]);
@@ -124,29 +128,33 @@ export const ResidentChacaraPass: React.FC = () => {
         ]);
 
         const effectiveEditions =
-          editionsList.length > 0 ? editionsList : DEMO_PASS_EDITIONS;
+          editionsList.length > 0 ? editionsList : allowDemo ? DEMO_PASS_EDITIONS : [];
         setEditions(effectiveEditions);
         setSelectedEditionYear((prev) =>
-          effectiveEditions.some((e) => e.editionYear === prev)
-            ? prev
-            : (effectiveEditions.find((e) => e.editionYear === 2027)?.editionYear ??
-              effectiveEditions.find((e) => e.status === 'active')?.editionYear ??
-              effectiveEditions[0].editionYear),
+          effectiveEditions.length === 0
+            ? 2027
+            : effectiveEditions.some((e) => e.editionYear === prev)
+              ? prev
+              : (effectiveEditions.find((e) => e.editionYear === 2027)?.editionYear ??
+                effectiveEditions.find((e) => e.status === 'active')?.editionYear ??
+                effectiveEditions[0].editionYear),
         );
         setCheckins(myCheckins);
         setRewards(rewardsList);
         setRedemptions(myRedemptions);
       } else {
-        setEditions(DEMO_PASS_EDITIONS);
+        setEditions(allowDemo ? DEMO_PASS_EDITIONS : []);
         setSelectedEditionYear(2027);
-        setCheckins(DEMO_PASS_CHECKINS.filter((c) => c.userId === 'morador-demo-01'));
+        setCheckins(
+          allowDemo ? DEMO_PASS_CHECKINS.filter((c) => c.userId === 'morador-demo-01') : [],
+        );
         setRewards([]);
         setRedemptions([]);
       }
     } finally {
       setLoading(false);
     }
-  }, [activeTenant.tenantId, firebaseUser, isLiveSession]);
+  }, [activeTenant.tenantId, allowDemo, firebaseUser, isLiveSession]);
 
   useEffect(() => {
     void loadPassportData();
@@ -187,11 +195,11 @@ export const ResidentChacaraPass: React.FC = () => {
     if (tenantEventsForEdition.length > 0) {
       return [...tenantEventsForEdition].sort((a, b) => a.startDate.localeCompare(b.startDate));
     }
-    if (editionYear === 2027) {
+    if (editionYear === 2027 && allowDemo) {
       return DEMO_PASS_2027_EVENTS;
     }
     return [];
-  }, [editionYear, events]);
+  }, [allowDemo, editionYear, events]);
 
   const officialCountingEvents = useMemo(
     () =>

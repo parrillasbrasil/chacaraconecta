@@ -29,8 +29,8 @@ import { mapCommercialGuideDoc } from '../services/commercialGuideService';
 
 describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
   it('C16.1 Deve preservar progressão C16+, registrar a coleção commercialGuide e disponibilizar catálogo demonstrativo válido', () => {
-    expect(['0.4.0', '0.5.0', '0.6.0', '1.0.0']).toContain(APP_VERSION);
-    expect(['C16', 'C17', 'C20', 'C21']).toContain(APP_CYCLE);
+    expect(['0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0']).toContain(APP_VERSION);
+    expect(['C16', 'C17', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
 
     const catalogEntry = FIRESTORE_ENTITIES_CATALOG.find((e) => e.collection === 'commercialGuide');
     expect(catalogEntry).toBeDefined();

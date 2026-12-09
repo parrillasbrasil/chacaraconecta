@@ -1,0 +1,883 @@
+# CHÁCARA CONECTA — NOVO MÓDULO ACADEMIA CONECTA
+
+## 1. Contexto e objetivo
+
+Você está dando continuidade ao desenvolvimento do Chácara Conecta, uma aplicação existente que já possui arquitetura, autenticação, banco de dados, controle de permissões, identidade visual e funcionalidades implementadas.
+
+Não crie um novo projeto.
+
+Antes de iniciar, analise integralmente o código-fonte atual, documentação, roadmap, arquitetura, regras de segurança, componentes reutilizáveis e funcionalidades existentes.
+
+Vamos implementar um novo módulo denominado **Academia Conecta**, destinado aos moradores da Chácara das Nascentes.
+
+O módulo deverá permitir:
+
+- Conhecer os equipamentos disponíveis na academia.
+- Assistir a vídeos demonstrativos de utilização.
+- Consultar instruções e regulagens dos equipamentos.
+- Criar e organizar fichas de treino individuais.
+- Registrar exercícios realizados.
+- Acompanhar a evolução individual.
+- Encontrar personal trainers que sejam moradores.
+- Vincular um profissional de Educação Física devidamente registrado no CREF.
+- Permitir que profissionais autorizados prescrevam e acompanhem os treinos de seus alunos.
+
+## 2. Premissas institucionais obrigatórias
+
+O Chácara Conecta é uma iniciativa particular e independente, criada por um morador para os moradores.
+
+Não possui vínculo administrativo ou institucional com a Administração da Chácara das Nascentes.
+
+O Academia Conecta:
+
+- Não administra a academia.
+- Não controla o acesso físico à academia.
+- Não realiza reservas de equipamentos.
+- Não gerencia manutenção.
+- Não fiscaliza a utilização dos equipamentos.
+- Não realiza cobranças ou intermediação financeira.
+- Não representa a Administração.
+- Não realiza prescrição automatizada de exercícios.
+- Não substitui profissionais de Educação Física.
+- Não utiliza inteligência artificial para recomendar exercícios, cargas ou treinos.
+
+A plataforma disponibiliza ferramentas informativas, demonstrativas, organizacionais e de conexão entre moradores e profissionais.
+
+## 3. Regras de desenvolvimento
+
+- Preservar integralmente as funcionalidades existentes.
+- Não recriar a autenticação.
+- Não alterar a arquitetura sem necessidade comprovada.
+- Reutilizar componentes existentes.
+- Preservar o isolamento multi-tenant.
+- Manter a identidade visual atual.
+- Garantir funcionamento responsivo em Android, iOS, PWA e desktop.
+- Manter a identificação de versão e o selo MODTRAX.
+- Implementar persistência real no banco de dados.
+- Não utilizar dados simulados em produção.
+- Não criar permissões exclusivamente no frontend.
+- Validar operações sensíveis no backend.
+- Preservar as regras de segurança do Firestore.
+- Não introduzir novos tipos de conta desnecessariamente.
+- Não realizar deploy automático em produção.
+
+O perfil Personal Trainer deverá ser uma capacidade adicional concedida a um morador aprovado, e não um novo tipo independente de conta.
+
+A permissão Master deverá respeitar a estrutura de autorização existente, sem confundir o gestor da comunidade com o Super Admin global da MODTRAX.
+
+## 4. Interface principal — Academia Conecta
+
+Adicionar um novo acesso denominado Academia ao menu do aplicativo.
+
+Criar uma página inicial específica para o módulo, contendo:
+
+- Equipamentos da academia.
+- Meus treinos.
+- Iniciar treino.
+- Minha evolução.
+- Personal trainers.
+- Meu acompanhamento profissional.
+- Orientações e segurança.
+
+Utilizar uma interface moderna, intuitiva e mobile-first, mantendo o design system do Chácara Conecta.
+
+A experiência deverá ser otimizada para utilização durante atividades físicas, com botões grandes, leitura rápida e poucas etapas de navegação.
+
+---
+
+# CICLO C22 — EQUIPAMENTOS, VÍDEOS E QR CODES
+
+## C22.1 — Cadastro de equipamentos pelo Master
+
+Criar uma área de gerenciamento exclusiva para usuários devidamente autorizados.
+
+Cada equipamento deverá possuir:
+
+- Identificador único.
+- Nome.
+- Categoria.
+- Fabricante.
+- Modelo.
+- Descrição.
+- Quantidade cadastrada.
+- Fotografia principal.
+- Fotografias complementares.
+- Grupos musculares trabalhados.
+- Vídeo demonstrativo.
+- Instruções de utilização.
+- Instruções de regulagem.
+- Orientações de segurança.
+- Fonte do conteúdo demonstrativo.
+- Ordem de exibição.
+- Status publicado ou desativado.
+- Data de cadastro.
+- Data de atualização.
+- Responsável pelo cadastro.
+
+Permitir cadastrar, editar, pesquisar, publicar, desativar e reorganizar equipamentos.
+
+A desativação de um equipamento não deverá excluir o histórico dos treinos que o utilizaram.
+
+A quantidade cadastrada representa o inventário informativo e não a disponibilidade em tempo real.
+
+## C22.2 — Categorias e grupos musculares
+
+Permitir que o Master gerencie categorias e grupos musculares.
+
+Categorias iniciais sugeridas:
+
+- Musculação.
+- Cardio.
+- Pesos livres.
+- Funcional.
+- Alongamento.
+- Acessórios.
+
+Grupos musculares:
+
+- Peitoral.
+- Costas.
+- Ombros.
+- Bíceps.
+- Tríceps.
+- Abdômen.
+- Quadríceps.
+- Posteriores de coxa.
+- Glúteos.
+- Panturrilhas.
+- Corpo inteiro.
+
+Permitir múltiplos grupos musculares por equipamento.
+
+## C22.3 — Catálogo para moradores
+
+Criar uma interface contendo:
+
+- Fotografia do equipamento.
+- Nome.
+- Categoria.
+- Grupos musculares.
+- Indicador de vídeo disponível.
+- Pesquisa por nome.
+- Filtro por categoria.
+- Filtro por grupo muscular.
+- Equipamentos favoritos.
+
+Ao selecionar um equipamento, apresentar uma página completa com suas informações, fotografias, vídeo e orientações.
+
+Adicionar a opção de utilizar o equipamento em uma ficha de treino.
+
+## C22.4 — Vídeos demonstrativos
+
+Permitir cadastro de vídeos por:
+
+- YouTube.
+- Vimeo.
+- URL HTTPS de origem autorizada.
+- Upload próprio, utilizando a infraestrutura existente, quando tecnicamente viável.
+
+Implementar validação das URLs, controle de tamanho dos arquivos, carregamento otimizado e reprodução responsiva.
+
+Não permitir incorporação arbitrária de HTML ou scripts externos.
+
+Os vídeos deverão ser específicos para o equipamento ou modelo correspondente, sempre que possível.
+
+Exibir aviso informando que o conteúdo possui finalidade demonstrativa e não constitui prescrição individualizada.
+
+Não publicar vídeos fictícios ou instruções técnicas não verificadas.
+
+## C22.5 — QR Code individual por equipamento
+
+Gerar automaticamente um QR Code exclusivo para cada equipamento.
+
+O QR Code deverá direcionar para a página específica do equipamento no Chácara Conecta.
+
+Fluxo:
+
+1. Morador escaneia o QR Code.
+2. Aplicativo ou navegador abre a página correspondente.
+3. Morador visualiza as informações.
+4. Morador pode assistir ao vídeo demonstrativo.
+5. Morador pode adicionar o exercício à sua ficha, após autenticação e aceite dos termos aplicáveis.
+
+O Master deverá conseguir:
+
+- Visualizar o QR Code.
+- Exportar em PNG.
+- Exportar em SVG.
+- Imprimir individualmente.
+- Gerar etiquetas de múltiplos equipamentos.
+- Copiar o link direto.
+
+As etiquetas deverão conter:
+
+- Identidade visual Chácara Conecta.
+- Nome do equipamento.
+- QR Code.
+- Texto: Escaneie e conheça este equipamento.
+
+Utilizar identificadores persistentes e não incluir dados pessoais nos QR Codes.
+
+A instalação física das etiquetas dependerá de autorização para utilização dos espaços comuns.
+
+---
+
+# CICLO C23 — PERSONAL TRAINERS E ACOMPANHAMENTO PROFISSIONAL
+
+## C23.1 — Cadastro de personal trainers moradores
+
+Criar um guia exclusivo de profissionais de Educação Física que sejam moradores aprovados do Chácara.
+
+O cadastro poderá ser iniciado pelo Master ou solicitado pelo próprio morador.
+
+Informações:
+
+- Nome completo.
+- Fotografia profissional.
+- Número do CREF.
+- Conselho regional e UF.
+- Especialidades.
+- Apresentação profissional.
+- Formação complementar.
+- Experiência profissional.
+- Modalidades de atendimento.
+- Horários de atendimento.
+- WhatsApp.
+- Instagram.
+- Site, quando disponível.
+- Autorização para publicação do perfil.
+- Status de aprovação.
+- Status da verificação profissional.
+
+O cadastro será gratuito para moradores.
+
+Não incluir contratação, pagamento, comissão ou cobrança de serviços pelo aplicativo.
+
+## C23.2 — Verificação do CREF
+
+Implementar um fluxo de verificação profissional.
+
+Status possíveis:
+
+- Cadastro incompleto.
+- Aguardando análise.
+- Em verificação.
+- Verificado.
+- Reprovado.
+- Suspenso.
+
+O Master deverá conseguir registrar:
+
+- Número do CREF.
+- Conselho regional.
+- Fonte oficial consultada.
+- Data da verificação.
+- Responsável pela verificação.
+- Resultado.
+- Observações internas.
+- Data prevista para nova verificação.
+
+A verificação poderá ser manual mediante consulta aos canais oficiais do sistema CONFEF/CREF.
+
+Não simular integração com conselhos profissionais.
+
+Não apresentar selo de verificação apenas porque o profissional informou um número de registro.
+
+O selo deverá representar exclusivamente a verificação cadastral realizada, não uma certificação de qualidade ou garantia profissional.
+
+## C23.3 — Guia de personal trainers
+
+Disponibilizar aos moradores uma página com os profissionais aprovados e autorizados para divulgação.
+
+Exibir:
+
+- Fotografia.
+- Nome.
+- CREF.
+- Status de verificação.
+- Especialidades.
+- Apresentação.
+- Modalidades de atendimento.
+- Botão de contato pelo WhatsApp.
+- Botão de solicitação de acompanhamento.
+
+Permitir pesquisa por nome e filtro por especialidade.
+
+Não criar ranking de profissionais nesta etapa.
+
+## C23.4 — Modalidades de acompanhamento
+
+O morador deverá selecionar uma das seguintes modalidades:
+
+### Modalidade A — Treino por conta própria
+
+O morador organiza seus próprios exercícios.
+
+O aplicativo não realiza prescrição.
+
+Exigir aceite do termo de ciência e responsabilidade.
+
+### Modalidade B — Acompanhamento profissional externo
+
+Permitir registrar que o morador possui acompanhamento de um profissional externo.
+
+Campos:
+
+- Nome do profissional.
+- Número do CREF.
+- Conselho regional e UF.
+- Contato opcional.
+- Data de início do acompanhamento.
+- Observações.
+
+Identificar claramente que essas informações foram declaradas pelo morador.
+
+Não apresentar o profissional externo como verificado sem validação correspondente.
+
+O cadastro declaratório não deverá conceder acesso aos dados do morador nem permitir prescrição dentro da plataforma.
+
+### Modalidade C — Acompanhamento por personal trainer do Chácara
+
+Permitir selecionar um profissional morador aprovado e com CREF verificado.
+
+Criar solicitação de vínculo profissional.
+
+O vínculo deverá exigir aceite das duas partes e autorização específica para compartilhamento dos dados necessários.
+
+## C23.5 — Gestão de vínculos profissionais
+
+Implementar os seguintes estados:
+
+- Solicitado.
+- Aguardando aceite.
+- Ativo.
+- Recusado.
+- Encerrado.
+- Revogado.
+
+Permitir que o morador ou o profissional encerre o vínculo a qualquer momento.
+
+O encerramento deverá revogar imediatamente o acesso aos dados do aluno, preservando os registros históricos e a autoria dos treinos conforme a política de retenção aplicável.
+
+Registrar todas as alterações em trilha de auditoria.
+
+---
+
+# CICLO C24 — FICHAS DE TREINO E ÁREA PROFISSIONAL
+
+## C24.1 — Meus treinos
+
+Permitir que o morador organize suas próprias fichas de treino.
+
+Exemplos de nomes:
+
+- Treino A.
+- Treino B.
+- Treino C.
+- Treino D.
+- Treino personalizado.
+
+Cada ficha deverá conter:
+
+- Nome.
+- Descrição.
+- Dias da semana.
+- Exercícios.
+- Equipamentos associados.
+- Ordem dos exercícios.
+- Número de séries.
+- Número de repetições.
+- Carga informada.
+- Tempo de descanso.
+- Duração, quando aplicável.
+- Observações.
+- Data de criação.
+- Data de atualização.
+- Autor.
+- Origem da ficha.
+- Status.
+
+Permitir exercícios que não utilizem equipamentos.
+
+Permitir duplicar, reorganizar, editar, arquivar e consultar fichas anteriores.
+
+Não preencher automaticamente cargas, séries, repetições ou intensidade com recomendações do sistema.
+
+## C24.2 — Origem e autoria dos treinos
+
+Toda ficha deverá identificar sua origem.
+
+Tipos:
+
+- Criado pelo próprio morador.
+- Registrado pelo morador com orientação externa declarada.
+- Prescrito por personal trainer verificado dentro da plataforma.
+
+Treinos prescritos por profissionais deverão apresentar:
+
+- Nome do profissional.
+- CREF.
+- Data da prescrição.
+- Data da última atualização.
+- Versão da ficha.
+- Orientações profissionais.
+
+O morador não poderá alterar uma prescrição profissional mantendo indevidamente sua autoria original.
+
+Caso deseje modificar a ficha, deverá criar uma cópia pessoal, claramente identificada como treino adaptado pelo próprio morador.
+
+Preservar a ficha original e seu histórico de versões.
+
+## C24.3 — Modo de execução do treino
+
+Criar uma interface específica para utilização durante o treino.
+
+Funcionalidades:
+
+- Iniciar sessão.
+- Visualizar exercício atual.
+- Consultar vídeo do equipamento.
+- Registrar séries realizadas.
+- Registrar repetições realizadas.
+- Registrar carga efetivamente utilizada.
+- Cronômetro de descanso.
+- Avançar exercício.
+- Retornar exercício.
+- Pausar sessão.
+- Retomar sessão.
+- Finalizar sessão.
+- Registrar observações.
+
+O cronômetro deverá utilizar o tempo informado pelo usuário ou pelo profissional, sem recomendar intervalos automaticamente.
+
+Ao finalizar, apresentar resumo:
+
+- Exercícios realizados.
+- Séries registradas.
+- Duração.
+- Data e horário.
+- Observações.
+
+O registro deverá ser persistido no banco de dados.
+
+Implementar recuperação de sessões interrompidas por fechamento do aplicativo ou perda temporária de conexão.
+
+Não confirmar sincronização enquanto o backend não tiver recebido os dados.
+
+## C24.4 — Painel do personal trainer
+
+Criar uma área exclusiva para profissionais moradores com capacidade profissional ativa e CREF verificado.
+
+Menu:
+
+- Visão geral.
+- Meus alunos.
+- Solicitações de acompanhamento.
+- Fichas de treino.
+- Histórico dos alunos.
+- Meu perfil profissional.
+
+O profissional deverá conseguir:
+
+- Aceitar ou recusar solicitações.
+- Consultar exclusivamente alunos vinculados e autorizados.
+- Criar fichas individualizadas.
+- Utilizar os equipamentos cadastrados na academia.
+- Criar exercícios sem equipamentos.
+- Definir séries, repetições, cargas e intervalos.
+- Registrar orientações.
+- Atualizar prescrições.
+- Duplicar modelos próprios de fichas.
+- Consultar registros de execução autorizados.
+- Acompanhar evolução dos alunos.
+- Encerrar vínculos.
+
+O sistema não deverá gerar prescrições automaticamente.
+
+As decisões sobre exercícios e cargas são de responsabilidade do profissional habilitado.
+
+## C24.5 — Termos de ciência e responsabilidade
+
+Criar um sistema de termos versionados, gerenciável pelo Master.
+
+Exigir aceite antes da utilização das funcionalidades de treino.
+
+Para treinos individuais, apresentar obrigatoriamente:
+
+**TERMO DE CIÊNCIA — PRÁTICA DE EXERCÍCIOS FÍSICOS**
+
+O Chácara Conecta é uma iniciativa particular e independente, sem vínculo administrativo ou institucional com a Administração da Chácara das Nascentes.
+
+O módulo Academia Conecta possui finalidade informativa, demonstrativa e organizacional, não realizando prescrição automatizada de exercícios físicos nem substituindo o acompanhamento de um profissional de Educação Física devidamente habilitado e registrado no CREF.
+
+Os vídeos e informações disponibilizados possuem caráter demonstrativo e não constituem recomendações individualizadas.
+
+A criação de fichas de treino por conta própria e a execução de exercícios sem acompanhamento profissional são decisões do usuário, que declara estar ciente dos riscos envolvidos.
+
+Recomenda-se buscar orientação de um profissional habilitado antes de iniciar ou modificar uma rotina de exercícios.
+
+O Chácara Conecta não administra, mantém, fiscaliza ou controla o acesso aos equipamentos da academia.
+
+Declaro que li e compreendi as informações apresentadas e estou ciente dos riscos associados à prática de exercícios físicos sem acompanhamento profissional.
+
+Criar checkbox obrigatório, inicialmente desmarcado.
+
+Registrar:
+
+- Identificador do usuário.
+- Identificador do tenant.
+- Versão do termo.
+- Conteúdo ou hash verificável do termo aceito.
+- Data e horário do servidor.
+- Modalidade de acompanhamento.
+- Registro de aceite.
+
+Quando houver alteração relevante no termo, solicitar novo aceite.
+
+Criar também termos específicos para profissionais e autorização de compartilhamento de dados entre aluno e personal trainer.
+
+Os textos deverão ser editáveis e identificados como pendentes de revisão jurídica antes da publicação definitiva.
+
+Não tratar o aceite como exclusão absoluta de responsabilidade legal.
+
+---
+
+# CICLO C25 — EVOLUÇÃO, PRIVACIDADE E INTEGRAÇÃO
+
+## C25.1 — Minha evolução
+
+Criar um painel individual de acompanhamento.
+
+Indicadores:
+
+- Quantidade de treinos realizados.
+- Frequência semanal.
+- Frequência mensal.
+- Tempo total de treino.
+- Histórico de exercícios.
+- Histórico de cargas registradas.
+- Histórico de repetições.
+- Histórico de séries.
+- Calendário de atividades.
+
+Permitir filtros:
+
+- Últimos 7 dias.
+- Últimos 30 dias.
+- Últimos 90 dias.
+- Período personalizado.
+
+Apresentar gráficos de evolução baseados exclusivamente nos registros reais do usuário.
+
+Não gerar interpretações clínicas ou recomendações automatizadas.
+
+Não criar ranking público de desempenho físico.
+
+Não integrar a frequência da academia às recompensas do Chácara Pass.
+
+## C25.2 — Histórico individual
+
+Permitir consultar:
+
+- Treinos realizados.
+- Exercícios executados.
+- Cargas registradas.
+- Observações.
+- Fichas anteriores.
+- Prescrições profissionais.
+- Histórico de alterações.
+
+Permitir exportação dos próprios dados em formato estruturado.
+
+Implementar mecanismos de exclusão e tratamento de dados conforme a política de privacidade e as obrigações legais aplicáveis.
+
+## C25.3 — Notificações
+
+Integrar com o sistema de notificações existente.
+
+Eventos possíveis:
+
+- Solicitação de acompanhamento recebida.
+- Solicitação aceita.
+- Nova ficha de treino disponibilizada.
+- Ficha de treino atualizada.
+- Lembrete de treino configurado pelo usuário.
+- Vínculo profissional encerrado.
+- Atualização de termos.
+- Necessidade de atualização cadastral profissional.
+
+Permitir controle individual das preferências de notificações.
+
+Não exibir informações privadas de treino no conteúdo visível da notificação na tela bloqueada.
+
+## C25.4 — Privacidade e LGPD
+
+Aplicar privacidade por padrão.
+
+Os registros de treino deverão ser privados.
+
+O Master não deverá possuir acesso indiscriminado aos dados individuais de treino.
+
+O profissional deverá acessar exclusivamente os dados necessários de alunos com vínculo ativo e autorização válida.
+
+Implementar:
+
+- Controle de acesso por usuário.
+- Controle de acesso por tenant.
+- Validação de vínculo no backend.
+- Revogação imediata de permissões.
+- Auditoria de operações sensíveis.
+- Minimização de dados.
+- Consentimentos específicos quando aplicáveis.
+- Política de retenção.
+- Exportação dos dados pessoais.
+- Exclusão conforme requisitos legais.
+- Proteção contra acesso indevido por identificadores previsíveis.
+
+Não coletar nesta etapa:
+
+- Diagnósticos médicos.
+- Prontuários.
+- Exames.
+- Fotografias corporais de evolução.
+- Dados biométricos.
+- Informações sobre doenças.
+- Medicamentos.
+- Avaliações clínicas.
+
+Tratar registros de atividade física com proteção reforçada, considerando que podem revelar informações relacionadas à saúde.
+
+O acesso ao módulo de criação de treinos deverá ser inicialmente destinado a moradores adultos. A inclusão de menores dependerá de um fluxo específico de autorização e proteção, a ser aprovado posteriormente.
+
+## C25.5 — Painel Master da academia
+
+Criar uma área administrativa interna do módulo contendo:
+
+### Equipamentos
+
+- Total de equipamentos cadastrados.
+- Equipamentos publicados.
+- Equipamentos sem vídeo.
+- Equipamentos desativados.
+- Gerenciamento de categorias.
+- Gerenciamento de grupos musculares.
+- Exportação de etiquetas QR Code.
+
+### Profissionais
+
+- Personal trainers cadastrados.
+- Solicitações pendentes.
+- Profissionais verificados.
+- Profissionais suspensos.
+- Verificações cadastrais pendentes.
+
+### Indicadores gerais
+
+- Quantidade de usuários ativos no módulo.
+- Quantidade agregada de treinos registrados.
+- Quantidade de vínculos profissionais ativos.
+- Equipamentos mais consultados.
+- Vídeos mais visualizados.
+
+Os indicadores deverão ser agregados, sem exposição dos dados individuais dos moradores.
+
+Evitar indicadores que permitam identificar pessoas em grupos muito pequenos.
+
+### Configurações
+
+- Ativação ou desativação do módulo.
+- Gerenciamento de termos.
+- Configurações de publicação.
+- Orientações gerais.
+- Aviso institucional de independência.
+- Configurações de notificações.
+
+---
+
+# 5. Matriz de permissões
+
+| Funcionalidade | Morador | Personal verificado | Master |
+|---|---|---|---|
+| Consultar equipamentos | Sim | Sim | Sim |
+| Assistir vídeos | Sim | Sim | Sim |
+| Criar treino próprio | Sim | Sim | Sim, como morador |
+| Consultar histórico próprio | Sim | Sim | Sim, como morador |
+| Solicitar acompanhamento | Sim | Sim | Sim, como morador |
+| Prescrever treino para aluno | Não | Sim, com vínculo | Não |
+| Consultar treino de aluno | Não | Sim, com autorização | Não |
+| Cadastrar equipamentos | Não | Não | Sim |
+| Publicar vídeos | Não | Não | Sim |
+| Gerar etiquetas QR Code | Não | Não | Sim |
+| Aprovar profissionais | Não | Não | Sim |
+| Registrar verificação CREF | Não | Não | Sim |
+| Gerenciar termos | Não | Não | Sim |
+| Consultar indicadores agregados | Não | Não | Sim |
+
+A capacidade profissional deverá ser independente da capacidade Master.
+
+Caso um Master também seja profissional verificado, somente poderá prescrever treinos utilizando a capacidade profissional e mediante vínculo autorizado.
+
+---
+
+# 6. Modelo de dados sugerido
+
+Analisar o padrão atual do projeto antes de definir a estrutura definitiva.
+
+Entidades conceituais sugeridas:
+
+- gymSettings
+- gymEquipment
+- gymEquipmentCategories
+- gymMuscleGroups
+- gymEquipmentVideos
+- gymEquipmentFavorites
+- gymTrainerProfiles
+- gymTrainerVerifications
+- gymTrainerRelationships
+- gymWorkoutPlans
+- gymWorkoutPlanVersions
+- gymWorkoutExercises
+- gymWorkoutSessions
+- gymWorkoutSessionSets
+- gymTerms
+- gymTermAcceptances
+- gymDataSharingAuthorizations
+- gymAuditLogs
+
+Todas as entidades deverão respeitar o modelo de isolamento multi-tenant existente.
+
+Utilizar timestamps confiáveis do servidor, identificadores únicos, índices adequados e validação de schemas.
+
+A estrutura apresentada é conceitual. Adaptar nomes e organização ao padrão real do código-fonte, evitando duplicação de entidades já existentes.
+
+---
+
+# 7. Segurança obrigatória
+
+Implementar testes que comprovem:
+
+- Um morador não consegue acessar treinos de outro morador.
+- Um profissional não consegue acessar alunos sem vínculo autorizado.
+- Um profissional com cadastro pendente não consegue prescrever treinos.
+- Um profissional suspenso perde imediatamente as permissões profissionais.
+- Um vínculo revogado bloqueia novas consultas e alterações.
+- Um Master não consegue acessar indiscriminadamente fichas privadas.
+- Um usuário não consegue modificar o CREF verificado diretamente pelo frontend.
+- Um morador não consegue atribuir falsamente autoria profissional a um treino.
+- Um usuário de outro tenant não consegue acessar equipamentos, profissionais ou registros privados.
+- Um usuário não consegue falsificar aceite de termos.
+- Um QR Code de equipamento não expõe dados pessoais.
+- A desativação de equipamentos preserva registros históricos.
+- Uploads e URLs externas são validados.
+- Operações sensíveis são auditáveis.
+- As funcionalidades anteriores continuam operacionais.
+
+Não confiar exclusivamente em informações de permissões armazenadas no cliente.
+
+---
+
+# 8. Experiência visual
+
+O módulo deverá parecer uma funcionalidade nativa do Chácara Conecta.
+
+Utilizar:
+
+- Identidade visual existente.
+- Ícones consistentes.
+- Cards de equipamentos com fotografias.
+- Player de vídeo responsivo.
+- Fichas de treino de leitura rápida.
+- Botões grandes durante a execução dos exercícios.
+- Cronômetro com boa visibilidade.
+- Gráficos simples de evolução.
+- Estados de carregamento.
+- Estados vazios.
+- Mensagens de erro claras.
+- Feedback visual de operações.
+- Recursos de acessibilidade.
+- Compatibilidade com tema escuro, caso já exista no aplicativo.
+
+Não transformar o módulo em um aplicativo separado.
+
+---
+
+# 9. Roadmap atualizado
+
+Preservar integralmente os ciclos anteriores e acrescentar:
+
+**C22 — Academia Conecta: equipamentos, categorias, vídeos e QR Codes.**
+
+**C23 — Personal trainers moradores, verificação CREF e vínculos profissionais.**
+
+**C24 — Fichas de treino, execução, área profissional e termos de responsabilidade.**
+
+**C25 — Histórico, evolução, privacidade, notificações e integração final.**
+
+Não reutilizar os identificadores dos ciclos anteriormente cancelados.
+
+Caso existam ciclos adicionais no código atual, informar a divergência antes de alterar a numeração.
+
+---
+
+# 10. Protocolo obrigatório de execução
+
+Trabalhar em ciclos independentes.
+
+Antes de iniciar:
+
+1. Analisar o código-fonte existente.
+2. Identificar a versão atual.
+3. Identificar o último ciclo concluído.
+4. Identificar funcionalidades parcialmente implementadas.
+5. Identificar componentes reutilizáveis.
+6. Avaliar impactos no banco de dados.
+7. Avaliar impactos nas regras de segurança.
+8. Atualizar o roadmap.
+9. Registrar as decisões arquiteturais.
+
+Ao finalizar cada ciclo, apresentar um relatório contendo:
+
+- Resumo executivo.
+- Funcionalidades implementadas.
+- Arquivos criados.
+- Arquivos alterados.
+- Entidades adicionadas.
+- Regras de segurança implementadas.
+- Índices necessários.
+- Testes executados.
+- Resultados reais dos testes.
+- Resultado do typecheck.
+- Resultado do build.
+- Validação de regressão.
+- Pendências.
+- Riscos identificados.
+- Nova versão.
+- Próximo ciclo previsto.
+
+Não declarar testes aprovados sem executá-los.
+
+Não declarar funcionalidades concluídas quando existirem apenas interfaces, mocks ou dados locais sem persistência.
+
+Não avançar automaticamente para o próximo ciclo sem aprovação.
+
+Não realizar deploy em produção sem autorização explícita.
+
+## 11. Comando inicial
+
+Inicie agora a análise do projeto existente.
+
+Incorpore o Academia Conecta ao roadmap oficial do Chácara Conecta, preservando todos os módulos e decisões anteriores.
+
+Se os ciclos anteriores estiverem concluídos e validados, inicie imediatamente a implementação do C22.
+
+Caso existam ciclos anteriores pendentes, apresente o diagnóstico e mantenha o Academia Conecta registrado no roadmap, sem abandonar funcionalidades em desenvolvimento.
+
+Não reconstrua o projeto.
+
+Não simplifique os requisitos.
+
+Não substitua persistência real por simulações.
+
+Priorize segurança, qualidade, estabilidade, experiência mobile e continuidade arquitetural.
+
+Ao concluir o primeiro ciclo autorizado, entregue o relatório técnico completo e aguarde aprovação.

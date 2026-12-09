@@ -38,6 +38,7 @@ import {
 } from '../../domain/models';
 import { VISUAL_ASSETS } from '../../data/demoData';
 import { useTenant } from '../../context/TenantContext';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 import { compressPetImageFile } from '../../services/petService';
 
 interface PetFormState {
@@ -636,6 +637,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                     </button>
                   ))}
                 </div>
+                <ImageUploadSpecBadge specKey="petPhoto" />
                 <p className="text-[11px] text-[#242424]/65">
                   A imagem é redimensionada automaticamente no seu navegador antes de salvar.
                 </p>

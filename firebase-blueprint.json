@@ -588,7 +588,7 @@
       "properties": {
         "logId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "module": { "type": "string", "enum": ["polls", "raffles", "residents", "events", "security", "sponsors", "gastronomy", "commercial_guide", "memories", "system"] },
+        "module": { "type": "string", "enum": ["polls", "raffles", "residents", "events", "security", "sponsors", "gastronomy", "commercial_guide", "memories", "gym", "system"] },
         "action": { "type": "string", "minLength": 3, "maxLength": 80 },
         "summary": { "type": "string", "minLength": 3, "maxLength": 500 },
         "targetId": { "type": "string", "minLength": 0, "maxLength": 128 },
@@ -674,6 +674,659 @@
         "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
       },
       "required": ["likeId", "tenantId", "photoId", "userId"]
+    },
+    "GymSettings": {
+      "title": "GymSettings",
+      "description": "Configuração institucional, aviso de independência e termos versionados do módulo Academia Conecta por tenant (Ciclos C22 e C24).",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "enum": ["config"] },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "enabled": { "type": "boolean" },
+        "institutionalNotice": { "type": "string", "minLength": 20, "maxLength": 2000 },
+        "safetyGuidelines": { "type": "string", "minLength": 20, "maxLength": 3000 },
+        "allowResidentFavorites": { "type": "boolean" },
+        "currentTermVersion": { "type": "string", "maxLength": 40 },
+        "practiceTermText": { "type": "string", "maxLength": 4000 },
+        "professionalTermText": { "type": "string", "maxLength": 4000 },
+        "dataSharingTermText": { "type": "string", "maxLength": 4000 },
+        "legalReviewPending": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["settingId", "tenantId", "enabled", "institutionalNotice", "safetyGuidelines", "allowResidentFavorites", "updatedBy"]
+    },
+    "GymEquipmentCategory": {
+      "title": "GymEquipmentCategory",
+      "description": "Categoria configurável de equipamentos da Academia Conecta (Ciclo C22).",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "displayOrder": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["categoryId", "tenantId", "name", "displayOrder", "active"]
+    },
+    "GymMuscleGroup": {
+      "title": "GymMuscleGroup",
+      "description": "Grupo muscular configurável para classificação de equipamentos da Academia Conecta (Ciclo C22).",
+      "type": "object",
+      "properties": {
+        "muscleGroupId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "displayOrder": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["muscleGroupId", "tenantId", "name", "displayOrder", "active"]
+    },
+    "GymEquipment": {
+      "title": "GymEquipment",
+      "description": "Equipamento da Academia Conecta com fotos, grupos musculares, vídeo demonstrativo seguro e QR Code persistente (Ciclo C22).",
+      "type": "object",
+      "properties": {
+        "equipmentId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "categoryId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "manufacturer": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "model": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "quantity": { "type": "number" },
+        "primaryPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "additionalPhotoUrls": { "type": "array", "description": "Até 4 fotos complementares comprimidas ou HTTPS." },
+        "muscleGroupIds": { "type": "array", "description": "Entre 1 e 12 grupos musculares vinculados." },
+        "muscleGroupNames": { "type": "array", "description": "Rótulos denormalizados dos grupos musculares vinculados." },
+        "videoSourceType": { "type": "string", "enum": ["none", "youtube", "vimeo", "https_url"] },
+        "videoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "usageInstructions": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "adjustmentInstructions": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "safetyGuidelines": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "contentSource": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "displayOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["published", "disabled"] },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 2, "maxLength": 120 }
+      },
+      "required": ["equipmentId", "tenantId", "name", "categoryId", "categoryName", "description", "quantity", "muscleGroupIds", "muscleGroupNames", "videoSourceType", "displayOrder", "status", "createdByUserId", "createdByName"]
+    },
+    "GymEquipmentFavorites": {
+      "title": "GymEquipmentFavorites",
+      "description": "Lista privada de equipamentos favoritos de cada morador aprovado na Academia Conecta (Ciclo C22).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equipmentIds": { "type": "array", "description": "IDs de equipamentos favoritados pelo titular (máximo 200)." }
+      },
+      "required": ["userId", "tenantId", "equipmentIds"]
+    },
+    "GymProfessional": {
+      "title": "GymProfessional",
+      "description": "Personal trainer morador aprovado na Academia Conecta com verificação CREF e controle de acesso ao Portal Profissional (Ciclo C23).",
+      "type": "object",
+      "properties": {
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "lotLabel": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 350000 },
+        "crefNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "regionalCouncil": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "councilState": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "specialties": { "type": "array", "description": "Máximo 10 especialidades." },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "additionalTraining": { "type": "string", "maxLength": 500 },
+        "experienceSummary": { "type": "string", "maxLength": 600 },
+        "serviceModes": { "type": "array", "description": "Máximo 6 modalidades de atendimento." },
+        "availabilityHours": { "type": "string", "maxLength": 240 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "instagram": { "type": "string", "maxLength": 80 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "publishAuthorized": { "type": "boolean" },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "suspended", "revoked", "update_requested"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["incomplete", "pending_review", "in_verification", "verified", "rejected", "suspended"]
+        },
+        "professionalPortalEnabled": { "type": "boolean" },
+        "crefOfficialSource": { "type": "string", "maxLength": 200 },
+        "crefVerifiedAt": { "type": "string", "maxLength": 40 },
+        "crefVerifiedByUserId": { "type": "string", "maxLength": 128 },
+        "crefVerifiedByName": { "type": "string", "maxLength": 120 },
+        "crefVerificationResult": { "type": "string", "maxLength": 160 },
+        "crefNextReviewAt": { "type": "string", "maxLength": 40 },
+        "updateRequestNote": { "type": "string", "maxLength": 400 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "professionalId",
+        "userId",
+        "tenantId",
+        "fullName",
+        "crefNumber",
+        "regionalCouncil",
+        "councilState",
+        "specialties",
+        "bio",
+        "serviceModes",
+        "publishAuthorized",
+        "approvalStatus",
+        "verificationStatus",
+        "professionalPortalEnabled",
+        "createdByUserId"
+      ]
+    },
+    "GymProfessionalVerification": {
+      "title": "GymProfessionalVerification",
+      "description": "Dossiê interno exclusivo do Master para verificação cadastral do CREF junto ao sistema CONFEF/CREF (Ciclo C23).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "crefNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "regionalCouncil": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "councilState": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "officialSource": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "verifiedAt": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "verifiedByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "verifiedByName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "result": {
+          "type": "string",
+          "enum": ["incomplete", "pending_review", "in_verification", "verified", "rejected", "suspended"]
+        },
+        "internalNotes": { "type": "string", "maxLength": 800 },
+        "nextReviewDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "tenantId",
+        "crefNumber",
+        "regionalCouncil",
+        "councilState",
+        "officialSource",
+        "verifiedAt",
+        "verifiedByUserId",
+        "verifiedByName",
+        "result"
+      ]
+    },
+    "GymResidentProfile": {
+      "title": "GymResidentProfile",
+      "description": "Modalidade de acompanhamento escolhida pelo morador (A: conta própria com termo; B: profissional externo declaratório; C: personal do Chácara) — privado ao titular (Ciclo C23).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "modality": {
+          "type": "string",
+          "enum": ["self_guided", "external_professional", "community_professional"]
+        },
+        "selfGuidedTermAccepted": { "type": "boolean" },
+        "selfGuidedTermVersion": { "type": "string", "maxLength": 40 },
+        "selfGuidedTermAcceptedAt": { "type": "string", "maxLength": 40 },
+        "externalProfessionalName": { "type": "string", "maxLength": 120 },
+        "externalCrefNumber": { "type": "string", "maxLength": 40 },
+        "externalRegionalCouncil": { "type": "string", "maxLength": 40 },
+        "externalCouncilState": { "type": "string", "maxLength": 2 },
+        "externalContact": { "type": "string", "maxLength": 120 },
+        "externalStartDate": { "type": "string", "maxLength": 40 },
+        "externalNotes": { "type": "string", "maxLength": 600 },
+        "externalDeclaredByResident": { "type": "boolean" },
+        "activeLinkId": { "type": "string", "maxLength": 260 },
+        "activeProfessionalUserId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "tenantId", "modality", "selfGuidedTermAccepted", "externalDeclaredByResident"]
+    },
+    "GymProfessionalLink": {
+      "title": "GymProfessionalLink",
+      "description": "Vínculo bilateral consentido entre morador aprovado e personal trainer morador com CREF verificado (Ciclo C23).",
+      "type": "object",
+      "properties": {
+        "linkId": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "professionalUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "professionalCref": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "residentUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "residentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "residentLotLabel": { "type": "string", "maxLength": 40 },
+        "initiatedBy": { "type": "string", "enum": ["resident", "professional"] },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "awaiting_acceptance", "active", "declined", "ended", "revoked"]
+        },
+        "residentAuthorizedDataShare": { "type": "boolean" },
+        "residentAuthorizedAt": { "type": "string", "maxLength": 40 },
+        "professionalAccepted": { "type": "boolean" },
+        "professionalAcceptedAt": { "type": "string", "maxLength": 40 },
+        "requestMessage": { "type": "string", "maxLength": 500 },
+        "professionalNotes": { "type": "string", "maxLength": 1000 },
+        "endedByUserId": { "type": "string", "maxLength": 128 },
+        "endedReason": { "type": "string", "maxLength": 400 },
+        "endedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "linkId",
+        "tenantId",
+        "professionalUserId",
+        "professionalName",
+        "professionalCref",
+        "residentUserId",
+        "residentName",
+        "initiatedBy",
+        "status",
+        "residentAuthorizedDataShare",
+        "professionalAccepted"
+      ]
+    },
+    "GymWorkoutPlan": {
+      "title": "GymWorkoutPlan",
+      "description": "Ficha de treino individualizada com origem explícita (resident_self, resident_external ou professional_prescribed), controle de versão e proteção contra falsificação de autoria profissional (Ciclo C24).",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "residentUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "residentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "objective": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "division": { "type": "string", "enum": ["A", "B", "C", "D", "custom"] },
+        "weekdays": { "type": "array", "description": "De 1 a 7 dias da semana." },
+        "origin": { "type": "string", "enum": ["resident_self", "resident_external", "professional_prescribed"] },
+        "status": { "type": "string", "enum": ["active", "scheduled", "archived"] },
+        "versionNumber": { "type": "number" },
+        "startDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "reviewDate": { "type": "string", "maxLength": 40 },
+        "effectiveFrom": { "type": "string", "maxLength": 40 },
+        "generalGuidelines": { "type": "string", "maxLength": 1500 },
+        "exercises": { "type": "array", "description": "De 1 a 30 exercícios estruturados com equipamento opcional do catálogo." },
+        "authorUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "externalProfessionalName": { "type": "string", "maxLength": 120 },
+        "externalProfessionalCref": { "type": "string", "maxLength": 60 },
+        "professionalUserId": { "type": "string", "maxLength": 128 },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "professionalCref": { "type": "string", "maxLength": 60 },
+        "professionalCouncil": { "type": "string", "maxLength": 60 },
+        "linkId": { "type": "string", "maxLength": 260 },
+        "adaptedFromPlanId": { "type": "string", "maxLength": 128 },
+        "adaptedFromVersion": { "type": "number" },
+        "adaptedFromProfessionalName": { "type": "string", "maxLength": 120 },
+        "termVersionAccepted": { "type": "string", "maxLength": 40 },
+        "publishedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "planId",
+        "tenantId",
+        "residentUserId",
+        "residentName",
+        "title",
+        "objective",
+        "division",
+        "weekdays",
+        "origin",
+        "status",
+        "versionNumber",
+        "startDate",
+        "exercises",
+        "authorUserId",
+        "authorName"
+      ]
+    },
+    "GymWorkoutPlanVersion": {
+      "title": "GymWorkoutPlanVersion",
+      "description": "Snapshot imutável de versão de ficha de treino para preservar o histórico de prescrições e execuções passadas (Ciclo C24).",
+      "type": "object",
+      "properties": {
+        "versionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "planId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "residentUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "versionNumber": { "type": "number" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "objective": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "division": { "type": "string", "enum": ["A", "B", "C", "D", "custom"] },
+        "weekdays": { "type": "array", "description": "De 1 a 7 dias da semana." },
+        "origin": { "type": "string", "enum": ["resident_self", "resident_external", "professional_prescribed"] },
+        "startDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "reviewDate": { "type": "string", "maxLength": 40 },
+        "generalGuidelines": { "type": "string", "maxLength": 1500 },
+        "exercises": { "type": "array", "description": "De 1 a 30 exercícios da versão." },
+        "authorUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "professionalUserId": { "type": "string", "maxLength": 128 },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "professionalCref": { "type": "string", "maxLength": 60 },
+        "professionalCouncil": { "type": "string", "maxLength": 60 },
+        "changeSummary": { "type": "string", "minLength": 2, "maxLength": 400 }
+      },
+      "required": [
+        "versionId",
+        "planId",
+        "tenantId",
+        "residentUserId",
+        "versionNumber",
+        "title",
+        "objective",
+        "division",
+        "weekdays",
+        "origin",
+        "startDate",
+        "exercises",
+        "authorUserId",
+        "authorName",
+        "changeSummary"
+      ]
+    },
+    "GymWorkoutTemplate": {
+      "title": "GymWorkoutTemplate",
+      "description": "Modelo privado de treino na biblioteca exclusiva de cada personal trainer (Ciclo C24).",
+      "type": "object",
+      "properties": {
+        "templateId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "professionalUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "objective": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "division": { "type": "string", "enum": ["A", "B", "C", "D", "custom"] },
+        "weekdays": { "type": "array", "description": "De 1 a 7 dias da semana sugeridos." },
+        "generalGuidelines": { "type": "string", "maxLength": 1500 },
+        "exercises": { "type": "array", "description": "De 1 a 30 exercícios do modelo." },
+        "sourcePlanId": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "templateId",
+        "tenantId",
+        "professionalUserId",
+        "professionalName",
+        "title",
+        "category",
+        "objective",
+        "division",
+        "weekdays",
+        "exercises"
+      ]
+    },
+    "GymWorkoutSession": {
+      "title": "GymWorkoutSession",
+      "description": "Registro de sessão de execução de treino vinculada à versão exata da ficha utilizada (Ciclo C24).",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "residentUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "residentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "planId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "planTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "planDivision": { "type": "string", "enum": ["A", "B", "C", "D", "custom"] },
+        "planOrigin": { "type": "string", "enum": ["resident_self", "resident_external", "professional_prescribed"] },
+        "planVersion": { "type": "number" },
+        "professionalUserId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["in_progress", "paused", "completed", "interrupted"] },
+        "startedAt": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "finishedAt": { "type": "string", "maxLength": 40 },
+        "durationSeconds": { "type": "number" },
+        "completedExercisesCount": { "type": "number" },
+        "totalExercisesCount": { "type": "number" },
+        "completedSetsCount": { "type": "number" },
+        "currentExerciseIndex": { "type": "number" },
+        "exerciseLogs": { "type": "array", "description": "Registros reais de séries, repetições e cargas por exercício." },
+        "residentNotes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": [
+        "sessionId",
+        "tenantId",
+        "residentUserId",
+        "residentName",
+        "planId",
+        "planTitle",
+        "planDivision",
+        "planOrigin",
+        "planVersion",
+        "status",
+        "startedAt",
+        "durationSeconds",
+        "completedExercisesCount",
+        "totalExercisesCount",
+        "completedSetsCount",
+        "exerciseLogs"
+      ]
+    },
+    "GymProfessionalAgendaItem": {
+      "title": "GymProfessionalAgendaItem",
+      "description": "Compromisso ou lembrete privado na agenda de acompanhamento do personal trainer (sem reserva da academia ou equipamentos, Ciclo C24).",
+      "type": "object",
+      "properties": {
+        "agendaId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "professionalUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "type": {
+          "type": "string",
+          "enum": ["atendimento", "revisao_treino", "atualizacao_ficha", "acompanhamento_presencial", "lembrete"]
+        },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "scheduledDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "scheduledTime": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "notifyResident": { "type": "boolean" },
+        "residentUserId": { "type": "string", "maxLength": 128 },
+        "residentName": { "type": "string", "maxLength": 120 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planTitle": { "type": "string", "maxLength": 140 },
+        "notes": { "type": "string", "maxLength": 800 }
+      },
+      "required": [
+        "agendaId",
+        "tenantId",
+        "professionalUserId",
+        "professionalName",
+        "type",
+        "title",
+        "scheduledDate",
+        "scheduledTime",
+        "status",
+        "notifyResident"
+      ]
+    },
+    "GymWorkoutMessage": {
+      "title": "GymWorkoutMessage",
+      "description": "Mensagem privada vinculada a uma ficha de treino entre morador e personal trainer com vínculo ativo (Ciclo C24).",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "planId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "planTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "planVersion": { "type": "number" },
+        "linkId": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "professionalUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "residentUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "residentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["resident", "professional"] },
+        "category": {
+          "type": "string",
+          "enum": [
+            "duvida_exercicio",
+            "observacao_execucao",
+            "solicitar_revisao",
+            "solicitar_substituicao",
+            "relatar_dificuldade",
+            "orientacao_profissional"
+          ]
+        },
+        "exerciseId": { "type": "string", "maxLength": 128 },
+        "exerciseName": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "answered", "resolved"] }
+      },
+      "required": [
+        "messageId",
+        "tenantId",
+        "planId",
+        "planTitle",
+        "planVersion",
+        "linkId",
+        "professionalUserId",
+        "professionalName",
+        "residentUserId",
+        "residentName",
+        "senderUserId",
+        "senderName",
+        "senderRole",
+        "category",
+        "body",
+        "status"
+      ]
+    },
+    "GymLiabilityAcceptance": {
+      "title": "GymLiabilityAcceptance",
+      "description": "Aceite versionado e auditável de Termo de Ciência e Responsabilidade com hash verificável do texto aceito (Ciclo C24.5).",
+      "type": "object",
+      "properties": {
+        "acceptanceId": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "termType": {
+          "type": "string",
+          "enum": [
+            "practice_general",
+            "self_guided_workout",
+            "adapted_personal_copy",
+            "professional_prescription",
+            "data_sharing"
+          ]
+        },
+        "termVersion": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "termHash": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "modality": {
+          "type": "string",
+          "enum": ["self_guided", "external_professional", "community_professional", "professional_portal"]
+        },
+        "checkboxConfirmed": { "type": "boolean" },
+        "acceptedAtIso": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "relatedPlanId": { "type": "string", "maxLength": 128 },
+        "relatedLinkId": { "type": "string", "maxLength": 260 }
+      },
+      "required": [
+        "acceptanceId",
+        "tenantId",
+        "userId",
+        "userName",
+        "termType",
+        "termVersion",
+        "termHash",
+        "modality",
+        "checkboxConfirmed",
+        "acceptedAtIso"
+      ]
+    },
+    "GymNotification": {
+      "title": "GymNotification",
+      "description": "Notificação privada da Academia Conecta com texto neutro obrigatório para tela bloqueada (Ciclo C25.3).",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "recipientUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "link_request_received",
+            "link_request_accepted",
+            "workout_plan_published",
+            "workout_plan_updated",
+            "workout_reminder",
+            "link_ended",
+            "terms_updated",
+            "professional_update_requested"
+          ]
+        },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "lockScreenPreview": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "relatedEntityId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "readAtIso": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "notificationId",
+        "tenantId",
+        "recipientUserId",
+        "senderUserId",
+        "eventType",
+        "title",
+        "body",
+        "lockScreenPreview",
+        "read"
+      ]
+    },
+    "GymNotificationPreferences": {
+      "title": "GymNotificationPreferences",
+      "description": "Preferências individuais de notificação e lembretes de treino (estritamente privado ao titular, Ciclo C25.3).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "enabled": { "type": "boolean" },
+        "lockScreenPrivateMode": { "type": "boolean" },
+        "enabledEvents": { "type": "object" },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderDays": { "type": "array", "items": { "type": "string" } },
+        "reminderTime": { "type": "string", "minLength": 5, "maxLength": 5 }
+      },
+      "required": [
+        "userId",
+        "tenantId",
+        "enabled",
+        "lockScreenPrivateMode",
+        "enabledEvents",
+        "reminderEnabled",
+        "reminderDays",
+        "reminderTime"
+      ]
+    },
+    "GymAggregatedMetric": {
+      "title": "GymAggregatedMetric",
+      "description": "Indicadores agregados e anonimizados do módulo Academia Conecta para o Painel Master sem exposição individual (Ciclo C25.5).",
+      "type": "object",
+      "properties": {
+        "metricId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "metricKind": { "type": "string", "enum": ["summary", "equipment"] },
+        "totalSessionsRecorded": { "type": "integer", "minimum": 0 },
+        "totalEquipmentViews": { "type": "integer", "minimum": 0 },
+        "totalVideoViews": { "type": "integer", "minimum": 0 },
+        "activeLinksDelta": { "type": "integer", "minimum": 0 },
+        "equipmentId": { "type": "string", "maxLength": 128 },
+        "equipmentName": { "type": "string", "maxLength": 140 },
+        "viewsCount": { "type": "integer", "minimum": 0 },
+        "videoViewsCount": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["metricId", "tenantId", "metricKind"]
     }
   },
   "firestore": {
@@ -804,6 +1457,82 @@
     "/tenants/{tenantId}/memoryPhotos/{photoId}/likes/{userId}": {
       "schema": { "$ref": "#/entities/MemoryPhotoLike" },
       "description": "Curtida única de morador aprovado em uma lembrança do Mural de Memórias (Ciclo C17)."
+    },
+    "/tenants/{tenantId}/gymSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/GymSettings" },
+      "description": "Configuração institucional e orientações de segurança do módulo Academia Conecta (doc config, Ciclo C22)."
+    },
+    "/tenants/{tenantId}/gymEquipmentCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/GymEquipmentCategory" },
+      "description": "Categorias de equipamentos da Academia Conecta gerenciadas pelo Gestor Master (Ciclo C22)."
+    },
+    "/tenants/{tenantId}/gymMuscleGroups/{muscleGroupId}": {
+      "schema": { "$ref": "#/entities/GymMuscleGroup" },
+      "description": "Grupos musculares configuráveis para os equipamentos da Academia Conecta (Ciclo C22)."
+    },
+    "/tenants/{tenantId}/gymEquipment/{equipmentId}": {
+      "schema": { "$ref": "#/entities/GymEquipment" },
+      "description": "Catálogo de equipamentos da Academia Conecta com vídeo demonstrativo e QR Code persistente (Ciclo C22)."
+    },
+    "/tenants/{tenantId}/gymEquipmentFavorites/{userId}": {
+      "schema": { "$ref": "#/entities/GymEquipmentFavorites" },
+      "description": "Equipamentos favoritos privados por morador aprovado (isolado ao titular, Ciclo C22)."
+    },
+    "/tenants/{tenantId}/gymProfessionals/{userId}": {
+      "schema": { "$ref": "#/entities/GymProfessional" },
+      "description": "Personal trainers moradores com validação CREF e acesso controlado ao Portal Profissional (Ciclo C23)."
+    },
+    "/tenants/{tenantId}/gymProfessionalVerifications/{userId}": {
+      "schema": { "$ref": "#/entities/GymProfessionalVerification" },
+      "description": "Dossiê interno restrito ao Master para auditoria de verificação CREF (Ciclo C23)."
+    },
+    "/tenants/{tenantId}/gymResidentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/GymResidentProfile" },
+      "description": "Modalidade de acompanhamento escolhida pelo morador (privado ao titular, Ciclo C23)."
+    },
+    "/tenants/{tenantId}/gymProfessionalLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/GymProfessionalLink" },
+      "description": "Vínculos bilaterais consentidos entre moradores e personal trainers verificados (Ciclo C23)."
+    },
+    "/tenants/{tenantId}/gymWorkoutPlans/{planId}": {
+      "schema": { "$ref": "#/entities/GymWorkoutPlan" },
+      "description": "Fichas de treino com autoria, origem, divisão A/B/C/D, exercícios e versionamento (Ciclo C24)."
+    },
+    "/tenants/{tenantId}/gymWorkoutPlans/{planId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/GymWorkoutPlanVersion" },
+      "description": "Histórico imutável de versões das fichas de treino (Ciclo C24)."
+    },
+    "/tenants/{tenantId}/gymWorkoutTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/GymWorkoutTemplate" },
+      "description": "Biblioteca privada de modelos de treino por personal trainer (Ciclo C24)."
+    },
+    "/tenants/{tenantId}/gymWorkoutSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GymWorkoutSession" },
+      "description": "Sessões de execução de treino vinculadas à versão exata da ficha utilizada (Ciclo C24)."
+    },
+    "/tenants/{tenantId}/gymProfessionalAgenda/{agendaId}": {
+      "schema": { "$ref": "#/entities/GymProfessionalAgendaItem" },
+      "description": "Agenda privada de acompanhamento do personal trainer (Ciclo C24)."
+    },
+    "/tenants/{tenantId}/gymWorkoutMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/GymWorkoutMessage" },
+      "description": "Comunicação privada vinculada às fichas de treino entre aluno e personal trainer (Ciclo C24)."
+    },
+    "/tenants/{tenantId}/gymLiabilityAcceptances/{acceptanceId}": {
+      "schema": { "$ref": "#/entities/GymLiabilityAcceptance" },
+      "description": "Registros imutáveis de aceite versionado de Termos de Ciência e Responsabilidade (Ciclo C24.5)."
+    },
+    "/tenants/{tenantId}/gymNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/GymNotification" },
+      "description": "Notificações privadas do módulo Academia Conecta com preview neutro na tela bloqueada (Ciclo C25.3)."
+    },
+    "/tenants/{tenantId}/gymNotificationPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/GymNotificationPreferences" },
+      "description": "Preferências individuais de notificações e lembretes da Academia Conecta (privado ao titular, Ciclo C25.3)."
+    },
+    "/tenants/{tenantId}/gymAggregatedMetrics/{metricId}": {
+      "schema": { "$ref": "#/entities/GymAggregatedMetric" },
+      "description": "Indicadores agregados sem dados individuais para o Painel Master da Academia Conecta (Ciclo C25.5)."
     },
     "/tenants/{tenantId}/auditLogs/{logId}": {
       "schema": { "$ref": "#/entities/TenantAuditLog" },

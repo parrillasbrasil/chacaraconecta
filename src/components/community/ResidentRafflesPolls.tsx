@@ -35,6 +35,7 @@ import {
   listTenantRafflesFromFirestore,
 } from '../../services/communityEngageService';
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
+import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
 
 export const ResidentRafflesPolls: React.FC = () => {
@@ -43,8 +44,9 @@ export const ResidentRafflesPolls: React.FC = () => {
     Boolean(firebaseUser && firebaseUser.emailVerified) &&
     approvalStatus === ApprovalStatus.APPROVED;
 
-  const [polls, setPolls] = useState<CommunityPoll[]>(DEMO_POLLS);
-  const [raffles, setRaffles] = useState<CommunityRaffle[]>(DEMO_RAFFLES);
+  const allowDemo = isDemoDataEnabled();
+  const [polls, setPolls] = useState<CommunityPoll[]>(() => (allowDemo ? DEMO_POLLS : []));
+  const [raffles, setRaffles] = useState<CommunityRaffle[]>(() => (allowDemo ? DEMO_RAFFLES : []));
   const [myPollVotes, setMyPollVotes] = useState<Record<string, string>>({});
   const [myRaffleEntries, setMyRaffleEntries] = useState<Record<string, RaffleEntryRecord>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -54,16 +56,16 @@ export const ResidentRafflesPolls: React.FC = () => {
 
   const loadData = useCallback(async () => {
     if (!isApproved || !firebaseUser) {
-      setPolls(DEMO_POLLS);
-      setRaffles(DEMO_RAFFLES);
+      setPolls(allowDemo ? DEMO_POLLS : []);
+      setRaffles(allowDemo ? DEMO_RAFFLES : []);
       return;
     }
     const [livePolls, liveRaffles] = await Promise.all([
       listTenantPollsFromFirestore(activeTenant.tenantId).catch(() => []),
       listTenantRafflesFromFirestore(activeTenant.tenantId).catch(() => []),
     ]);
-    const activePolls = livePolls.length > 0 ? livePolls : DEMO_POLLS;
-    const activeRaffles = liveRaffles.length > 0 ? liveRaffles : DEMO_RAFFLES;
+    const activePolls = livePolls.length > 0 || !allowDemo ? livePolls : DEMO_POLLS;
+    const activeRaffles = liveRaffles.length > 0 || !allowDemo ? liveRaffles : DEMO_RAFFLES;
     setPolls(activePolls);
     setRaffles(activeRaffles);
 

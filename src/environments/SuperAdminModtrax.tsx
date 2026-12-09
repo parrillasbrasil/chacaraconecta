@@ -1,10 +1,10 @@
 /**
- * CHÁCARA CONECTA — AMBIENTE E: SUPER ADMIN MODTRAX (CICLO C14)
- * Desenvolvido por MODTRAX | Versão 0.2.0
+ * CHÁCARA CONECTA — AMBIENTE E: SUPER ADMIN MODTRAX (CICLO C22)
+ * Desenvolvido por MODTRAX | Versão 1.1.0
  *
  * Gerenciamento multi-tenant de comunidades com persistência no Cloud Firestore,
  * catálogo das entidades Firestore, health check em tempo real do backend Node.js (/api/health)
- * e governança C00–C21 (C18 e C19 cancelados definitivamente).
+ * e governança C00–C25 (C18 e C19 cancelados definitivamente; C22–C25 Academia Conecta & Portal Profissional).
  */
 
 import React, { useEffect, useState } from 'react';
@@ -123,7 +123,30 @@ const ROADMAP_CYCLES = [
   {
     code: 'C21',
     title: 'Homologação Final da Expansão e Publicação Assistida',
-    status: 'CONCLUÍDO (PRODUÇÃO)',
+    status: 'CONCLUÍDO',
+  },
+  {
+    code: 'C22',
+    title: 'Academia Conecta — Equipamentos, Categorias, Grupos Musculares, Vídeos Demonstrativos e QR Codes individuais',
+    status: 'CONCLUÍDO',
+  },
+  {
+    code: 'C23',
+    title:
+      'Academia Conecta — Personal trainers moradores, Portal Profissional (login/permissões), verificação CREF e gerenciamento bilateral de alunos',
+    status: 'CONCLUÍDO',
+  },
+  {
+    code: 'C24',
+    title:
+      'Academia Conecta — Dashboard profissional, fichas de treino versionadas, biblioteca de modelos, execução, agenda privada, comunicação e termos',
+    status: 'CONCLUÍDO',
+  },
+  {
+    code: 'C25',
+    title:
+      'Academia Conecta — Acompanhamento de evolução real, privacidade LGPD, notificações, auditoria, Painel Master e testes de segurança do portal profissional',
+    status: 'AGUARDANDO APROVAÇÃO',
   },
 ];
 
@@ -624,12 +647,12 @@ export const SuperAdminModtrax: React.FC = () => {
           </div>
         </section>
 
-        {/* GOVERNANÇA DO ROADMAP DE DESENVOLVIMENTO (C00 a C21 — Roadmap Revisado) */}
+        {/* GOVERNANÇA DO ROADMAP DE DESENVOLVIMENTO (C00 a C25 — Roadmap Oficial) */}
         <section className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <Building2 className="w-5 h-5 text-[#39775B]" />
             <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-              Governança de Ciclos MODTRAX (C00 — C21)
+              Governança de Ciclos MODTRAX (C00 — C25)
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">

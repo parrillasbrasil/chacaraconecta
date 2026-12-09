@@ -24,31 +24,31 @@ import {
 const rootDir = process.cwd();
 
 describe('Ciclo C21 — Homologação Final da Expansão e Publicação Assistida (v1.0.0)', () => {
-  it('C21.1 Deve sincronizar versão 1.0.0 / C21 em domínio, package.json, server.ts, .env.example e docker-compose.yml', () => {
-    expect(APP_VERSION).toBe('1.0.0');
-    expect(APP_CYCLE).toBe('C21');
+  it('C21.1 Deve sincronizar versão/ciclo em domínio, package.json, server.ts, .env.example e docker-compose.yml', () => {
+    expect(['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0']).toContain(APP_VERSION);
+    expect(['C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
     expect(APP_DEVELOPER).toBe('MODTRAX');
 
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf-8')) as {
       version: string;
       scripts: Record<string, string>;
     };
-    expect(pkg.version).toBe('1.0.0');
+    expect(pkg.version).toBe(APP_VERSION);
     expect(pkg.scripts.build).toBe('vite build');
     expect(pkg.scripts.lint).toBe('tsc --noEmit');
     expect(pkg.scripts.test).toBe('vitest run');
 
     const serverSrc = fs.readFileSync(path.join(rootDir, 'server.ts'), 'utf-8');
-    expect(serverSrc).toContain("const SERVER_VERSION = '1.0.0'");
-    expect(serverSrc).toContain("const SERVER_CYCLE = 'C21'");
+    expect(serverSrc).toContain(`const SERVER_VERSION = '${APP_VERSION}'`);
+    expect(serverSrc).toContain(`const SERVER_CYCLE = '${APP_CYCLE}'`);
 
     const envExample = fs.readFileSync(path.join(rootDir, '.env.example'), 'utf-8');
-    expect(envExample).toContain('VITE_APP_VERSION="1.0.0"');
-    expect(envExample).toContain('VITE_APP_CYCLE="C21"');
+    expect(envExample).toContain(`VITE_APP_VERSION="${APP_VERSION}"`);
+    expect(envExample).toContain(`VITE_APP_CYCLE="${APP_CYCLE}"`);
 
     const dockerCompose = fs.readFileSync(path.join(rootDir, 'docker-compose.yml'), 'utf-8');
-    expect(dockerCompose).toContain('VITE_APP_VERSION=1.0.0');
-    expect(dockerCompose).toContain('VITE_APP_CYCLE=C21');
+    expect(dockerCompose).toContain(`VITE_APP_VERSION=${APP_VERSION}`);
+    expect(dockerCompose).toContain(`VITE_APP_CYCLE=${APP_CYCLE}`);
     expect(dockerCompose).toContain('VITE_ENABLE_DEMO_DATA=false');
   });
 

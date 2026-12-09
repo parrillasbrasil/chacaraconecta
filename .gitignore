@@ -3,8 +3,13 @@ build/
 dist/
 dev-dist/
 coverage/
+backups/
 .DS_Store
 *.log
+firebase-debug.log
 .env*
 !.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+*.dump.json
 DRAFT_firestore.rules

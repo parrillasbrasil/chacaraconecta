@@ -53,6 +53,7 @@ import {
   listTenantRafflesFromFirestore,
 } from '../../services/communityEngageService';
 import { DEMO_PASS_CHECKINS, DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
+import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
 
 type ReportsTab = 'indicators' | 'audit' | 'security';
@@ -108,9 +109,12 @@ export const AdminReportsAuditManager: React.FC = () => {
   const [tab, setTab] = useState<ReportsTab>('indicators');
   const [loading, setLoading] = useState(false);
 
-  const [polls, setPolls] = useState<CommunityPoll[]>(DEMO_POLLS);
-  const [raffles, setRaffles] = useState<CommunityRaffle[]>(DEMO_RAFFLES);
-  const [passCheckins, setPassCheckins] = useState<PassCheckin[]>(DEMO_PASS_CHECKINS);
+  const allowDemo = isDemoDataEnabled();
+  const [polls, setPolls] = useState<CommunityPoll[]>(() => (allowDemo ? DEMO_POLLS : []));
+  const [raffles, setRaffles] = useState<CommunityRaffle[]>(() => (allowDemo ? DEMO_RAFFLES : []));
+  const [passCheckins, setPassCheckins] = useState<PassCheckin[]>(() =>
+    allowDemo ? DEMO_PASS_CHECKINS : [],
+  );
   const [passRedemptions, setPassRedemptions] = useState<PassRewardRedemption[]>([]);
   const [tenantAuditLogs, setTenantAuditLogs] = useState<TenantAuditLogRecord[]>([]);
   const [passAuditLogs, setPassAuditLogs] = useState<PassAuditLog[]>([]);
@@ -136,16 +140,16 @@ export const AdminReportsAuditManager: React.FC = () => {
           listTenantAuditLogsFromFirestore(activeTenant.tenantId).catch(() => []),
           listPassAuditLogsFromFirestore(activeTenant.tenantId).catch(() => []),
         ]);
-        setPolls(livePolls.length > 0 ? livePolls : DEMO_POLLS);
-        setRaffles(liveRaffles.length > 0 ? liveRaffles : DEMO_RAFFLES);
-        setPassCheckins(liveCheckins.length > 0 ? liveCheckins : DEMO_PASS_CHECKINS);
+        setPolls(livePolls.length > 0 || !allowDemo ? livePolls : DEMO_POLLS);
+        setRaffles(liveRaffles.length > 0 || !allowDemo ? liveRaffles : DEMO_RAFFLES);
+        setPassCheckins(liveCheckins.length > 0 || !allowDemo ? liveCheckins : DEMO_PASS_CHECKINS);
         setPassRedemptions(liveRedemptions);
         setTenantAuditLogs(liveAudit);
         setPassAuditLogs(livePassAudit);
       } else {
-        setPolls(DEMO_POLLS);
-        setRaffles(DEMO_RAFFLES);
-        setPassCheckins(DEMO_PASS_CHECKINS);
+        setPolls(allowDemo ? DEMO_POLLS : []);
+        setRaffles(allowDemo ? DEMO_RAFFLES : []);
+        setPassCheckins(allowDemo ? DEMO_PASS_CHECKINS : []);
         setPassRedemptions([]);
         setTenantAuditLogs([]);
         setPassAuditLogs([]);
@@ -153,7 +157,7 @@ export const AdminReportsAuditManager: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTenant.tenantId, isLive]);
+  }, [activeTenant.tenantId, allowDemo, isLive]);
 
   useEffect(() => {
     void loadOperationalData();

@@ -41,63 +41,50 @@ service cloud.firestore {
     }
 
     function getMembership(tenantId) {
-      return get(/databases/$(database)/documents/tenants/$(tenantId)/memberships/$(request.auth.uid));
-    }
-
-    function hasMembership(tenantId) {
-      return isSignedIn() && exists(/databases/$(database)/documents/tenants/$(tenantId)/memberships/$(request.auth.uid));
+      return get(/databases/$(database)/documents/tenants/$(tenantId)/memberships/$(request.auth.uid)).data;
     }
 
     function isApprovedMember(tenantId) {
-      return isSuperAdmin() || (
-        hasMembership(tenantId) &&
-        getMembership(tenantId).data.status == 'approved'
-      );
+      return isSuperAdmin() || (isSignedIn() && getMembership(tenantId).status == 'approved');
     }
 
     function isTenantAdmin(tenantId) {
       return isSuperAdmin() || (
-        hasMembership(tenantId) &&
-        getMembership(tenantId).data.status == 'approved' &&
-        (
-          getMembership(tenantId).data.role == 'community_admin' ||
-          getMembership(tenantId).data.role == 'super_admin_modtrax'
-        )
+        isSignedIn() &&
+        getMembership(tenantId).status == 'approved' &&
+        getMembership(tenantId).role in ['community_admin', 'super_admin_modtrax']
       );
     }
 
     function isEventManager(tenantId) {
-      return isTenantAdmin(tenantId) || (
-        hasMembership(tenantId) &&
-        getMembership(tenantId).data.status == 'approved' &&
-        (
-          getMembership(tenantId).data.role == 'event_committee_manager' ||
-          getMembership(tenantId).data.role == 'event_organizer'
-        )
+      return isSuperAdmin() || (
+        isSignedIn() &&
+        getMembership(tenantId).status == 'approved' &&
+        getMembership(tenantId).role in ['community_admin', 'super_admin_modtrax', 'event_committee_manager', 'event_organizer']
       );
     }
 
     function isCommunicationManager(tenantId) {
-      return isTenantAdmin(tenantId) || (
-        hasMembership(tenantId) &&
-        getMembership(tenantId).data.status == 'approved' &&
-        getMembership(tenantId).data.role == 'communication_manager'
+      return isSuperAdmin() || (
+        isSignedIn() &&
+        getMembership(tenantId).status == 'approved' &&
+        getMembership(tenantId).role in ['community_admin', 'super_admin_modtrax', 'communication_manager']
       );
     }
 
     function isDigitalMediaManager(tenantId) {
-      return isTenantAdmin(tenantId) || (
-        hasMembership(tenantId) &&
-        getMembership(tenantId).data.status == 'approved' &&
-        getMembership(tenantId).data.role == 'digital_media_manager'
+      return isSuperAdmin() || (
+        isSignedIn() &&
+        getMembership(tenantId).status == 'approved' &&
+        getMembership(tenantId).role in ['community_admin', 'super_admin_modtrax', 'digital_media_manager']
       );
     }
 
     function isFoodScheduleManager(tenantId) {
-      return isTenantAdmin(tenantId) || (
-        hasMembership(tenantId) &&
-        getMembership(tenantId).data.status == 'approved' &&
-        getMembership(tenantId).data.role == 'food_partner'
+      return isSuperAdmin() || (
+        isSignedIn() &&
+        getMembership(tenantId).status == 'approved' &&
+        getMembership(tenantId).role in ['community_admin', 'super_admin_modtrax', 'food_partner']
       );
     }
 
@@ -264,23 +251,12 @@ service cloud.firestore {
         data.startDate is string && data.startDate.size() >= 10 && data.startDate.size() <= 40 &&
         data.endDate is string && data.endDate.size() >= 10 && data.endDate.size() <= 40 &&
         data.timeRange is string && data.timeRange.size() >= 3 && data.timeRange.size() <= 60 &&
-        (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500)) &&
         data.estimatedAudience is int && data.estimatedAudience >= 0 && data.estimatedAudience <= 5000 &&
         data.audienceClassification is string && data.audienceClassification.size() >= 2 && data.audienceClassification.size() <= 120 &&
-        (!('regulationSummary' in data) || (data.regulationSummary is string && data.regulationSummary.size() <= 1200)) &&
         (!('attractions' in data) || (data.attractions is list && data.attractions.size() <= 15)) &&
-        (!('foodPartnersIds' in data) || (data.foodPartnersIds is list && data.foodPartnersIds.size() <= 20)) &&
-        (!('sponsorIds' in data) || (data.sponsorIds is list && data.sponsorIds.size() <= 20)) &&
         data.visibility in ['residents_only', 'public_summary'] &&
         data.status in ['draft', 'scheduled', 'published', 'in_progress', 'completed', 'cancelled', 'rescheduled'] &&
-        (!('passEditionYear' in data) || (data.passEditionYear is int && data.passEditionYear >= 2025 && data.passEditionYear <= 2099)) &&
-        (!('passCountsForEdition' in data) || data.passCountsForEdition is bool) &&
-        (!('passStampImageUrl' in data) || (data.passStampImageUrl is string && data.passStampImageUrl.size() <= 400000)) &&
-        (!('passStampSubtitle' in data) || (data.passStampSubtitle is string && data.passStampSubtitle.size() <= 80)) &&
-        (!('passCheckinEnabled' in data) || data.passCheckinEnabled is bool) &&
-        (!('passCheckinWindowStart' in data) || data.passCheckinWindowStart is timestamp) &&
-        (!('passCheckinWindowEnd' in data) || data.passCheckinWindowEnd is timestamp) &&
-        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        isValidId(data.authorId) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -368,19 +344,9 @@ service cloud.firestore {
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
         data.category in ['food_truck', 'restaurant', 'burger', 'pizzeria', 'cafe', 'confectionery', 'other'] &&
         data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
-        (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500)) &&
-        (!('servingToday' in data) || data.servingToday is bool) &&
-        (!('scheduleSummary' in data) || (data.scheduleSummary is string && data.scheduleSummary.size() <= 160)) &&
-        (!('hours' in data) || (data.hours is string && data.hours.size() <= 80)) &&
-        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
-        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
-        (!('hasVegetarian' in data) || data.hasVegetarian is bool) &&
-        (!('hasVegan' in data) || data.hasVegan is bool) &&
-        (!('glutenInfo' in data) || (data.glutenInfo is string && data.glutenInfo.size() <= 240)) &&
-        (!('lactoseInfo' in data) || (data.lactoseInfo is string && data.lactoseInfo.size() <= 240)) &&
         data.allergenDisclaimer is string && data.allergenDisclaimer.size() >= 5 && data.allergenDisclaimer.size() <= 500 &&
-        (!('eventIds' in data) || (data.eventIds is list && data.eventIds.size() <= 20 && (data.eventIds.size() == 0 || data.eventIds[0] is string))) &&
-        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        (!('eventIds' in data) || (data.eventIds is list && data.eventIds.size() <= 20)) &&
+        isValidId(data.ownerId) &&
         data.status in ['active', 'inactive'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -465,23 +431,9 @@ service cloud.firestore {
         data.tenantId == tenantId &&
         data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 120 &&
         data.tier in ['master', 'official', 'gold', 'supporter', 'institutional'] &&
-        (!('category' in data) || (data.category is string && data.category.size() >= 2 && data.category.size() <= 80)) &&
         data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
-        (!('residentBenefit' in data) || (data.residentBenefit is string && data.residentBenefit.size() <= 400)) &&
-        (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 40)) &&
-        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
-        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
-        (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300)) &&
-        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
-        (!('promotionalImageUrl' in data) || (data.promotionalImageUrl is string && data.promotionalImageUrl.size() <= 350000)) &&
-        (!('validFrom' in data) || (data.validFrom is string && data.validFrom.size() <= 40)) &&
-        (!('validUntil' in data) || (data.validUntil is string && data.validUntil.size() <= 40)) &&
-        (!('displayOrder' in data) || (data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999)) &&
-        (!('eventIds' in data) || (data.eventIds is list && data.eventIds.size() <= 20 && (data.eventIds.size() == 0 || data.eventIds[0] is string))) &&
-        (!('tvImpressionsCount' in data) || (data.tvImpressionsCount is int && data.tvImpressionsCount >= 0 && data.tvImpressionsCount <= 10000000)) &&
-        (!('appViewsCount' in data) || (data.appViewsCount is int && data.appViewsCount >= 0 && data.appViewsCount <= 10000000)) &&
         data.status in ['active', 'inactive', 'expired', 'paused'] &&
-        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        isValidId(data.authorId) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -1161,7 +1113,7 @@ service cloud.firestore {
         ]) &&
         data.logId == logId &&
         data.tenantId == tenantId &&
-        data.module in ['polls', 'raffles', 'residents', 'events', 'security', 'sponsors', 'gastronomy', 'commercial_guide', 'memories', 'system'] &&
+        data.module in ['polls', 'raffles', 'residents', 'events', 'security', 'sponsors', 'gastronomy', 'commercial_guide', 'memories', 'gym', 'system'] &&
         data.action is string && data.action.size() >= 3 && data.action.size() <= 80 &&
         data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 500 &&
         (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128)) &&
@@ -1211,18 +1163,11 @@ service cloud.firestore {
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
         data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
         data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
-        (!('address' in data) || (data.address is string && data.address.size() <= 240)) &&
-        (!('openingHours' in data) || (data.openingHours is string && data.openingHours.size() <= 120)) &&
-        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
-        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
-        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
-        (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300)) &&
-        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
         data.deliveryAvailable is bool &&
         data.featured is bool &&
         data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
         data.status in ['active', 'inactive'] &&
-        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidId(data.authorId) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -1345,6 +1290,741 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidGymSettings(data, tenantId, settingId) {
+      return data.keys().hasAll([
+          'settingId',
+          'tenantId',
+          'enabled',
+          'institutionalNotice',
+          'safetyGuidelines',
+          'allowResidentFavorites',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'settingId',
+          'tenantId',
+          'enabled',
+          'institutionalNotice',
+          'safetyGuidelines',
+          'allowResidentFavorites',
+          'currentTermVersion',
+          'practiceTermText',
+          'professionalTermText',
+          'dataSharingTermText',
+          'legalReviewPending',
+          'notificationsEnabled',
+          'lockScreenNeutralPreview',
+          'requireAdultConfirmation',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.settingId == settingId &&
+        data.settingId == 'config' &&
+        data.tenantId == tenantId &&
+        data.enabled is bool &&
+        data.institutionalNotice is string && data.institutionalNotice.size() >= 20 && data.institutionalNotice.size() <= 2000 &&
+        data.safetyGuidelines is string && data.safetyGuidelines.size() >= 20 && data.safetyGuidelines.size() <= 3000 &&
+        data.allowResidentFavorites is bool &&
+        (!('currentTermVersion' in data) || (data.currentTermVersion is string && data.currentTermVersion.size() >= 2 && data.currentTermVersion.size() <= 40)) &&
+        (!('practiceTermText' in data) || (data.practiceTermText is string && data.practiceTermText.size() >= 20 && data.practiceTermText.size() <= 4000)) &&
+        (!('professionalTermText' in data) || (data.professionalTermText is string && data.professionalTermText.size() >= 20 && data.professionalTermText.size() <= 4000)) &&
+        (!('dataSharingTermText' in data) || (data.dataSharingTermText is string && data.dataSharingTermText.size() >= 20 && data.dataSharingTermText.size() <= 4000)) &&
+        (!('legalReviewPending' in data) || (data.legalReviewPending is bool)) &&
+        (!('notificationsEnabled' in data) || (data.notificationsEnabled is bool)) &&
+        (!('lockScreenNeutralPreview' in data) || (data.lockScreenNeutralPreview is bool)) &&
+        (!('requireAdultConfirmation' in data) || (data.requireAdultConfirmation is bool)) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymEquipmentCategory(data, tenantId, categoryId) {
+      return data.keys().hasAll([
+          'categoryId',
+          'tenantId',
+          'name',
+          'displayOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'categoryId',
+          'tenantId',
+          'name',
+          'description',
+          'displayOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.categoryId == categoryId &&
+        data.tenantId == tenantId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 300)) &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymMuscleGroup(data, tenantId, muscleGroupId) {
+      return data.keys().hasAll([
+          'muscleGroupId',
+          'tenantId',
+          'name',
+          'displayOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'muscleGroupId',
+          'tenantId',
+          'name',
+          'displayOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.muscleGroupId == muscleGroupId &&
+        data.tenantId == tenantId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymVideoUrlField(data) {
+      return (data.videoSourceType == 'none' && (!('videoUrl' in data) || data.videoUrl == '')) ||
+        (
+          data.videoSourceType in ['youtube', 'vimeo', 'https_url'] &&
+          ('videoUrl' in data) &&
+          data.videoUrl is string &&
+          data.videoUrl.size() >= 12 &&
+          data.videoUrl.size() <= 500 &&
+          data.videoUrl.matches('^https://[^<>\\s"\'`]+$')
+        );
+    }
+
+    function isValidGymEquipment(data, tenantId, equipmentId) {
+      return data.keys().hasAll([
+          'equipmentId',
+          'tenantId',
+          'name',
+          'categoryId',
+          'categoryName',
+          'description',
+          'quantity',
+          'muscleGroupIds',
+          'muscleGroupNames',
+          'videoSourceType',
+          'displayOrder',
+          'status',
+          'createdByUserId',
+          'createdByName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'equipmentId',
+          'tenantId',
+          'name',
+          'categoryId',
+          'categoryName',
+          'manufacturer',
+          'model',
+          'description',
+          'quantity',
+          'primaryPhotoUrl',
+          'additionalPhotoUrls',
+          'muscleGroupIds',
+          'muscleGroupNames',
+          'videoSourceType',
+          'videoUrl',
+          'usageInstructions',
+          'adjustmentInstructions',
+          'safetyGuidelines',
+          'contentSource',
+          'displayOrder',
+          'status',
+          'createdByUserId',
+          'createdByName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.equipmentId == equipmentId &&
+        data.tenantId == tenantId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        isValidId(data.categoryId) &&
+        data.categoryName is string && data.categoryName.size() >= 2 && data.categoryName.size() <= 80 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 500 &&
+        data.muscleGroupIds is list && data.muscleGroupIds.size() >= 1 && data.muscleGroupIds.size() <= 12 &&
+        data.muscleGroupIds[0] is string && data.muscleGroupIds[0].size() <= 128 &&
+        data.muscleGroupNames is list && data.muscleGroupNames.size() >= 1 && data.muscleGroupNames.size() <= 12 &&
+        data.muscleGroupNames[0] is string && data.muscleGroupNames[0].size() <= 80 &&
+        data.videoSourceType in ['none', 'youtube', 'vimeo', 'https_url'] &&
+        isValidGymVideoUrlField(data) &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.status in ['published', 'disabled'] &&
+        isValidId(data.createdByUserId) &&
+        data.createdByName is string && data.createdByName.size() >= 2 && data.createdByName.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymEquipmentFavorites(data, tenantId, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'tenantId',
+          'equipmentIds',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'tenantId',
+          'equipmentIds',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.equipmentIds is list &&
+        data.equipmentIds.size() <= 200 &&
+        (data.equipmentIds.size() == 0 || (data.equipmentIds[0] is string && data.equipmentIds[0].size() >= 3 && data.equipmentIds[0].size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // ACADEMIA CONECTA — PERSONAL TRAINERS, CREF & VÍNCULOS BILATERAIS (C23)
+    // =========================================================================
+    function isVerifiedActiveGymProfessional(tenantId) {
+      let data = get(/databases/$(database)/documents/tenants/$(tenantId)/gymProfessionals/$(request.auth.uid)).data;
+      return isApprovedMember(tenantId) &&
+        data.approvalStatus == 'approved' &&
+        data.verificationStatus == 'verified' &&
+        data.professionalPortalEnabled == true;
+    }
+
+    function targetProfessionalIsVerifiedActive(tenantId, professionalUserId) {
+      let prof = get(/databases/$(database)/documents/tenants/$(tenantId)/gymProfessionals/$(professionalUserId)).data;
+      return isValidId(professionalUserId) &&
+        prof.approvalStatus == 'approved' &&
+        prof.verificationStatus == 'verified' &&
+        prof.professionalPortalEnabled == true;
+    }
+
+    function targetResidentIsApprovedMember(tenantId, residentUserId) {
+      return isValidId(residentUserId) &&
+        get(/databases/$(database)/documents/tenants/$(tenantId)/memberships/$(residentUserId)).data.status == 'approved';
+    }
+
+    function isValidGymProfessional(data, tenantId, userId) {
+      return data.keys().hasAll([
+          'professionalId', 'userId', 'tenantId', 'fullName', 'crefNumber', 'regionalCouncil',
+          'councilState', 'specialties', 'bio', 'serviceModes', 'publishAuthorized',
+          'approvalStatus', 'verificationStatus', 'professionalPortalEnabled',
+          'createdByUserId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'professionalId', 'userId', 'tenantId', 'fullName', 'lotLabel', 'photoUrl',
+          'crefNumber', 'regionalCouncil', 'councilState', 'specialties', 'bio',
+          'additionalTraining', 'experienceSummary', 'serviceModes', 'availabilityHours',
+          'whatsapp', 'instagram', 'websiteUrl', 'publishAuthorized', 'approvalStatus',
+          'verificationStatus', 'professionalPortalEnabled', 'crefOfficialSource',
+          'crefVerifiedAt', 'crefVerifiedByUserId', 'crefVerifiedByName',
+          'crefVerificationResult', 'crefNextReviewAt', 'updateRequestNote',
+          'createdByUserId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.professionalId == userId &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.crefNumber is string && data.crefNumber.size() >= 4 && data.crefNumber.size() <= 40 &&
+        data.regionalCouncil is string && data.regionalCouncil.size() >= 2 && data.regionalCouncil.size() <= 40 &&
+        data.councilState is string && data.councilState.size() == 2 &&
+        data.specialties is list && data.specialties.size() >= 1 && data.specialties.size() <= 10 &&
+        data.specialties[0] is string && data.specialties[0].size() <= 60 &&
+        data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 1000 &&
+        data.serviceModes is list && data.serviceModes.size() >= 1 && data.serviceModes.size() <= 6 &&
+        data.serviceModes[0] is string && data.serviceModes[0].size() <= 80 &&
+        data.publishAuthorized is bool &&
+        data.approvalStatus in ['pending', 'approved', 'rejected', 'suspended', 'revoked', 'update_requested'] &&
+        data.verificationStatus in ['incomplete', 'pending_review', 'in_verification', 'verified', 'rejected', 'suspended'] &&
+        data.professionalPortalEnabled is bool &&
+        (data.professionalPortalEnabled == false || (data.approvalStatus == 'approved' && data.verificationStatus == 'verified')) &&
+        isValidId(data.createdByUserId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymProfessionalVerification(data, tenantId, userId) {
+      return data.keys().hasAll([
+          'userId', 'tenantId', 'crefNumber', 'regionalCouncil', 'councilState',
+          'officialSource', 'verifiedAt', 'verifiedByUserId', 'verifiedByName',
+          'result', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'tenantId', 'crefNumber', 'regionalCouncil', 'councilState',
+          'officialSource', 'verifiedAt', 'verifiedByUserId', 'verifiedByName',
+          'result', 'internalNotes', 'nextReviewDate', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.crefNumber is string && data.crefNumber.size() >= 4 && data.crefNumber.size() <= 40 &&
+        data.regionalCouncil is string && data.regionalCouncil.size() >= 2 && data.regionalCouncil.size() <= 40 &&
+        data.councilState is string && data.councilState.size() == 2 &&
+        data.officialSource is string && data.officialSource.size() >= 3 && data.officialSource.size() <= 200 &&
+        data.verifiedAt is string && data.verifiedAt.size() >= 4 && data.verifiedAt.size() <= 40 &&
+        isValidId(data.verifiedByUserId) &&
+        data.verifiedByName is string && data.verifiedByName.size() >= 2 && data.verifiedByName.size() <= 120 &&
+        data.result in ['incomplete', 'pending_review', 'in_verification', 'verified', 'rejected', 'suspended'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymResidentProfile(data, tenantId, userId) {
+      return data.keys().hasAll([
+          'userId', 'tenantId', 'modality', 'selfGuidedTermAccepted',
+          'externalDeclaredByResident', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'tenantId', 'modality', 'selfGuidedTermAccepted',
+          'selfGuidedTermVersion', 'selfGuidedTermAcceptedAt',
+          'externalProfessionalName', 'externalCrefNumber',
+          'externalRegionalCouncil', 'externalCouncilState',
+          'externalContact', 'externalStartDate', 'externalNotes',
+          'externalDeclaredByResident', 'activeLinkId',
+          'activeProfessionalUserId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.modality in ['self_guided', 'external_professional', 'community_professional'] &&
+        data.selfGuidedTermAccepted is bool &&
+        (data.modality != 'self_guided' || data.selfGuidedTermAccepted == true) &&
+        data.externalDeclaredByResident is bool &&
+        (data.modality != 'external_professional' || (
+          data.externalDeclaredByResident == true &&
+          'externalProfessionalName' in data &&
+          data.externalProfessionalName is string &&
+          data.externalProfessionalName.size() >= 2 &&
+          data.externalProfessionalName.size() <= 120
+        )) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymProfessionalLink(data, tenantId, linkId) {
+      return data.keys().hasAll([
+          'linkId', 'tenantId', 'professionalUserId', 'professionalName',
+          'professionalCref', 'residentUserId', 'residentName',
+          'initiatedBy', 'status', 'residentAuthorizedDataShare',
+          'professionalAccepted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'linkId', 'tenantId', 'professionalUserId', 'professionalName',
+          'professionalCref', 'residentUserId', 'residentName',
+          'residentLotLabel', 'initiatedBy', 'status',
+          'residentAuthorizedDataShare', 'residentAuthorizedAt',
+          'professionalAccepted', 'professionalAcceptedAt',
+          'requestMessage', 'professionalNotes', 'endedByUserId',
+          'endedReason', 'endedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.linkId == linkId &&
+        data.tenantId == tenantId &&
+        isValidId(data.professionalUserId) &&
+        isValidId(data.residentUserId) &&
+        data.professionalUserId != data.residentUserId &&
+        data.linkId == data.professionalUserId + '_' + data.residentUserId &&
+        data.professionalName is string && data.professionalName.size() >= 2 && data.professionalName.size() <= 120 &&
+        data.professionalCref is string && data.professionalCref.size() >= 4 && data.professionalCref.size() <= 60 &&
+        data.residentName is string && data.residentName.size() >= 2 && data.residentName.size() <= 120 &&
+        data.initiatedBy in ['resident', 'professional'] &&
+        data.status in ['requested', 'awaiting_acceptance', 'active', 'declined', 'ended', 'revoked'] &&
+        data.residentAuthorizedDataShare is bool &&
+        data.professionalAccepted is bool &&
+        (data.status != 'active' || (data.residentAuthorizedDataShare == true && data.professionalAccepted == true)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // ACADEMIA CONECTA — FICHAS VERSIONADAS, EXECUÇÃO, MODELOS, AGENDA,
+    // COMUNICAÇÃO E TERMOS DE RESPONSABILIDADE (CICLO C24)
+    // =========================================================================
+    function isBilateralGymLinkActive(tenantId, profUid, resUid) {
+      let lId = profUid + '_' + resUid;
+      return isValidId(profUid) &&
+        isValidId(resUid) &&
+        targetProfessionalIsVerifiedActive(tenantId, profUid) &&
+        get(/databases/$(database)/documents/tenants/$(tenantId)/gymProfessionalLinks/$(lId)).data.status == 'active';
+    }
+
+    function hasActiveBilateralGymLink(tenantId, profUid, resUid) {
+      let lId = profUid + '_' + resUid;
+      return isVerifiedActiveGymProfessional(tenantId) &&
+        request.auth.uid == profUid &&
+        isValidId(resUid) &&
+        get(/databases/$(database)/documents/tenants/$(tenantId)/gymProfessionalLinks/$(lId)).data.status == 'active';
+    }
+
+    function isValidGymWorkoutExerciseFirstItem(ex) {
+      return ex is map &&
+        ex.keys().hasAll(['exerciseId', 'order', 'name', 'sets', 'reps', 'restSeconds']) &&
+        ex.name is string && ex.name.size() >= 2 && ex.name.size() <= 140 &&
+        ex.sets is int && ex.sets >= 1 && ex.sets <= 30 &&
+        ex.reps is string && ex.reps.size() >= 1 && ex.reps.size() <= 60 &&
+        ex.restSeconds is int && ex.restSeconds >= 0 && ex.restSeconds <= 1800;
+    }
+
+    function isValidGymWorkoutPlan(data, tenantId, planId) {
+      return data.keys().hasAll([
+          'planId', 'tenantId', 'residentUserId', 'residentName', 'title',
+          'objective', 'division', 'weekdays', 'origin', 'status',
+          'versionNumber', 'exercises', 'createdByUserId', 'createdByName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'planId', 'tenantId', 'residentUserId', 'residentName', 'residentUnitLabel',
+          'title', 'objective', 'division', 'customDivisionLabel', 'weekdays',
+          'origin', 'status', 'versionNumber', 'startDate', 'reviewDate',
+          'effectiveFrom', 'generalNotes', 'externalProfessionalDeclaration',
+          'linkId', 'professionalUserId', 'professionalName',
+          'professionalCrefNumber', 'professionalCrefRegion',
+          'adaptedFromPlanId', 'adaptedFromVersion', 'adaptedFromProfessionalName',
+          'exercises', 'publishedAtIso', 'createdByUserId', 'createdByName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.planId == planId &&
+        data.tenantId == tenantId &&
+        isValidId(data.residentUserId) &&
+        data.residentName is string && data.residentName.size() >= 2 && data.residentName.size() <= 140 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.objective is string && data.objective.size() >= 2 && data.objective.size() <= 400 &&
+        data.division in ['A', 'B', 'C', 'D', 'custom'] &&
+        data.weekdays is list && data.weekdays.size() >= 1 && data.weekdays.size() <= 7 &&
+        data.weekdays[0] is string && data.weekdays[0].size() <= 20 &&
+        data.origin in ['resident_self', 'resident_external', 'professional_prescribed'] &&
+        data.status in ['active', 'scheduled', 'archived'] &&
+        data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 1000 &&
+        data.exercises is list && data.exercises.size() >= 1 && data.exercises.size() <= 40 &&
+        isValidGymWorkoutExerciseFirstItem(data.exercises[0]) &&
+        isValidId(data.createdByUserId) &&
+        data.createdByName is string && data.createdByName.size() >= 2 && data.createdByName.size() <= 140 &&
+        (
+          (data.origin in ['resident_self', 'resident_external'] && data.createdByUserId == data.residentUserId) ||
+          (
+            data.origin == 'professional_prescribed' &&
+            'professionalUserId' in data && data.professionalUserId == data.createdByUserId &&
+            'professionalName' in data && data.professionalName is string && data.professionalName.size() >= 2 &&
+            'professionalCrefNumber' in data && data.professionalCrefNumber is string && data.professionalCrefNumber.size() >= 4 &&
+            'professionalCrefRegion' in data && data.professionalCrefRegion is string && data.professionalCrefRegion.size() >= 2
+          )
+        ) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymWorkoutPlanVersion(data, tenantId, planId, versionId) {
+      return data.keys().hasAll([
+          'versionId', 'planId', 'tenantId', 'residentUserId', 'versionNumber',
+          'origin', 'title', 'objective', 'division', 'weekdays', 'exercises',
+          'changeSummary', 'createdByUserId', 'createdByName', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'versionId', 'planId', 'tenantId', 'residentUserId', 'professionalUserId',
+          'professionalName', 'professionalCrefNumber', 'professionalCrefRegion',
+          'versionNumber', 'origin', 'title', 'objective', 'division', 'weekdays',
+          'startDate', 'reviewDate', 'generalNotes', 'exercises', 'changeSummary',
+          'createdByUserId', 'createdByName', 'createdAt'
+        ]) &&
+        data.versionId == versionId &&
+        data.planId == planId &&
+        data.tenantId == tenantId &&
+        isValidId(data.residentUserId) &&
+        data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 1000 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.objective is string && data.objective.size() >= 2 && data.objective.size() <= 400 &&
+        data.division in ['A', 'B', 'C', 'D', 'custom'] &&
+        data.weekdays is list && data.weekdays.size() >= 1 && data.weekdays.size() <= 7 &&
+        data.origin in ['resident_self', 'resident_external', 'professional_prescribed'] &&
+        data.exercises is list && data.exercises.size() >= 1 && data.exercises.size() <= 40 &&
+        isValidGymWorkoutExerciseFirstItem(data.exercises[0]) &&
+        isValidId(data.createdByUserId) &&
+        data.createdByName is string && data.createdByName.size() >= 2 && data.createdByName.size() <= 140 &&
+        data.changeSummary is string && data.changeSummary.size() >= 2 && data.changeSummary.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGymWorkoutTemplate(data, tenantId, templateId) {
+      return data.keys().hasAll([
+          'templateId', 'tenantId', 'professionalUserId',
+          'title', 'category', 'objective', 'division', 'weekdays',
+          'exercises', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'templateId', 'tenantId', 'professionalUserId',
+          'title', 'category', 'objective', 'division', 'weekdays',
+          'generalNotes', 'exercises',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.templateId == templateId &&
+        data.tenantId == tenantId &&
+        isValidId(data.professionalUserId) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.objective is string && data.objective.size() >= 2 && data.objective.size() <= 400 &&
+        data.division in ['A', 'B', 'C', 'D', 'custom'] &&
+        data.weekdays is list && data.weekdays.size() >= 1 && data.weekdays.size() <= 7 &&
+        data.exercises is list && data.exercises.size() >= 1 && data.exercises.size() <= 40 &&
+        isValidGymWorkoutExerciseFirstItem(data.exercises[0]) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymWorkoutSession(data, tenantId, sessionId) {
+      return data.keys().hasAll([
+          'sessionId', 'tenantId', 'residentUserId', 'residentName',
+          'planId', 'planTitle', 'planVersion', 'division', 'origin',
+          'status', 'startedAtIso', 'durationSeconds', 'totalExercisesPlanned',
+          'completedExercisesCount', 'totalSetsRecorded', 'executedExercises',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sessionId', 'tenantId', 'residentUserId', 'residentName',
+          'planId', 'planTitle', 'planVersion', 'division', 'origin',
+          'linkId', 'professionalUserId', 'status', 'startedAtIso', 'endedAtIso',
+          'durationSeconds', 'totalExercisesPlanned', 'completedExercisesCount',
+          'totalSetsRecorded', 'executedExercises', 'residentNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.sessionId == sessionId &&
+        data.tenantId == tenantId &&
+        isValidId(data.residentUserId) &&
+        data.residentName is string && data.residentName.size() >= 2 && data.residentName.size() <= 140 &&
+        isValidId(data.planId) &&
+        data.planTitle is string && data.planTitle.size() >= 2 && data.planTitle.size() <= 140 &&
+        data.division in ['A', 'B', 'C', 'D', 'custom'] &&
+        data.origin in ['resident_self', 'resident_external', 'professional_prescribed'] &&
+        data.planVersion is int && data.planVersion >= 1 && data.planVersion <= 1000 &&
+        data.status in ['in_progress', 'paused', 'completed', 'interrupted'] &&
+        data.startedAtIso is string && data.startedAtIso.size() >= 4 && data.startedAtIso.size() <= 40 &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+        data.totalExercisesPlanned is int && data.totalExercisesPlanned >= 1 && data.totalExercisesPlanned <= 40 &&
+        data.completedExercisesCount is int && data.completedExercisesCount >= 0 && data.completedExercisesCount <= 40 &&
+        data.totalSetsRecorded is int && data.totalSetsRecorded >= 0 && data.totalSetsRecorded <= 1200 &&
+        data.executedExercises is list && data.executedExercises.size() >= 1 && data.executedExercises.size() <= 40 &&
+        data.executedExercises[0] is map &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymProfessionalAgendaItem(data, tenantId, agendaId) {
+      return data.keys().hasAll([
+          'agendaId', 'tenantId', 'professionalUserId', 'professionalName',
+          'itemType', 'title', 'scheduledDate', 'notifyResident', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'agendaId', 'tenantId', 'professionalUserId', 'professionalName',
+          'residentUserId', 'residentName', 'linkId', 'planId',
+          'itemType', 'title', 'scheduledDate', 'scheduledTime',
+          'notes', 'notifyResident', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.agendaId == agendaId &&
+        data.tenantId == tenantId &&
+        isValidId(data.professionalUserId) &&
+        data.professionalName is string && data.professionalName.size() >= 2 && data.professionalName.size() <= 140 &&
+        data.itemType in ['atendimento', 'revisao_treino', 'atualizacao_ficha', 'acompanhamento_presencial', 'lembrete'] &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.scheduledDate is string && data.scheduledDate.size() >= 4 && data.scheduledDate.size() <= 40 &&
+        data.status in ['scheduled', 'completed', 'cancelled'] &&
+        data.notifyResident is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymWorkoutMessage(data, tenantId, messageId) {
+      return data.keys().hasAll([
+          'messageId', 'tenantId', 'planId', 'planTitle', 'planVersion',
+          'linkId', 'residentUserId', 'residentName',
+          'professionalUserId', 'professionalName',
+          'senderUserId', 'senderRole', 'senderName',
+          'category', 'messageText', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'messageId', 'tenantId', 'planId', 'planTitle', 'planVersion',
+          'linkId', 'residentUserId', 'residentName',
+          'professionalUserId', 'professionalName',
+          'senderUserId', 'senderRole', 'senderName',
+          'category', 'exerciseName', 'messageText', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.messageId == messageId &&
+        data.tenantId == tenantId &&
+        isValidId(data.planId) &&
+        data.planTitle is string && data.planTitle.size() >= 2 && data.planTitle.size() <= 140 &&
+        data.planVersion is int && data.planVersion >= 1 && data.planVersion <= 1000 &&
+        isValidId(data.professionalUserId) &&
+        isValidId(data.residentUserId) &&
+        data.linkId == data.professionalUserId + '_' + data.residentUserId &&
+        data.professionalName is string && data.professionalName.size() >= 2 && data.professionalName.size() <= 140 &&
+        data.residentName is string && data.residentName.size() >= 2 && data.residentName.size() <= 140 &&
+        isValidId(data.senderUserId) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 140 &&
+        data.senderRole in ['resident', 'professional'] &&
+        (
+          (data.senderRole == 'resident' && data.senderUserId == data.residentUserId) ||
+          (data.senderRole == 'professional' && data.senderUserId == data.professionalUserId)
+        ) &&
+        data.category in [
+          'duvida_exercicio', 'observacao_execucao', 'solicitar_revisao',
+          'solicitar_substituicao', 'relatar_dificuldade', 'resposta_profissional'
+        ] &&
+        data.messageText is string && data.messageText.size() >= 2 && data.messageText.size() <= 1200 &&
+        data.status in ['open', 'resolved'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymLiabilityAcceptance(data, tenantId, acceptanceId) {
+      return data.keys().hasAll([
+          'acceptanceId', 'tenantId', 'userId', 'userDisplayName', 'termType',
+          'termVersion', 'termHash', 'modality', 'acceptedCheckbox',
+          'acceptedAtIso', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'acceptanceId', 'tenantId', 'userId', 'userDisplayName', 'termType',
+          'termVersion', 'termHash', 'modality', 'acceptedCheckbox',
+          'acceptedAtIso', 'createdAt'
+        ]) &&
+        data.acceptanceId == acceptanceId &&
+        data.tenantId == tenantId &&
+        isValidId(data.userId) &&
+        data.userDisplayName is string && data.userDisplayName.size() >= 2 && data.userDisplayName.size() <= 140 &&
+        data.termType in [
+          'workout_practice', 'personal_adapted_copy',
+          'professional_prescription', 'data_sharing'
+        ] &&
+        data.termVersion is string && data.termVersion.size() >= 2 && data.termVersion.size() <= 40 &&
+        data.termHash is string && data.termHash.size() >= 8 && data.termHash.size() <= 128 &&
+        data.modality is string && data.modality.size() >= 2 && data.modality.size() <= 160 &&
+        data.acceptedCheckbox == true &&
+        data.acceptedAtIso is string && data.acceptedAtIso.size() >= 4 && data.acceptedAtIso.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // ACADEMIA CONECTA — NOTIFICAÇÕES, PREFERÊNCIAS & INDICADORES AGREGADOS (C25)
+    // =========================================================================
+    function isValidGymNotification(data, tenantId, notificationId) {
+      return data.keys().hasAll([
+          'notificationId', 'tenantId', 'recipientUserId', 'senderUserId',
+          'eventType', 'title', 'body', 'lockScreenPreview', 'read',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'notificationId', 'tenantId', 'recipientUserId', 'senderUserId',
+          'eventType', 'title', 'body', 'lockScreenPreview', 'relatedEntityId',
+          'read', 'readAtIso', 'createdAt', 'updatedAt'
+        ]) &&
+        data.notificationId == notificationId &&
+        data.tenantId == tenantId &&
+        isValidId(data.recipientUserId) &&
+        isValidId(data.senderUserId) &&
+        data.eventType in [
+          'link_request_received',
+          'link_request_accepted',
+          'workout_plan_published',
+          'workout_plan_updated',
+          'workout_reminder',
+          'link_ended',
+          'terms_updated',
+          'professional_update_requested'
+        ] &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.body is string && data.body.size() >= 5 && data.body.size() <= 500 &&
+        data.lockScreenPreview is string && data.lockScreenPreview.size() >= 5 && data.lockScreenPreview.size() <= 140 &&
+        (!('relatedEntityId' in data) || (data.relatedEntityId is string && data.relatedEntityId.size() <= 128)) &&
+        data.read is bool &&
+        (!('readAtIso' in data) || (data.readAtIso is string && data.readAtIso.size() <= 40)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymNotificationPreferences(data, tenantId, userId) {
+      return data.keys().hasAll([
+          'userId', 'tenantId', 'enabled', 'lockScreenPrivateMode',
+          'enabledEvents', 'reminderEnabled', 'reminderDays', 'reminderTime',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'tenantId', 'enabled', 'lockScreenPrivateMode',
+          'enabledEvents', 'reminderEnabled', 'reminderDays', 'reminderTime',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.enabled is bool &&
+        data.lockScreenPrivateMode == true &&
+        data.enabledEvents is map &&
+        data.reminderEnabled is bool &&
+        data.reminderDays is list && data.reminderDays.size() <= 7 &&
+        data.reminderTime is string && data.reminderTime.size() == 5 && data.reminderTime.matches('^\\d{2}:\\d{2}$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGymAggregatedMetric(data, tenantId, metricId) {
+      return data.metricId == metricId &&
+        data.tenantId == tenantId &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && (
+          (
+            data.metricKind == 'summary' &&
+            metricId == 'summary' &&
+            data.keys().hasAll([
+              'metricId', 'tenantId', 'metricKind',
+              'totalSessionsRecorded', 'totalEquipmentViews', 'totalVideoViews',
+              'activeLinksDelta', 'createdAt', 'updatedAt'
+            ]) &&
+            data.keys().hasOnly([
+              'metricId', 'tenantId', 'metricKind',
+              'totalSessionsRecorded', 'totalEquipmentViews', 'totalVideoViews',
+              'activeLinksDelta', 'createdAt', 'updatedAt'
+            ]) &&
+            data.totalSessionsRecorded is int && data.totalSessionsRecorded >= 0 &&
+            data.totalEquipmentViews is int && data.totalEquipmentViews >= 0 &&
+            data.totalVideoViews is int && data.totalVideoViews >= 0 &&
+            data.activeLinksDelta is int && data.activeLinksDelta >= 0
+          ) ||
+          (
+            data.metricKind == 'equipment' &&
+            data.keys().hasAll([
+              'metricId', 'tenantId', 'metricKind',
+              'equipmentId', 'equipmentName', 'viewsCount', 'videoViewsCount',
+              'createdAt', 'updatedAt'
+            ]) &&
+            data.keys().hasOnly([
+              'metricId', 'tenantId', 'metricKind',
+              'equipmentId', 'equipmentName', 'viewsCount', 'videoViewsCount',
+              'createdAt', 'updatedAt'
+            ]) &&
+            isValidId(data.equipmentId) &&
+            data.equipmentName is string && data.equipmentName.size() >= 2 && data.equipmentName.size() <= 140 &&
+            data.viewsCount is int && data.viewsCount >= 0 &&
+            data.videoViewsCount is int && data.videoViewsCount >= 0
+          )
+        );
+    }
+
     // =========================================================================
     // COLLECTION RULES
     // =========================================================================
@@ -1408,10 +2088,15 @@ service cloud.firestore {
       // SUBCOLLECTION: memberships
       // -----------------------------------------------------------------------
       match /memberships/{userId} {
-        allow get: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+        allow get: if isValidId(tenantId) && isValidId(userId) && (
+          isOwner(userId) ||
+          isTenantAdmin(tenantId) ||
+          (isVerifiedActiveGymProfessional(tenantId) && existing().status == 'approved')
+        );
         allow list: if isSignedIn() && (
           existing().userId == request.auth.uid ||
-          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          (isTenantAdmin(tenantId) && existing().tenantId == tenantId) ||
+          (isVerifiedActiveGymProfessional(tenantId) && existing().tenantId == tenantId && existing().status == 'approved')
         );
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isValidMembership(incoming(), tenantId, userId) &&
@@ -2646,7 +3331,916 @@ service cloud.firestore {
       }
 
       // -----------------------------------------------------------------------
-      // SUBCOLLECTION: auditLogs (Auditoria Operacional Imutável — Ciclo C11)
+      // SUBCOLLECTION: gymSettings (Configuração Academia Conecta — Ciclo C22)
+      // -----------------------------------------------------------------------
+      match /gymSettings/{settingId} {
+        allow get: if isValidId(tenantId) && isValidId(settingId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(settingId) &&
+          isValidGymSettings(incoming(), tenantId, settingId) &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(settingId) &&
+          isValidGymSettings(incoming(), tenantId, settingId) &&
+          incoming().settingId == existing().settingId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'enabled',
+                'institutionalNotice',
+                'safetyGuidelines',
+                'allowResidentFavorites',
+                'currentTermVersion',
+                'practiceTermText',
+                'professionalTermText',
+                'dataSharingTermText',
+                'legalReviewPending',
+                'notificationsEnabled',
+                'lockScreenNeutralPreview',
+                'requireAdultConfirmation',
+                'updatedBy',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymEquipmentCategories (Categorias — Ciclo C22)
+      // -----------------------------------------------------------------------
+      match /gymEquipmentCategories/{categoryId} {
+        allow get: if isValidId(tenantId) && isValidId(categoryId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(categoryId) &&
+          isValidGymEquipmentCategory(incoming(), tenantId, categoryId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(categoryId) &&
+          isValidGymEquipmentCategory(incoming(), tenantId, categoryId) &&
+          incoming().categoryId == existing().categoryId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'description',
+                'displayOrder',
+                'active',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymMuscleGroups (Grupos Musculares — Ciclo C22)
+      // -----------------------------------------------------------------------
+      match /gymMuscleGroups/{muscleGroupId} {
+        allow get: if isValidId(tenantId) && isValidId(muscleGroupId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(muscleGroupId) &&
+          isValidGymMuscleGroup(incoming(), tenantId, muscleGroupId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(muscleGroupId) &&
+          isValidGymMuscleGroup(incoming(), tenantId, muscleGroupId) &&
+          incoming().muscleGroupId == existing().muscleGroupId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'displayOrder',
+                'active',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymEquipment (Equipamentos Academia Conecta — Ciclo C22)
+      // Delete proibido: desativação por status 'disabled' preserva histórico!
+      // -----------------------------------------------------------------------
+      match /gymEquipment/{equipmentId} {
+        allow get: if isValidId(tenantId) && isValidId(equipmentId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(equipmentId) &&
+          isValidGymEquipment(incoming(), tenantId, equipmentId) &&
+          incoming().createdByUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(equipmentId) &&
+          isValidGymEquipment(incoming(), tenantId, equipmentId) &&
+          incoming().equipmentId == existing().equipmentId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdByUserId == existing().createdByUserId &&
+          incoming().createdByName == existing().createdByName &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'categoryId',
+                'categoryName',
+                'manufacturer',
+                'model',
+                'description',
+                'quantity',
+                'primaryPhotoUrl',
+                'additionalPhotoUrls',
+                'muscleGroupIds',
+                'muscleGroupNames',
+                'videoSourceType',
+                'videoUrl',
+                'usageInstructions',
+                'adjustmentInstructions',
+                'safetyGuidelines',
+                'contentSource',
+                'displayOrder',
+                'status',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymEquipmentFavorites (Favoritos Privados — Ciclo C22)
+      // Estritamente privado por titular (zero acesso de terceiros ou Master).
+      // -----------------------------------------------------------------------
+      match /gymEquipmentFavorites/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isValidGymEquipmentFavorites(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isApprovedMember(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isValidGymEquipmentFavorites(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          isApprovedMember(tenantId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'equipmentIds',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymProfessionals (Personal Trainers Moradores — Ciclo C23)
+      // Morador NÃO pode se autoaprovar, verificar CREF ou ativar Portal Profissional!
+      // Delete proibido para preservar autoria histórica de prescrições.
+      // -----------------------------------------------------------------------
+      match /gymProfessionals/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && (
+          isTenantAdmin(tenantId) ||
+          (isOwner(userId) && isApprovedMember(tenantId)) ||
+          (isApprovedMember(tenantId) && existing().approvalStatus == 'approved' && existing().publishAuthorized == true)
+        );
+        allow list: if (isTenantAdmin(tenantId) && existing().tenantId == tenantId) ||
+          (isApprovedMember(tenantId) && existing().tenantId == tenantId && (
+            existing().userId == request.auth.uid ||
+            (existing().approvalStatus == 'approved' && existing().publishAuthorized == true)
+          ));
+        allow create: if isValidId(tenantId) && isValidId(userId) &&
+          isValidGymProfessional(incoming(), tenantId, userId) &&
+          incoming().createdByUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            isTenantAdmin(tenantId) ||
+            (
+              isOwner(userId) &&
+              isApprovedMember(tenantId) &&
+              incoming().approvalStatus == 'pending' &&
+              incoming().verificationStatus in ['incomplete', 'pending_review'] &&
+              incoming().professionalPortalEnabled == false &&
+              !('crefVerifiedAt' in incoming()) &&
+              !('crefVerifiedByUserId' in incoming()) &&
+              !('crefOfficialSource' in incoming())
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isValidGymProfessional(incoming(), tenantId, userId) &&
+          incoming().professionalId == existing().professionalId &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdByUserId == existing().createdByUserId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isTenantAdmin(tenantId) ||
+            (
+              isOwner(userId) &&
+              isApprovedMember(tenantId) &&
+              incoming().approvalStatus == existing().approvalStatus &&
+              incoming().verificationStatus == existing().verificationStatus &&
+              incoming().professionalPortalEnabled == existing().professionalPortalEnabled &&
+              incoming().crefNumber == existing().crefNumber &&
+              incoming().regionalCouncil == existing().regionalCouncil &&
+              incoming().councilState == existing().councilState &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fullName',
+                'lotLabel',
+                'photoUrl',
+                'specialties',
+                'bio',
+                'additionalTraining',
+                'experienceSummary',
+                'serviceModes',
+                'availabilityHours',
+                'whatsapp',
+                'instagram',
+                'websiteUrl',
+                'publishAuthorized',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isOwner(userId) &&
+              isApprovedMember(tenantId) &&
+              existing().approvalStatus in ['pending', 'rejected', 'update_requested'] &&
+              incoming().approvalStatus == 'pending' &&
+              incoming().verificationStatus == 'pending_review' &&
+              incoming().professionalPortalEnabled == false &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fullName',
+                'lotLabel',
+                'photoUrl',
+                'crefNumber',
+                'regionalCouncil',
+                'councilState',
+                'specialties',
+                'bio',
+                'additionalTraining',
+                'experienceSummary',
+                'serviceModes',
+                'availabilityHours',
+                'whatsapp',
+                'instagram',
+                'websiteUrl',
+                'publishAuthorized',
+                'approvalStatus',
+                'verificationStatus',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymProfessionalVerifications (Dossiê CREF Master — Ciclo C23)
+      // Estritamente restrito ao Gestor Master (notas internas nunca vazam).
+      // -----------------------------------------------------------------------
+      match /gymProfessionalVerifications/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && isTenantAdmin(tenantId);
+        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(userId) &&
+          isValidGymProfessionalVerification(incoming(), tenantId, userId) &&
+          incoming().verifiedByUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isValidGymProfessionalVerification(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().verifiedByUserId == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          isTenantAdmin(tenantId);
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymResidentProfiles (Modalidade A/B/C Privada — Ciclo C23)
+      // Estritamente privado ao titular (nem Master nem terceiros leem).
+      // -----------------------------------------------------------------------
+      match /gymResidentProfiles/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isValidGymResidentProfile(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isApprovedMember(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isValidGymResidentProfile(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          isApprovedMember(tenantId);
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymProfessionalLinks (Vínculos Bilaterais — Ciclo C23)
+      // Exige consentimento das duas partes; suspensão do profissional revoga acesso!
+      // Delete proibido para preservar histórico.
+      // -----------------------------------------------------------------------
+      match /gymProfessionalLinks/{linkId} {
+        allow get: if isValidId(tenantId) && isValidId(linkId) && isApprovedMember(tenantId) && (
+          existing().residentUserId == request.auth.uid ||
+          (existing().professionalUserId == request.auth.uid && isVerifiedActiveGymProfessional(tenantId))
+        );
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && (
+          existing().residentUserId == request.auth.uid ||
+          (existing().professionalUserId == request.auth.uid && isVerifiedActiveGymProfessional(tenantId))
+        );
+        allow create: if isValidId(tenantId) && isValidId(linkId) &&
+          isValidGymProfessionalLink(incoming(), tenantId, linkId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            (
+              isApprovedMember(tenantId) &&
+              incoming().residentUserId == request.auth.uid &&
+              incoming().initiatedBy == 'resident' &&
+              incoming().status == 'requested' &&
+              incoming().residentAuthorizedDataShare == true &&
+              incoming().professionalAccepted == false &&
+              targetProfessionalIsVerifiedActive(tenantId, incoming().professionalUserId)
+            ) ||
+            (
+              isVerifiedActiveGymProfessional(tenantId) &&
+              incoming().professionalUserId == request.auth.uid &&
+              incoming().initiatedBy == 'professional' &&
+              incoming().status == 'awaiting_acceptance' &&
+              incoming().professionalAccepted == true &&
+              incoming().residentAuthorizedDataShare == false &&
+              targetResidentIsApprovedMember(tenantId, incoming().residentUserId)
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(linkId) &&
+          isValidGymProfessionalLink(incoming(), tenantId, linkId) &&
+          incoming().linkId == existing().linkId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().professionalUserId == existing().professionalUserId &&
+          incoming().residentUserId == existing().residentUserId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Morador: aceita convite do personal, recusa, encerra/revoga vínculo ou reenvia solicitação
+            (
+              isApprovedMember(tenantId) &&
+              existing().residentUserId == request.auth.uid && (
+                (
+                  existing().status == 'awaiting_acceptance' &&
+                  existing().initiatedBy == 'professional' &&
+                  incoming().status == 'active' &&
+                  incoming().residentAuthorizedDataShare == true &&
+                  incoming().professionalAccepted == true &&
+                  targetProfessionalIsVerifiedActive(tenantId, existing().professionalUserId) &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'status',
+                    'residentAuthorizedDataShare',
+                    'residentAuthorizedAt',
+                    'updatedAt'
+                  ])
+                ) ||
+                (
+                  existing().status in ['requested', 'awaiting_acceptance', 'active'] &&
+                  incoming().status in ['declined', 'ended', 'revoked'] &&
+                  incoming().endedByUserId == request.auth.uid &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'status',
+                    'endedByUserId',
+                    'endedReason',
+                    'endedAt',
+                    'updatedAt'
+                  ])
+                ) ||
+                (
+                  existing().status in ['declined', 'ended', 'revoked'] &&
+                  incoming().initiatedBy == 'resident' &&
+                  incoming().status == 'requested' &&
+                  incoming().residentAuthorizedDataShare == true &&
+                  incoming().professionalAccepted == false &&
+                  targetProfessionalIsVerifiedActive(tenantId, existing().professionalUserId) &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'initiatedBy',
+                    'status',
+                    'residentAuthorizedDataShare',
+                    'residentAuthorizedAt',
+                    'professionalAccepted',
+                    'requestMessage',
+                    'updatedAt'
+                  ])
+                )
+              )
+            ) ||
+            // Personal verificado e ativo: aceita solicitação do morador, recusa, edita observações em vínculo ativo, encerra ou reenvia convite
+            (
+              isVerifiedActiveGymProfessional(tenantId) &&
+              existing().professionalUserId == request.auth.uid && (
+                (
+                  existing().status == 'requested' &&
+                  existing().initiatedBy == 'resident' &&
+                  incoming().status == 'active' &&
+                  incoming().residentAuthorizedDataShare == true &&
+                  incoming().professionalAccepted == true &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'status',
+                    'professionalAccepted',
+                    'professionalAcceptedAt',
+                    'updatedAt'
+                  ])
+                ) ||
+                (
+                  existing().status == 'active' &&
+                  incoming().status == 'active' &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'professionalNotes',
+                    'updatedAt'
+                  ])
+                ) ||
+                (
+                  existing().status in ['requested', 'awaiting_acceptance', 'active'] &&
+                  incoming().status in ['declined', 'ended'] &&
+                  incoming().endedByUserId == request.auth.uid &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'status',
+                    'endedByUserId',
+                    'endedReason',
+                    'endedAt',
+                    'updatedAt'
+                  ])
+                ) ||
+                (
+                  existing().status in ['declined', 'ended', 'revoked'] &&
+                  incoming().initiatedBy == 'professional' &&
+                  incoming().status == 'awaiting_acceptance' &&
+                  incoming().professionalAccepted == true &&
+                  incoming().residentAuthorizedDataShare == false &&
+                  targetResidentIsApprovedMember(tenantId, existing().residentUserId) &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'initiatedBy',
+                    'status',
+                    'residentAuthorizedDataShare',
+                    'professionalAccepted',
+                    'professionalAcceptedAt',
+                    'requestMessage',
+                    'updatedAt'
+                  ])
+                )
+              )
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymWorkoutPlans (Fichas de Treino Versionadas — C24)
+      // Isolado: apenas morador titular e personal com vínculo bilateral ativo!
+      // Master NÃO possui leitura indiscriminada sobre fichas privadas (C24/C25.4).
+      // -----------------------------------------------------------------------
+      match /gymWorkoutPlans/{planId} {
+        allow get: if isValidId(tenantId) && isValidId(planId) && isApprovedMember(tenantId) && (
+          existing().residentUserId == request.auth.uid ||
+          hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+        );
+        allow list: if isApprovedMember(tenantId) &&
+          existing().tenantId == tenantId && (
+            existing().residentUserId == request.auth.uid ||
+            hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+          );
+        allow create: if isValidId(tenantId) && isValidId(planId) &&
+          isValidGymWorkoutPlan(incoming(), tenantId, planId) &&
+          incoming().versionNumber == 1 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            // Morador criando treino próprio (resident_self ou resident_external) ou cópia pessoal adaptada
+            (
+              isApprovedMember(tenantId) &&
+              incoming().residentUserId == request.auth.uid &&
+              incoming().createdByUserId == request.auth.uid &&
+              incoming().origin in ['resident_self', 'resident_external']
+            ) ||
+            // Personal verificado e ativo prescrevendo treino para aluno com vínculo bilateral ativo
+            (
+              incoming().origin == 'professional_prescribed' &&
+              incoming().professionalUserId == request.auth.uid &&
+              incoming().createdByUserId == request.auth.uid &&
+              hasActiveBilateralGymLink(tenantId, request.auth.uid, incoming().residentUserId)
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(planId) &&
+          isValidGymWorkoutPlan(incoming(), tenantId, planId) &&
+          incoming().planId == existing().planId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().residentUserId == existing().residentUserId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().versionNumber >= existing().versionNumber && (
+            // Morador editando seu próprio treino (nunca pode falsificar nem editar in-place uma prescrição profissional: resource.data.origin != 'professional_prescribed')
+            (
+              isApprovedMember(tenantId) &&
+              existing().residentUserId == request.auth.uid &&
+              resource.data.origin != 'professional_prescribed' &&
+              existing().origin in ['resident_self', 'resident_external'] &&
+              incoming().origin in ['resident_self', 'resident_external'] &&
+              incoming().createdByUserId == request.auth.uid
+            ) ||
+            // Morador arquivando uma prescrição profissional recebida (sem alterar autoria nem conteúdo)
+            (
+              isApprovedMember(tenantId) &&
+              existing().residentUserId == request.auth.uid &&
+              existing().origin == 'professional_prescribed' &&
+              incoming().origin == 'professional_prescribed' &&
+              incoming().status == 'archived' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) ||
+            // Personal responsável atualizando/versionando/substituindo/arquivando prescrição de aluno com vínculo ativo
+            (
+              existing().origin == 'professional_prescribed' &&
+              incoming().origin == 'professional_prescribed' &&
+              existing().professionalUserId == request.auth.uid &&
+              incoming().professionalUserId == request.auth.uid &&
+              incoming().createdByUserId == request.auth.uid &&
+              hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+            )
+          );
+        // C25.2 LGPD: titular pode excluir fichas criadas por conta própria; prescrições profissionais são preservadas (apenas arquiváveis)
+        allow delete: if isValidId(tenantId) && isValidId(planId) &&
+          isApprovedMember(tenantId) &&
+          existing().residentUserId == request.auth.uid &&
+          existing().origin in ['resident_self', 'resident_external'];
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: versions (Snapshots Imutáveis de Versão — C24)
+        // ---------------------------------------------------------------------
+        match /versions/{versionId} {
+          allow get: if isValidId(tenantId) && isValidId(planId) && isValidId(versionId) && isApprovedMember(tenantId) && (
+            existing().residentUserId == request.auth.uid ||
+            hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+          );
+          allow list: if isApprovedMember(tenantId) &&
+            existing().tenantId == tenantId &&
+            existing().planId == planId && (
+              existing().residentUserId == request.auth.uid ||
+              hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+            );
+          allow create: if isValidId(tenantId) && isValidId(planId) && isValidId(versionId) &&
+            isValidGymWorkoutPlanVersion(incoming(), tenantId, planId, versionId) &&
+            incoming().createdAt == request.time && (
+              (
+                isApprovedMember(tenantId) &&
+                incoming().residentUserId == request.auth.uid &&
+                incoming().createdByUserId == request.auth.uid &&
+                incoming().origin in ['resident_self', 'resident_external']
+              ) ||
+              (
+                incoming().origin == 'professional_prescribed' &&
+                incoming().professionalUserId == request.auth.uid &&
+                incoming().createdByUserId == request.auth.uid &&
+                hasActiveBilateralGymLink(tenantId, request.auth.uid, incoming().residentUserId)
+              )
+            );
+          allow update, delete: if false;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymWorkoutTemplates (Biblioteca Privada do Personal — C24)
+      // Estritamente privada ao profissional proprietário (resource.data.professionalUserId == request.auth.uid).
+      // -----------------------------------------------------------------------
+      match /gymWorkoutTemplates/{templateId} {
+        allow get: if isValidId(tenantId) && isValidId(templateId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          resource.data.professionalUserId == request.auth.uid;
+        allow list: if isVerifiedActiveGymProfessional(tenantId) &&
+          existing().tenantId == tenantId &&
+          resource.data.professionalUserId == request.auth.uid;
+        allow create: if isValidId(tenantId) && isValidId(templateId) &&
+          isValidGymWorkoutTemplate(incoming(), tenantId, templateId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          incoming().professionalUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(templateId) &&
+          isValidGymWorkoutTemplate(incoming(), tenantId, templateId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          existing().professionalUserId == request.auth.uid &&
+          incoming().professionalUserId == existing().professionalUserId &&
+          incoming().templateId == existing().templateId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tenantId) && isValidId(templateId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          existing().professionalUserId == request.auth.uid;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymWorkoutSessions (Sessões de Execução de Treino — C24)
+      // Privado ao morador titular e ao personal com vínculo bilateral ativo.
+      // -----------------------------------------------------------------------
+      match /gymWorkoutSessions/{sessionId} {
+        allow get: if isValidId(tenantId) && isValidId(sessionId) && isApprovedMember(tenantId) && (
+          existing().residentUserId == request.auth.uid ||
+          hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+        );
+        allow list: if isApprovedMember(tenantId) &&
+          existing().tenantId == tenantId && (
+            existing().residentUserId == request.auth.uid ||
+            hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+          );
+        allow create: if isValidId(tenantId) && isValidId(sessionId) &&
+          isValidGymWorkoutSession(incoming(), tenantId, sessionId) &&
+          isApprovedMember(tenantId) &&
+          incoming().residentUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(sessionId) &&
+          isValidGymWorkoutSession(incoming(), tenantId, sessionId) &&
+          isApprovedMember(tenantId) &&
+          existing().residentUserId == request.auth.uid &&
+          incoming().residentUserId == existing().residentUserId &&
+          incoming().sessionId == existing().sessionId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().planId == existing().planId &&
+          incoming().planVersion == existing().planVersion &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        // C25.2 LGPD: titular pode excluir seus próprios registros individuais de sessão (nem Master nem Personal podem excluir)
+        allow delete: if isValidId(tenantId) && isValidId(sessionId) &&
+          isApprovedMember(tenantId) &&
+          existing().residentUserId == request.auth.uid;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymProfessionalAgenda (Agenda Privada do Personal — C24)
+      // -----------------------------------------------------------------------
+      match /gymProfessionalAgenda/{agendaId} {
+        allow get: if isValidId(tenantId) && isValidId(agendaId) && isApprovedMember(tenantId) && (
+          (isVerifiedActiveGymProfessional(tenantId) && existing().professionalUserId == request.auth.uid) ||
+          (existing().notifyResident == true && 'residentUserId' in existing() && existing().residentUserId == request.auth.uid)
+        );
+        allow list: if isApprovedMember(tenantId) &&
+          existing().tenantId == tenantId && (
+            (isVerifiedActiveGymProfessional(tenantId) && existing().professionalUserId == request.auth.uid) ||
+            (existing().notifyResident == true && 'residentUserId' in existing() && existing().residentUserId == request.auth.uid)
+          );
+        allow create: if isValidId(tenantId) && isValidId(agendaId) &&
+          isValidGymProfessionalAgendaItem(incoming(), tenantId, agendaId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          incoming().professionalUserId == request.auth.uid &&
+          (!('residentUserId' in incoming()) || incoming().residentUserId == '' || hasActiveBilateralGymLink(tenantId, request.auth.uid, incoming().residentUserId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(agendaId) &&
+          isValidGymProfessionalAgendaItem(incoming(), tenantId, agendaId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          existing().professionalUserId == request.auth.uid &&
+          incoming().professionalUserId == existing().professionalUserId &&
+          incoming().agendaId == existing().agendaId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tenantId) && isValidId(agendaId) &&
+          isVerifiedActiveGymProfessional(tenantId) &&
+          existing().professionalUserId == request.auth.uid;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymWorkoutMessages (Comunicação Privada na Ficha — C24)
+      // Estritamente restrita às duas partes autorizadas com vínculo ativo.
+      // -----------------------------------------------------------------------
+      match /gymWorkoutMessages/{messageId} {
+        allow get: if isValidId(tenantId) && isValidId(messageId) && isApprovedMember(tenantId) && (
+          existing().residentUserId == request.auth.uid ||
+          hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+        );
+        allow list: if isApprovedMember(tenantId) &&
+          existing().tenantId == tenantId && (
+            existing().residentUserId == request.auth.uid ||
+            hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+          );
+        allow create: if isValidId(tenantId) && isValidId(messageId) &&
+          isValidGymWorkoutMessage(incoming(), tenantId, messageId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            (
+              isApprovedMember(tenantId) &&
+              incoming().senderRole == 'resident' &&
+              incoming().residentUserId == request.auth.uid &&
+              incoming().senderUserId == request.auth.uid &&
+              isBilateralGymLinkActive(tenantId, incoming().professionalUserId, request.auth.uid)
+            ) ||
+            (
+              incoming().senderRole == 'professional' &&
+              incoming().professionalUserId == request.auth.uid &&
+              incoming().senderUserId == request.auth.uid &&
+              hasActiveBilateralGymLink(tenantId, request.auth.uid, incoming().residentUserId)
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(messageId) &&
+          isValidGymWorkoutMessage(incoming(), tenantId, messageId) &&
+          incoming().messageId == existing().messageId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().planId == existing().planId &&
+          incoming().linkId == existing().linkId &&
+          incoming().professionalUserId == existing().professionalUserId &&
+          incoming().residentUserId == existing().residentUserId &&
+          incoming().senderUserId == existing().senderUserId &&
+          incoming().messageText == existing().messageText &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) && (
+            (isApprovedMember(tenantId) && existing().residentUserId == request.auth.uid) ||
+            hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymLiabilityAcceptances (Termos Versionados — C24.5)
+      // Imutável (append-only) com hash verificável da versão aceita.
+      // -----------------------------------------------------------------------
+      match /gymLiabilityAcceptances/{acceptanceId} {
+        allow get: if isValidId(tenantId) && isValidId(acceptanceId) && isSignedIn() && (
+          existing().userId == request.auth.uid ||
+          isTenantAdmin(tenantId)
+        );
+        allow list: if isSignedIn() &&
+          existing().tenantId == tenantId && (
+            existing().userId == request.auth.uid ||
+            isTenantAdmin(tenantId)
+          );
+        allow create: if isValidId(tenantId) && isValidId(acceptanceId) &&
+          isValidGymLiabilityAcceptance(incoming(), tenantId, acceptanceId) &&
+          isApprovedMember(tenantId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update, delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymNotifications (Notificações Academia Conecta — C25.3)
+      // Estritamente privada ao destinatário; Master NÃO lê notificações alheias!
+      // -----------------------------------------------------------------------
+      match /gymNotifications/{notificationId} {
+        allow get: if isValidId(tenantId) && isValidId(notificationId) &&
+          isApprovedMember(tenantId) &&
+          existing().recipientUserId == request.auth.uid;
+        allow list: if isApprovedMember(tenantId) &&
+          existing().tenantId == tenantId &&
+          existing().recipientUserId == request.auth.uid;
+        allow create: if isValidId(tenantId) && isValidId(notificationId) &&
+          isValidGymNotification(incoming(), tenantId, notificationId) &&
+          incoming().senderUserId == request.auth.uid &&
+          incoming().read == false &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            (
+              isApprovedMember(tenantId) &&
+              incoming().recipientUserId == request.auth.uid &&
+              incoming().eventType == 'workout_reminder'
+            ) ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().eventType in ['terms_updated', 'professional_update_requested'] &&
+              targetResidentIsApprovedMember(tenantId, incoming().recipientUserId)
+            ) ||
+            (
+              incoming().eventType in ['workout_plan_published', 'workout_plan_updated'] &&
+              hasActiveBilateralGymLink(tenantId, request.auth.uid, incoming().recipientUserId)
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              incoming().eventType in ['link_request_received', 'link_request_accepted', 'link_ended'] &&
+              targetResidentIsApprovedMember(tenantId, incoming().recipientUserId)
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(notificationId) &&
+          isValidGymNotification(incoming(), tenantId, notificationId) &&
+          isApprovedMember(tenantId) &&
+          existing().recipientUserId == request.auth.uid &&
+          incoming().notificationId == existing().notificationId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().recipientUserId == existing().recipientUserId &&
+          incoming().senderUserId == existing().senderUserId &&
+          incoming().eventType == existing().eventType &&
+          incoming().title == existing().title &&
+          incoming().body == existing().body &&
+          incoming().lockScreenPreview == existing().lockScreenPreview &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAtIso', 'updatedAt']);
+        allow delete: if isValidId(tenantId) && isValidId(notificationId) &&
+          isApprovedMember(tenantId) &&
+          existing().recipientUserId == request.auth.uid;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymNotificationPreferences (Preferências — C25.3)
+      // Estritamente privado ao titular (nem Master nem Personal têm acesso).
+      // -----------------------------------------------------------------------
+      match /gymNotificationPreferences/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isApprovedMember(tenantId) &&
+          isValidGymNotificationPreferences(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isApprovedMember(tenantId) &&
+          isValidGymNotificationPreferences(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: gymAggregatedMetrics (Indicadores Agregados — C25.5)
+      // Zero exposição individual: apenas contadores agregados para o Master!
+      // -----------------------------------------------------------------------
+      match /gymAggregatedMetrics/{metricId} {
+        allow get: if isValidId(tenantId) && isValidId(metricId) && isTenantAdmin(tenantId);
+        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(metricId) &&
+          isApprovedMember(tenantId) &&
+          isValidGymAggregatedMetric(incoming(), tenantId, metricId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(metricId) &&
+          isApprovedMember(tenantId) &&
+          isValidGymAggregatedMetric(incoming(), tenantId, metricId) &&
+          incoming().metricId == existing().metricId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().metricKind == existing().metricKind &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            (
+              existing().metricKind == 'summary' &&
+              incoming().totalSessionsRecorded >= existing().totalSessionsRecorded &&
+              incoming().totalEquipmentViews >= existing().totalEquipmentViews &&
+              incoming().totalVideoViews >= existing().totalVideoViews
+            ) ||
+            (
+              existing().metricKind == 'equipment' &&
+              incoming().equipmentId == existing().equipmentId &&
+              incoming().viewsCount >= existing().viewsCount &&
+              incoming().videoViewsCount >= existing().videoViewsCount
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: auditLogs (Auditoria Operacional Imutável — Ciclo C11+)
       // -----------------------------------------------------------------------
       match /auditLogs/{logId} {
         allow get: if isValidId(tenantId) && isValidId(logId) && isTenantAdmin(tenantId);
@@ -2655,8 +4249,44 @@ service cloud.firestore {
           isValidTenantAuditLog(incoming(), tenantId, logId) &&
           incoming().actorUserId == request.auth.uid &&
           incoming().createdAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
-          isTenantAdmin(tenantId);
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            isTenantAdmin(tenantId) ||
+            (
+              isApprovedMember(tenantId) &&
+              incoming().module == 'gym' &&
+              incoming().action in [
+                'gym_professional_requested',
+                'gym_professional_resubmitted',
+                'gym_link_requested',
+                'gym_link_invited',
+                'gym_link_accepted',
+                'gym_link_declined',
+                'gym_link_ended',
+                'gym_link_revoked',
+                'gym_modality_updated',
+                'gym_workout_plan_created',
+                'gym_workout_plan_versioned',
+                'gym_workout_plan_archived',
+                'gym_workout_plan_updated',
+                'gym_workout_plan_restored',
+                'gym_workout_plan_copied_personal',
+                'gym_workout_plan_deleted_lgpd',
+                'gym_workout_template_created',
+                'gym_workout_template_updated',
+                'gym_workout_template_deleted',
+                'gym_workout_session_started',
+                'gym_workout_session_completed',
+                'gym_workout_session_deleted_lgpd',
+                'gym_agenda_item_created',
+                'gym_agenda_item_updated',
+                'gym_agenda_item_deleted',
+                'gym_workout_message_sent',
+                'gym_liability_term_accepted',
+                'gym_lgpd_data_exported',
+                'gym_notification_prefs_updated'
+              ]
+            )
+          );
         allow update, delete: if false;
       }
     }

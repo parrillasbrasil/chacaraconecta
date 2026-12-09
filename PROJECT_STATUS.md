@@ -1,14 +1,14 @@
 # Status do Projeto — CHÁCARA CONECTA (MODTRAX)
 
-**Versão Atual:** `1.0.0` | **Ciclo Atual:** `C21` (**Expansão Completa Homologada — Pronto para Produção**)
+**Versão Atual:** `1.4.0` | **Ciclo Atual:** `C25` (**Academia Conecta — Minha Evolução, Histórico & Exportação LGPD, Notificações Discretas, Indicadores Agregados k-Anônimos, Auditoria e Testes de Segurança**)
 
 ---
 
 ## 1. Diretriz Permanente de Escopo
 
-O **Chácara Conecta** é exclusivamente uma plataforma voltada a **eventos, gastronomia, entretenimento, divulgação comercial e relacionamento comunitário** (Chácara Pass Digital, calendário de food trucks, cardápios digitais, Clube de Benefícios, Pet do Chácara, sorteios gratuitos, enquetes e sugestões). Não é um sistema administrativo da Chácara das Nascentes.
+O **Chácara Conecta** é uma iniciativa particular e independente de moradores da Chácara das Nascentes voltada a **eventos, gastronomia, entretenimento, divulgação comercial, relacionamento comunitário e bem-estar (Academia Conecta)** — sem vínculo administrativo ou institucional com a Administração do bairro.
 
-- **Exclusão definitiva do escopo administrativo e financeiro:** não implementar prestação de contas, gestão financeira, gestão de contratos de patrocínio, controle de contrapartidas comerciais, inteligência artificial, classificados, achados e perdidos, grupos sociais/esportivos, confrarias, feiras/exposições, reservas de espaços comuns, portaria, câmeras, manutenção, multas, cobranças associativas, denúncias administrativas ou Chácara TV.
+- **Exclusão definitiva do escopo administrativo e financeiro:** não implementar prestação de contas, gestão financeira, gestão de contratos de patrocínio, controle de contrapartidas comerciais, inteligência artificial (inclusive proibida para prescrever exercícios/treinos), classificados, achados e perdidos, grupos sociais/esportivos, confrarias, feiras/exposições, reservas de espaços/equipamentos, portaria, controle de acesso físico, câmeras, manutenção, multas, cobranças associativas, denúncias administrativas ou Chácara TV.
 - **Perfis de cadastro mantidos em 3 tipos oficiais:** `Morador`, `Gestor geral` e `Gestor agenda trucks`.
 
 ---
@@ -44,13 +44,25 @@ O **Chácara Conecta** é exclusivamente uma plataforma voltada a **eventos, gas
 | **C18** | *Cancelado definitivamente (fora de escopo do produto)* | **CANCELADO** |
 | **C19** | *Cancelado definitivamente (fora de escopo do produto)* | **CANCELADO** |
 | **C20** | Evolução de Experiência, Performance e Distribuição Mobile/PWA | **CONCLUÍDO** |
-| **C21** | Homologação Final da Expansão e Publicação Assistida | **CONCLUÍDO (PRODUÇÃO)** |
+| **C21** | Homologação Final da Expansão e Publicação Assistida | **CONCLUÍDO** |
 
 ---
 
-## 4. Verificação Técnica Final (Release `v1.0.0` — Ciclo C21)
+## 4. Roadmap do Módulo Academia Conecta & Portal do Personal Trainer (C22–C25)
 
-- **Cloud Firestore Rules (`firestore.rules`)**: Endurecidas de ponta a ponta (multi-tenant, Chácara Pass atômico com `request.time`, regra única de coleção completa, Patrocinadores C15, Guia Comercial Externo C16, Mural de Memórias moderado e curtidas atômicas C17), validadas via `@firebase/eslint-plugin-security-rules` (0 erros, 0 avisos) e implantadas ao vivo no Firebase.
-- **Testes Automatizados (`npm test`)**: 80 testes Vitest em 7 suítes (`firestore.rules.test.ts` + `c14` + `c15` + `c16` + `c17` + `c20` + `c21`), cobrindo isolamento multi-tenant, RBAC, Chácara Pass, patrocinadores, guia comercial, mural de memórias, PWA/performance, sanitização de URLs externas, Dockerfile e ausência de módulos fora de escopo.
-- **Performance & Distribuição Mobile/PWA**: Code splitting por rota (`React.lazy` + `Suspense`), vendor chunking, lazy loading de imagens com prioridade LCP, Web App Manifest com App Shortcuts, Workbox `runtimeCaching`, fluxo ativo de atualização de Service Worker (`PWAUpdatePrompt`), `Cache-Control` otimizado no servidor e empacotamento Android Capacitor pronto (`br.com.modtrax.chacaraconecta`).
-- **Build, Tipagem & Publicação Assistida**: `tsc --noEmit` e `vite build` limpos; roteiro completo de publicação em produção disponível em `docs/DEPLOY_COOLIFY_MODTRAX.md` e `docs/MOBILE_PWA_CAPACITOR.md`.
+| Ciclo | Escopo Oficial Integrado | Status |
+| :--- | :--- | :--- |
+| **C22** | **Academia Conecta — Equipamentos, Taxonomia, Vídeos Demonstrativos e QR Codes:** cadastro completo de equipamentos no Painel Master, categorias, grupos musculares, player seguro de vídeos demonstrativos (YouTube/Vimeo/HTTPS), etiquetas QR Code individuais e em lote (PNG/SVG/impressão), catálogo mobile no App dos Moradores, favoritos privados e rota dedicada `/academia/equipamento/:equipmentId`. | **CONCLUÍDO (`v1.1.0`)** |
+| **C23** | **Personal Trainers Moradores, Portal Profissional (Login & Permissões), Verificação CREF e Gerenciamento de Alunos:** reutilização da autenticação Firebase existente (login individual por e-mail/senha, verificação de e-mail, recuperação de senha e logout), rotas exclusivas `/academia/personal/login` e `/academia/personal`, alternância na mesma conta entre *Área do Morador* e *Portal do Personal Trainer*, validação autoritativa de capacidade profissional e CREF no backend (`POST /api/v1/gym/personal/verify-session`) e em `firestore.rules` (proibido autoaprovação pelo frontend), controle pelo Master (cadastrar, aprovar, verificar CREF manualmente com dossiê interno restrito, ativar, suspender imediatamente, revogar e solicitar atualização cadastral), Guia de Personais gratuito, Modalidades A/B/C com termo versionado e gestão completa de vínculos bilaterais de alunos (solicitações, convites Zero-PII, aceite/recusa, busca, observações profissionais e encerramento imediato preservando histórico). | **CONCLUÍDO (`v1.2.0`)** |
+| **C24** | **Fichas de Treino, Execução, Dashboard & Ferramentas do Portal Profissional, Agenda, Comunicação e Termos:** fichas individualizadas (equipamentos do catálogo com vídeo automático + exercícios sem equipamento, sem IA), origem/autoria imutável com identificação completa (nome, CREF, conselho regional, publicação, atualização, versão e revisão prevista) e cópia pessoal adaptada mediante termo, modo de execução de treino (séries, repetições, cargas, cronômetro do usuário/profissional e recuperação de sessão interrompida), **Dashboard do Personal Trainer**, **Biblioteca Privada de Modelos de Treino**, **Atualização/Troca/Agendamento/Arquivamento/Restauração e Versionamento Imutável de Fichas** preservando histórico por versão, **Agenda Privada do Profissional** (atendimentos, revisões e lembretes — sem reserva da academia), **Comunicação Privada vinculada às fichas** (sem caráter médico/emergencial) e termos versionados de ciência/responsabilidade. | **CONCLUÍDO (`v1.3.0`)** |
+| **C25** | **Histórico, Acompanhamento de Evolução, Privacidade LGPD Reforçada, Notificações, Auditoria e Testes de Segurança do Portal Profissional (+ Guias Padronizados de Medidas de Imagens):** painel **Minha Evolução** baseado exclusivamente em execuções reais (filtros 7d/30d/90d/personalizado, frequência semanal/mensal, calendário 28 dias, progressão de carga/séries/repetições — zero IA, zero diagnóstico clínico, zero ranking físico e zero pontos Chácara Pass), histórico completo individual com exportação LGPD (JSON + CSV) e exclusão exclusiva pelo titular, central de notificações privadas (8 eventos) com prévia neutra obrigatória na tela bloqueada, reforço LGPD (confirmação 18+, bloqueio de dados clínicos/biométricos/fotos corporais e isolamento do Master frente a dados privados), indicadores agregados no Painel Master com supressão por k-anonimato (`< 5`), auditoria imutável (`module: 'gym'`), suíte integral de 15 cenários de segurança (§7) e exibição padronizada de medidas recomendadas ao lado de todos os envios de imagens do sistema. | **CONCLUÍDO (`v1.4.0`)** |
+
+---
+
+## 5. Verificação Técnica Atual (Release `v1.4.0` — Ciclo C25)
+
+- **Cloud Firestore Rules (`firestore.rules`)**: Endurecidas para as 54 coleções multi-tenant (incluindo `gymNotifications`, `gymNotificationPreferences`, `gymAggregatedMetrics` e exclusão exclusiva pelo titular em `gymWorkoutSessions` e fichas próprias `resident_self`/`resident_external`, mantendo `professional_prescribed` e `auditLogs` protegidos e Master bloqueado de dados privados de treino), validadas via `@firebase/eslint-plugin-security-rules` (0 erros, 0 avisos) e prontas para publicação no projeto Firebase dedicado `chacaraconecta`.
+- **Testes Automatizados (`npm test`)**: 11 suítes Vitest completas cobrindo regras de segurança, domínios C14–C25, todos os 15 cenários obrigatórios de segurança §7 e padronização de guias de medidas de imagens.
+- **Build & Tipagem**: `tsc --noEmit` (0 erros) e `vite build` limpos.
+
+
