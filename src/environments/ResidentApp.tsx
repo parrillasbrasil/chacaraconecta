@@ -737,6 +737,7 @@ export const ResidentApp: React.FC = () => {
             {activeTab === 'home' && (
               <div className="space-y-10">
                 {/* EVENTO EM DESTAQUE (Hero Card Impactante) */}
+                {featuredEvent ? (
                 <section aria-labelledby="featured-event-heading">
                   <div className="rounded-3xl overflow-hidden bg-[#143D30] text-[#F5F2E9] shadow-sm border border-[#143D30]/20 grid grid-cols-1 lg:grid-cols-12 items-stretch">
                     <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[360px]">
@@ -856,6 +857,17 @@ export const ResidentApp: React.FC = () => {
                     </div>
                   </div>
                 </section>
+                ) : (
+                  <section className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-8 sm:p-10 space-y-2">
+                    <p className="text-xs font-medium text-[#C8AD77]">{activeTenant.slogan}</p>
+                    <h1 className="font-editorial text-2xl sm:text-3xl font-semibold">
+                      Bem-vindo ao {activeTenant.name}
+                    </h1>
+                    <p className="text-sm text-[#F5F2E9]/80">
+                      Ainda não há eventos publicados. Assim que a programação for divulgada, ela aparece aqui.
+                    </p>
+                  </section>
+                )}
 
                 {/* ACESSO RÁPIDO (6 Atalhos Funcionais — Seção 7) */}
                 <section aria-label="Acesso rápido">
