@@ -39,6 +39,8 @@ import {
   validateResidentRegistrationInput,
 } from '../domain/models';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
+import { ensureVerifiedIdToken } from './authSession';
+import { logTechnicalError } from './errorMessages';
 
 export const BOOTSTRAPPED_SUPER_ADMIN_EMAIL = 'parrillasbrasil@gmail.com';
 
@@ -233,7 +235,7 @@ export async function registerOrUpdateResidentInFirestore(
   }
   if (!currentUser.emailVerified) {
     throw new Error(
-      'Por segurança Zero-Trust, verifique seu e-mail antes de gravar dados cadastrais no Cloud Firestore.',
+      'Confirme seu e-mail (pelo link enviado à sua caixa de entrada) antes de enviar o cadastro.',
     );
   }
 
@@ -247,8 +249,20 @@ export async function registerOrUpdateResidentInFirestore(
     await ensureTenantProvisionedInFirestore(defaultTenantMeta);
   }
 
+  // BUG-002: garante que o token enviado ao Firestore já contenha email_verified=true
+  // (cadastros interrompidos são retomados sem precisar sair da conta).
+  await ensureVerifiedIdToken(currentUser, (err) =>
+    logTechnicalError('auth.ensureVerifiedIdToken', err),
+  );
+
+  const tenantPath = `tenants/${input.tenantId}`;
   const tenantRef = doc(db, 'tenants', input.tenantId);
-  const tenantSnap = await getDoc(tenantRef);
+  let tenantSnap;
+  try {
+    tenantSnap = await getDoc(tenantRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, tenantPath);
+  }
   if (!tenantSnap.exists()) {
     throw new Error(
       `O tenant "${input.tenantId}" ainda não foi inicializado no Cloud Firestore pelo Super Admin MODTRAX.`,
@@ -259,10 +273,17 @@ export async function registerOrUpdateResidentInFirestore(
   const membershipRef = doc(db, 'tenants', input.tenantId, 'memberships', input.userId);
   const privateRef = doc(db, 'tenants', input.tenantId, 'residentsPrivate', input.userId);
 
+  const readOrExplain = async (ref: typeof userRef, path: string) => {
+    try {
+      return await getDoc(ref);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  };
   const [userSnap, memSnap, privSnap] = await Promise.all([
-    getDoc(userRef),
-    getDoc(membershipRef),
-    getDoc(privateRef),
+    readOrExplain(userRef, `users/${input.userId}`),
+    readOrExplain(membershipRef, `tenants/${input.tenantId}/memberships/${input.userId}`),
+    readOrExplain(privateRef, `tenants/${input.tenantId}/residentsPrivate/${input.userId}`),
   ]);
 
   const isSuper = isBootstrappedSuperAdminEmail(currentUser.email);
@@ -359,7 +380,7 @@ export async function registerOrUpdateResidentInFirestore(
     handleFirestoreError(
       error,
       OperationType.WRITE,
-      `tenants/${input.tenantId}/residentsPrivate/${input.userId}`,
+      `batch users/${input.userId} + tenants/${input.tenantId}/memberships|residentsPrivate/${input.userId}`,
     );
   }
 

@@ -25,7 +25,7 @@ const rootDir = process.cwd();
 
 describe('Ciclo C21 — Homologação Final da Expansão e Publicação Assistida (v1.0.0)', () => {
   it('C21.1 Deve sincronizar versão/ciclo em domínio, package.json, server.ts, .env.example e docker-compose.yml', () => {
-    expect(['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0']).toContain(APP_VERSION);
+    expect(['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1']).toContain(APP_VERSION);
     expect(['C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
     expect(APP_DEVELOPER).toBe('MODTRAX');
 

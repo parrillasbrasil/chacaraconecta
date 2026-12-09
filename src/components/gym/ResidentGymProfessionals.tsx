@@ -35,6 +35,7 @@ import {
   GYM_PROFESSIONAL_SPECIALTIES_SUGGESTIONS,
   GymProfessional,
   isGymProfessionalActiveAndVerified,
+  stripLotPrefix,
 } from '../../domain/models';
 import { compressGymPhotoFile } from '../../services/gymService';
 import { ImageUploadSpecBadge, ResilientImage } from '../ui/DesignSystem';
@@ -152,7 +153,7 @@ export const ResidentGymProfessionals: React.FC<{
           '',
       );
       setLotLabel(
-        residentPrivateProfile?.houseNumber ? `Lote ${residentPrivateProfile.houseNumber}` : '',
+        residentPrivateProfile?.houseNumber ? `Lote ${stripLotPrefix(residentPrivateProfile.houseNumber)}` : '',
       );
       setPhotoUrl('');
       setCrefNumber('');

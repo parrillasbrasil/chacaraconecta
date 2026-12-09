@@ -11,6 +11,12 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import {
+  extractErrorCode,
+  FriendlyError,
+  logTechnicalError,
+  toFriendlyErrorMessage,
+} from './errorMessages';
+import {
   DEFAULT_FIRESTORE_DATABASE_ID,
   resolveFirebaseClientConfig,
 } from './firebaseConfig';
@@ -80,25 +86,22 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null,
 ): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid ?? null,
-      email: auth.currentUser?.email ?? null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId ?? null,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
-    operationType,
+  // Log técnico para diagnóstico — sem e-mail, telefone ou tokens (LGPD).
+  // O caminho e a operação identificam exatamente qual acesso foi bloqueado.
+  const code = extractErrorCode(error) || 'sem-codigo';
+  logTechnicalError('Firestore', error, {
+    operation: operationType,
     path,
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+    signedIn: Boolean(auth.currentUser),
+    emailVerified: auth.currentUser?.emailVerified ?? null,
+    provider: auth.currentUser?.providerData?.[0]?.providerId ?? null,
+  });
+  // A interface recebe apenas uma mensagem clara em português.
+  throw new FriendlyError(
+    toFriendlyErrorMessage(error),
+    code,
+    `${operationType} ${path ?? ''}: ${error instanceof Error ? error.message : String(error)}`,
+  );
 }
 
 export interface ConnectionStatus {

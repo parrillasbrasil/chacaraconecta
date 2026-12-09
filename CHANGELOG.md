@@ -4,6 +4,21 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.4.1] — Correções da homologação em produção (cadastro de moradores)
+
+### Corrigido
+- **"Missing or insufficient permissions" ao enviar o cadastro (BUG-002).** Causa raiz: após a confirmação do e-mail, `user.reload()` (e a reidratação da sessão ao abrir o app) atualiza `user.emailVerified`, mas o ID Token em cache continua com `email_verified: false` por até 1 hora; as regras (`isSignedIn()`) negavam a primeira leitura (`tenants/chacara-das-nascentes`). Agora o token é renovado (`getIdToken(true)`) ao carregar o perfil e antes de gravar o cadastro (`src/services/authSession.ts`). Não era restrição por lote: trocar o lote "funcionou" porque o morador entrou novamente e recebeu um token novo. Cadastros interrompidos são retomados sem excluir a conta.
+- **Lote "G7" exibido como "G&" (BUG-001).** Causa raiz: os formulários de cadastro/perfil mantinham nome, lote e celular da conta anterior ao trocar de usuário na mesma aba (o "Lote G&" vinha do cadastro do Master). Os campos agora são zerados ao trocar de conta e só são preenchidos com o perfil do próprio UID. O lote aceita letras e números (ex.: G7, 12, Q3-L15), sem substituições silenciosas; símbolos geram mensagem clara.
+- "Lote Lote X" duplicado nos rótulos de lote.
+
+### Alterado
+- **Mensagens de erro em português (BUG-003):** `handleFirestoreError` e os fluxos de login/cadastro exibem mensagens claras em PT-BR (`src/services/errorMessages.ts`); a causa técnica (código, operação e caminho do Firestore) vai para o console sem e-mail, telefone ou tokens.
+
+### Verificado (sem alteração de regras)
+- Regras publicadas idênticas ao `firestore.rules`; nenhuma unicidade por lote, nome ou telefone. Vários moradores no mesmo lote, com nomes e telefones iguais, aprovação/suspensão individual e bloqueio de elevação de privilégios validados contra o ruleset publicado (`scripts/verify-published-rules.mjs`, 44 cenários). E-mail único garantido pelo Firebase Authentication.
+
+---
+
 ## [Não lançado] — Primeira versão de produção (v1)
 
 Incorporado aos ciclos existentes de notificações (C05/C14) e integração, sem criar ciclos novos.

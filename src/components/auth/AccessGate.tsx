@@ -9,7 +9,7 @@
  * rejeitado ou suspenso).
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -39,6 +39,8 @@ import {
 import { useTenant } from '../../context/TenantContext';
 import { isBootstrappedSuperAdminEmail } from '../../services/residentService';
 import { FIREBASE_RUNTIME_INFO } from '../../services/firebase';
+import { logTechnicalError, toFriendlyErrorMessage } from '../../services/errorMessages';
+import { stripLotPrefix, validateLotIdentifier } from '../../domain/models';
 import { ModtraxFooter } from '../ui/DesignSystem';
 
 type GateAuthMode = 'login' | 'register' | 'reset';
@@ -98,11 +100,26 @@ export const AccessGate: React.FC<AccessGateProps> = ({
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [statusCheckMessage, setStatusCheckMessage] = useState<string | null>(null);
 
+  // BUG-001: o formulário pertence a UMA conta. Ao trocar de conta (ou sair) na mesma
+  // aba, todos os campos são zerados — nunca reaproveitar nome, lote ou celular de
+  // outro usuário (ex.: Master → morador). O perfil só preenche o formulário se for
+  // do próprio UID autenticado.
+  const formOwnerUid = useRef<string | null>(null);
   useEffect(() => {
-    if (residentPrivateProfile) {
+    const uid = firebaseUser?.uid ?? null;
+    if (formOwnerUid.current !== uid) {
+      formOwnerUid.current = uid;
+      setFullName('');
+      setLote('');
+      setPhone('');
+      setRegistrationFeedback(null);
+      setEditingPendingRegistration(false);
+      setStatusCheckMessage(null);
+    }
+    if (residentPrivateProfile && uid && residentPrivateProfile.userId === uid) {
       setFullName(residentPrivateProfile.fullName);
       setPhone(residentPrivateProfile.phone);
-      setLote(residentPrivateProfile.houseNumber.replace(/^lote\s+/i, ''));
+      setLote(stripLotPrefix(residentPrivateProfile.houseNumber));
     } else if (firebaseUser) {
       setFullName((prev) => prev || firebaseUser.displayName || '');
     }
@@ -188,9 +205,10 @@ export const AccessGate: React.FC<AccessGateProps> = ({
             'Este e-mail já possui conta cadastrada. Troque para a aba "Entrar" para fazer login.',
         });
       } else {
+        logTechnicalError('auth.submit', err, { mode: authMode });
         setAuthFeedback({
           type: 'error',
-          message: `Não foi possível autenticar (${code || 'erro'}). Tente novamente.`,
+          message: toFriendlyErrorMessage(err),
         });
       }
     } finally {
@@ -211,12 +229,13 @@ export const AccessGate: React.FC<AccessGateProps> = ({
           message: 'A janela de login do Google foi fechada antes da conclusão.',
         });
       } else {
+        logTechnicalError('auth.google', err, { hostname: window.location.hostname });
         setAuthFeedback({
           type: 'error',
-          message:
-            code === 'auth/unauthorized-domain'
-              ? `Este endereço (${window.location.hostname}) não está autorizado no Firebase. Adicione-o em Authentication → Settings → Authorized domains.`
-              : `Não foi possível concluir o acesso com Google (${code || 'erro desconhecido'}). Tente novamente.`,
+          message: toFriendlyErrorMessage(
+            err,
+            'Não foi possível concluir o acesso com Google. Tente novamente.',
+          ),
         });
       }
     } finally {
@@ -229,7 +248,13 @@ export const AccessGate: React.FC<AccessGateProps> = ({
     setSavingRegistration(true);
     setRegistrationFeedback(null);
 
-    const cleanLote = lote.trim().replace(/^lote\s+/i, '');
+    const cleanLote = stripLotPrefix(lote);
+    const lotError = validateLotIdentifier(cleanLote);
+    if (lotError) {
+      setRegistrationFeedback({ ok: false, message: lotError });
+      setSavingRegistration(false);
+      return;
+    }
 
     const res = await saveResidentRegistration({
       fullName: fullName.trim(),
@@ -602,11 +627,12 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     .then(() =>
                       setStatusCheckMessage('Novo link de confirmação enviado para o seu e-mail.'),
                     )
-                    .catch(() =>
+                    .catch((err) => {
+                      logTechnicalError('auth.resendVerification', err);
                       setStatusCheckMessage(
                         'Aguarde alguns instantes antes de solicitar outro e-mail de verificação.',
-                      ),
-                    )
+                      );
+                    })
                 }
                 className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] text-xs font-semibold hover:bg-[#ECE7DA] cursor-pointer"
               >
@@ -692,9 +718,13 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     required
                     minLength={1}
                     maxLength={18}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
                     value={lote}
                     onChange={(e) => setLote(e.target.value)}
-                    placeholder="Ex: 12"
+                    placeholder="Ex: G7"
                     className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
                   />
                 </div>

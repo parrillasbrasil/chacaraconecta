@@ -7,7 +7,7 @@
  * `firebase-blueprint.json` e `firestore.rules`.
  */
 
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.4.1';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -674,6 +674,31 @@ export interface ResidentRegistrationInput {
   lgpdConsent: boolean;
 }
 
+// ============================================================================
+// LOTE — identificador alfanumérico livre (NÃO é chave única: vários moradores
+// podem morar no mesmo lote). Nenhuma substituição silenciosa de caracteres:
+// o valor digitado é preservado; símbolos inválidos geram mensagem clara.
+// ============================================================================
+export const LOT_IDENTIFIER_MAX_LEN = 18;
+const LOT_IDENTIFIER_PATTERN = /^[0-9A-Za-zÀ-ÖØ-öø-ÿ](?:[0-9A-Za-zÀ-ÖØ-öø-ÿ \-/.]*[0-9A-Za-zÀ-ÖØ-öø-ÿ])?$/;
+
+/** Remove apenas o prefixo "Lote " e espaços nas pontas (não altera letras, números ou símbolos). */
+export function stripLotPrefix(value: string): string {
+  return value.trim().replace(/^lote\s+/i, '').trim();
+}
+
+/** Retorna a mensagem de erro em português, ou `null` se o lote for válido (ex.: G7, 12, Q3-L15). */
+export function validateLotIdentifier(lot: string): string | null {
+  if (!lot) return 'Informe o lote da residência.';
+  if (lot.length > LOT_IDENTIFIER_MAX_LEN) {
+    return `O lote deve ter no máximo ${LOT_IDENTIFIER_MAX_LEN} caracteres.`;
+  }
+  if (!LOT_IDENTIFIER_PATTERN.test(lot)) {
+    return `O lote "${lot}" contém um símbolo não permitido. Use apenas letras e números (ex.: G7, 12, Q3-L15) e confira se a tecla Shift não estava pressionada ao digitar os números.`;
+  }
+  return null;
+}
+
 export function validateResidentRegistrationInput(
   input: ResidentRegistrationInput,
 ): { valid: boolean; errors: string[] } {
@@ -725,6 +750,9 @@ export function validateResidentRegistrationInput(
     houseNumber.length > BLUEPRINT_CONSTRAINTS.HOUSE_NUMBER_MAX_LEN
   ) {
     errors.push('Informe o lote da residência (até 24 caracteres).');
+  } else {
+    const lotError = validateLotIdentifier(stripLotPrefix(houseNumber));
+    if (lotError) errors.push(lotError);
   }
 
   if (

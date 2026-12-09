@@ -93,6 +93,7 @@ import {
   validateSponsorInput,
   validateSuggestionInput,
   validateSuggestionReplyInput,
+  stripLotPrefix,
 } from '../domain/models';
 import {
   DEMO_ANNOUNCEMENTS,
@@ -110,6 +111,8 @@ import {
   DEMO_TENANTS,
 } from '../data/demoData';
 import { auth, ConnectionStatus, testConnection } from '../services/firebase';
+import { ensureVerifiedIdToken } from '../services/authSession';
+import { logTechnicalError, toFriendlyErrorMessage } from '../services/errorMessages';
 import { getDefaultTenantId, isDemoDataEnabled } from '../services/firebaseConfig';
 import {
   createOrUpdateTenantInFirestore,
@@ -856,6 +859,12 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           return ApprovalStatus.PENDING_APPROVAL;
         }
 
+        // BUG-002: após a confirmação do e-mail, o ID Token em cache ainda traz
+        // `email_verified: false` e as regras negariam todo acesso. Renova antes de ler.
+        await ensureVerifiedIdToken(user, (err) =>
+          logTechnicalError('auth.ensureVerifiedIdToken', err),
+        );
+
         if (isBootstrappedSuperAdminEmail(user.email)) {
           await ensureTenantProvisionedInFirestore(currentTenant);
         }
@@ -881,8 +890,9 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           setActiveRole(UserRole.RESIDENT);
           setApprovalStatus(ApprovalStatus.PENDING_APPROVAL);
           return ApprovalStatus.PENDING_APPROVAL;
-        } catch {
-          // Caso o documento ainda não exista no tenant
+        } catch (err) {
+          // Caso o documento ainda não exista no tenant (ou a leitura tenha sido negada)
+          logTechnicalError('profile.load', err);
           if (isBootstrappedSuperAdminEmail(user.email)) {
             setActiveRole(UserRole.SUPER_ADMIN_MODTRAX);
             setApprovalStatus(ApprovalStatus.APPROVED);
@@ -932,6 +942,9 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
       if (user) {
+        // BUG-001: nunca reaproveitar o perfil da conta anterior (troca de conta na mesma aba)
+        setResidentMembership((prev) => (prev && prev.userId !== user.uid ? null : prev));
+        setResidentPrivateProfile((prev) => (prev && prev.userId !== user.uid ? null : prev));
         setProfileLoading(true);
         setAuthReady(true);
         void loadCurrentUserFirestoreProfile(user, activeTenant);
@@ -1428,12 +1441,12 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ok: true,
         message:
           result.membership.status === ApprovalStatus.APPROVED
-            ? 'Cadastro salvo e aprovado no Cloud Firestore.'
-            : 'Cadastro enviado com sucesso para o Cloud Firestore! Seu status atual é: Aguardando aprovação da administração.',
+            ? 'Cadastro salvo com sucesso.'
+            : 'Cadastro enviado com sucesso! Seu status atual é: Aguardando aprovação da administração.',
       };
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return { ok: false, message: msg };
+      logTechnicalError('resident.saveRegistration', err);
+      return { ok: false, message: toFriendlyErrorMessage(err) };
     }
   };
 
@@ -3971,7 +3984,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         firebaseUser.displayName ||
         'Morador';
       const residentLotLabel = residentPrivateProfile?.houseNumber
-        ? `Lote ${residentPrivateProfile.houseNumber}`
+        ? `Lote ${stripLotPrefix(residentPrivateProfile.houseNumber)}`
         : '';
       const link = await requestProfessionalLinkByResidentInFirestore({
         tenantId: activeTenant.tenantId,

@@ -10,7 +10,7 @@
  * - Minimização de dados LGPD (sem solicitação de CPF ou documentos pessoais).
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -28,6 +28,8 @@ import {
   ROLE_LABELS,
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
+import { logTechnicalError, toFriendlyErrorMessage } from '../../services/errorMessages';
+import { stripLotPrefix, validateLotIdentifier } from '../../domain/models';
 import { FIREBASE_RUNTIME_INFO } from '../../services/firebase';
 
 type AuthMode = 'login' | 'register' | 'reset';
@@ -70,12 +72,23 @@ export const ResidentAuthAndProfile: React.FC = () => {
     message: string;
   } | null>(null);
 
+  // BUG-001: campos pertencem a uma única conta; zera ao trocar de usuário na mesma aba.
+  const formOwnerUid = useRef<string | null>(null);
   useEffect(() => {
-    if (residentPrivateProfile) {
+    const uid = firebaseUser?.uid ?? null;
+    if (formOwnerUid.current !== uid) {
+      formOwnerUid.current = uid;
+      setFullName('');
+      setEmail('');
+      setPhone('');
+      setLote('');
+      setProfileFeedback(null);
+    }
+    if (residentPrivateProfile && uid && residentPrivateProfile.userId === uid) {
       setFullName(residentPrivateProfile.fullName);
       setEmail(residentPrivateProfile.email);
       setPhone(residentPrivateProfile.phone);
-      setLote(residentPrivateProfile.houseNumber.replace(/^lote\s+/i, ''));
+      setLote(stripLotPrefix(residentPrivateProfile.houseNumber));
     } else if (firebaseUser) {
       setFullName(firebaseUser.displayName || '');
       setEmail(firebaseUser.email || '');
@@ -123,9 +136,10 @@ export const ResidentAuthAndProfile: React.FC = () => {
             'O provedor de E-mail/Senha precisa ser habilitado no Console do Firebase deste projeto (o provisionamento automático habilita inicialmente o Google Login).',
         });
       } else {
+        logTechnicalError('auth.submit', err, { mode: authMode });
         setAuthFeedback({
           type: 'error',
-          message: `Falha na autenticação (${code || 'erro'}): ${rawMessage}`,
+          message: toFriendlyErrorMessage(err),
         });
       }
     } finally {
@@ -143,10 +157,13 @@ export const ResidentAuthAndProfile: React.FC = () => {
         message: 'Autenticado com sucesso via Google (Firebase Auth).',
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      logTechnicalError('auth.google', err);
       setAuthFeedback({
         type: 'error',
-        message: `Não foi possível concluir o login Google: ${msg}`,
+        message: toFriendlyErrorMessage(
+          err,
+          'Não foi possível concluir o acesso com Google. Tente novamente.',
+        ),
       });
     } finally {
       setAuthLoading(false);
@@ -158,7 +175,13 @@ export const ResidentAuthAndProfile: React.FC = () => {
     setSavingProfile(true);
     setProfileFeedback(null);
 
-    const cleanLote = lote.trim().replace(/^lote\s+/i, '');
+    const cleanLote = stripLotPrefix(lote);
+    const lotError = validateLotIdentifier(cleanLote);
+    if (lotError) {
+      setProfileFeedback({ ok: false, message: lotError });
+      setSavingProfile(false);
+      return;
+    }
 
     const res = await saveResidentRegistration({
       fullName: fullName.trim(),
@@ -498,9 +521,13 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 required
                 minLength={1}
                 maxLength={18}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="characters"
+                spellCheck={false}
                 value={lote}
                 onChange={(e) => setLote(e.target.value)}
-                placeholder="Ex: 12"
+                placeholder="Ex: G7"
                 className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
               />
             </div>
