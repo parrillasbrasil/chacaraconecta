@@ -46,6 +46,7 @@ import {
   Users,
   Utensils,
   X,
+  FileText,
 } from 'lucide-react';
 import {
   ANNOUNCEMENT_PRIORITY_LABELS,
@@ -3259,6 +3260,18 @@ export const ResidentApp: React.FC = () => {
                 {selectedPartner.dietaryFlags.lactoseInfo}
               </div>
             </div>
+
+            {selectedPartner.menuPdfUrl && (
+              <a
+                href={selectedPartner.menuPdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] w-full rounded-2xl bg-[#C8AD77] hover:bg-[#b99c63] text-[#143D30] text-sm font-semibold inline-flex items-center justify-center gap-2"
+              >
+                <FileText className="w-4 h-4" />
+                <span>Ver cardápio completo (PDF)</span>
+              </a>
+            )}
 
             <div className="rounded-2xl bg-[#ECE7DA] p-4 text-xs text-[#242424]/85 space-y-1.5">
               <div className="font-semibold text-[#143D30]">

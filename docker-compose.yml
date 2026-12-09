@@ -26,6 +26,9 @@ services:
         - VITE_FIREBASE_MEASUREMENT_ID=${VITE_FIREBASE_MEASUREMENT_ID:-G-82BQY5MX7Y}
         - VITE_FIREBASE_DATABASE_ID=${VITE_FIREBASE_DATABASE_ID:-(default)}
     restart: unless-stopped
+    volumes:
+      # Cardápios em PDF (food trucks) — incluir este volume na rotina de backup
+      - chacara-data:/app/data
     expose:
       - "3000"
     environment:
@@ -43,3 +46,6 @@ services:
       timeout: 5s
       start_period: 15s
       retries: 3
+
+volumes:
+  chacara-data:

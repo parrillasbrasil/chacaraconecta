@@ -304,6 +304,8 @@ export interface FoodPartner {
     lactoseInfo: string;
   };
   allergenDisclaimer: string;
+  /** Cardápio oficial em PDF (layout do próprio food truck), servido pelo backend em /uploads/menus/... */
+  menuPdfUrl?: string;
   featuredItems: Array<{
     name: string;
     description: string;
@@ -1150,14 +1152,24 @@ export interface FoodPartnerUpsertInput {
   glutenInfo?: string;
   lactoseInfo?: string;
   allergenDisclaimer: string;
+  menuPdfUrl?: string;
   eventIds: string[];
   status: 'active' | 'inactive';
+}
+
+/** Aceita somente caminhos internos gerados pelo backend de upload de cardápios. */
+export function isValidMenuPdfPath(value?: string): boolean {
+  if (!value) return true;
+  return /^\/uploads\/menus\/[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,160}\.pdf$/.test(value);
 }
 
 export function validateFoodPartnerInput(
   input: FoodPartnerUpsertInput,
 ): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
+  if (!isValidMenuPdfPath(input.menuPdfUrl)) {
+    errors.push('Link do cardápio em PDF inválido. Envie o arquivo novamente.');
+  }
   if (!isValidResourceId(input.partnerId) || input.partnerId.length < 3) {
     errors.push('Identificador do estabelecimento (partnerId) inválido.');
   }

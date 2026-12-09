@@ -11,6 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import * as webpush from 'web-push';
+import { registerMenuUploadRoutes } from './server/menuUploads';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1003,6 +1004,15 @@ async function startServer() {
         message: 'Falha ao consultar validação profissional no Cloud Firestore.',
       });
     }
+  });
+
+  // ===========================================================================
+  // 4C. CARDÁPIOS EM PDF DOS FOOD TRUCKS (v1 — volume persistente no VPS)
+  // ===========================================================================
+  registerMenuUploadRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
   });
 
   // ===========================================================================

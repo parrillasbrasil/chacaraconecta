@@ -13,3 +13,4 @@ firebase-debug.log
 *firebase-adminsdk*.json
 *.dump.json
 DRAFT_firestore.rules
+data/

@@ -59,6 +59,12 @@ COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/server.ts ./server.ts
+COPY --from=builder --chown=node:node /app/server ./server
+
+# Volume persistente para cardápios em PDF e dados do backend (montar no Coolify)
+RUN mkdir -p /app/data/uploads && chown -R node:node /app/data
+ENV UPLOADS_DIR=/app/data/uploads
+VOLUME ["/app/data"]
 
 USER node
 EXPOSE 3000
