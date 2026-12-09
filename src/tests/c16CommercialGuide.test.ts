@@ -210,7 +210,7 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
 
     expect(rules).toContain('function isValidCommercialGuideItem(data, tenantId, businessId)');
     expect(rules).toContain('match /commercialGuide/{businessId}');
-    expect(rules).toContain("allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;");
+    expect(rules).toContain("allow list: if isApprovedMember(tenantId) && inTenant(tenantId);");
 
     expect(adminDashboard).toContain('AdminCommercialGuideManager');
     expect(adminDashboard).toContain("id: 'commercial_guide'");

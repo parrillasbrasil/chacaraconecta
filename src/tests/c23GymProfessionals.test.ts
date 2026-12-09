@@ -249,7 +249,7 @@ describe('Ciclo C23 — Academia Conecta: Personal Trainers, CREF, Portal Profis
       'allow get: if isValidId(tenantId) && isValidId(userId) && isTenantAdmin(tenantId);',
     );
     expect(rules).toContain(
-      'allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;',
+      'allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);',
     );
 
     // Perfil de modalidade do morador estritamente privado ao titular

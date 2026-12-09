@@ -213,7 +213,10 @@ export const AccessGate: React.FC<AccessGateProps> = ({
       } else {
         setAuthFeedback({
           type: 'error',
-          message: 'Não foi possível concluir o acesso com Google. Tente novamente.',
+          message:
+            code === 'auth/unauthorized-domain'
+              ? `Este endereço (${window.location.hostname}) não está autorizado no Firebase. Adicione-o em Authentication → Settings → Authorized domains.`
+              : `Não foi possível concluir o acesso com Google (${code || 'erro desconhecido'}). Tente novamente.`,
         });
       }
     } finally {
