@@ -59,7 +59,21 @@ O **Chácara Conecta** é uma iniciativa particular e independente de moradores 
 
 ---
 
-## 5. Verificação Técnica Atual (Release `v1.4.0` — Ciclo C25)
+## 5. Primeira Versão de Produção (v1) — Ajustes Incorporados
+
+Incorporados aos ciclos existentes (sem novos ciclos):
+
+| Item | Escopo | Status |
+| :--- | :--- | :--- |
+| Central de Avisos | Painel Master, notificações internas, Web Push, agendamento persistente no backend, histórico e indicadores (C05/C14) | **IMPLEMENTADO — aguardando homologação** |
+| Clube de Benefícios | Empresas próprias cadastradas pelo Master, independente de patrocinadores | **IMPLEMENTADO** |
+| Guia Comercial | Abas "Do Chácara" e "De Fora", cadastro pelos moradores, moderação pelo Master | **IMPLEMENTADO** |
+| Cardápio em PDF | Upload pelo painel, armazenado em volume do VPS | **IMPLEMENTADO** |
+| Portal Parceiros | Removido | **REMOVIDO** |
+
+**Roadmap futuro (após estabilização da v1):** integração WhatsApp Business API e e-mail na Central de Avisos (arquitetura já preparada, sem contratação) e reconhecimento visual de pets. A Academia Conecta (C22–C25) permanece como está, sem novas evoluções nesta etapa.
+
+## 6. Verificação Técnica Atual (Release `v1.4.0` — Ciclo C25)
 
 - **Cloud Firestore Rules (`firestore.rules`)**: Endurecidas para as 54 coleções multi-tenant (incluindo `gymNotifications`, `gymNotificationPreferences`, `gymAggregatedMetrics` e exclusão exclusiva pelo titular em `gymWorkoutSessions` e fichas próprias `resident_self`/`resident_external`, mantendo `professional_prescribed` e `auditLogs` protegidos e Master bloqueado de dados privados de treino), validadas via `@firebase/eslint-plugin-security-rules` (0 erros, 0 avisos) e prontas para publicação no projeto Firebase dedicado `chacaraconecta`.
 - **Testes Automatizados (`npm test`)**: 11 suítes Vitest completas cobrindo regras de segurança, domínios C14–C25, todos os 15 cenários obrigatórios de segurança §7 e padronização de guias de medidas de imagens.

@@ -60,6 +60,7 @@ COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/server.ts ./server.ts
 COPY --from=builder --chown=node:node /app/server ./server
+COPY --from=builder --chown=node:node /app/shared ./shared
 
 # Volume persistente para cardápios em PDF e dados do backend (montar no Coolify)
 RUN mkdir -p /app/data/uploads && chown -R node:node /app/data
