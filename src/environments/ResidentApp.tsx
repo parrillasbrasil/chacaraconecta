@@ -7,6 +7,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { ResidentNoticeInbox } from '../components/notifications/ResidentNoticeInbox';
+import { useInboxNotifications } from '../services/noticeCenterService';
 import { ResidentBenefitClub, todayIsoSaoPaulo } from '../components/benefits/ResidentBenefitClub';
 import { useBenefitPartners } from '../services/benefitClubService';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -187,6 +189,15 @@ export const ResidentApp: React.FC = () => {
     } else if (tabParam === 'sponsors') {
       setCommunitySubTab('sponsors');
       setActiveTab('community');
+    } else if (tabParam === 'pets') {
+      setCommunitySubTab('pets');
+      setActiveTab('community');
+    } else if (tabParam === 'events') {
+      setActiveTab('events');
+    } else if (tabParam === 'gastronomy') {
+      setActiveTab('gastronomy');
+    } else if (tabParam === 'home') {
+      setActiveTab('home');
     }
   }, [searchParams]);
 
@@ -205,6 +216,10 @@ export const ResidentApp: React.FC = () => {
   const promotionalBannerSponsors = activeOrderedSponsors.filter((s) =>
     Boolean(s.promotionalImageUrl?.trim()),
   );
+  // Central de Avisos (v1): notificações internas do morador em tempo real
+  const noticeInbox = useInboxNotifications(activeTenant.tenantId, firebaseUser);
+  const totalUnread = unreadNotificationsCount + noticeInbox.unreadCount;
+
   // Clube de Benefícios (v1): empresas parceiras cadastradas pelo Master, independente dos patrocinadores
   const benefitClub = useBenefitPartners(activeTenant.tenantId, firebaseUser);
   const visibleBenefitCount = benefitClub.items.filter((b) =>
@@ -620,12 +635,16 @@ export const ResidentApp: React.FC = () => {
               type="button"
               onClick={() => setShowNotificationsDrawer(true)}
               className="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center text-[#F5F2E9] transition-colors relative cursor-pointer"
-              aria-label="Central de notificações"
+              aria-label={
+                totalUnread > 0
+                  ? `Central de notificações: ${totalUnread} não lidas`
+                  : 'Central de notificações'
+              }
             >
               <Bell className="w-4 h-4 text-[#C8AD77]" />
-              {unreadNotificationsCount > 0 && (
-                <span className="ml-1.5 text-[11px] font-mono font-semibold text-[#C8AD77] tabular-nums">
-                  {unreadNotificationsCount}
+              {totalUnread > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#C8AD77] text-[#143D30] text-[11px] font-mono font-bold tabular-nums flex items-center justify-center">
+                  {totalUnread > 99 ? '99+' : totalUnread}
                 </span>
               )}
             </button>
@@ -3322,9 +3341,9 @@ export const ResidentApp: React.FC = () => {
                     Central de Notificações
                   </h2>
                   <p className="text-xs text-[#242424]/65">
-                    {unreadNotificationsCount > 0
-                      ? `${unreadNotificationsCount} comunicado(s) não lido(s)`
-                      : 'Todos os comunicados lidos'}
+                    {totalUnread > 0
+                      ? `${totalUnread} não lida(s)`
+                      : 'Tudo lido'}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -3348,6 +3367,17 @@ export const ResidentApp: React.FC = () => {
                 </div>
               </div>
 
+              <ResidentNoticeInbox
+                tenantId={activeTenant.tenantId}
+                user={firebaseUser}
+                items={noticeInbox.items}
+                unreadCount={noticeInbox.unreadCount}
+                onNavigate={() => setShowNotificationsDrawer(false)}
+              />
+
+              {announcements.length > 0 && (
+                <h3 className="text-sm font-semibold text-[#143D30] pt-2">Mural de comunicados</h3>
+              )}
               <div className="space-y-3 overflow-y-auto max-h-[45vh] pr-1">
                 {announcements.map((ann) => {
                   const isRead = readAnnouncementIds.includes(ann.announcementId);

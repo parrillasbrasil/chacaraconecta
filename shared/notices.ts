@@ -107,9 +107,11 @@ export function isSafeNoticeLink(path: string): boolean {
   return true;
 }
 
+/** Imagem do aviso: enviada ao servidor (/uploads/notices/...) ou link HTTPS externo. */
 export function isSafeHttpsImageUrl(url?: string): boolean {
   if (!url) return true;
   if (url.length > 500) return false;
+  if (/^\/uploads\/notices\/[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,160}\.(png|jpg|webp)$/.test(url)) return true;
   try {
     return new URL(url).protocol === 'https:';
   } catch {
@@ -125,7 +127,7 @@ export function validateNoticeDraft(input: NoticeDraftInput): string[] {
   if (body.length < 5 || body.length > 500) errors.push('A mensagem deve ter entre 5 e 500 caracteres.');
   if (!SAFE_ID.test(input.categoryId || '')) errors.push('Selecione uma categoria.');
   if (!isSafeNoticeLink(input.linkPath)) errors.push('A página vinculada deve ser um caminho interno do app.');
-  if (!isSafeHttpsImageUrl(input.imageUrl)) errors.push('A imagem deve ser um link HTTPS (até 500 caracteres).');
+  if (!isSafeHttpsImageUrl(input.imageUrl)) errors.push('Imagem inválida: envie um arquivo ou use um link HTTPS.');
   const a = input.audience;
   if (!a || !['all', 'event', 'selected'].includes(a.type)) {
     errors.push('Selecione os destinatários.');

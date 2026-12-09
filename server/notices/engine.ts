@@ -119,13 +119,21 @@ export async function resolveRecipients(store: NoticeStore, notice: NoticeRecord
   return [...new Set(candidates)].filter((id) => approved.has(id)).sort();
 }
 
+/** Imagens internas (/uploads/...) viram URL absoluta HTTPS para o Push (APP_URL). */
+export function absoluteImageForPush(imageUrl: string | undefined, appUrl = process.env.APP_URL || ''): string | undefined {
+  if (!imageUrl) return undefined;
+  if (imageUrl.startsWith('https://')) return imageUrl;
+  if (imageUrl.startsWith('/') && appUrl.startsWith('https://')) return `${appUrl.replace(/\/+$/, '')}${imageUrl}`;
+  return undefined;
+}
+
 export function buildPushPayload(notice: NoticeRecord): string {
   return JSON.stringify({
     title: notice.title,
     body: notice.body,
     url: notice.linkPath,
     tag: `notice-${notice.noticeId}`,
-    image: notice.imageUrl || undefined,
+    image: absoluteImageForPush(notice.imageUrl),
     category: notice.categoryLabel,
   });
 }

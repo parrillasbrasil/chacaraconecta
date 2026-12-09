@@ -13,7 +13,7 @@ import { createServer as createViteServer } from 'vite';
 import * as webpush from 'web-push';
 import os from 'os';
 import { getAdminFirestore, getAdminStatus } from './server/firebaseAdmin';
-import { registerMenuUploadRoutes } from './server/menuUploads';
+import { registerMenuUploadRoutes, registerNoticeImageRoutes } from './server/menuUploads';
 import { startNoticeScheduler } from './server/notices/engine';
 import { FirestoreNoticeStore } from './server/notices/firestoreStore';
 import { registerNoticeRoutes } from './server/notices/routes';
@@ -1018,6 +1018,11 @@ async function startServer() {
   // 4C. CARDÁPIOS EM PDF DOS FOOD TRUCKS (v1 — volume persistente no VPS)
   // ===========================================================================
   registerMenuUploadRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+  });
+  registerNoticeImageRoutes(app, {
     projectId: firebaseProjectId,
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,

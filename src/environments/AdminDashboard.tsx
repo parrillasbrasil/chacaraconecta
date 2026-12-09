@@ -21,6 +21,7 @@ import {
   Dumbbell,
   FileSpreadsheet,
   Gift,
+  BellRing,
   HeartHandshake,
   LayoutDashboard,
   Lock,
@@ -44,6 +45,7 @@ import { AdminGastronomyManager } from '../components/admin/AdminGastronomyManag
 import { AdminSponsorsManager } from '../components/admin/AdminSponsorsManager';
 import { AdminCommercialGuideManager } from '../components/admin/AdminCommercialGuideManager';
 import { AdminBenefitClubManager } from '../components/admin/AdminBenefitClubManager';
+import { AdminNoticeCenter } from '../components/admin/AdminNoticeCenter';
 import { AdminMemoriesManager } from '../components/admin/AdminMemoriesManager';
 import { AdminGymManager } from '../components/admin/AdminGymManager';
 import { AdminParticipationManager } from '../components/admin/AdminParticipationManager';
@@ -74,6 +76,7 @@ type AdminSectionId =
   | 'benefits'
   | 'memories'
   | 'gym'
+  | 'notices'
   | 'communication'
   | 'participation'
   | 'giveaways'
@@ -98,7 +101,8 @@ const ADMIN_MENU_ITEMS: Array<{
   { id: 'benefits', label: 'Clube de Benefícios', cycle: 'v1', icon: Gift },
   { id: 'memories', label: 'Mural de Memórias', cycle: 'C17', icon: Camera },
   { id: 'gym', label: 'Academia Conecta', cycle: 'C22', icon: Dumbbell },
-  { id: 'communication', label: 'Comunicação', cycle: 'C05', icon: Megaphone },
+  { id: 'notices', label: 'Central de Avisos', cycle: 'v1', icon: BellRing },
+  { id: 'communication', label: 'Mural de Comunicados', cycle: 'C05', icon: Megaphone },
   { id: 'participation', label: 'Participação', cycle: 'C08', icon: HeartHandshake },
   { id: 'giveaways', label: 'Sorteios', cycle: 'C10', icon: Gift },
   { id: 'reports', label: 'Relatórios', cycle: 'C11', icon: BarChart3 },
@@ -1093,6 +1097,9 @@ export const AdminDashboard: React.FC = () => {
                   1C. CICLO C05: COMUNICAÇÃO OFICIAL E NOTIFICAÇÕES PUSH/FCM
                   ============================================================= */}
               {activeSection === 'communication' && <AdminCommunicationManager />}
+
+              {/* Central de Avisos (v1): notificações internas + Web Push com agendamento no backend */}
+              {activeSection === 'notices' && <AdminNoticeCenter />}
 
               {/* =============================================================
                   1D. CICLO C06/C08: CALENDÁRIO DE FOOD TRUCKS & CARDÁPIOS

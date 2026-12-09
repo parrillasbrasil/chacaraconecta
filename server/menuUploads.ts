@@ -127,3 +127,83 @@ export function registerMenuUploadRoutes(app: express.Express, deps: TenantAuthD
     res.sendFile(filePath);
   });
 }
+
+// ============================================================================
+// IMAGENS DOS AVISOS (Central de Avisos v1) — somente Master, PNG/JPEG/WebP até 2 MB
+//   POST /api/v1/uploads/notice-image?tenantId=..   (corpo: image/png|image/jpeg|image/webp)
+//   GET  /uploads/notices/:tenantId/:file
+// ============================================================================
+
+export const NOTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+const NOTICE_IMAGE_ROLES = new Set(['super_admin_modtrax', 'community_admin']);
+const IMAGE_FILE_REGEX = /^[a-zA-Z0-9_-]{1,160}\.(png|jpg|webp)$/;
+
+/** Detecta o formato pela assinatura binária real. */
+export function detectImageType(buf: Buffer): 'png' | 'jpg' | 'webp' | null {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf.subarray(1, 4).toString('latin1') === 'PNG') return 'png';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
+  return null;
+}
+
+export function registerNoticeImageRoutes(app: express.Express, deps: TenantAuthDeps) {
+  const dir = path.join(resolveUploadsDir(), 'notices');
+  app.post(
+    '/api/v1/uploads/notice-image',
+    express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: NOTICE_IMAGE_MAX_BYTES }),
+    async (req, res) => {
+      try {
+        const tenantId = String(req.query.tenantId || '');
+        const user = await authorizeTenantRole(req, tenantId, NOTICE_IMAGE_ROLES, deps);
+        if (!user.isMaster) throw new HttpError(403, 'forbidden', 'Somente o Master envia imagens de avisos.');
+        const body = req.body;
+        if (!Buffer.isBuffer(body) || body.length === 0) {
+          throw new HttpError(400, 'empty_body', 'Envie uma imagem PNG, JPG ou WebP.');
+        }
+        const ext = detectImageType(body);
+        if (!ext) throw new HttpError(415, 'not_image', 'Arquivo de imagem inválido.');
+        const hash = crypto.createHash('sha256').update(body).digest('hex').slice(0, 20);
+        const fileName = `notice-${hash}.${ext}`;
+        const tenantDir = path.join(dir, tenantId);
+        fs.mkdirSync(tenantDir, { recursive: true });
+        const finalPath = path.join(tenantDir, fileName);
+        if (!fs.existsSync(finalPath)) {
+          const tmp = `${finalPath}.${process.pid}.tmp`;
+          fs.writeFileSync(tmp, body);
+          fs.renameSync(tmp, finalPath);
+        }
+        res.status(201).json({ ok: true, url: `/uploads/notices/${tenantId}/${fileName}` });
+      } catch (err) {
+        if (err instanceof HttpError) {
+          res.status(err.status).json({ ok: false, code: err.code, error: err.message });
+          return;
+        }
+        console.error('[AVISOS] Falha no upload de imagem:', err);
+        res.status(500).json({ ok: false, code: 'upload_failed', error: 'Falha ao salvar a imagem.' });
+      }
+    },
+  );
+  app.use('/api/v1/uploads/notice-image', ((err, _req, res, next) => {
+    if (err && (err as { type?: string }).type === 'entity.too.large') {
+      res.status(413).json({ ok: false, code: 'too_large', error: 'Imagem maior que 2 MB.' });
+      return;
+    }
+    next(err);
+  }) as express.ErrorRequestHandler);
+
+  app.get('/uploads/notices/:tenantId/:file', (req, res) => {
+    const { tenantId, file } = req.params;
+    if (!isSafeId(tenantId, 3) || !IMAGE_FILE_REGEX.test(file)) {
+      res.status(404).end();
+      return;
+    }
+    const filePath = path.join(dir, tenantId, file);
+    if (!fs.existsSync(filePath)) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.sendFile(filePath);
+  });
+}
