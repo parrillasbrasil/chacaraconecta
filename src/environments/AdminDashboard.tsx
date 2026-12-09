@@ -43,6 +43,7 @@ import { AdminCommunicationManager } from '../components/admin/AdminCommunicatio
 import { AdminGastronomyManager } from '../components/admin/AdminGastronomyManager';
 import { AdminSponsorsManager } from '../components/admin/AdminSponsorsManager';
 import { AdminCommercialGuideManager } from '../components/admin/AdminCommercialGuideManager';
+import { AdminBenefitClubManager } from '../components/admin/AdminBenefitClubManager';
 import { AdminMemoriesManager } from '../components/admin/AdminMemoriesManager';
 import { AdminGymManager } from '../components/admin/AdminGymManager';
 import { AdminParticipationManager } from '../components/admin/AdminParticipationManager';
@@ -70,6 +71,7 @@ type AdminSectionId =
   | 'gastronomy'
   | 'sponsors'
   | 'commercial_guide'
+  | 'benefits'
   | 'memories'
   | 'gym'
   | 'communication'
@@ -93,6 +95,7 @@ const ADMIN_MENU_ITEMS: Array<{
   { id: 'gastronomy', label: 'Calendário Trucks', cycle: 'C06/C08', icon: Truck },
   { id: 'sponsors', label: 'Patrocinadores', cycle: 'C15', icon: Award },
   { id: 'commercial_guide', label: 'Guia Comercial', cycle: 'C16', icon: Store },
+  { id: 'benefits', label: 'Clube de Benefícios', cycle: 'v1', icon: Gift },
   { id: 'memories', label: 'Mural de Memórias', cycle: 'C17', icon: Camera },
   { id: 'gym', label: 'Academia Conecta', cycle: 'C22', icon: Dumbbell },
   { id: 'communication', label: 'Comunicação', cycle: 'C05', icon: Megaphone },
@@ -1105,6 +1108,9 @@ export const AdminDashboard: React.FC = () => {
                   1E2. CICLO C16: GUIA COMERCIAL EXTERNO
                   ============================================================= */}
               {activeSection === 'commercial_guide' && <AdminCommercialGuideManager />}
+
+              {/* Clube de Benefícios (v1): empresas parceiras cadastradas pelo Master */}
+              {activeSection === 'benefits' && <AdminBenefitClubManager />}
 
               {/* =============================================================
                   1E3. CICLO C17: MURAL DE MEMÓRIAS & MODERAÇÃO

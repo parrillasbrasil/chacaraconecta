@@ -5492,3 +5492,89 @@ export function convertGymSessionsToCsv(
 
 
 
+
+// ============================================================================
+// CLUBE DE BENEFÍCIOS (v1)
+// Empresas parceiras prospectadas e cadastradas exclusivamente pelo Master.
+// Independente de "Nossos Patrocinadores": não há contrato, valor ou contrapartida.
+// Coleção: /tenants/{tenantId}/benefitPartners/{benefitId}
+// ============================================================================
+
+export type BenefitPartnerStatus = 'active' | 'inactive';
+
+export interface BenefitPartner {
+  benefitId: string;
+  tenantId: string;
+  companyName: string;
+  category: string;
+  description: string;
+  benefitHeadline: string;
+  benefitDetails: string;
+  howToRedeem: string;
+  address?: string;
+  whatsapp?: string;
+  instagram?: string;
+  websiteUrl?: string;
+  logoUrl?: string;
+  validUntil?: string; // YYYY-MM-DD (opcional)
+  displayOrder: number;
+  status: BenefitPartnerStatus;
+  authorId: string;
+}
+
+export type BenefitPartnerInput = Omit<BenefitPartner, 'authorId'>;
+
+export function canManageBenefitClub(role: UserRole): boolean {
+  return [UserRole.SUPER_ADMIN_MODTRAX, UserRole.COMMUNITY_ADMIN].includes(role);
+}
+
+export function validateBenefitPartnerInput(input: BenefitPartnerInput): {
+  valid: boolean;
+  errors: string[];
+} {
+  const errors: string[] = [];
+  const len = (v?: string) => (v || '').trim().length;
+  if (!isValidResourceId(input.benefitId) || input.benefitId.length < 3) {
+    errors.push('Identificador do benefício inválido.');
+  }
+  if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
+    errors.push('Identificador da comunidade inválido.');
+  }
+  if (len(input.companyName) < 2 || len(input.companyName) > 120) {
+    errors.push('O nome da empresa deve ter entre 2 e 120 caracteres.');
+  }
+  if (len(input.category) < 2 || len(input.category) > 80) {
+    errors.push('Informe uma categoria (2 a 80 caracteres).');
+  }
+  if (len(input.description) > 600) errors.push('A descrição deve ter no máximo 600 caracteres.');
+  if (len(input.benefitHeadline) < 3 || len(input.benefitHeadline) > 120) {
+    errors.push('O benefício em destaque deve ter entre 3 e 120 caracteres (ex: 10% de desconto).');
+  }
+  if (len(input.benefitDetails) > 800) errors.push('As condições devem ter no máximo 800 caracteres.');
+  if (len(input.howToRedeem) > 400) errors.push('"Como usar" deve ter no máximo 400 caracteres.');
+  if (len(input.address) > 240) errors.push('O endereço deve ter no máximo 240 caracteres.');
+  if (len(input.whatsapp) > 40) errors.push('O WhatsApp deve ter no máximo 40 caracteres.');
+  if (len(input.instagram) > 80) errors.push('O Instagram deve ter no máximo 80 caracteres.');
+  if (len(input.websiteUrl) > 300) errors.push('O site deve ter no máximo 300 caracteres.');
+  if (len(input.logoUrl) > 350000) errors.push('A imagem do logotipo excede o limite otimizado.');
+  if (input.validUntil && !/^\d{4}-\d{2}-\d{2}$/.test(input.validUntil)) {
+    errors.push('Validade deve estar no formato AAAA-MM-DD.');
+  }
+  if (!Number.isInteger(input.displayOrder) || input.displayOrder < 0 || input.displayOrder > 999) {
+    errors.push('A ordem de exibição deve ser um inteiro entre 0 e 999.');
+  }
+  if (!['active', 'inactive'].includes(input.status)) errors.push('Status inválido.');
+  return { valid: errors.length === 0, errors };
+}
+
+/** Benefício visível ao morador: ativo e dentro da validade (data local YYYY-MM-DD). */
+export function isBenefitPartnerVisible(item: BenefitPartner, todayIso: string): boolean {
+  if (item.status !== 'active') return false;
+  return !item.validUntil || item.validUntil >= todayIso;
+}
+
+export function sortBenefitPartners(items: BenefitPartner[]): BenefitPartner[] {
+  return [...items].sort(
+    (a, b) => a.displayOrder - b.displayOrder || a.companyName.localeCompare(b.companyName, 'pt-BR'),
+  );
+}

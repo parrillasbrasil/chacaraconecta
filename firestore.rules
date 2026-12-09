@@ -1176,6 +1176,38 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidBenefitPartner(data, tenantId, benefitId) {
+      return data.keys().hasAll([
+          'benefitId', 'tenantId', 'companyName', 'category', 'benefitHeadline',
+          'displayOrder', 'status', 'authorId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'benefitId', 'tenantId', 'companyName', 'category', 'description',
+          'benefitHeadline', 'benefitDetails', 'howToRedeem', 'address', 'whatsapp',
+          'instagram', 'websiteUrl', 'logoUrl', 'validUntil', 'displayOrder', 'status',
+          'authorId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.benefitId == benefitId &&
+        data.tenantId == tenantId &&
+        data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 120 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.benefitHeadline is string && data.benefitHeadline.size() >= 3 && data.benefitHeadline.size() <= 120 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 600)) &&
+        (!('benefitDetails' in data) || (data.benefitDetails is string && data.benefitDetails.size() <= 800)) &&
+        (!('howToRedeem' in data) || (data.howToRedeem is string && data.howToRedeem.size() <= 400)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 240)) &&
+        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
+        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
+        (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
+        (!('validUntil' in data) || (data.validUntil is string && data.validUntil.size() <= 10)) &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.status in ['active', 'inactive'] &&
+        isValidId(data.authorId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidMemoryAlbum(data, tenantId, albumId) {
       return data.keys().hasAll([
           'albumId',
@@ -3234,6 +3266,27 @@ service cloud.firestore {
           isTenantAdmin(tenantId) ||
           (isApprovedMember(tenantId) && existing().authorId == request.auth.uid)
         );
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: benefitPartners (Clube de Benefícios — v1, somente Master escreve)
+      // -----------------------------------------------------------------------
+      match /benefitPartners/{benefitId} {
+        allow get: if isValidId(tenantId) && isValidId(benefitId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(benefitId) &&
+          isTenantAdmin(tenantId) &&
+          isValidBenefitPartner(incoming(), tenantId, benefitId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(tenantId) && isValidId(benefitId) &&
+          isTenantAdmin(tenantId) &&
+          isValidBenefitPartner(incoming(), tenantId, benefitId) &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tenantId) && isValidId(benefitId) && isTenantAdmin(tenantId);
       }
 
       // -----------------------------------------------------------------------
