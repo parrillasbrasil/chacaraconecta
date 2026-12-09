@@ -2728,9 +2728,30 @@ export const COMMERCIAL_GUIDE_STATUS_LABELS: Record<CommercialGuideStatus, strin
   inactive: 'Inativo',
 };
 
+/**
+ * Seção do Guia Comercial (v1):
+ * - `chacara`: empresas e prestadores de moradores da Chácara das Nascentes
+ * - `externo`: comércios e prestadores de fora do bairro
+ * Itens antigos sem o campo são tratados como `externo`.
+ */
+export type CommercialGuideSection = 'chacara' | 'externo';
+export type CommercialGuideListingType = 'empresa' | 'prestador';
+
+export const COMMERCIAL_GUIDE_SECTION_LABELS: Record<CommercialGuideSection, string> = {
+  chacara: 'Do Chácara',
+  externo: 'De Fora',
+};
+
+export const COMMERCIAL_GUIDE_LISTING_TYPE_LABELS: Record<CommercialGuideListingType, string> = {
+  empresa: 'Empresa',
+  prestador: 'Prestador de serviço',
+};
+
 export interface CommercialGuideItem {
   businessId: string;
   tenantId: string;
+  section: CommercialGuideSection;
+  listingType: CommercialGuideListingType;
   name: string;
   category: string;
   description: string;
@@ -2752,6 +2773,8 @@ export interface CommercialGuideItem {
 export interface CommercialGuideUpsertInput {
   businessId: string;
   tenantId: string;
+  section: CommercialGuideSection;
+  listingType: CommercialGuideListingType;
   name: string;
   category: string;
   description: string;
@@ -2786,6 +2809,12 @@ export function validateCommercialGuideInput(
   }
   if (!isValidResourceId(input.tenantId) || input.tenantId.length < 3) {
     errors.push('Identificador da comunidade (tenantId) inválido.');
+  }
+  if (!['chacara', 'externo'].includes(input.section)) {
+    errors.push('Selecione a seção do guia (Do Chácara ou De Fora).');
+  }
+  if (!['empresa', 'prestador'].includes(input.listingType)) {
+    errors.push('Selecione o tipo de cadastro (Empresa ou Prestador de serviço).');
   }
   const name = input.name.trim();
   if (name.length < 2 || name.length > 120) {

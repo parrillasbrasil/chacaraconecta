@@ -34,6 +34,10 @@ import {
 import {
   canManageCommercialGuide,
   COMMERCIAL_GUIDE_CATEGORIES,
+  COMMERCIAL_GUIDE_LISTING_TYPE_LABELS,
+  COMMERCIAL_GUIDE_SECTION_LABELS,
+  CommercialGuideListingType,
+  CommercialGuideSection,
   COMMERCIAL_GUIDE_STATUS_LABELS,
   CommercialGuideItem,
   CommercialGuideStatus,
@@ -94,6 +98,9 @@ export const AdminCommercialGuideManager: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | CommercialGuideStatus>('all');
+  const [sectionFilter, setSectionFilter] = useState<'all' | CommercialGuideSection>('all');
+  const [section, setSection] = useState<CommercialGuideSection>('externo');
+  const [listingType, setListingType] = useState<CommercialGuideListingType>('empresa');
   const [syncing, setSyncing] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null,
@@ -155,6 +162,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
     const q = searchQuery.trim().toLowerCase();
     return adminCommercialGuideItems.filter((item) => {
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      if (sectionFilter !== 'all' && item.section !== sectionFilter) return false;
       if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
       if (!q) return true;
       return (
@@ -164,7 +172,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
         (item.address || '').toLowerCase().includes(q)
       );
     });
-  }, [adminCommercialGuideItems, categoryFilter, searchQuery, statusFilter]);
+  }, [adminCommercialGuideItems, categoryFilter, searchQuery, sectionFilter, statusFilter]);
 
   const openCreateModal = () => {
     setEditingItem(null);
@@ -182,6 +190,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
     setFeatured(false);
     setDisplayOrder(adminCommercialGuideItems.length + 1);
     setStatus('active');
+    setSection('externo');
+    setListingType('empresa');
     setModalOpen(true);
   };
 
@@ -201,6 +211,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
     setFeatured(Boolean(item.featured));
     setDisplayOrder(item.displayOrder ?? 10);
     setStatus(item.status);
+    setSection(item.section);
+    setListingType(item.listingType);
     setModalOpen(true);
   };
 
@@ -242,6 +254,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
     const payload: CommercialGuideUpsertInput = {
       businessId: editingItem ? editingItem.businessId : buildSlugId('guide', name),
       tenantId: activeTenant.tenantId,
+      section,
+      listingType,
       name: name.trim(),
       category: category.trim(),
       description: description.trim(),
@@ -274,6 +288,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
     const result = await saveCommercialGuideItem({
       businessId: item.businessId,
       tenantId: item.tenantId,
+      section: item.section,
+      listingType: item.listingType,
       name: item.name,
       category: item.category,
       description: item.description,
@@ -438,6 +454,16 @@ export const AdminCommercialGuideManager: React.FC = () => {
           />
         </div>
         <select
+          value={sectionFilter}
+          onChange={(e) => setSectionFilter(e.target.value as 'all' | CommercialGuideSection)}
+          className="px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/60 text-xs font-medium text-[#143D30]"
+          aria-label="Filtrar por seção do guia"
+        >
+          <option value="all">Do Chácara + De Fora</option>
+          <option value="chacara">{COMMERCIAL_GUIDE_SECTION_LABELS.chacara}</option>
+          <option value="externo">{COMMERCIAL_GUIDE_SECTION_LABELS.externo}</option>
+        </select>
+        <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/60 text-xs font-medium text-[#143D30]"
@@ -520,6 +546,10 @@ export const AdminCommercialGuideManager: React.FC = () => {
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md bg-[#143D30] text-[11px] font-semibold text-[#F5F2E9]">
+                          {COMMERCIAL_GUIDE_SECTION_LABELS[item.section]} ·{' '}
+                          {COMMERCIAL_GUIDE_LISTING_TYPE_LABELS[item.listingType]}
+                        </span>
                         <span className="px-2 py-0.5 rounded-md bg-[#F5F2E9] border border-[#143D30]/10 text-[11px] font-semibold text-[#143D30]">
                           {item.category}
                         </span>
@@ -721,6 +751,32 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     placeholder="Ex: Farmácia Nascentes"
                     className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                    Seção do guia *
+                  </label>
+                  <select
+                    value={section}
+                    onChange={(e) => setSection(e.target.value as CommercialGuideSection)}
+                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  >
+                    <option value="chacara">Do Chácara (de moradores)</option>
+                    <option value="externo">De Fora (fora do bairro)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                    Tipo de cadastro *
+                  </label>
+                  <select
+                    value={listingType}
+                    onChange={(e) => setListingType(e.target.value as CommercialGuideListingType)}
+                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  >
+                    <option value="empresa">Empresa</option>
+                    <option value="prestador">Prestador de serviço</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#143D30] mb-1">

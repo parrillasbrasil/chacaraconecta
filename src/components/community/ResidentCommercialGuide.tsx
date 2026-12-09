@@ -1,16 +1,21 @@
 /**
- * CHÁCARA CONECTA — GUIA COMERCIAL EXTERNO DOS MORADORES (CICLO C16)
- * Desenvolvido por MODTRAX | Versão 0.4.0
+ * CHÁCARA CONECTA — GUIA COMERCIAL DOS MORADORES (C16 + v1)
+ * Desenvolvido por MODTRAX
  *
- * Catálogo curado de comércios e prestadores de serviços externos próximos ao bairro.
- * Mantém separação clara em relação a "Nossos Patrocinadores" (C15) e "Clube de Benefícios",
- * sem classificados entre moradores e sem cobranças comerciais.
+ * Duas abas:
+ * - "Do Chácara": empresas e prestadores de serviço de moradores, cadastrados pelos próprios moradores.
+ * - "De Fora": comércios e prestadores externos próximos ao bairro (moradores também podem indicar).
+ * O Master edita ou exclui qualquer cadastro; o morador edita ou exclui os próprios.
  */
 
 import React, { useMemo, useState } from 'react';
 import {
   ChevronRight,
   Clock,
+  Home,
+  Pencil,
+  Plus,
+  Trash2,
   ExternalLink,
   Globe,
   Instagram,
@@ -23,7 +28,14 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { COMMERCIAL_GUIDE_CATEGORIES, CommercialGuideItem } from '../../domain/models';
+import {
+  canManageCommercialGuide,
+  COMMERCIAL_GUIDE_CATEGORIES,
+  COMMERCIAL_GUIDE_LISTING_TYPE_LABELS,
+  CommercialGuideItem,
+  CommercialGuideListingType,
+  CommercialGuideSection,
+} from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
 
 interface ResidentCommercialGuideProps {
@@ -81,7 +93,43 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
   onNavigateToSponsors,
   onNavigateToBenefits,
 }) => {
-  const { activeTenant, commercialGuideItems } = useTenant();
+  const {
+    activeTenant,
+    activeRole,
+    commercialGuideItems: allGuideItems,
+    firebaseUser,
+    saveCommercialGuideItem,
+    removeCommercialGuideItem,
+  } = useTenant();
+
+  const [activeSection, setActiveSection] = useState<CommercialGuideSection>('chacara');
+  const [formItem, setFormItem] = useState<CommercialGuideItem | 'new' | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null,
+  );
+  const isManager = canManageCommercialGuide(activeRole);
+  const canEditItem = (item: CommercialGuideItem) =>
+    isManager || (Boolean(firebaseUser) && item.authorId === firebaseUser?.uid);
+
+  const sectionCounts = useMemo(
+    () => ({
+      chacara: allGuideItems.filter((i) => i.status === 'active' && i.section === 'chacara').length,
+      externo: allGuideItems.filter((i) => i.status === 'active' && i.section === 'externo').length,
+    }),
+    [allGuideItems],
+  );
+
+  const commercialGuideItems = useMemo(
+    () => allGuideItems.filter((i) => i.status === 'active' && i.section === activeSection),
+    [activeSection, allGuideItems],
+  );
+
+  const handleDelete = async (item: CommercialGuideItem) => {
+    if (!window.confirm(`Excluir "${item.name}" do Guia Comercial?`)) return;
+    const result = await removeCommercialGuideItem(item.businessId, item.isDemoData);
+    setFeedback({ type: result.ok ? 'success' : 'error', text: result.message });
+    setSelectedItem(null);
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -129,16 +177,15 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
         <div className="space-y-1.5 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#39775B] uppercase tracking-wider">
             <Store className="w-3.5 h-3.5" />
-            <span>Guia Comercial Externo · {activeTenant.name}</span>
+            <span>Guia Comercial · {activeTenant.name}</span>
           </div>
           <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
-            Comércios & Serviços Próximos ao Bairro
+            Empresas & Prestadores de Serviço
           </h2>
           <p className="text-xs text-[#242424]/75 leading-relaxed">
-            Lista curada pela gestão comunitária com farmácias, mercados, clínicas, pet shops e
-            prestadores de serviço externos que atendem o entorno da Chácara das Nascentes. Catálogo
-            informativo — distinto de <strong>Nossos Patrocinadores</strong> e do{' '}
-            <strong>Clube de Benefícios</strong> (não é classificados entre moradores).
+            Na aba <strong>Do Chácara</strong> ficam as empresas e os serviços de moradores. Na aba{' '}
+            <strong>De Fora</strong>, comércios e prestadores que atendem o bairro. Qualquer morador
+            aprovado pode cadastrar; a gestão do Chácara Conecta revisa, edita ou remove cadastros.
           </p>
         </div>
 
@@ -167,6 +214,67 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
           </div>
         )}
       </div>
+
+      {/* Abas: Do Chácara / De Fora + Cadastrar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="inline-flex rounded-2xl bg-white border border-[#143D30]/10 p-1" role="tablist">
+          {(
+            [
+              { id: 'chacara', label: 'Do Chácara', icon: Home },
+              { id: 'externo', label: 'De Fora', icon: Store },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeSection === tab.id}
+              onClick={() => {
+                setActiveSection(tab.id);
+                setSelectedCategory('all');
+              }}
+              className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                activeSection === tab.id
+                  ? 'bg-[#143D30] text-[#F5F2E9]'
+                  : 'text-[#143D30]/75 hover:text-[#143D30]'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              <span>
+                {tab.label} ({sectionCounts[tab.id]})
+              </span>
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setFeedback(null);
+            setFormItem('new');
+          }}
+          className="min-h-[44px] px-4 rounded-xl bg-[#C8AD77] hover:bg-[#b99c63] text-[#143D30] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>
+            {activeSection === 'chacara'
+              ? 'Cadastrar minha empresa ou serviço'
+              : 'Indicar empresa ou prestador'}
+          </span>
+        </button>
+      </div>
+
+      {feedback && (
+        <div
+          role="status"
+          className={`rounded-xl px-4 py-3 text-xs font-medium border ${
+            feedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-red-50 border-red-200 text-red-900'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
 
       {/* Barra de Busca e Filtro Rápido */}
       <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-3">
@@ -284,6 +392,11 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
                         <span className="px-2 py-0.5 rounded-md bg-[#F5F2E9] text-[10px] font-semibold text-[#143D30]">
                           {item.category}
                         </span>
+                        {item.listingType === 'prestador' && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#39775B]/12 text-[10px] font-semibold text-[#39775B]">
+                            {COMMERCIAL_GUIDE_LISTING_TYPE_LABELS.prestador}
+                          </span>
+                        )}
                         {item.featured && (
                           <span className="px-2 py-0.5 rounded-md bg-[#C8AD77]/25 text-[10px] font-semibold text-[#143D30] inline-flex items-center gap-0.5">
                             <Sparkles className="w-2.5 h-2.5 text-[#9b7d3e]" />
@@ -502,10 +615,295 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
                   </a>
                 )}
               </div>
+
+              {canEditItem(selectedItem) && (
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#143D30]/10">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormItem(selectedItem);
+                      setSelectedItem(null);
+                    }}
+                    className="py-2 px-3.5 rounded-xl bg-[#F5F2E9] hover:bg-[#ECE7DA] text-[#143D30] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Editar cadastro</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(selectedItem)}
+                    className="py-2 px-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Excluir</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
+
+      {formItem && (
+        <ResidentGuideItemForm
+          tenantId={activeTenant.tenantId}
+          defaultSection={activeSection}
+          item={formItem === 'new' ? null : formItem}
+          onCancel={() => setFormItem(null)}
+          onSave={async (input) => {
+            const result = await saveCommercialGuideItem(input);
+            setFeedback({ type: result.ok ? 'success' : 'error', text: result.message });
+            if (result.ok) {
+              setFormItem(null);
+              setActiveSection(input.section);
+            }
+            return result.ok;
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+// ----------------------------------------------------------------------------
+// Formulário de cadastro/edição pelo morador
+// ----------------------------------------------------------------------------
+
+function buildGuideId(name: string): string {
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `guide-${slug || 'item'}-${rand}`;
+}
+
+const ResidentGuideItemForm: React.FC<{
+  tenantId: string;
+  defaultSection: CommercialGuideSection;
+  item: CommercialGuideItem | null;
+  onCancel: () => void;
+  onSave: (input: import('../../domain/models').CommercialGuideUpsertInput) => Promise<boolean>;
+}> = ({ tenantId, defaultSection, item, onCancel, onSave }) => {
+  const [section, setSection] = useState<CommercialGuideSection>(item?.section ?? defaultSection);
+  const [listingType, setListingType] = useState<CommercialGuideListingType>(
+    item?.listingType ?? 'empresa',
+  );
+  const [name, setName] = useState(item?.name ?? '');
+  const [category, setCategory] = useState<string>(item?.category ?? COMMERCIAL_GUIDE_CATEGORIES[0]);
+  const [description, setDescription] = useState(item?.description ?? '');
+  const [address, setAddress] = useState(item?.address ?? '');
+  const [openingHours, setOpeningHours] = useState(item?.openingHours ?? '');
+  const [phone, setPhone] = useState(item?.phone ?? '');
+  const [whatsapp, setWhatsapp] = useState(item?.whatsapp ?? '');
+  const [instagram, setInstagram] = useState(item?.instagram ?? '');
+  const [websiteUrl, setWebsiteUrl] = useState(item?.websiteUrl ?? '');
+  const [deliveryAvailable, setDeliveryAvailable] = useState(item?.deliveryAvailable ?? true);
+  const [saving, setSaving] = useState(false);
+
+  const inputCls =
+    'w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-sm sm:text-xs text-[#242424]';
+  const labelCls = 'block text-xs font-semibold text-[#143D30] mb-1';
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    await onSave({
+      businessId: item?.businessId ?? buildGuideId(name),
+      tenantId,
+      section,
+      listingType,
+      name: name.trim(),
+      category,
+      description: description.trim(),
+      address: address.trim(),
+      openingHours: openingHours.trim(),
+      phone: phone.trim(),
+      whatsapp: whatsapp.trim(),
+      instagram: instagram.trim(),
+      websiteUrl: websiteUrl.trim(),
+      logoUrl: item?.logoUrl ?? '',
+      deliveryAvailable,
+      // Moradores não definem destaque, ordem nem status (regras do Firestore)
+      featured: item?.featured ?? false,
+      displayOrder: item?.displayOrder ?? 10,
+      status: item?.status ?? 'active',
+    });
+    setSaving(false);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center sm:p-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-[#143D30]/15 shadow-2xl"
+      >
+        <div className="sticky top-0 bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between gap-3">
+          <h3 className="font-editorial text-lg font-semibold">
+            {item ? 'Editar cadastro' : 'Novo cadastro no Guia'}
+          </h3>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
+            aria-label="Fechar formulário"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Onde fica *</label>
+              <select
+                value={section}
+                onChange={(e) => setSection(e.target.value as CommercialGuideSection)}
+                className={inputCls}
+              >
+                <option value="chacara">Do Chácara</option>
+                <option value="externo">De Fora</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>Tipo *</label>
+              <select
+                value={listingType}
+                onChange={(e) => setListingType(e.target.value as CommercialGuideListingType)}
+                className={inputCls}
+              >
+                <option value="empresa">Empresa</option>
+                <option value="prestador">Prestador de serviço</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>Nome *</label>
+            <input
+              required
+              minLength={2}
+              maxLength={120}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ex: Doces da Ana, João Eletricista"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Categoria *</label>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
+              {COMMERCIAL_GUIDE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelCls}>O que oferece *</label>
+            <textarea
+              required
+              minLength={5}
+              maxLength={800}
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>WhatsApp</label>
+              <input
+                inputMode="tel"
+                maxLength={40}
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Telefone</label>
+              <input
+                inputMode="tel"
+                maxLength={40}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Instagram</label>
+              <input
+                maxLength={80}
+                value={instagram}
+                onChange={(e) => setInstagram(e.target.value)}
+                placeholder="@perfil"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Site</label>
+              <input
+                maxLength={300}
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>Endereço ou região de atendimento</label>
+            <input
+              maxLength={240}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Horário</label>
+            <input
+              maxLength={120}
+              value={openingHours}
+              onChange={(e) => setOpeningHours(e.target.value)}
+              placeholder="Ex: Seg a Sex, 8h às 18h"
+              className={inputCls}
+            />
+          </div>
+          <label className="flex items-center gap-2 text-xs text-[#143D30] min-h-[44px]">
+            <input
+              type="checkbox"
+              checked={deliveryAvailable}
+              onChange={(e) => setDeliveryAvailable(e.target.checked)}
+              className="w-4 h-4"
+            />
+            Atende dentro do bairro / entrega
+          </label>
+          <p className="text-[11px] text-[#242424]/60 leading-relaxed">
+            Ao cadastrar, as informações ficam visíveis para os moradores aprovados. A gestão do
+            Chácara Conecta pode editar ou remover cadastros a qualquer momento.
+          </p>
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="flex-1 min-h-[44px] rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 min-h-[44px] rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold cursor-pointer disabled:opacity-60"
+            >
+              {saving ? 'Salvando…' : 'Salvar'}
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 };

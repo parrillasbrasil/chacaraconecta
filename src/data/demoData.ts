@@ -1025,6 +1025,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-farmacia-nascentes',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Farmácia & Manipulação Nascentes',
     category: 'Saúde & Farmácias',
     description:
@@ -1046,6 +1048,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-mercado-emporio-serra',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Empório & Padaria Grão da Serra',
     category: 'Alimentação & Mercados',
     description:
@@ -1067,6 +1071,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-vet-bosque-pet',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Clínica Veterinária & Banho Bosque Pet',
     category: 'Pet & Veterinária',
     description:
@@ -1088,6 +1094,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-jardinagem-piscinas-azul',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Verde & Azul Jardinagem e Piscinas',
     category: 'Serviços Residenciais',
     description:
@@ -1109,6 +1117,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-eletrotec-residencial',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'EletroTec Climatização & Elétrica',
     category: 'Serviços Residenciais',
     description:
@@ -1130,6 +1140,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-lavanderia-brisa',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Lavanderia Brisa Express',
     category: 'Beleza & Bem-Estar',
     description:
@@ -1151,6 +1163,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-academia-studio-movimento',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Studio Movimento Pilates & Funcional',
     category: 'Educação & Esporte',
     description:
@@ -1172,6 +1186,8 @@ export const DEMO_COMMERCIAL_GUIDE: CommercialGuideItem[] = [
   {
     businessId: 'guide-auto-center-estrada',
     tenantId: 'chacara-das-nascentes',
+    section: 'externo',
+    listingType: 'empresa',
     name: 'Auto Center Estrada & Estética Automotiva',
     category: 'Automotivo & Conveniência',
     description:

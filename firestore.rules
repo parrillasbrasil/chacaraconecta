@@ -1140,6 +1140,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'businessId',
           'tenantId',
+          'section',
+          'listingType',
           'name',
           'category',
           'description',
@@ -1160,6 +1162,8 @@ service cloud.firestore {
         ]) &&
         data.businessId == businessId &&
         data.tenantId == tenantId &&
+        (!('section' in data) || data.section in ['chacara', 'externo']) &&
+        (!('listingType' in data) || data.listingType in ['empresa', 'prestador']) &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
         data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
         data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
@@ -3157,13 +3161,23 @@ service cloud.firestore {
       match /commercialGuide/{businessId} {
         allow get: if isValidId(tenantId) && isValidId(businessId) && isApprovedMember(tenantId);
         allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        // v1: moradores aprovados cadastram empresas/prestadores (sem destaque e ordem padrão);
+        // gestores cadastram com qualquer configuração.
         allow create: if isValidId(tenantId) && isValidId(businessId) &&
           isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
+          incoming().keys().hasAll(['section', 'listingType']) &&
           incoming().authorId == request.auth.uid &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
-          isEventManager(tenantId);
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            isEventManager(tenantId) ||
+            (
+              isApprovedMember(tenantId) &&
+              incoming().featured == false &&
+              incoming().displayOrder == 10 &&
+              incoming().status == 'active'
+            )
+          );
         allow update: if isValidId(tenantId) && isValidId(businessId) &&
           isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
           incoming().businessId == existing().businessId &&
@@ -3175,6 +3189,8 @@ service cloud.firestore {
             (
               isEventManager(tenantId) &&
               incoming().diff(existing()).affectedKeys().hasOnly([
+                'section',
+                'listingType',
                 'name',
                 'category',
                 'description',
@@ -3191,9 +3207,33 @@ service cloud.firestore {
                 'status',
                 'updatedAt'
               ])
+            ) ||
+            (
+              // Autor (morador) edita apenas o conteúdo do próprio cadastro
+              isApprovedMember(tenantId) &&
+              existing().authorId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'section',
+                'listingType',
+                'name',
+                'category',
+                'description',
+                'address',
+                'openingHours',
+                'phone',
+                'whatsapp',
+                'instagram',
+                'websiteUrl',
+                'logoUrl',
+                'deliveryAvailable',
+                'updatedAt'
+              ])
             )
           );
-        allow delete: if isValidId(tenantId) && isValidId(businessId) && isTenantAdmin(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(businessId) && (
+          isTenantAdmin(tenantId) ||
+          (isApprovedMember(tenantId) && existing().authorId == request.auth.uid)
+        );
       }
 
       // -----------------------------------------------------------------------

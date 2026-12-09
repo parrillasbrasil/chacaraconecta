@@ -2651,6 +2651,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const localItem: CommercialGuideItem = {
       businessId: normalizedInput.businessId,
       tenantId: normalizedInput.tenantId,
+      section: normalizedInput.section,
+      listingType: normalizedInput.listingType,
       name: normalizedInput.name.trim(),
       category: normalizedInput.category.trim(),
       description: normalizedInput.description.trim(),
