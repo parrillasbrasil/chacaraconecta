@@ -66,6 +66,7 @@ export function mapFoodPartnerDoc(
         'Consulte a declaração de alergênicos do estabelecimento.',
     },
     allergenDisclaimer: String(data.allergenDisclaimer || ''),
+    menuPdfUrl: String(data.menuPdfUrl || ''),
     featuredItems: [],
     eventIds: Array.isArray(data.eventIds) ? data.eventIds.map(String).slice(0, 20) : [],
     ownerId: String(data.ownerId || ''),
@@ -134,6 +135,7 @@ export async function saveFoodPartnerInFirestore(
         glutenInfo: (input.glutenInfo || '').trim(),
         lactoseInfo: (input.lactoseInfo || '').trim(),
         allergenDisclaimer: input.allergenDisclaimer.trim(),
+        menuPdfUrl: (input.menuPdfUrl || '').trim(),
         eventIds: sanitizedEventIds,
         status: input.status,
         updatedAt: serverTimestamp(),
@@ -156,6 +158,7 @@ export async function saveFoodPartnerInFirestore(
         glutenInfo: (input.glutenInfo || '').trim(),
         lactoseInfo: (input.lactoseInfo || '').trim(),
         allergenDisclaimer: input.allergenDisclaimer.trim(),
+        menuPdfUrl: (input.menuPdfUrl || '').trim(),
         eventIds: sanitizedEventIds,
         ownerId: user.uid,
         status: input.status,
@@ -342,4 +345,37 @@ export async function deleteFoodMenuItemFromFirestore(
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, docPath);
   }
+}
+
+/**
+ * Envia o cardápio em PDF ao backend (volume persistente do VPS) e devolve o caminho público.
+ * O caminho retornado deve ser salvo em `menuPdfUrl` do estabelecimento.
+ */
+export async function uploadMenuPdfToServer(
+  tenantId: string,
+  partnerId: string,
+  file: File,
+): Promise<string> {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    throw new Error('Entre com uma conta de e-mail verificado para enviar o cardápio.');
+  }
+  if (file.type && file.type !== 'application/pdf') {
+    throw new Error('Selecione um arquivo PDF.');
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('O PDF deve ter no máximo 10 MB.');
+  }
+  const token = await user.getIdToken();
+  const params = new URLSearchParams({ tenantId, partnerId });
+  const resp = await fetch(`/api/v1/uploads/menu-pdf?${params.toString()}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/pdf' },
+    body: file,
+  });
+  const data = (await resp.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string };
+  if (!resp.ok || !data.ok || !data.url) {
+    throw new Error(data.error || `Falha ao enviar o PDF (HTTP ${resp.status}).`);
+  }
+  return data.url;
 }

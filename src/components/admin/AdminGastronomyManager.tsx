@@ -40,6 +40,7 @@ import {
   ROLE_LABELS,
 } from '../../domain/models';
 import { VISUAL_ASSETS } from '../../data/demoData';
+import { uploadMenuPdfToServer } from '../../services/gastronomyService';
 import { useTenant } from '../../context/TenantContext';
 import { FoodTruckCalendarView } from '../community/FoodTruckCalendarView';
 import { ImageUploadSpecBadge } from '../ui/DesignSystem';
@@ -69,6 +70,7 @@ interface PartnerFormState {
   glutenInfo: string;
   lactoseInfo: string;
   allergenDisclaimer: string;
+  menuPdfUrl: string;
   eventIds: string[];
   status: 'active' | 'inactive';
 }
@@ -105,6 +107,7 @@ function buildEmptyPartnerForm(): PartnerFormState {
     glutenInfo: 'Consulte o responsável do estabelecimento sobre ingredientes com glúten.',
     lactoseInfo: 'Consulte o responsável do estabelecimento sobre derivados de leite.',
     allergenDisclaimer: DEFAULT_DISCLAIMER,
+    menuPdfUrl: '',
     eventIds: [],
     status: 'active',
   };
@@ -127,6 +130,7 @@ function partnerToForm(partner: FoodPartner): PartnerFormState {
     glutenInfo: partner.dietaryFlags.glutenInfo,
     lactoseInfo: partner.dietaryFlags.lactoseInfo,
     allergenDisclaimer: partner.allergenDisclaimer || DEFAULT_DISCLAIMER,
+    menuPdfUrl: partner.menuPdfUrl || '',
     eventIds: partner.eventIds || [],
     status: partner.status,
   };
@@ -252,6 +256,25 @@ export const AdminGastronomyManager: React.FC = () => {
         : [...prev.eventIds, eventId].slice(0, 20);
       return { ...prev, eventIds: next };
     });
+  };
+
+  const [uploadingMenuPdf, setUploadingMenuPdf] = useState(false);
+  const [menuPdfError, setMenuPdfError] = useState<string | null>(null);
+
+  const handleMenuPdfSelected = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    ev.target.value = '';
+    if (!file) return;
+    setUploadingMenuPdf(true);
+    setMenuPdfError(null);
+    try {
+      const url = await uploadMenuPdfToServer(activeTenant.tenantId, partnerForm.partnerId, file);
+      setPartnerForm((prev) => ({ ...prev, menuPdfUrl: url }));
+    } catch (err) {
+      setMenuPdfError(err instanceof Error ? err.message : 'Falha ao enviar o PDF.');
+    } finally {
+      setUploadingMenuPdf(false);
+    }
   };
 
   const handleSubmitPartner = async (e: React.FormEvent) => {
@@ -1064,6 +1087,51 @@ export const AdminGastronomyManager: React.FC = () => {
                     className="w-full rounded-xl border border-amber-300 bg-amber-50/70 px-3 py-2 text-[#242424]"
                   />
                 </div>
+              </div>
+
+              {/* Cardápio oficial em PDF (layout do próprio food truck) */}
+              <div className="sm:col-span-2 rounded-2xl border border-[#143D30]/15 p-4 space-y-2">
+                <div className="font-semibold text-[#143D30]">Cardápio em PDF</div>
+                <p className="text-[11px] text-[#242424]/65">
+                  Envie o cardápio do próprio estabelecimento (PDF de até 10 MB). Ele aparece para os
+                  moradores com o layout original. Salve o cadastro depois do envio.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="min-h-[40px] px-3.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold inline-flex items-center cursor-pointer">
+                    {uploadingMenuPdf
+                      ? 'Enviando…'
+                      : partnerForm.menuPdfUrl
+                        ? 'Trocar PDF'
+                        : 'Selecionar PDF'}
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      className="sr-only"
+                      disabled={uploadingMenuPdf}
+                      onChange={handleMenuPdfSelected}
+                    />
+                  </label>
+                  {partnerForm.menuPdfUrl && (
+                    <>
+                      <a
+                        href={partnerForm.menuPdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-[#39775B] underline"
+                      >
+                        Ver PDF atual
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setPartnerForm({ ...partnerForm, menuPdfUrl: '' })}
+                        className="text-xs text-red-700 underline cursor-pointer"
+                      >
+                        Remover
+                      </button>
+                    </>
+                  )}
+                </div>
+                {menuPdfError && <p className="text-xs text-red-700">{menuPdfError}</p>}
               </div>
 
               {/* Vínculo com Eventos Comunitários */}

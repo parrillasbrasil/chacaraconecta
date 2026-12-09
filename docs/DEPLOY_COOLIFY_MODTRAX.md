@@ -75,6 +75,33 @@ VAPID_SUBJECT=mailto:contato@modtrax.com.br
 
 > Para gerar o par VAPID localmente: `npx web-push generate-vapid-keys`.
 
+### C. Central de Avisos e arquivos enviados (v1)
+
+```env
+# Service Account do projeto chacaraconecta (JSON inteiro ou Base64) — Runtime, NUNCA Build Variable
+FIREBASE_SERVICE_ACCOUNT_JSON=<JSON_DA_CONTA_DE_SERVICO>
+UPLOADS_DIR=/app/data/uploads
+```
+
+1. Firebase Console → Configurações do projeto → **Contas de serviço** → **Gerar nova chave privada**.
+2. Cole o conteúdo no Coolify como variável de runtime e marque como secreta. Não salve o arquivo no repositório.
+3. Sem essa variável o app funciona normalmente, mas a Central de Avisos fica indisponível (o painel mostra o motivo e `/api/ready` informa `noticeCenterConfigured: false`).
+4. `APP_URL` precisa ser HTTPS para as imagens dos avisos aparecerem nas notificações Push.
+
+### D. Volume persistente (obrigatório)
+
+Monte um volume em **`/app/data`** no Coolify (Storages → Volume). Ele guarda os cardápios em PDF e as imagens dos avisos. **Inclua esse volume na rotina de backup**; sem volume, os arquivos somem a cada redeploy.
+
+### E. Índices novos
+
+Antes de usar a Central de Avisos, publique os índices (inclui índices de *collection group* usados pelo agendador):
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes --project chacaraconecta
+```
+
+O agendador roda dentro do container (verificação a cada 30 s e imediatamente após cada reinício). Mantenha **uma única instância** do container; o controle por lease impede envios duplicados se duas instâncias coexistirem por alguns segundos durante o deploy.
+
 ---
 
 ## 4. Inicialização Segura do Tenant e do Primeiro Master

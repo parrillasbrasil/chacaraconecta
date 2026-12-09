@@ -21,6 +21,7 @@ import {
   Dumbbell,
   FileSpreadsheet,
   Gift,
+  BellRing,
   HeartHandshake,
   LayoutDashboard,
   Lock,
@@ -43,6 +44,8 @@ import { AdminCommunicationManager } from '../components/admin/AdminCommunicatio
 import { AdminGastronomyManager } from '../components/admin/AdminGastronomyManager';
 import { AdminSponsorsManager } from '../components/admin/AdminSponsorsManager';
 import { AdminCommercialGuideManager } from '../components/admin/AdminCommercialGuideManager';
+import { AdminBenefitClubManager } from '../components/admin/AdminBenefitClubManager';
+import { AdminNoticeCenter } from '../components/admin/AdminNoticeCenter';
 import { AdminMemoriesManager } from '../components/admin/AdminMemoriesManager';
 import { AdminGymManager } from '../components/admin/AdminGymManager';
 import { AdminParticipationManager } from '../components/admin/AdminParticipationManager';
@@ -70,8 +73,10 @@ type AdminSectionId =
   | 'gastronomy'
   | 'sponsors'
   | 'commercial_guide'
+  | 'benefits'
   | 'memories'
   | 'gym'
+  | 'notices'
   | 'communication'
   | 'participation'
   | 'giveaways'
@@ -93,9 +98,11 @@ const ADMIN_MENU_ITEMS: Array<{
   { id: 'gastronomy', label: 'Calendário Trucks', cycle: 'C06/C08', icon: Truck },
   { id: 'sponsors', label: 'Patrocinadores', cycle: 'C15', icon: Award },
   { id: 'commercial_guide', label: 'Guia Comercial', cycle: 'C16', icon: Store },
+  { id: 'benefits', label: 'Clube de Benefícios', cycle: 'v1', icon: Gift },
   { id: 'memories', label: 'Mural de Memórias', cycle: 'C17', icon: Camera },
   { id: 'gym', label: 'Academia Conecta', cycle: 'C22', icon: Dumbbell },
-  { id: 'communication', label: 'Comunicação', cycle: 'C05', icon: Megaphone },
+  { id: 'notices', label: 'Central de Avisos', cycle: 'v1', icon: BellRing },
+  { id: 'communication', label: 'Mural de Comunicados', cycle: 'C05', icon: Megaphone },
   { id: 'participation', label: 'Participação', cycle: 'C08', icon: HeartHandshake },
   { id: 'giveaways', label: 'Sorteios', cycle: 'C10', icon: Gift },
   { id: 'reports', label: 'Relatórios', cycle: 'C11', icon: BarChart3 },
@@ -1091,6 +1098,9 @@ export const AdminDashboard: React.FC = () => {
                   ============================================================= */}
               {activeSection === 'communication' && <AdminCommunicationManager />}
 
+              {/* Central de Avisos (v1): notificações internas + Web Push com agendamento no backend */}
+              {activeSection === 'notices' && <AdminNoticeCenter />}
+
               {/* =============================================================
                   1D. CICLO C06/C08: CALENDÁRIO DE FOOD TRUCKS & CARDÁPIOS
                   ============================================================= */}
@@ -1105,6 +1115,9 @@ export const AdminDashboard: React.FC = () => {
                   1E2. CICLO C16: GUIA COMERCIAL EXTERNO
                   ============================================================= */}
               {activeSection === 'commercial_guide' && <AdminCommercialGuideManager />}
+
+              {/* Clube de Benefícios (v1): empresas parceiras cadastradas pelo Master */}
+              {activeSection === 'benefits' && <AdminBenefitClubManager />}
 
               {/* =============================================================
                   1E3. CICLO C17: MURAL DE MEMÓRIAS & MODERAÇÃO

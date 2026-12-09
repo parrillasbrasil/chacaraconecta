@@ -4,6 +4,32 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [Não lançado] — Primeira versão de produção (v1)
+
+Incorporado aos ciclos existentes de notificações (C05/C14) e integração, sem criar ciclos novos.
+
+### Adicionado
+- **Central de Avisos (Painel Master):** rascunhos, prévia, categorias gerenciáveis, página interna vinculada, imagem opcional, destinatários (todos os aprovados, inscritos em evento, seleção individual), envio imediato ou programado no fuso `America/Sao_Paulo` com confirmação (título, mensagem e estimativa de destinatários), cancelamento, duplicação, histórico e indicadores mensuráveis.
+- **Agendamento confiável no backend** (`server/notices/`): lease para concorrência, idempotência por destinatário, push "no máximo uma vez", reenvio controlado, registro de falhas e recuperação após reinício. Usa Service Account via `FIREBASE_SERVICE_ACCOUNT_JSON` (somente runtime).
+- **Canais modulares:** notificação interna + Web Push (VAPID existente) ativos; WhatsApp Business e e-mail preparados e desativados.
+- **Notificações internas do morador:** sino com contador, filtros, marcar lida/todas, abrir conteúdo e preferências por categoria. Funcionam sem permissão de Push.
+- **Clube de Benefícios próprio** (`benefitPartners`), com empresas cadastradas pelo Master, independente dos patrocinadores.
+- **Guia Comercial em abas** "Do Chácara" e "De Fora"; moradores cadastram empresas e prestadores; Master edita e exclui qualquer cadastro.
+- **Cardápio em PDF dos food trucks** salvo em volume persistente do VPS (`/app/data`).
+
+### Alterado
+- Menu "Comunicação" renomeado para "Mural de Comunicados".
+- `esbuild` atualizado para `^0.28` (exigência do Vite 8) e `package-lock.json` versionado.
+
+### Removido
+- Portal Parceiros (`/parceiros` redireciona para o início).
+
+### Segurança
+- Coleções `notices`/`deliveries` sem escrita pelo app (somente backend); `inboxNotifications` legível e marcável apenas pelo destinatário; auditoria `module: 'notices'`; limite de 10 disparos/hora por Master; bloqueio de duplicidade em 30 minutos.
+- Uploads validados pela assinatura binária real, nomes por hash e CSP `sandbox` nos PDFs.
+
+---
+
 ## [1.4.0] — Ciclo C25 (Academia Conecta — Minha Evolução, Histórico & Exportação LGPD, Notificações Discretas, Indicadores Agregados k-Anônimos, Auditoria, Testes §7 e Guias de Medidas de Imagens)
 
 ### Adicionado

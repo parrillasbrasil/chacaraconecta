@@ -46,6 +46,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
       const validation = validateCommercialGuideInput({
         businessId: item.businessId,
         tenantId: item.tenantId,
+        section: 'externo',
+        listingType: 'empresa',
         name: item.name,
         category: item.category,
         description: item.description,
@@ -69,6 +71,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
     const validPayload = validateCommercialGuideInput({
       businessId: 'guide-padaria-central-01',
       tenantId: 'chacara-das-nascentes',
+      section: 'externo',
+      listingType: 'empresa',
       name: 'Padaria Central do Vale',
       category: 'Alimentação & Mercados',
       description: 'Pães artesanais, bolos caseiros e café fresco diariamente próximo ao bairro.',
@@ -90,6 +94,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
     const invalidPayload = validateCommercialGuideInput({
       businessId: 'id inválido com acento!',
       tenantId: 'chacara-das-nascentes',
+      section: 'externo',
+      listingType: 'empresa',
       name: 'A',
       category: 'X',
       description: 'abc',
@@ -107,6 +113,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
       {
         businessId: 'guide-z',
         tenantId: 'chacara-das-nascentes',
+        section: 'externo',
+        listingType: 'empresa',
         name: 'Zeta Serviços',
         category: 'Serviços Residenciais',
         description: 'Manutenção elétrica residencial.',
@@ -119,6 +127,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
       {
         businessId: 'guide-a',
         tenantId: 'chacara-das-nascentes',
+        section: 'externo',
+        listingType: 'empresa',
         name: 'Alfa Farmácia',
         category: 'Saúde & Farmácias',
         description: 'Medicamentos e atendimento farmacêutico.',
@@ -131,6 +141,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
       {
         businessId: 'guide-featured',
         tenantId: 'chacara-das-nascentes',
+        section: 'externo',
+        listingType: 'empresa',
         name: 'Empório Destaque',
         category: 'Alimentação & Mercados',
         description: 'Hortifrúti e padaria artesanal.',
@@ -158,6 +170,8 @@ describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
     const mapped = mapCommercialGuideDoc('guide-clinica-vida', 'chacara-das-nascentes', {
       businessId: 'guide-clinica-vida',
       tenantId: 'chacara-das-nascentes',
+      section: 'externo',
+      listingType: 'empresa',
       name: 'Clínica Vida & Saúde',
       category: 'Saúde & Farmácias',
       description: 'Consultas médicas e exames laboratoriais próximos ao bairro.',

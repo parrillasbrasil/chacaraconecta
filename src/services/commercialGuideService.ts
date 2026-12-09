@@ -42,6 +42,8 @@ export function mapCommercialGuideDoc(
   return {
     businessId: String(data.businessId || docId),
     tenantId: String(data.tenantId || tenantId),
+    section: data.section === 'chacara' ? 'chacara' : 'externo',
+    listingType: data.listingType === 'prestador' ? 'prestador' : 'empresa',
     name: String(data.name || ''),
     category: String(data.category || 'Outros Serviços'),
     description: String(data.description || ''),
@@ -148,6 +150,8 @@ export async function saveCommercialGuideItemInFirestore(
   const ref = doc(db, 'tenants', input.tenantId, 'commercialGuide', input.businessId);
 
   const payloadFields = {
+    section: input.section,
+    listingType: input.listingType,
     name: input.name.trim(),
     category: input.category.trim(),
     description: input.description.trim(),

@@ -49,6 +49,20 @@ Mantendo a decisão permanente da plataforma (Ciclo C08 em diante), existem exat
 
 ---
 
+## 4B. Central de Avisos, Benefícios, Guia e Uploads (v1)
+
+| Coleção (`/tenants/{tenantId}/…`) | Escrita | Leitura |
+| :--- | :--- | :--- |
+| `notices/{noticeId}` e `notices/{id}/deliveries/{userId}` | Somente backend (Admin SDK) | Master |
+| `inboxNotifications/{noticeId_userId}` | Backend cria; destinatário só marca `read`/`readAt` | Destinatário |
+| `noticeCategories/{categoryId}` | Master | Moradores aprovados |
+| `noticePreferences/{userId}` | Titular | Titular |
+| `benefitPartners/{benefitId}` | Master | Moradores aprovados |
+| `commercialGuide/{businessId}` (+ `section`, `listingType`) | Morador aprovado (próprios) e gestores | Moradores aprovados |
+
+- **Fluxo de envio:** o painel salva o rascunho pela API → estima destinatários → Master confirma → o aviso fica `scheduled` → o agendador do backend reivindica com lease, cria a notificação interna (ID determinístico) e envia o Push, registrando cada entrega antes do envio (no máximo uma vez) → `sent` com estatísticas. Falhas gerais são reprogramadas até 3 tentativas; leases vencidos são retomados após reinício.
+- **Arquivos:** cardápios (`/uploads/menus/…`) e imagens de avisos (`/uploads/notices/…`) ficam no volume `/app/data`, validados pela assinatura binária e nomeados por hash.
+
 ## 5. Arquitetura do Módulo Academia Conecta & Portal Exclusivo do Personal Trainer (C22–C25)
 
 Iniciativa particular e independente de moradores (sem vínculo com a Administração da Chácara das Nascentes, sem controle de acesso físico, sem reserva de academia/equipamentos, sem intermediação financeira e sem uso de IA para prescrição ou diagnóstico).
