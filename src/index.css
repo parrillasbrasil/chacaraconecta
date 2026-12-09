@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --color-forest: #143D30;
+  --color-forest-dark: #0D2920;
+  --color-sage: #39775B;
+  --color-gold: #C8AD77;
+  --color-gold-light: #DFC99B;
+  --color-canvas: #F5F2E9;
+  --color-canvas-subtle: #ECE7DA;
+  --color-graphite: #242424;
+}
+
+:root {
+  --tenant-primary: #143D30;
+  --tenant-secondary: #39775B;
+  --tenant-accent: #C8AD77;
+  --tenant-bg: #F5F2E9;
+  --tenant-text: #242424;
+}
+
+html,
+body {
+  background-color: #F5F2E9;
+  color: #242424;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+.font-editorial {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe Areas para iOS (iPhone Notch / Dynamic Island) e Android Capacitor */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

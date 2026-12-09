@@ -1,0 +1,218 @@
+# Changelog — Chácara Conecta (MODTRAX)
+
+Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados neste arquivo seguindo o desenvolvimento por ciclos autorizados (sem escopo financeiro ou administrativo).
+
+---
+
+## [1.0.0] — Ciclo C21 (Homologação Final da Expansão e Publicação Assistida)
+
+### Homologado e Finalizado
+- **Auditoria Final de Segurança e Escopo (`ResidentApp.tsx`, `ResidentCommercialGuide.tsx`, `server.ts`, `docker-compose.yml`):**
+  - Sanitização rigorosa de URLs externas (sites e perfis Instagram) bloqueando protocolos inválidos (`javascript:`, `data:`, `vbscript:`) via validação explícita com `URL`.
+  - Ajuste do endpoint `/api/ready` para validar ativos PWA diretamente em `dist/` dentro de containers Docker de produção e atualização do `docker-compose.yml` para `v1.0.0 / C21` com pass-through opcional de chaves VAPID.
+  - Verificação automatizada (`src/tests/c21FinalHomologation.test.ts`) cobrindo sincronia de versões (`1.0.0 / C21`), diretrizes permanentes (3 perfis oficiais, cadastro somente Lote, 6 carimbos 2027, selo MODTRAX), ausência de módulos fora de escopo (Chácara TV, financeiro, classificados, IA, grupos sociais), coleções/regras do Firestore e artefatos de deploy.
+- **Publicação Assistida (`docs/DEPLOY_COOLIFY_MODTRAX.md`, `PROJECT_STATUS.md`, `README.md`):**
+  - Roteiro completo de implantação assistida em produção no Coolify / VPS MODTRAX, Firebase Auth/Firestore, Web Push VAPID e validação em dispositivos Android/iOS atualizado para `v1.0.0`.
+
+---
+
+## [0.6.0] — Ciclo C20 (Evolução de Experiência, Performance e Distribuição Mobile/PWA)
+
+### Adicionado e Otimizado
+- **Performance & Code Splitting (`App.tsx`, `vite.config.ts`, `DesignSystem.tsx`, `server.ts`):**
+  - Carregamento sob demanda (`React.lazy` + `Suspense` com `AppShellSkeleton`) separado para os 5 ambientes (`/`, `/admin`, `/parceiros`, `/super-admin` e `/checkin`), reduzindo o JavaScript inicial baixado pelo morador no celular.
+  - Divisão estratégica de bundles (`vendor-react`, `vendor-firebase`, `vendor-ui`, `vendor-qr`) e políticas de `Cache-Control` no Express em produção (`public, max-age=31536000, immutable` para `/assets/*` com hash; `no-cache, no-store, must-revalidate` para `sw.js`, `sw-push.js`, `manifest.webmanifest` e `index.html`).
+  - `ResilientImage` otimizado com `loading="lazy"`, `decoding="async"` e prop `priority` na imagem Hero (LCP) + regras Workbox `runtimeCaching` para imagens locais (`CacheFirst`) e remotas (`StaleWhileRevalidate`).
+- **Distribuição Mobile / PWA & Ergonomia (`vite.config.ts`, `usePWAInstall.ts`, `DesignSystem.tsx`, `ResidentApp.tsx`, `index.css`):**
+  - Inclusão de **App Shortcuts** no Web App Manifest (`Chácara Pass`, `Guia Comercial`, `Mural de Memórias` e `Patrocinadores`), `lang: "pt-BR"` e `categories`.
+  - Fluxo ativo de atualização do Service Worker (`usePWAUpdate` + `PWAUpdatePrompt` com ação *"Atualizar agora"*) e novo card **Aplicativo Mobile & Experiência PWA** na aba *Perfil* do morador (modo de acesso, status online/offline, botão de instalação e verificação manual de atualizações).
+  - Ergonomia mobile refinada (`touch-action: manipulation`, `overscroll-behavior-y: contain`, `prefers-reduced-motion`, `aria-current="page"` na navegação inferior e retorno suave ao topo na troca de abas) e endpoint `/api/ready` enriquecido com `pwaReady` e `mobileDistribution`.
+
+---
+
+## [0.5.0] — Ciclo C17 (Mural de Memórias e Melhorias de Engajamento Comunitário)
+
+### Adicionado
+- **Mural de Memórias Multi-Tenant com Moderação Obrigatória (`firebase-blueprint.json`, `firestore.rules`, `models.ts`, `memoryWallService.ts`, `TenantContext.tsx`):**
+  - Novas subcoleções `/tenants/{tenantId}/memoryAlbums/{albumId}`, `/tenants/{tenantId}/memoryPhotos/{photoId}` e `/tenants/{tenantId}/memoryPhotos/{photoId}/likes/{userId}` com Security Rules Zero-Trust validadas via `@firebase/eslint-plugin-security-rules` (0 erros) e implantadas ao vivo no Firebase.
+  - Segurança editorial garantida na base: envios de moradores entram obrigatoriamente com `moderationStatus == 'pending'`, `featured == false` e `likesCount == 0`, somente em álbuns publicados com envio habilitado (`allowResidentSubmissions == true`), e só aparecem no mural público após aprovação pelo Gestor Geral.
+  - Curtidas/celebrações atômicas via transação (`runTransaction`) pareadas com `existsAfter`/`!existsAfter` no documento de curtida do usuário, impedindo manipulação do contador.
+- **Gestão e Fila de Moderação (`AdminMemoriesManager.tsx`, `AdminDashboard.tsx`):**
+  - Nova seção **Mural de Memórias (C17)** no Painel Administrativo com KPIs, gestão de álbuns (vinculáveis a eventos do calendário), fila de moderação dedicada (Aprovar, Aprovar com Destaque, Recusar) e publicação direta de fotos oficiais com compressão de imagem no cliente.
+- **Experiência Comunitária e Engajamento sem Ranking (`ResidentMemoriesWall.tsx`, `ResidentApp.tsx`):**
+  - Nova área **Mural de Memórias** na aba Comunidade (`?tab=memories`), filtros por ano e álbum, galeria editorial, Lightbox com navegação, curtir/celebrar, compartilhamento, envio de fotos pelo morador com painel *"Meus envios"* (rastreando status de moderação), prévia do mural e card pessoal *"Sua Participação na Comunidade"* na Tela Inicial (sem ranking, sem pontos) e atalho *"Ver Álbum de Fotos no Mural"* diretamente no modal dos eventos vinculados.
+
+---
+
+## [0.4.0] — Ciclo C16 (Guia Comercial Externo)
+
+### Adicionado
+- **Guia Comercial Externo Multi-Tenant (`firebase-blueprint.json`, `firestore.rules`, `models.ts`, `commercialGuideService.ts`, `TenantContext.tsx`):**
+  - Nova subcoleção `/tenants/{tenantId}/commercialGuide/{businessId}` com validação completa nas Security Rules (`isValidCommercialGuideItem`, isolamento por `tenantId`, leitura restrita a moradores aprovados, criação/edição pelo Gestor Geral e exclusão por Admin do Tenant), validada via `@firebase/eslint-plugin-security-rules` (0 erros) e implantada ao vivo no Firebase.
+  - Categorias padronizadas (`Alimentação & Mercados`, `Saúde & Farmácias`, `Serviços Residenciais`, `Pet & Veterinária`, `Beleza & Bem-Estar`, `Educação & Esporte`, `Automotivo & Conveniência`, `Outros Serviços`), ordenação editorial (`featured` > `displayOrder` > alfabética) e compressão otimizada de logotipos/imagens.
+- **Gestão pelo Gestor Geral (`AdminCommercialGuideManager.tsx`, `AdminDashboard.tsx`):**
+  - Nova seção **Guia Comercial (C16)** no Painel Administrativo com KPIs (ativos, atendimento/delivery no bairro, categorias cobertas, inativos), busca, filtros por categoria/status, ativação/inativação rápida, sincronização com Cloud Firestore e modal completo de cadastro/edição.
+- **Experiência no Aplicativo dos Moradores (`ResidentCommercialGuide.tsx`, `ResidentApp.tsx`):**
+  - Nova área dedicada **Guia Comercial** na aba Comunidade (com suporte a deep-link `?tab=guide`) e vitrine de acesso rápido na Tela Inicial, oferecendo busca instantânea, filtros por categoria, filtro *"Atende no bairro / Delivery"*, ações diretas (WhatsApp, Ligar, Instagram, Site) e modal de detalhes — mantendo separação clara em relação a **Nossos Patrocinadores (C15)** e **Clube de Benefícios**, sem classificados entre moradores e sem cobranças.
+
+---
+
+## [0.3.0] — Ciclo C15 (Divulgação Simplificada dos Patrocinadores — Programa Anual 2027)
+
+### Adicionado e Simplificado
+- **Programa Anual 2027 (1 Patrocinador Master + 6 Patrocinadores Oficiais):**
+  - Categorias comerciais padronizadas em **Master** (`tier: 'master'`) e **Oficial** (`tier: 'official'`), preservando compatibilidade de leitura e Security Rules com registros históricos (`'gold'`, `'supporter'`, `'institutional'`).
+  - Hierarquia visual explícita: o **Patrocinador Master** possui maior destaque visual (card/banner em largura total com selo dourado/floresta), enquanto os **6 Patrocinadores Oficiais** possuem destaque visual equivalente entre si em grade balanceada ordenada por `displayOrder`.
+- **Cadastro Completo pelo Gestor Geral (`AdminSponsorsManager.tsx`, `sponsorService.ts`, `models.ts`, `firestore.rules`, `firebase-blueprint.json`):**
+  - Suporte aos 12 campos oficiais do C15: Nome da empresa, Logotipo (URL ou upload comprimido em moldura neutra `object-contain`), Imagem promocional (URL ou upload comprimido), Descrição institucional, Segmento, Site, Instagram, WhatsApp, Categoria (`Master` | `Oficial`), Período de divulgação (`validFrom` e `validUntil`), Status (`Ativo` | `Inativo`) e Ordem de exibição (`displayOrder`).
+  - Remoção de métricas de TV, controle de contrapartidas, contratos ou obrigações comerciais.
+- **Área "Nossos Patrocinadores" e 4 Posicionamentos de Marca (`ResidentApp.tsx`):**
+  - Exibição das marcas na **Tela Inicial (Home)**, na área dedicada **Nossos Patrocinadores**, nas **Páginas dos Eventos** (cards e modal de programação) e na **Vitrine de Banners Promocionais**, com links externos clicáveis para Site, Instagram e WhatsApp.
+  - **Clube de Benefícios preservado como funcionalidade independente**, sem exigir que patrocinadores ofereçam descontos ou benefícios para serem divulgados.
+
+---
+
+## [0.2.0] — Ciclo C14 (Segurança, Chácara Pass Digital, Regra Única de Recompensa, Auditoria Real de Notificações e Homologação)
+
+### Adicionado e Endurecido
+- **C14.1 — Segurança & Check-in Atômico do Chácara Pass (`server.ts`, `chacaraPassService.ts`, `firestore.rules`):**
+  - Verificação criptográfica fail-closed de Firebase ID Tokens (`verifyFirebaseIdToken`) e proteção anti-concorrência (`acquireCheckinBurstLock` retornando HTTP `409 concurrent_request`) no endpoint `/api/v1/chacara-pass/guard`.
+  - Check-in convertido para transação atômica (`runTransaction`) no Cloud Firestore com bloqueio explícito de eventos em `draft` ou `cancelled`, prevenção de duplicidade e validação autoritativa por `request.time`.
+  - Security Rules endurecidas com validação direta do documento do evento (`isValidResidentPassCheckinEvent`), bloqueando gravações diretas que forjem `countsForEdition`, `editionYear` ou check-in em evento cancelado/rascunho; lintadas com 0 erros/avisos e implantadas ao vivo no Firebase.
+- **C14.2 — Carimbos Colecionáveis & Histórico Anual (`ResidentChacaraPass.tsx`, `StampConquestOverlay.tsx`):**
+  - Preservação integral das 6 artes oficiais da Edição 2027 com aparência de tinta carimbada no passaporte (escala de cinza + badge `"Pendente"` antes do check-in; animação de carimbo aplicado + versão colorida + congratulação após check-in), upload de artes no cadastro de eventos e seletor de edições anuais preservando histórico.
+- **C14.3 — Regra Única de Elegibilidade à Recompensa Final (`models.ts`, `AdminChacaraPassManager.tsx`, `ResidentChacaraPass.tsx`, `chacaraPassService.ts`, `demoData.ts`):**
+  - Elegibilidade estritamente condicionada à participação em **TODOS os eventos oficiais** da edição anual (`0 de 6 eventos` até `6 de 6 eventos` em 2027), removendo premiações fictícias pré-cadastradas (`DEMO_PASS_REWARDS = []`) e qualquer meta parcial, pontuação ou ranking.
+  - Mensagem oficial de conclusão: *“Parabéns! Você completou o Chácara Pass 2027 e participou de todos os nossos eventos oficiais!”*.
+  - Gestão administrativa completa: configuração auditada dos eventos oficiais da edição (`edition_official_events_updated`) sem prejudicar check-ins já conquistados, cadastro opcional da recompensa final, listagem de moradores elegíveis, registro atômico de entrega à prova de duplicidade (`recordFinalRewardDeliveryByAdminInFirestore` + `existing().status != 'redeemed'` nas Rules + ação `reward_delivery_recorded`) e exportação CSV Zero-PII (`buildEligibleResidentsCsv`).
+- **C14.4 — Auditoria Real de Notificações Web Push (`public/sw-push.js`, `vite.config.ts`, `server.ts`, `communicationService.ts`, `AdminCommunicationManager.tsx`, `ResidentApp.tsx`):**
+  - Service Worker real de push em segundo plano (`/public/sw-push.js` integrado via `workbox.importScripts`), inscrição real via `PushManager.subscribe` com chave pública VAPID, teste real de notificação em primeiro plano, aviso explícito de requisito iOS 16.4+ PWA (Tela de Início), endpoints `/api/v1/notifications/status` e `/api/v1/notifications/dispatch` (via `web-push`) com detecção e marcação automática de tokens inválidos/expirados (`HTTP 404/410`).
+- **C14.5 — Homologação Automatizada (`src/tests/c14Homologation.test.ts`):**
+  - 11 novos cenários dedicados cobrindo QR inválido/expirado/revogado, evento cancelado/rascunho, morador não aprovado, isolamento multi-tenant, falha offline, concorrência, gravação direta não autorizada, coleção incompleta vs. completa, eventos extras, entrega duplicada, notificações e regressão (total: 53 testes Vitest passando).
+
+---
+
+## [0.1.0] — Ciclos C10, C11, C12 e C13 (Sorteios & Enquetes, Auditoria Operacional, PWA/Capacitor & Homologação Coolify)
+
+### Adicionado
+- **Ciclo C10 — Sorteios Comunitários Auditáveis & Enquetes Anônimas (`AdminGiveawaysPollsManager.tsx`, `ResidentRafflesPolls.tsx`, `communityEngageService.ts`):**
+  - Persistência real no Cloud Firestore em `/polls/{pollId}` + `/votes/{userId}` (voto único anônimo e atômico via `writeBatch` + `existsAfter` nas Security Rules) e `/raffles/{raffleId}` + `/entries/{userId}` (inscrição única gratuita, opção de elegibilidade vinculada a check-in no Chácara Pass e sorteio justo com `crypto.getRandomValues` selado com trava de estado terminal e código de auditoria).
+- **Ciclo C11 — Indicadores Operacionais, Auditoria Imutável & Governança de Segurança (`AdminReportsAuditManager.tsx`):**
+  - Substituição definitiva do placeholder de relatórios por painel 100% operacional (zero métricas financeiras), exportação CSV, impressão, console unificado de auditoria append-only (`/auditLogs` + `/passAuditLogs`) e painel de postura de segurança RBAC (3 perfis) e LGPD.
+- **Ciclo C12 — Validação PWA & Empacotamento Android (Capacitor):**
+  - Sincronização `lang="pt-BR"` em `index.html` e `metadata.json`, aviso offline esclarecendo validação online obrigatória para Chácara Pass/votos/sorteios, e guia completo de build Android APK/AAB e validação iOS Safari em `docs/MOBILE_PWA_CAPACITOR.md`.
+- **Ciclo C13 — Homologação e Implantação Coolify / VPS MODTRAX:**
+  - Hardening de `server.ts` com cabeçalhos HTTP de segurança (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS` em produção), probe de prontidão `GET /api/ready`, `Dockerfile` com usuário não-root `node`, `docker-compose.yml` e `.env.example` atualizados para `C13`, runbook `docs/DEPLOY_COOLIFY_MODTRAX.md` e ampliação da suíte Vitest para 42 testes.
+
+---
+
+## [0.1.0] — Ciclo C09 (Chácara Pass Digital, QR Code por Evento & Exclusão Definitiva de Financeiro)
+
+### Adicionado
+- **Chácara Pass Digital (Passaporte Clássico Ilustrado):** Nova aba **Chácara Pass** no Aplicativo dos Moradores (`src/components/pass/ResidentChacaraPass.tsx`) com capa verde floresta e brasão dourado, edição anual, identificação do morador, carimbos ilustrados conquistados vs. pendentes, barra de progresso, conquistas, recompensas integradas ao Clube de Benefícios e regulamento oficial.
+- **QR Code Exclusivo por Evento & Gestão Antifraude (`src/components/admin/EventQrCodeModal.tsx`):** Todo evento possui token imprevisível gerado automaticamente em `/tenants/{tenantId}/events/{eventId}/passConfig/qr` (ilegível por moradores, zero PII no QR), com exportação PNG de alta resolução (cartaz 1800×2400px), SVG para gráfica, impressão direta, compartilhamento, ativação/pausa do check-in, janela temporal, preparação opcional para QR dinâmico (`qrMode`), revogação/regeneração e correção manual de registros mediante justificativa auditada.
+- **Carimbo Personalizado no Cadastro de Eventos (`AdminEventsManager.tsx`):** Upload de imagem do carimbo com compressão automática, 6 ilustrações exclusivas para a Edição 2027 e configuração por evento (`passCountsForEdition`) para distinguir eventos oficiais de eventos extras.
+- **Scanner no App (`QrScannerModal.tsx`) & Check-in via Câmera Nativa (`/checkin` — `CheckinLandingPage.tsx`):** Leitura via `BarcodeDetector` + fallback `jsQR`, preservação automática do contexto do evento durante login, validação autoritativa online via `/api/v1/chacara-pass/guard` + Firestore `request.time`, prevenção de duplicidade por ID determinístico `${eventId}_${userId}`, bloqueio de confirmação offline e animação de conquista (`StampConquestOverlay.tsx`).
+- **Painel Chácara Pass (`/admin` -> Chácara Pass — `AdminChacaraPassManager.tsx`):** 8 indicadores exclusivos de participação (check-ins por evento, participantes únicos, passaportes ativos, carimbos distribuídos, participação recorrente, presença em todos os eventos oficiais, recompensas desbloqueadas e resgatadas), inicialização não destrutiva dos 6 rascunhos oficiais da Edição 2027 (*Carnaval da Chácara*, *Saint Patrick’s Day*, *Festa Junina*, *Piquete do Chácara*, *Halloween* e *Natal Encantado*), CRUD de recompensas com destaque para o benefício do último evento, validação de códigos de resgate (`CP27-XXXXXX`) e trilha de auditoria imutável (`passAuditLogs`).
+- **Persistência, Índices & Testes:** Atualização de `firebase-blueprint.json`, criação de `firestore.indexes.json`, atualização e implantação de `firestore.rules` (0 erros ESLint) e ampliação da suíte Vitest para 36 testes automatizados.
+
+### Alterado / Removido
+- **Exclusão Definitiva do Escopo Financeiro:** Remoção permanente de `canAccessFinancialModule` e de qualquer referência ou previsão de prestação de contas, receitas, despesas, orçamentos, saldos, demonstrativos financeiros, pagamentos ou gestão financeira de patrocinadores no domínio, painel administrativo e roadmap.
+
+---
+
+## [0.1.0] — Ciclo C08 (Participação Comunitária, Calendário de Food Trucks, Pet do Chácara & 3 Perfis)
+
+### Adicionado
+- **Calendário de Food Trucks (`/tenants/{tenantId}/foodSchedules/{scheduleId}`):** Novo componente interativo `FoodTruckCalendarView` disponível no Aplicativo dos Moradores (`Food Trucks`) e no Painel Administrativo (`Calendário Trucks`), com visualização mensal, destaque de datas com food trucks confirmados, horário, local, prato em destaque e gestão completa pelo **Gestor geral** e **Gestor agenda trucks** (`isFoodScheduleManager` em `firestore.rules`).
+- **Pet do Chácara (`/tenants/{tenantId}/pets/{petId}`):** Novo módulo comunitário `PetChacaraBoard` substituindo a seção Moradores no Painel Admin e acessível no App dos Moradores, permitindo cadastrar pets com foto (upload com compressão automática no navegador), nome do pet, espécie/raça, nome do tutor, telefone/WhatsApp, endereço no bairro e alerta de pet perdido — com leitura estritamente protegida a membros aprovados no Cloud Firestore.
+- **Gestão de Participação Comunitária & RSVP (Ciclo C08):** Novo `AdminParticipationManager` com resumo operacional de confirmações (adultos, crianças, convidados e taxa de ocupação), campo de observações operacionais no RSVP, exportação CSV Zero-PII (`buildAttendanceCsv`) e gestão completa da fila de sugestões com respostas oficiais.
+
+### Alterado
+- **Apenas 3 Tipos de Cadastro:** Perfis oficiais simplificados em toda a plataforma para exatamente 3 tipos: **Morador**, **Gestor geral** e **Gestor agenda trucks** (`REGISTRATION_ROLES`). A fila de aprovação e gestão de perfis foi organizada dentro de `Configurações -> Cadastros & Perfis (3 Tipos)`.
+
+### Removido
+- **Financeiro (C10) e Inteligência Artificial (C11):** Removidos integralmente do Painel Administrativo, Dashboard, Super Admin, catálogo de entidades e variáveis de ambiente.
+
+---
+
+## [0.1.0] — Ciclo C07 (Patrocinadores e Parceiros)
+
+### Adicionado
+- **Schema & Regras Zero-Trust de Patrocinadores (`Sponsor` expandido + subcoleção `SponsorCampaign`):** Expansão da entidade `Sponsor` (`category`, `residentBenefit`, `contactPhone`, `whatsapp`, `instagram`, `websiteUrl`, `logoUrl`, `validUntil`, `eventIds` limitado a `<= 20`, `tvImpressionsCount`, `appViewsCount`), regra de incremento atômico transparente de `appViewsCount` em `+1` para moradores aprovados (`existing().appViewsCount + 1`), bloqueio de edição para contratos expirados (restrito ao Super Admin MODTRAX) e criação da subcoleção `/tenants/{tenantId}/sponsors/{sponsorId}/campaigns/{campaignId}` em `firebase-blueprint.json`, `DRAFT_firestore.rules` e `firestore.rules`, auditadas via ESLint (0 erros) e implantadas no Firebase.
+- **Serviço de Patrocinadores e Campanhas (`src/services/sponsorService.ts`):** CRUD real no Cloud Firestore para patrocinadores e campanhas, incremento atômico `increment(1)` para visualizações no app com deduplicação por sessão em `TenantContext.tsx`, validação sincronizada (`validateSponsorInput`, `validateSponsorCampaignInput`) e tratamento centralizado via `handleFirestoreError`.
+- **Módulo Administrativo de Patrocinadores (`/admin` -> Patrocinadores):** Componente `AdminSponsorsManager` com KPIs em tempo real (Ativos, Cotas Master & Ouro, Visualizações no App, Campanhas), filtros por status e cota, preservação rigorosa de logotipos oficiais (`object-contain`, sem cortes ou filtros — Seção 14), vinculação com eventos comunitários, gestão da subcoleção `/campaigns` e respeito ao bloqueio de contratos expirados.
+- **Transparência & Campanhas no Portal dos Parceiros (`/parceiros` -> Patrocinadores):** Seleção de marcas com logotipo preservado, painel de transparência de visualizações no app e impressões em campanhas, eventos apoiados e visualização/gestão da subcoleção `/campaigns` controlada por RBAC (`canManageSponsors`).
+- **Clube de Benefícios & Campanhas no App dos Moradores (`/` -> Início):** Cards de patrocinadores com logotipo preservado e modal interativo **Ver Benefício & Campanhas** carregando campanhas ativas de `/campaigns`, exibindo canais oficiais e registrando visualizações únicas por sessão via `trackSponsorAppView`.
+- **Testes Automatizados (`firestore.rules.test.ts`):** Ampliação para 25 testes Vitest cobrindo RBAC `canManageSponsors`, validadores de patrocinadores e campanhas e integridade das regras/blueprint de C07.
+
+---
+
+## [0.1.0] — Ciclo C06 (Gastronomia e Cardápios)
+
+### Adicionado
+- **Schema & Regras Zero-Trust de Gastronomia (`FoodPartner` expandido + subcoleção `MenuItem`):** Expansão da entidade `FoodPartner` (`coverImage`, `servingToday`, `scheduleSummary`, `hours`, `whatsapp`, `instagram`, `hasVegetarian`, `hasVegan`, `glutenInfo`, `lactoseInfo`, `eventIds` limitado a `<= 20`) e criação da subcoleção escalável `/tenants/{tenantId}/foodPartners/{partnerId}/menuItems/{itemId}` em `firebase-blueprint.json`, `DRAFT_firestore.rules` e `firestore.rules`, validadas via ESLint (0 erros) e implantadas no Firebase.
+- **Serviço de Gastronomia e Cardápios (`src/services/gastronomyService.ts`):** CRUD completo no Cloud Firestore para estabelecimentos e itens de cardápio com validação sincronizada (`validateFoodPartnerInput`, `validateFoodMenuItemInput`), consultas com `limit` e tratamento centralizado via `handleFirestoreError`.
+- **Módulo Administrativo de Gastronomia (`/admin` -> Gastronomia):** Componente `AdminGastronomyManager` com KPIs em tempo real (Ativos, Atendendo Hoje, Opções Veg/Veganas, Itens de Cardápio), filtros por status/categoria/atendimento hoje, vinculação com eventos comunitários, aviso declarativo obrigatório de alergênicos (Seção 10) e modal de gestão da subcoleção `/menuItems`.
+- **Autoatendimento no Portal dos Parceiros (`/parceiros`):** Gestão operacional para estabelecimentos gastronômicos (alternar **Atendendo Hoje**, editar horários e declaração de alergênicos, publicar/pausar/remover itens do cardápio em `/menuItems`) com validação RBAC (`canManageGastronomy` / proprietário).
+- **Cardápio Vivo no Aplicativo dos Moradores (`/` -> Gastronomia):** Modal gastronômico integrado à subcoleção `/menuItems` exibindo categoria, preço, disponibilidade em tempo real, indicadores Vegetariano/Vegano, nota individual de alergênicos por item, resumo Glúten/Lactose, aviso declarativo do estabelecimento e canais de contato (WhatsApp/Instagram).
+- **Testes Automatizados (`firestore.rules.test.ts`):** Ampliação para 22 testes Vitest cobrindo RBAC `canManageGastronomy`, validadores de estabelecimentos/cardápios (exigindo `allergenDisclaimer` e limite `eventIds <= 20`) e regras/blueprint de C06.
+
+---
+
+## [0.1.0] — Ciclo C05 (Comunicação e Notificações — Web Push / FCM)
+
+### Adicionado
+- **Schema & Regras Zero-Trust de Comunicação (`Announcement` expandido + `NotificationSubscription`):** Expansão da entidade `Announcement` (`category`, `channels` limitado a `<= 4`, `expiresAt`) e criação da coleção `/tenants/{tenantId}/notificationSubscriptions/{userId}` (`platform`, `permissionStatus`, `enabled`, `topics` limitado a `<= 6`, `deviceLabel` — Zero PII) em `firebase-blueprint.json`, `DRAFT_firestore.rules` e `firestore.rules`, validadas via ESLint (0 erros) e implantadas no Firebase.
+- **Serviço de Comunicação e Notificações (`src/services/communicationService.ts`):** CRUD real de comunicados oficiais no Cloud Firestore, detecção real de plataforma e permissão de notificações (`Notification.permission`), persistência de assinaturas Push/FCM e gerador de texto estruturado (Zero PII) pronto para grupos de WhatsApp (`buildWhatsAppAnnouncementText`).
+- **Central Administrativa de Comunicação (`/admin` -> Comunicação):** Componente `AdminCommunicationManager` com KPIs em tempo real (Publicados, Rascunhos, Alta/Urgente, Assinantes Push/FCM), filtros por status e prioridade, modal de criação/edição, transições rápidas (`draft` -> `published` -> `expired`), bloqueio de edição de avisos expirados (espelhando `firestore.rules`), cópia 1-clique formatada para WhatsApp e painel de assinaturas Push/FCM (Zero PII).
+- **Opt-In Real de Alertas Push/FCM & Destaque de Prioridade no App dos Moradores (`/`):** Solicitação real da permissão nativa do navegador (`Notification.requestPermission()`), seleção de tópicos (`events`, `urgent`, `gastronomy`, `general`) persistida em `/notificationSubscriptions/{userId}`, destaques visuais para comunicados `Urgente` e `Alta Prioridade` e transparência técnica sobre chaves VAPID/FCM de produção.
+- **Testes Automatizados (`firestore.rules.test.ts`):** Ampliação para 19 testes Vitest cobrindo RBAC `canManageCommunications`, validadores C05 (`validateAnnouncementInput`, `validateNotificationSubscriptionInput`) e integridade das regras/blueprint de C05.
+
+---
+
+## [0.1.0] — Ciclo C04 (Aplicativo dos Moradores — Integração Real)
+
+### Adicionado
+- **Persistência Real de Confirmação de Presença (RSVP) & Cancelamento:** Integração com `/tenants/{tenantId}/events/{eventId}/confirmations/{userId}` em `src/services/residentAppService.ts`, permitindo criar, editar e cancelar presenças no Cloud Firestore com total estimado do grupo.
+- **Preferências do Morador (Favoritos & Leitura de Comunicados):** Nova entidade `ResidentPreference` (`/tenants/{tenantId}/residentPreferences/{userId}`) com limites estritos de array (`<= 30` favoritos, `<= 50` comunicados lidos), filtros de **Minhas Presenças** e **Favoritos** em Eventos/Gastronomia e controle individual de comunicados lidos na Central de Notificações.
+- **Canal de Sugestões Comunitárias no Cloud Firestore:** Nova entidade `Suggestion` (`/tenants/{tenantId}/suggestions/{suggestionId}`) com envio persistido, validação sincronizada (`validateSuggestionInput`), acompanhamento de status (`Enviada`, `Em análise`, `Respondida`) e exibição de retorno da comissão.
+- **Leitura Real de Comunicados, Gastronomia e Patrocinadores & Contagem Regressiva Dinâmica:** Carregamento de `/announcements`, `/foodPartners` e `/sponsors` do tenant autenticado e cálculo dinâmico de data e contagem regressiva com base no próximo evento em destaque.
+- **Regras Zero-Trust & Testes (16 testes):** Atualização de `firebase-blueprint.json`, `DRAFT_firestore.rules` e `firestore.rules` (implantadas no Firebase com 0 erros ESLint) e ampliação da suíte Vitest para 16 testes.
+
+---
+
+## [0.1.0] — Ciclo C02 (Gestão de Eventos e Calendário)
+
+### Adicionado
+- **Modelagem & Segurança Firestore de Eventos e Programação:** Expansão da entidade `Event` (`timeRange`, `coverImage`, `estimatedAudience`, `audienceClassification`, `regulationSummary`, `attractions`, `foodPartnersIds`, `sponsorIds`) e criação da subcoleção `EventSchedule` (`/tenants/{tenantId}/events/{eventId}/schedules/{scheduleId}`) em `firebase-blueprint.json`, `DRAFT_firestore.rules` e `firestore.rules`, com regras Zero-Trust validadas via ESLint e implantadas no Firebase.
+- **Serviço Cloud Firestore de Eventos (`src/services/eventService.ts`):** CRUD real no Cloud Firestore com validações sincronizadas (`validateEventInput`, `validateEventScheduleInput`), controle RBAC (`canManageEvents`), bloqueio de edição para eventos finalizados/cancelados e consultas limitadas (`limit`).
+- **Módulo Administrativo de Eventos e Calendário (`/admin` -> Eventos):** Componente `AdminEventsManager` com criação/edição completa de eventos, controle de status (`draft`, `published`, `rescheduled`, `cancelled`, `completed`), vinculação de estabelecimentos gastronômicos e patrocinadores, construtor de programação por horários (`EventSchedule`) e alternância entre visualização em Cards e Calendário Anual.
+- **Calendário Anual e Programação no App dos Moradores (`/` -> Eventos):** Visão `Calendário Anual` agrupada por mês com ocultação de rascunhos (`draft`), timeline de programação por horários (`Programação por Horários`) e exibição de gastronomia e patrocinadores vinculados no modal de detalhes do evento.
+- **Testes Automatizados (`firestore.rules.test.ts`):** Ampliação para 14 testes cobrindo validações de eventos, programação horária, matriz RBAC `canManageEvents` e integridade das regras/blueprint de C02.
+
+### Removido
+- **Chácara TV (`/tv`, Ciclo C03):** Removido do escopo a pedido do usuário (rota `/tv`, `ChacaraTVPlayer.tsx`, itens de menu e dados demonstrativos de TV). O próximo ciclo evolutivo passa a ser **Ciclo C04 — Aplicativo dos moradores (integração real)**.
+
+---
+
+## [0.1.0] — Ciclo C01 (Autenticação, Moradores, Multi-Tenancy e Permissões)
+
+### Adicionado
+- **Autenticação Completa Firebase (Seção 8):** Cadastro por e-mail e senha (`createUserWithEmailAndPassword` + `sendEmailVerification`), login por e-mail e senha (`signInWithEmailAndPassword`), redefinição de senha (`sendPasswordResetEmail`), verificação de e-mail, login com Google (`signInWithPopup`) e encerramento de sessão (`signOut`) em `src/services/residentService.ts` e `src/components/auth/ResidentAuthAndProfile.tsx`.
+- **Cadastro de Moradores com Isolamento LGPD (Seções 8 e 22):** Formulário completo com Nome completo, E-mail, Telefone, Rua, Número da residência, Foto opcional, Preferências de comunicação (`commPush`, `commEmail`, `commWhatsapp`) e consentimento LGPD obrigatório (`lgpdConsent`), persistido em coleção isolada `/tenants/{tenantId}/residentsPrivate/{userId}` sem solicitar CPF ou documentos pessoais.
+- **4 Estados de Aprovação & Bloqueio Anti-Autoaprovação:** Implementação dos estados `pending_approval` (Aguardando aprovação), `approved` (Aprovado), `rejected` (Rejeitado) e `suspended` (Suspenso), com bloqueio de conteúdo exclusivo comunitário para usuários não aprovados e prevenção de autoaprovação nas regras do Cloud Firestore (`firestore.rules`).
+- **Fila de Aprovação Administrativa & Gestão RBAC (`/admin` -> Moradores):** Módulo completo no Painel Administrativo para filtrar moradores por status, aprovar, rejeitar, suspender, atribuir os 11 perfis RBAC e inspecionar dados LGPD restritos apenas à Administração Oficial (`community_admin` e `super_admin_modtrax`), mantendo a separação em relação à Comissão de Eventos (Seção 20).
+- **Provisionamento e Personalização Multi-Tenant (`/super-admin` e `/admin` -> Configurações):** Formulários reais para provisionar novas comunidades/tenants no Cloud Firestore e personalizar nome, slogan e paleta de cores por tenant.
+
+---
+
+## [0.1.0] — Ciclo C00 (Fundação, Arquitetura e Identidade Visual)
+
+### Adicionado
+- **Arquitetura Modular & Multi-Tenant:** Estrutura de domínio (`src/domain/models.ts`) e contexto multi-tenant (`src/context/TenantContext.tsx`) com suporte a múltiplas comunidades (`chacara-das-nascentes` e `reserva-do-vale`).
+- **Design System & Identidade Visual:** Paleta oficial (`#143D30`, `#39775B`, `#C8AD77`, `#F5F2E9`, `#242424`), tipografia editorial (`Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`) e assinatura institucional `Desenvolvido por MODTRAX | Versão 0.1.0`.
+- **Cinco Ambientes Integrados:** Aplicativo dos Moradores (`/`), Painel Administrativo (`/admin`), Chácara TV (`/tv`), Portal dos Parceiros (`/parceiros`) e Super Admin MODTRAX (`/super-admin`).
+- **Firebase & Segurança Zero-Trust:** Provisionamento do Cloud Firestore, blueprint (`firebase-blueprint.json`), especificação de segurança (`security_spec.md`) e regras (`firestore.rules`) validadas sem erros pelo `@firebase/eslint-plugin-security-rules`.
+- **PWA & Preparação Android:** Manifest PWA, Service Worker via `vite-plugin-pwa`, ícones PNG/SVG, guia de instalação no iPhone (Safari) e `capacitor.config.json` (`br.com.modtrax.chacaraconecta`).
+- **Backend & DevOps:** Servidor Express (`server.ts`) com endpoint `/api/health`, suíte de testes Vitest (`firestore.rules.test.ts`), `Dockerfile` e `docker-compose.yml` para Coolify / VPS MODTRAX.

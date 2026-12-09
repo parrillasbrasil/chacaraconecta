@@ -1,0 +1,813 @@
+{
+  "entities": {
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Comunidade ou bairro planejado isolado na arquitetura multi-tenant (ex: Chácara das Nascentes).",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "slogan": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "primaryColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "secondaryColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "accentColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "status": { "type": "string", "enum": ["active", "suspended", "onboarding"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["tenantId", "name", "slug", "primaryColor", "secondaryColor", "accentColor", "status", "ownerId"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Perfil público básico do usuário autenticado (sem PII exposto).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "defaultTenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "approvalStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected", "suspended"] }
+      },
+      "required": ["uid", "displayName", "defaultTenantId", "approvalStatus"]
+    },
+    "Membership": {
+      "title": "Membership",
+      "description": "Vínculo verificado entre usuário, tenant, perfil RBAC e status de aprovação.",
+      "type": "object",
+      "properties": {
+        "membershipId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin_modtrax",
+            "community_admin",
+            "event_committee_manager",
+            "event_organizer",
+            "communication_manager",
+            "digital_media_manager",
+            "financial_manager",
+            "food_partner",
+            "sponsor",
+            "resident",
+            "digital_signage_device"
+          ]
+        },
+        "status": { "type": "string", "enum": ["pending_approval", "approved", "rejected", "suspended"] }
+      },
+      "required": ["membershipId", "tenantId", "userId", "displayName", "role", "status"]
+    },
+    "ResidentPrivate": {
+      "title": "ResidentPrivate",
+      "description": "Dados cadastrais privados do morador (isolados por LGPD, visíveis apenas ao titular e administradores da comunidade).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "street": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "houseNumber": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "commPush": { "type": "boolean" },
+        "commEmail": { "type": "boolean" },
+        "commWhatsapp": { "type": "boolean" },
+        "lgpdConsent": { "type": "boolean" }
+      },
+      "required": [
+        "userId",
+        "tenantId",
+        "fullName",
+        "email",
+        "phone",
+        "street",
+        "houseNumber",
+        "commPush",
+        "commEmail",
+        "commWhatsapp",
+        "lgpdConsent"
+      ]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Evento comunitário vinculado a um tenant específico (Ciclo C02).",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "timeRange": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "estimatedAudience": { "type": "number" },
+        "audienceClassification": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "regulationSummary": { "type": "string", "minLength": 0, "maxLength": 1200 },
+        "attractions": { "type": "array" },
+        "foodPartnersIds": { "type": "array" },
+        "sponsorIds": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["residents_only", "public_summary"] },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "published", "in_progress", "completed", "cancelled", "rescheduled"] },
+        "passEditionYear": { "type": "number" },
+        "passCountsForEdition": { "type": "boolean" },
+        "passStampImageUrl": { "type": "string", "minLength": 0, "maxLength": 400000 },
+        "passStampSubtitle": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "passCheckinEnabled": { "type": "boolean" },
+        "passCheckinWindowStart": { "type": "string", "format": "date-time" },
+        "passCheckinWindowEnd": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": [
+        "eventId",
+        "tenantId",
+        "title",
+        "description",
+        "category",
+        "location",
+        "startDate",
+        "endDate",
+        "timeRange",
+        "estimatedAudience",
+        "audienceClassification",
+        "visibility",
+        "status",
+        "authorId"
+      ]
+    },
+    "EventSchedule": {
+      "title": "EventSchedule",
+      "description": "Item da programação por horários vinculado a um evento comunitário (Ciclo C02).",
+      "type": "object",
+      "properties": {
+        "scheduleId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timeSlot": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["scheduleId", "tenantId", "eventId", "timeSlot", "title", "location", "authorId"]
+    },
+    "EventConfirmation": {
+      "title": "EventConfirmation",
+      "description": "Confirmação de presença para estimativa e planejamento de público sem expor PII residencial (Ciclo C08 — não constitui ingresso físico).",
+      "type": "object",
+      "properties": {
+        "confirmationId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "adultsCount": { "type": "number" },
+        "childrenCount": { "type": "number" },
+        "guestsCount": { "type": "number" },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled"] }
+      },
+      "required": ["confirmationId", "tenantId", "eventId", "userId", "adultsCount", "childrenCount", "guestsCount", "status"]
+    },
+    "FoodPartner": {
+      "title": "FoodPartner",
+      "description": "Estabelecimento gastronômico ou food truck cadastrado na comunidade (Ciclo C06).",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["food_truck", "restaurant", "burger", "pizzeria", "cafe", "confectionery", "other"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "servingToday": { "type": "boolean" },
+        "scheduleSummary": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "hours": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "whatsapp": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "instagram": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "hasVegetarian": { "type": "boolean" },
+        "hasVegan": { "type": "boolean" },
+        "glutenInfo": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "lactoseInfo": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "allergenDisclaimer": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "eventIds": { "type": "array" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["partnerId", "tenantId", "name", "category", "description", "allergenDisclaimer", "ownerId", "status"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Item de cardápio vinculado a um estabelecimento gastronômico com flags dietéticas e observação de alergênicos (Ciclo C06).",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "priceLabel": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "isVegetarian": { "type": "boolean" },
+        "isVegan": { "type": "boolean" },
+        "allergenNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "available": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["itemId", "tenantId", "partnerId", "name", "category", "description", "priceLabel", "isVegetarian", "isVegan", "available", "authorId"]
+    },
+    "Sponsor": {
+      "title": "Sponsor",
+      "description": "Empresa patrocinadora com logotipo oficial preservado, imagem promocional, categoria (Oficial ou Master), período de divulgação, ordem de exibição e contatos institucionais (Ciclo C15).",
+      "type": "object",
+      "properties": {
+        "sponsorId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tier": { "type": "string", "enum": ["master", "official", "gold", "supporter", "institutional"] },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "residentBenefit": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "contactPhone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "whatsapp": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "instagram": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "websiteUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "logoUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "promotionalImageUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "validFrom": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "validUntil": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "displayOrder": { "type": "number" },
+        "eventIds": { "type": "array" },
+        "tvImpressionsCount": { "type": "number" },
+        "appViewsCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive", "expired", "paused"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["sponsorId", "tenantId", "companyName", "tier", "description", "status", "authorId"]
+    },
+    "SponsorCampaign": {
+      "title": "SponsorCampaign",
+      "description": "Campanha promocional ou benefício exclusivo vinculado a um patrocinador oficial (Ciclo C07).",
+      "type": "object",
+      "properties": {
+        "campaignId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sponsorId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "benefitHeadline": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "benefitDetails": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "validFrom": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "validUntil": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "placement": { "type": "string", "enum": ["resident_home", "event_highlight", "benefits_club"] },
+        "impressionsCount": { "type": "number" },
+        "appClicksCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paused", "ended"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["campaignId", "tenantId", "sponsorId", "title", "benefitHeadline", "placement", "impressionsCount", "appClicksCount", "status", "authorId"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Comunicado oficial distribuído nos canais autorizados da comunidade (Ciclo C05).",
+      "type": "object",
+      "properties": {
+        "announcementId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "priority": { "type": "string", "enum": ["normal", "high", "urgent"] },
+        "channels": { "type": "array" },
+        "expiresAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "published", "expired"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["announcementId", "tenantId", "title", "body", "priority", "status", "authorId"]
+    },
+    "TvDevice": {
+      "title": "TvDevice",
+      "description": "Dispositivo de Digital Signage (legado de esquema, módulo removido do escopo).",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "activePlaylistId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["online", "offline", "pairing", "disabled"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["deviceId", "tenantId", "name", "location", "activePlaylistId", "status", "authorId"]
+    },
+    "Suggestion": {
+      "title": "Suggestion",
+      "description": "Sugestão comunitária enviada por morador aprovado à comissão organizadora com fluxo de atendimento e resposta oficial (Ciclos C04 e C08).",
+      "type": "object",
+      "properties": {
+        "suggestionId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorDisplayName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["submitted", "in_review", "answered", "archived"] },
+        "adminReply": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "repliedByName": { "type": "string", "minLength": 0, "maxLength": 120 }
+      },
+      "required": ["suggestionId", "tenantId", "userId", "category", "message", "status"]
+    },
+    "ResidentPreference": {
+      "title": "ResidentPreference",
+      "description": "Preferências do morador no aplicativo: eventos/parceiros favoritos e comunicados lidos (Ciclo C04).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "favoriteEventIds": { "type": "array" },
+        "favoritePartnerIds": { "type": "array" },
+        "readAnnouncementIds": { "type": "array" }
+      },
+      "required": ["userId", "tenantId", "favoriteEventIds", "favoritePartnerIds", "readAnnouncementIds"]
+    },
+    "NotificationSubscription": {
+      "title": "NotificationSubscription",
+      "description": "Inscrição de notificações Web Push / FCM por morador sem exposição de PII (Ciclo C05).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platform": { "type": "string", "enum": ["web_pwa", "ios_pwa", "android_capacitor"] },
+        "permissionStatus": { "type": "string", "enum": ["granted", "denied", "default", "unsupported"] },
+        "enabled": { "type": "boolean" },
+        "topics": { "type": "array" },
+        "deviceLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "pushEndpoint": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "pushP256dh": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "pushAuth": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "tokenStatus": { "type": "string", "enum": ["active", "invalid", "missing"] },
+        "lastDispatchError": { "type": "string", "minLength": 0, "maxLength": 200 }
+      },
+      "required": ["userId", "tenantId", "platform", "permissionStatus", "enabled", "topics", "deviceLabel"]
+    },
+    "FoodSchedule": {
+      "title": "FoodSchedule",
+      "description": "Agendamento no calendário de visitas de food trucks na comunidade.",
+      "type": "object",
+      "properties": {
+        "scheduleId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "timeRange": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "highlightDish": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["scheduleId", "tenantId", "partnerId", "partnerName", "date", "timeRange", "location", "status", "authorId"]
+    },
+    "CommunityPet": {
+      "title": "CommunityPet",
+      "description": "Cadastro comunitário Pet do Chácara com foto, nome, telefone do tutor e endereço, restrito a moradores aprovados.",
+      "type": "object",
+      "properties": {
+        "petId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "petName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "species": { "type": "string", "enum": ["dog", "cat", "other"] },
+        "breed": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerPhone": { "type": "string", "minLength": 8, "maxLength": 40 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 180 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 400000 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["active", "lost"] }
+      },
+      "required": ["petId", "tenantId", "ownerUserId", "petName", "species", "ownerName", "ownerPhone", "address", "status"]
+    },
+    "EventPassQrConfig": {
+      "title": "EventPassQrConfig",
+      "description": "Configuração secreta do QR Code de check-in de um evento (acesso restrito ao Gestor Geral, validado no servidor pelo Firestore).",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string", "enum": ["qr"] },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeToken": { "type": "string", "minLength": 24, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tokenVersion": { "type": "number" },
+        "checkinEnabled": { "type": "boolean" },
+        "revoked": { "type": "boolean" },
+        "windowStart": { "type": "string", "format": "date-time" },
+        "windowEnd": { "type": "string", "format": "date-time" },
+        "qrMode": { "type": "string", "enum": ["static", "dynamic_totp"] },
+        "rotationIntervalSeconds": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["configId", "tenantId", "eventId", "activeToken", "tokenVersion", "checkinEnabled", "revoked", "windowStart", "windowEnd", "qrMode", "rotationIntervalSeconds", "updatedBy"]
+    },
+    "PassEdition": {
+      "title": "PassEdition",
+      "description": "Configuração da edição anual do Chácara Pass Digital (ex: Edição 2027).",
+      "type": "object",
+      "properties": {
+        "editionId": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editionYear": { "type": "number" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "coverSubtitle": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "regulationText": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "finalRewardHighlight": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "officialEventIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "active", "archived"] },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["editionId", "tenantId", "editionYear", "title", "regulationText", "status", "updatedBy"]
+    },
+    "PassCheckin": {
+      "title": "PassCheckin",
+      "description": "Registro atômico e idempotente (ID: eventId_userId) de check-in validado no Chácara Pass.",
+      "type": "object",
+      "properties": {
+        "checkinId": { "type": "string", "minLength": 5, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editionYear": { "type": "number" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "residentDisplayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "countsForEdition": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["valid", "revoked_by_admin"] },
+        "source": { "type": "string", "enum": ["qr_app", "qr_native_camera", "manual_admin"] },
+        "qrTokenSubmitted": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "qrTokenVersion": { "type": "number" },
+        "manualAdjustmentReason": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "adjustedByAdminId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "checkedInAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["checkinId", "tenantId", "eventId", "editionYear", "userId", "residentDisplayName", "countsForEdition", "status", "source", "qrTokenVersion", "checkedInAt"]
+    },
+    "PassReward": {
+      "title": "PassReward",
+      "description": "Recompensa ou benefício configurável vinculado ao Chácara Pass e integrado ao Clube de Benefícios.",
+      "type": "object",
+      "properties": {
+        "rewardId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editionYear": { "type": "number" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 400000 },
+        "sponsorId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "sponsorName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "requiredStamps": { "type": "number" },
+        "eligibleEventIds": { "type": "array" },
+        "isFinalEventBenefit": { "type": "boolean" },
+        "totalQuantity": { "type": "number" },
+        "redeemedCount": { "type": "number" },
+        "validUntil": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "redemptionCriteria": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["active", "paused", "ended"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["rewardId", "tenantId", "editionYear", "name", "description", "requiredStamps", "isFinalEventBenefit", "totalQuantity", "redeemedCount", "status", "authorId"]
+    },
+    "PassRewardRedemption": {
+      "title": "PassRewardRedemption",
+      "description": "Solicitação e confirmação de resgate de recompensa do Chácara Pass (ID: rewardId_userId).",
+      "type": "object",
+      "properties": {
+        "redemptionId": { "type": "string", "minLength": 5, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rewardId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editionYear": { "type": "number" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "residentDisplayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "redemptionCode": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "status": { "type": "string", "enum": ["unlocked_requested", "redeemed", "cancelled"] },
+        "validatedByAdminId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 400 }
+      },
+      "required": ["redemptionId", "tenantId", "rewardId", "editionYear", "userId", "residentDisplayName", "redemptionCode", "status"]
+    },
+    "PassAuditLog": {
+      "title": "PassAuditLog",
+      "description": "Registro imutável de auditoria administrativa do Chácara Pass (QR Code, check-in manual e resgates).",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "targetUserId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "action": { "type": "string", "enum": ["qr_generated", "qr_regenerated", "qr_revoked", "qr_toggled", "window_updated", "manual_checkin_added", "manual_checkin_revoked", "manual_checkin_restored", "reward_redeemed", "reward_delivery_recorded", "edition_updated", "edition_official_events_updated"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorDisplayName": { "type": "string", "minLength": 2, "maxLength": 120 }
+      },
+      "required": ["logId", "tenantId", "action", "reason", "actorUserId", "actorDisplayName"]
+    },
+    "CommunityPoll": {
+      "title": "CommunityPoll",
+      "description": "Enquete comunitária com voto único anônimo e contagem agregada (Ciclo C10).",
+      "type": "object",
+      "properties": {
+        "pollId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "question": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "closesAt": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "options": { "type": "array" },
+        "totalVotes": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["pollId", "tenantId", "question", "category", "closesAt", "status", "options", "totalVotes", "authorId"]
+    },
+    "PollVote": {
+      "title": "PollVote",
+      "description": "Registro atômico de voto único de morador aprovado em uma enquete (ID: userId).",
+      "type": "object",
+      "properties": {
+        "voteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pollId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "optionId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["voteId", "tenantId", "pollId", "userId", "optionId"]
+    },
+    "CommunityRaffle": {
+      "title": "CommunityRaffle",
+      "description": "Sorteio comunitário gratuito com sorteio criptográfico auditável (Ciclo C10 — zero financeiro).",
+      "type": "object",
+      "properties": {
+        "raffleId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "prizeDescription": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "sponsorName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "linkedEventId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "linkedEventTitle": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "eligibilityMode": { "type": "string", "enum": ["all_approved_residents", "event_checked_in"] },
+        "winnersCount": { "type": "number" },
+        "drawDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["open", "closed", "drawn", "cancelled"] },
+        "entriesCount": { "type": "number" },
+        "winners": { "type": "array" },
+        "drawSeedHash": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "drawnByAdminId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["raffleId", "tenantId", "title", "description", "prizeDescription", "eligibilityMode", "winnersCount", "drawDate", "status", "entriesCount", "winners", "authorId"]
+    },
+    "RaffleEntry": {
+      "title": "RaffleEntry",
+      "description": "Inscrição única de morador aprovado em um sorteio comunitário (ID: userId).",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "raffleId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "residentDisplayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ticketCode": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" }
+      },
+      "required": ["entryId", "tenantId", "raffleId", "userId", "residentDisplayName", "ticketCode"]
+    },
+    "TenantAuditLog": {
+      "title": "TenantAuditLog",
+      "description": "Trilha imutável de auditoria operacional e de segurança por tenant (Ciclo C11).",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "module": { "type": "string", "enum": ["polls", "raffles", "residents", "events", "security", "sponsors", "gastronomy", "commercial_guide", "memories", "system"] },
+        "action": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "targetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorDisplayName": { "type": "string", "minLength": 2, "maxLength": 120 }
+      },
+      "required": ["logId", "tenantId", "module", "action", "summary", "actorUserId", "actorDisplayName"]
+    },
+    "CommercialGuideItem": {
+      "title": "CommercialGuideItem",
+      "description": "Comércio ou prestador de serviço externo curado no Guia Comercial Externo da comunidade (Ciclo C16 — distinto de patrocinadores e sem classificados).",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "address": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "openingHours": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "whatsapp": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "instagram": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "websiteUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "logoUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "deliveryAvailable": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["businessId", "tenantId", "name", "category", "description", "deliveryAvailable", "featured", "displayOrder", "status", "authorId"]
+    },
+    "MemoryAlbum": {
+      "title": "MemoryAlbum",
+      "description": "Álbum oficial de fotos e lembranças comunitárias no Mural de Memórias (Ciclo C17).",
+      "type": "object",
+      "properties": {
+        "albumId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "editionYear": { "type": "number" },
+        "eventId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "eventTitle": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "eventDateLabel": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "coverPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "allowResidentSubmissions": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["published", "draft", "archived"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["albumId", "tenantId", "title", "description", "editionYear", "allowResidentSubmissions", "displayOrder", "status", "authorId"]
+    },
+    "MemoryPhoto": {
+      "title": "MemoryPhoto",
+      "description": "Foto do Mural de Memórias com fluxo de moderação obrigatória para envios de moradores (Ciclo C17).",
+      "type": "object",
+      "properties": {
+        "photoId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "albumId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caption": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "photoUrl": { "type": "string", "minLength": 5, "maxLength": 350000 },
+        "photographerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "submittedByUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionOrigin": { "type": "string", "enum": ["admin", "resident"] },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "moderatedByName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "likesCount": { "type": "number" },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["photoId", "tenantId", "albumId", "caption", "photoUrl", "photographerName", "submittedByUserId", "submissionOrigin", "moderationStatus", "likesCount", "featured"]
+    },
+    "MemoryPhotoLike": {
+      "title": "MemoryPhotoLike",
+      "description": "Curtida única de morador aprovado em uma foto do Mural de Memórias (ID: userId).",
+      "type": "object",
+      "properties": {
+        "likeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "photoId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["likeId", "tenantId", "photoId", "userId"]
+    }
+  },
+  "firestore": {
+    "/tenants/{tenantId}": {
+      "schema": { "$ref": "#/entities/Tenant" },
+      "description": "Registro mestre de comunidades (multi-tenant)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Perfil público básico de usuário."
+    },
+    "/tenants/{tenantId}/memberships/{userId}": {
+      "schema": { "$ref": "#/entities/Membership" },
+      "description": "Associação verificada entre usuário, tenant, perfil RBAC e status de aprovação."
+    },
+    "/tenants/{tenantId}/residentsPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/ResidentPrivate" },
+      "description": "Dados cadastrais privados dos moradores isolados por LGPD."
+    },
+    "/tenants/{tenantId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Eventos comunitários do tenant (com extensão opcional Chácara Pass)."
+    },
+    "/tenants/{tenantId}/events/{eventId}/passConfig/{configId}": {
+      "schema": { "$ref": "#/entities/EventPassQrConfig" },
+      "description": "Configuração secreta do QR Code de check-in do evento (restrita ao Gestor Geral)."
+    },
+    "/tenants/{tenantId}/events/{eventId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/EventSchedule" },
+      "description": "Programação por horários de um evento comunitário."
+    },
+    "/tenants/{tenantId}/events/{eventId}/confirmations/{userId}": {
+      "schema": { "$ref": "#/entities/EventConfirmation" },
+      "description": "Confirmações de presença (RSVP) — separadas do Chácara Pass."
+    },
+    "/tenants/{tenantId}/passEditions/{editionId}": {
+      "schema": { "$ref": "#/entities/PassEdition" },
+      "description": "Edições anuais configuráveis do Chácara Pass Digital (ex: 2027)."
+    },
+    "/tenants/{tenantId}/passCheckins/{checkinId}": {
+      "schema": { "$ref": "#/entities/PassCheckin" },
+      "description": "Check-ins atômicos e idempotentes validados no Chácara Pass."
+    },
+    "/tenants/{tenantId}/passRewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/PassReward" },
+      "description": "Recompensas e benefícios do Chácara Pass integrados ao Clube de Benefícios."
+    },
+    "/tenants/{tenantId}/passRewardRedemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/PassRewardRedemption" },
+      "description": "Resgates de recompensas do Chácara Pass com código digital e confirmação."
+    },
+    "/tenants/{tenantId}/passAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/PassAuditLog" },
+      "description": "Auditoria imutável das operações administrativas do Chácara Pass."
+    },
+    "/tenants/{tenantId}/foodPartners/{partnerId}": {
+      "schema": { "$ref": "#/entities/FoodPartner" },
+      "description": "Estabelecimentos gastronômicos e food trucks da comunidade."
+    },
+    "/tenants/{tenantId}/foodPartners/{partnerId}/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Itens de cardápio de um estabelecimento gastronômico."
+    },
+    "/tenants/{tenantId}/foodSchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/FoodSchedule" },
+      "description": "Calendário de visitas de food trucks no bairro."
+    },
+    "/tenants/{tenantId}/pets/{petId}": {
+      "schema": { "$ref": "#/entities/CommunityPet" },
+      "description": "Cadastro Pet do Chácara com foto, nome, telefone e endereço dos pets dos moradores."
+    },
+    "/tenants/{tenantId}/sponsors/{sponsorId}": {
+      "schema": { "$ref": "#/entities/Sponsor" },
+      "description": "Patrocinadores oficiais da comunidade (Ciclo C07)."
+    },
+    "/tenants/{tenantId}/sponsors/{sponsorId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/SponsorCampaign" },
+      "description": "Campanhas e benefícios exclusivos de cada patrocinador (Ciclo C07)."
+    },
+    "/tenants/{tenantId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Comunicados comunitários do tenant."
+    },
+    "/tenants/{tenantId}/tvDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/TvDevice" },
+      "description": "Dispositivos de mídia digital (legado de esquema)."
+    },
+    "/tenants/{tenantId}/suggestions/{suggestionId}": {
+      "schema": { "$ref": "#/entities/Suggestion" },
+      "description": "Sugestões enviadas por moradores aprovados para a comissão comunitária (Ciclos C04 e C08)."
+    },
+    "/tenants/{tenantId}/residentPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/ResidentPreference" },
+      "description": "Favoritos e estado de leitura de notificações por morador (Ciclo C04)."
+    },
+    "/tenants/{tenantId}/notificationSubscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/NotificationSubscription" },
+      "description": "Preferências e assinatura de notificações Web Push / FCM por morador (Ciclo C05)."
+    },
+    "/tenants/{tenantId}/polls/{pollId}": {
+      "schema": { "$ref": "#/entities/CommunityPoll" },
+      "description": "Enquetes comunitárias com voto único anônimo (Ciclo C10)."
+    },
+    "/tenants/{tenantId}/polls/{pollId}/votes/{userId}": {
+      "schema": { "$ref": "#/entities/PollVote" },
+      "description": "Voto único por morador aprovado em uma enquete (isolado de terceiros)."
+    },
+    "/tenants/{tenantId}/raffles/{raffleId}": {
+      "schema": { "$ref": "#/entities/CommunityRaffle" },
+      "description": "Sorteios comunitários gratuitos com sorteio auditável (Ciclo C10)."
+    },
+    "/tenants/{tenantId}/raffles/{raffleId}/entries/{userId}": {
+      "schema": { "$ref": "#/entities/RaffleEntry" },
+      "description": "Inscrição única por morador aprovado em um sorteio comunitário."
+    },
+    "/tenants/{tenantId}/commercialGuide/{businessId}": {
+      "schema": { "$ref": "#/entities/CommercialGuideItem" },
+      "description": "Guia Comercial Externo curado pela gestão comunitária (Ciclo C16)."
+    },
+    "/tenants/{tenantId}/memoryAlbums/{albumId}": {
+      "schema": { "$ref": "#/entities/MemoryAlbum" },
+      "description": "Álbuns oficiais do Mural de Memórias comunitário por evento e edição anual (Ciclo C17)."
+    },
+    "/tenants/{tenantId}/memoryPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/MemoryPhoto" },
+      "description": "Fotos publicadas e envios moderados do Mural de Memórias (Ciclo C17)."
+    },
+    "/tenants/{tenantId}/memoryPhotos/{photoId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/MemoryPhotoLike" },
+      "description": "Curtida única de morador aprovado em uma lembrança do Mural de Memórias (Ciclo C17)."
+    },
+    "/tenants/{tenantId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/TenantAuditLog" },
+      "description": "Trilha de auditoria operacional e de segurança imutável (append-only, Ciclo C11)."
+    }
+  }
+}

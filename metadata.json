@@ -1,0 +1,6 @@
+{
+  "name": "Chácara Conecta",
+  "description": "Plataforma digital de eventos, Chácara Pass, convivência, calendário de food trucks, Pet do Chácara e Clube de Benefícios desenvolvida pela MODTRAX.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

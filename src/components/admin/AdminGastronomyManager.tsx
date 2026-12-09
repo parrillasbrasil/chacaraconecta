@@ -1,0 +1,1419 @@
+/**
+ * CHÁCARA CONECTA — MÓDULO ADMINISTRATIVO DE GASTRONOMIA E CARDÁPIOS (CICLO C06)
+ * Desenvolvido por MODTRAX | Versão 0.1.0
+ *
+ * Gestão completa de estabelecimentos gastronômicos (`/tenants/{tenantId}/foodPartners`)
+ * e subcoleção de cardápios (`/menuItems`), com filtros por categoria/status/atendimento hoje,
+ * vínculo com eventos comunitários e aviso declarativo obrigatório de alergênicos (Seção 10).
+ */
+
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Edit3,
+  Instagram,
+  Leaf,
+  Lock,
+  Phone,
+  Plus,
+  RefreshCw,
+  Save,
+  ShieldAlert,
+  ShieldCheck,
+  Store,
+  Trash2,
+  Truck,
+  Utensils,
+  X,
+} from 'lucide-react';
+import {
+  canApproveResidents,
+  canManageGastronomy,
+  FOOD_PARTNER_CATEGORY_LABELS,
+  FoodMenuItem,
+  FoodPartner,
+  FoodPartnerCategory,
+  ROLE_LABELS,
+} from '../../domain/models';
+import { VISUAL_ASSETS } from '../../data/demoData';
+import { useTenant } from '../../context/TenantContext';
+import { FoodTruckCalendarView } from '../community/FoodTruckCalendarView';
+
+const COVER_PRESETS = [
+  { label: 'Parrilla na Brasa', url: VISUAL_ASSETS.parrillaArtesanal },
+  { label: 'Pizzaria Forno a Lenha', url: VISUAL_ASSETS.pizzariaFornoLenha },
+  { label: 'Paisagem & Café', url: VISUAL_ASSETS.chacaraLandscape },
+  { label: 'Festa Gastronômica', url: VISUAL_ASSETS.festaFarroupilha },
+];
+
+const CATEGORY_OPTIONS = Object.keys(FOOD_PARTNER_CATEGORY_LABELS) as FoodPartnerCategory[];
+
+interface PartnerFormState {
+  partnerId: string;
+  name: string;
+  category: FoodPartnerCategory;
+  description: string;
+  coverImage: string;
+  servingToday: boolean;
+  scheduleSummary: string;
+  hours: string;
+  whatsapp: string;
+  instagram: string;
+  hasVegetarian: boolean;
+  hasVegan: boolean;
+  glutenInfo: string;
+  lactoseInfo: string;
+  allergenDisclaimer: string;
+  eventIds: string[];
+  status: 'active' | 'inactive';
+}
+
+interface MenuItemFormState {
+  itemId: string;
+  name: string;
+  category: string;
+  description: string;
+  priceLabel: string;
+  isVegetarian: boolean;
+  isVegan: boolean;
+  allergenNote: string;
+  available: boolean;
+}
+
+const DEFAULT_DISCLAIMER =
+  'Informações declaradas pelo estabelecimento. A cozinha pode compartilhar utensílios; pessoas com alergias severas ou doença celíaca devem consultar o responsável antes do consumo.';
+
+function buildEmptyPartnerForm(): PartnerFormState {
+  return {
+    partnerId: `fp-${Date.now()}`,
+    name: '',
+    category: 'food_truck',
+    description: '',
+    coverImage: VISUAL_ASSETS.parrillaArtesanal,
+    servingToday: true,
+    scheduleSummary: 'Sextas e Sábados na Praça do Coreto',
+    hours: '18h00 às 22h30',
+    whatsapp: '',
+    instagram: '',
+    hasVegetarian: false,
+    hasVegan: false,
+    glutenInfo: 'Consulte o responsável do estabelecimento sobre ingredientes com glúten.',
+    lactoseInfo: 'Consulte o responsável do estabelecimento sobre derivados de leite.',
+    allergenDisclaimer: DEFAULT_DISCLAIMER,
+    eventIds: [],
+    status: 'active',
+  };
+}
+
+function partnerToForm(partner: FoodPartner): PartnerFormState {
+  return {
+    partnerId: partner.partnerId,
+    name: partner.name,
+    category: partner.category,
+    description: partner.description,
+    coverImage: partner.coverImage || VISUAL_ASSETS.parrillaArtesanal,
+    servingToday: partner.servingToday,
+    scheduleSummary: partner.scheduleSummary,
+    hours: partner.hours,
+    whatsapp: partner.whatsapp,
+    instagram: partner.instagram,
+    hasVegetarian: partner.dietaryFlags.hasVegetarian,
+    hasVegan: partner.dietaryFlags.hasVegan,
+    glutenInfo: partner.dietaryFlags.glutenInfo,
+    lactoseInfo: partner.dietaryFlags.lactoseInfo,
+    allergenDisclaimer: partner.allergenDisclaimer || DEFAULT_DISCLAIMER,
+    eventIds: partner.eventIds || [],
+    status: partner.status,
+  };
+}
+
+function buildEmptyMenuItemForm(): MenuItemFormState {
+  return {
+    itemId: `item-${Date.now()}`,
+    name: '',
+    category: 'Prato Principal',
+    description: '',
+    priceLabel: 'R$ 00,00',
+    isVegetarian: false,
+    isVegan: false,
+    allergenNote: '',
+    available: true,
+  };
+}
+
+export const AdminGastronomyManager: React.FC = () => {
+  const {
+    activeTenant,
+    activeRole,
+    events,
+    adminFoodPartners,
+    refreshFoodPartners,
+    saveFoodPartner,
+    removeFoodPartner,
+    menuItemsByPartnerId,
+    loadPartnerMenuItems,
+    saveFoodMenuItem,
+    removeFoodMenuItem,
+  } = useTenant();
+
+  const [viewMode, setViewMode] = useState<'calendar' | 'partners'>('calendar');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | FoodPartnerCategory>('all');
+  const [onlyServingToday, setOnlyServingToday] = useState(false);
+
+  const [syncing, setSyncing] = useState(false);
+  const [savingPartner, setSavingPartner] = useState(false);
+  const [busyPartnerId, setBusyPartnerId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const [banner, setBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Modal de criação/edição de estabelecimento
+  const [partnerModalOpen, setPartnerModalOpen] = useState(false);
+  const [editingExisting, setEditingExisting] = useState(false);
+  const [partnerForm, setPartnerForm] = useState<PartnerFormState>(buildEmptyPartnerForm);
+
+  // Modal de cardápio (/menuItems)
+  const [menuPartner, setMenuPartner] = useState<FoodPartner | null>(null);
+  const [menuItemForm, setMenuItemForm] = useState<MenuItemFormState>(buildEmptyMenuItemForm);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [savingMenuItem, setSavingMenuItem] = useState(false);
+  const [menuFeedback, setMenuFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const canManage = canManageGastronomy(activeRole);
+  const canDelete = canApproveResidents(activeRole);
+
+  useEffect(() => {
+    if (menuPartner) {
+      void loadPartnerMenuItems(menuPartner.partnerId, menuPartner.isDemoData);
+    }
+  }, [loadPartnerMenuItems, menuPartner]);
+
+  const activeCount = adminFoodPartners.filter((p) => p.status === 'active').length;
+  const servingTodayCount = adminFoodPartners.filter(
+    (p) => p.status === 'active' && p.servingToday,
+  ).length;
+  const vegOptionsCount = adminFoodPartners.filter(
+    (p) => p.dietaryFlags.hasVegetarian || p.dietaryFlags.hasVegan,
+  ).length;
+  const totalMenuItemsCount = adminFoodPartners.reduce(
+    (sum, p) => sum + (menuItemsByPartnerId[p.partnerId]?.length ?? p.featuredItems.length),
+    0,
+  );
+
+  const filteredPartners = adminFoodPartners.filter((p) => {
+    if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+    if (categoryFilter !== 'all' && p.category !== categoryFilter) return false;
+    if (onlyServingToday && !p.servingToday) return false;
+    return true;
+  });
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setBanner(null);
+    try {
+      await refreshFoodPartners();
+      setBanner({
+        type: 'success',
+        message: 'Catálogo gastronômico sincronizado com o Cloud Firestore.',
+      });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const openCreatePartner = () => {
+    setEditingExisting(false);
+    setPartnerForm(buildEmptyPartnerForm());
+    setPartnerModalOpen(true);
+    setBanner(null);
+  };
+
+  const openEditPartner = (partner: FoodPartner) => {
+    setEditingExisting(true);
+    setPartnerForm(partnerToForm(partner));
+    setPartnerModalOpen(true);
+    setBanner(null);
+  };
+
+  const toggleEventLink = (eventId: string) => {
+    setPartnerForm((prev) => {
+      const exists = prev.eventIds.includes(eventId);
+      const next = exists
+        ? prev.eventIds.filter((id) => id !== eventId)
+        : [...prev.eventIds, eventId].slice(0, 20);
+      return { ...prev, eventIds: next };
+    });
+  };
+
+  const handleSubmitPartner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingPartner(true);
+    setBanner(null);
+    try {
+      const res = await saveFoodPartner({
+        tenantId: activeTenant.tenantId,
+        ...partnerForm,
+      });
+      setBanner({ type: res.ok ? 'success' : 'error', message: res.message });
+      if (res.ok) {
+        setPartnerModalOpen(false);
+      }
+    } finally {
+      setSavingPartner(false);
+    }
+  };
+
+  const handleQuickToggle = async (
+    partner: FoodPartner,
+    patch: { servingToday?: boolean; status?: 'active' | 'inactive' },
+  ) => {
+    setBusyPartnerId(partner.partnerId);
+    setBanner(null);
+    try {
+      const form = partnerToForm(partner);
+      const res = await saveFoodPartner({
+        tenantId: activeTenant.tenantId,
+        ...form,
+        servingToday: patch.servingToday ?? form.servingToday,
+        status: patch.status ?? form.status,
+      });
+      setBanner({ type: res.ok ? 'success' : 'error', message: res.message });
+    } finally {
+      setBusyPartnerId(null);
+    }
+  };
+
+  const handleDeletePartner = async (partner: FoodPartner) => {
+    setBusyPartnerId(partner.partnerId);
+    setBanner(null);
+    try {
+      const res = await removeFoodPartner(partner.partnerId, partner.isDemoData);
+      setBanner({ type: res.ok ? 'success' : 'error', message: res.message });
+      setConfirmDeleteId(null);
+    } finally {
+      setBusyPartnerId(null);
+    }
+  };
+
+  const openMenuModal = (partner: FoodPartner) => {
+    setMenuPartner(partner);
+    setMenuItemForm(buildEmptyMenuItemForm());
+    setEditingItemId(null);
+    setMenuFeedback(null);
+  };
+
+  const startEditMenuItem = (item: FoodMenuItem) => {
+    setEditingItemId(item.itemId);
+    setMenuItemForm({
+      itemId: item.itemId,
+      name: item.name,
+      category: item.category,
+      description: item.description,
+      priceLabel: item.priceLabel,
+      isVegetarian: item.isVegetarian,
+      isVegan: item.isVegan,
+      allergenNote: item.allergenNote || '',
+      available: item.available,
+    });
+    setMenuFeedback(null);
+  };
+
+  const handleSaveMenuItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!menuPartner) return;
+    setSavingMenuItem(true);
+    setMenuFeedback(null);
+    try {
+      const res = await saveFoodMenuItem(
+        {
+          tenantId: activeTenant.tenantId,
+          partnerId: menuPartner.partnerId,
+          ...menuItemForm,
+        },
+        !menuPartner.isDemoData,
+      );
+      setMenuFeedback({ type: res.ok ? 'success' : 'error', message: res.message });
+      if (res.ok) {
+        setMenuItemForm(buildEmptyMenuItemForm());
+        setEditingItemId(null);
+      }
+    } finally {
+      setSavingMenuItem(false);
+    }
+  };
+
+  const handleToggleItemAvailability = async (partner: FoodPartner, item: FoodMenuItem) => {
+    setMenuFeedback(null);
+    const res = await saveFoodMenuItem(
+      {
+        tenantId: activeTenant.tenantId,
+        partnerId: partner.partnerId,
+        itemId: item.itemId,
+        name: item.name,
+        category: item.category,
+        description: item.description,
+        priceLabel: item.priceLabel,
+        isVegetarian: item.isVegetarian,
+        isVegan: item.isVegan,
+        allergenNote: item.allergenNote || '',
+        available: !item.available,
+      },
+      !partner.isDemoData,
+    );
+    setMenuFeedback({ type: res.ok ? 'success' : 'error', message: res.message });
+  };
+
+  const handleRemoveMenuItem = async (partner: FoodPartner, item: FoodMenuItem) => {
+    setMenuFeedback(null);
+    const res = await removeFoodMenuItem(partner.partnerId, item.itemId, item.isDemoData);
+    setMenuFeedback({ type: res.ok ? 'success' : 'error', message: res.message });
+  };
+
+  const activeMenuItems = menuPartner
+    ? menuItemsByPartnerId[menuPartner.partnerId] || []
+    : [];
+
+  return (
+    <div className="space-y-6">
+      {/* Seletor Principal: Calendário de Food Trucks vs Catálogo de Food Trucks & Cardápios */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1.5 bg-white border border-[#143D30]/10 p-1.5 rounded-2xl">
+          <button
+            type="button"
+            onClick={() => setViewMode('calendar')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              viewMode === 'calendar'
+                ? 'bg-[#143D30] text-[#F5F2E9]'
+                : 'text-[#242424]/75 hover:text-[#143D30]'
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Calendário de Food Trucks</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('partners')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              viewMode === 'partners'
+                ? 'bg-[#143D30] text-[#F5F2E9]'
+                : 'text-[#242424]/75 hover:text-[#143D30]'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            <span>Food Trucks & Cardápios ({adminFoodPartners.length})</span>
+          </button>
+        </div>
+      </div>
+
+      {viewMode === 'calendar' ? (
+        <FoodTruckCalendarView
+          editable={canManage}
+          onSelectPartner={(partner) => openMenuModal(partner)}
+        />
+      ) : (
+        <>
+      {/* KPIs de Gastronomia */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
+          <div className="text-xs text-[#242424]/65">Food Trucks Ativos</div>
+          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+            {activeCount} / {adminFoodPartners.length}
+          </div>
+          <div className="text-[11px] text-[#39775B]">
+            Coleção /foodPartners ({activeTenant.tenantId})
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
+          <div className="text-xs text-[#242424]/65">Atendendo Hoje no Bairro</div>
+          <div className="font-mono text-2xl font-semibold text-[#39775B] tabular-nums">
+            {servingTodayCount} operando
+          </div>
+          <div className="text-[11px] text-[#242424]/60">
+            Destaque imediato no App dos Moradores
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
+          <div className="text-xs text-[#242424]/65">Opções Vegetarianas / Veganas</div>
+          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+            {vegOptionsCount} parceiros
+          </div>
+          <div className="text-[11px] text-[#242424]/60">
+            Informações declarativas (Seção 10)
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
+          <div className="text-xs text-[#242424]/65">Itens de Cardápio</div>
+          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+            {totalMenuItemsCount} itens
+          </div>
+          <div className="text-[11px] text-[#39775B]">
+            Subcoleção escalável /menuItems
+          </div>
+        </div>
+      </div>
+
+      {/* Governança RBAC e Segurança Alimentar (Seção 10) */}
+      {!canManage ? (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 flex items-start gap-3">
+          <Lock className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="font-semibold text-sm">
+              Modo Somente Leitura — Permissão RBAC de Food Trucks
+            </div>
+            <p>
+              O perfil selecionado (<strong>{ROLE_LABELS[activeRole]}</strong>) não pode cadastrar ou alterar food trucks e cardápios. Utilize o perfil de <strong>Gestor geral</strong> ou <strong>Gestor agenda trucks</strong>.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-4 text-xs text-[#143D30] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 max-w-2xl">
+            <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <span>
+              <strong>Segurança Alimentar (Seção 10):</strong> Todos os avisos de glúten, lactose e alergênicos são estritamente declarativos pelo estabelecimento. O Chácara Conecta nunca infere nem garante ausência de contaminação cruzada.
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleSync()}
+              className="px-3 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+              <span>Sincronizar</span>
+            </button>
+            <button
+              type="button"
+              onClick={openCreatePartner}
+              className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-[#C8AD77]" />
+              <span>Novo Estabelecimento</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {banner && (
+        <div
+          className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
+            banner.type === 'success'
+              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              : 'bg-red-50 border-red-200 text-red-900'
+          }`}
+        >
+          {banner.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+          )}
+          <span>{banner.message}</span>
+        </div>
+      )}
+
+      {/* Barra de Filtros */}
+      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: 'all', label: `Todos (${adminFoodPartners.length})` },
+              { id: 'active', label: `Ativos (${activeCount})` },
+              {
+                id: 'inactive',
+                label: `Inativos (${adminFoodPartners.length - activeCount})`,
+              },
+            ] as const
+          ).map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStatusFilter(st.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                statusFilter === st.id
+                  ? 'bg-[#143D30] text-[#F5F2E9]'
+                  : 'bg-[#F5F2E9] text-[#242424]/75 hover:text-[#143D30]'
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value as 'all' | FoodPartnerCategory)}
+            className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3 py-1.5 text-xs text-[#143D30] font-medium"
+          >
+            <option value="all">Todas as categorias</option>
+            {CATEGORY_OPTIONS.map((cat) => (
+              <option key={cat} value={cat}>
+                {FOOD_PARTNER_CATEGORY_LABELS[cat]}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setOnlyServingToday((v) => !v)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+              onlyServingToday
+                ? 'bg-[#39775B] border-[#39775B] text-white'
+                : 'bg-white border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Atendendo Hoje</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Lista de Estabelecimentos */}
+      {filteredPartners.length === 0 ? (
+        <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center space-y-3">
+          <Utensils className="w-9 h-9 text-[#39775B] mx-auto" />
+          <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+            Nenhum estabelecimento encontrado com os filtros atuais
+          </h3>
+          <p className="text-xs text-[#242424]/70">
+            Ajuste os filtros acima ou cadastre um novo estabelecimento gastronômico para o bairro.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filteredPartners.map((partner) => {
+            const itemsCount =
+              menuItemsByPartnerId[partner.partnerId]?.length ?? partner.featuredItems.length;
+            const isBusy = busyPartnerId === partner.partnerId;
+            return (
+              <div
+                key={partner.partnerId}
+                className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative h-44 bg-[#143D30]/10 overflow-hidden">
+                    <img
+                      src={partner.coverImage}
+                      alt={partner.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#143D30]/85 via-[#143D30]/20 to-transparent" />
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#143D30]/90 text-[#F5F2E9]">
+                        {partner.categoryLabel}
+                      </span>
+                      <span
+                        className={`px-2.5 py-1 rounded-lg ${
+                          partner.status === 'active'
+                            ? partner.servingToday
+                              ? 'bg-[#39775B] text-white'
+                              : 'bg-[#F5F2E9] text-[#143D30]'
+                            : 'bg-red-700 text-white'
+                        }`}
+                      >
+                        {partner.status === 'inactive'
+                          ? 'Inativo'
+                          : partner.servingToday
+                          ? 'Atendendo Hoje'
+                          : 'Agendado'}
+                      </span>
+                    </div>
+                    <div className="absolute bottom-3 left-4 right-4 text-white">
+                      <div className="font-editorial text-lg font-semibold leading-tight">
+                        {partner.name}
+                      </div>
+                      <div className="text-[11px] text-[#F5F2E9]/85 mt-0.5 flex items-center gap-2">
+                        <span>{partner.hours}</span>
+                        <span>·</span>
+                        <span className="font-mono">
+                          {partner.isDemoData ? 'Demo C00/C06' : 'Cloud Firestore'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-5 space-y-3 text-xs">
+                    <p className="text-[#242424]/80 leading-relaxed">{partner.description}</p>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#242424]/70">
+                      <span className="inline-flex items-center gap-1">
+                        <Store className="w-3.5 h-3.5 text-[#39775B]" />
+                        {partner.scheduleSummary}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-[#39775B]" />
+                        {partner.eventIds.length} evento(s) vinculado(s)
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#143D30] font-medium">
+                      {partner.whatsapp && (
+                        <span className="inline-flex items-center gap-1 font-mono">
+                          <Phone className="w-3.5 h-3.5 text-[#39775B]" />
+                          {partner.whatsapp}
+                        </span>
+                      )}
+                      {partner.instagram && (
+                        <span className="inline-flex items-center gap-1">
+                          <Instagram className="w-3.5 h-3.5 text-[#39775B]" />
+                          {partner.instagram}
+                        </span>
+                      )}
+                      {(partner.dietaryFlags.hasVegetarian || partner.dietaryFlags.hasVegan) && (
+                        <span className="inline-flex items-center gap-1 text-[#39775B]">
+                          <Leaf className="w-3.5 h-3.5" />
+                          {[
+                            partner.dietaryFlags.hasVegetarian ? 'Vegetariano' : null,
+                            partner.dietaryFlags.hasVegan ? 'Vegano' : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3 text-[11px] text-amber-950 leading-relaxed">
+                      <strong className="inline-flex items-center gap-1">
+                        <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
+                        Aviso de Alergênicos:
+                      </strong>{' '}
+                      {partner.allergenDisclaimer}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Rodapé de Ações */}
+                <div className="px-5 py-3.5 border-t border-[#143D30]/10 bg-[#F5F2E9]/50 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openMenuModal(partner)}
+                      className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-[#C8AD77]" />
+                      <span>Cardápio ({itemsCount})</span>
+                    </button>
+
+                    {canManage && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleQuickToggle(partner, {
+                              servingToday: !partner.servingToday,
+                            })
+                          }
+                          className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] disabled:opacity-50 cursor-pointer"
+                        >
+                          {partner.servingToday ? 'Pausar Hoje' : 'Marcar Hoje'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleQuickToggle(partner, {
+                              status: partner.status === 'active' ? 'inactive' : 'active',
+                            })
+                          }
+                          className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#242424]/80 hover:text-[#143D30] disabled:opacity-50 cursor-pointer"
+                        >
+                          {partner.status === 'active' ? 'Inativar' : 'Ativar'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => openEditPartner(partner)}
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Editar</span>
+                      </button>
+                    )}
+
+                    {canDelete &&
+                      (confirmDeleteId === partner.partnerId ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleDeletePartner(partner)}
+                            className="px-2.5 py-1.5 rounded-xl bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
+                          >
+                            Confirmar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="px-2 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] cursor-pointer"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(partner.partnerId)}
+                          className="p-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 cursor-pointer"
+                          title="Excluir estabelecimento (Administração Oficial)"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+        </>
+      )}
+
+      {/* =====================================================================
+          MODAL 1: CRIAR / EDITAR ESTABELECIMENTO GASTRONÔMICO
+          ===================================================================== */}
+      {partnerModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={handleSubmitPartner}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+              <div>
+                <div className="text-xs font-semibold text-[#39775B]">
+                  Ciclo C06 · Coleção /tenants/{activeTenant.tenantId}/foodPartners
+                </div>
+                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                  {editingExisting ? 'Editar Estabelecimento' : 'Novo Estabelecimento Gastronômico'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPartnerModalOpen(false)}
+                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="sm:col-span-2">
+                <label className="block font-semibold text-[#143D30] mb-1">
+                  Nome do Estabelecimento *
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={120}
+                  value={partnerForm.name}
+                  onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
+                  placeholder="Ex.: Brasa & Mata Parrilla Artesanal"
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#143D30] mb-1">Categoria *</label>
+                <select
+                  value={partnerForm.category}
+                  onChange={(e) =>
+                    setPartnerForm({
+                      ...partnerForm,
+                      category: e.target.value as FoodPartnerCategory,
+                    })
+                  }
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#143D30]"
+                >
+                  {CATEGORY_OPTIONS.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {FOOD_PARTNER_CATEGORY_LABELS[cat]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#143D30] mb-1">Status</label>
+                <select
+                  value={partnerForm.status}
+                  onChange={(e) =>
+                    setPartnerForm({
+                      ...partnerForm,
+                      status: e.target.value as 'active' | 'inactive',
+                    })
+                  }
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#143D30]"
+                >
+                  <option value="active">Ativo (Visível no App dos Moradores)</option>
+                  <option value="inactive">Inativo (Oculto para Moradores)</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block font-semibold text-[#143D30] mb-1">
+                  Descrição Curta *
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  minLength={10}
+                  maxLength={1200}
+                  value={partnerForm.description}
+                  onChange={(e) =>
+                    setPartnerForm({ ...partnerForm, description: e.target.value })
+                  }
+                  placeholder="Descreva especialidades, preparo artesanal e diferenciais..."
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#143D30] mb-1">
+                  Agenda de Atendimento no Bairro
+                </label>
+                <input
+                  type="text"
+                  maxLength={160}
+                  value={partnerForm.scheduleSummary}
+                  onChange={(e) =>
+                    setPartnerForm({ ...partnerForm, scheduleSummary: e.target.value })
+                  }
+                  placeholder="Ex.: Sextas e Sábados na Praça do Coreto"
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#143D30] mb-1">
+                  Horário de Funcionamento
+                </label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  value={partnerForm.hours}
+                  onChange={(e) => setPartnerForm({ ...partnerForm, hours: e.target.value })}
+                  placeholder="Ex.: Hoje · 18h00 às 22h30"
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#143D30] mb-1">
+                  WhatsApp (Somente números ou DDD)
+                </label>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={partnerForm.whatsapp}
+                  onChange={(e) => setPartnerForm({ ...partnerForm, whatsapp: e.target.value })}
+                  placeholder="5551999990000"
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#143D30] mb-1">Instagram</label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={partnerForm.instagram}
+                  onChange={(e) => setPartnerForm({ ...partnerForm, instagram: e.target.value })}
+                  placeholder="@estabelecimento"
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                />
+              </div>
+
+              <div className="sm:col-span-2 space-y-2">
+                <label className="block font-semibold text-[#143D30]">
+                  Fotografia de Capa (Banco Local ou URL)
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {COVER_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setPartnerForm({ ...partnerForm, coverImage: preset.url })}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border cursor-pointer ${
+                        partnerForm.coverImage === preset.url
+                          ? 'bg-[#143D30] text-[#F5F2E9] border-[#143D30]'
+                          : 'bg-[#F5F2E9] text-[#143D30] border-[#143D30]/15'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  maxLength={500}
+                  value={partnerForm.coverImage}
+                  onChange={(e) => setPartnerForm({ ...partnerForm, coverImage: e.target.value })}
+                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2 text-[11px] font-mono text-[#242424]"
+                />
+              </div>
+
+              {/* Opções Alimentares e Status de Hoje */}
+              <div className="sm:col-span-2 rounded-2xl bg-[#F5F2E9]/80 p-4 space-y-3">
+                <div className="font-semibold text-[#143D30]">
+                  Operação & Declarações Alimentares (Seção 10)
+                </div>
+                <div className="flex flex-wrap gap-4">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={partnerForm.servingToday}
+                      onChange={(e) =>
+                        setPartnerForm({ ...partnerForm, servingToday: e.target.checked })
+                      }
+                      className="rounded accent-[#143D30]"
+                    />
+                    <span className="font-medium text-[#143D30]">Atendendo Hoje no Bairro</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={partnerForm.hasVegetarian}
+                      onChange={(e) =>
+                        setPartnerForm({ ...partnerForm, hasVegetarian: e.target.checked })
+                      }
+                      className="rounded accent-[#39775B]"
+                    />
+                    <span>Possui opções Vegetarianas</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={partnerForm.hasVegan}
+                      onChange={(e) =>
+                        setPartnerForm({ ...partnerForm, hasVegan: e.target.checked })
+                      }
+                      className="rounded accent-[#39775B]"
+                    />
+                    <span>Possui opções Veganas</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#143D30] mb-1">
+                      Informação Declarada sobre Glúten
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={300}
+                      value={partnerForm.glutenInfo}
+                      onChange={(e) =>
+                        setPartnerForm({ ...partnerForm, glutenInfo: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-[#143D30]/15 bg-white px-3 py-2 text-[#242424]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#143D30] mb-1">
+                      Informação Declarada sobre Lactose
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={300}
+                      value={partnerForm.lactoseInfo}
+                      onChange={(e) =>
+                        setPartnerForm({ ...partnerForm, lactoseInfo: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-[#143D30]/15 bg-white px-3 py-2 text-[#242424]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+                    Aviso Obrigatório de Alergênicos e Segurança Alimentar (Seção 10) *
+                  </label>
+                  <textarea
+                    required
+                    rows={2}
+                    minLength={10}
+                    maxLength={600}
+                    value={partnerForm.allergenDisclaimer}
+                    onChange={(e) =>
+                      setPartnerForm({ ...partnerForm, allergenDisclaimer: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-amber-300 bg-amber-50/70 px-3 py-2 text-[#242424]"
+                  />
+                </div>
+              </div>
+
+              {/* Vínculo com Eventos Comunitários */}
+              <div className="sm:col-span-2 rounded-2xl border border-[#143D30]/15 p-4 space-y-2">
+                <div className="font-semibold text-[#143D30]">
+                  Vínculo com Eventos Comunitários (máx. 20)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {events.map((evt) => {
+                    const checked = partnerForm.eventIds.includes(evt.eventId);
+                    return (
+                      <label
+                        key={evt.eventId}
+                        className={`flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer transition-colors ${
+                          checked
+                            ? 'bg-[#143D30]/5 border-[#143D30]/35 text-[#143D30]'
+                            : 'bg-white border-[#143D30]/10 text-[#242424]/75'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleEventLink(evt.eventId)}
+                          className="rounded accent-[#143D30]"
+                        />
+                        <div className="truncate">
+                          <div className="font-semibold truncate">{evt.title}</div>
+                          <div className="text-[10px] font-mono opacity-75">{evt.startDate}</div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#143D30]/10">
+              <button
+                type="button"
+                onClick={() => setPartnerModalOpen(false)}
+                className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={savingPartner}
+                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Save className="w-4 h-4 text-[#C8AD77]" />
+                <span>{savingPartner ? 'Salvando...' : 'Salvar Estabelecimento'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL 2: GESTÃO DO CARDÁPIO (/menuItems SUBCOLLECTION)
+          ===================================================================== */}
+      {menuPartner && (
+        <div
+          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+              <div>
+                <div className="text-xs font-semibold text-[#39775B]">
+                  Subcoleção /foodPartners/{menuPartner.partnerId}/menuItems ·{' '}
+                  {menuPartner.isDemoData ? 'Sessão Demonstrativa' : 'Cloud Firestore'}
+                </div>
+                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                  Cardápio · {menuPartner.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMenuPartner(null)}
+                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {menuFeedback && (
+              <div
+                className={`rounded-2xl p-3.5 text-xs flex items-start gap-2 border ${
+                  menuFeedback.type === 'success'
+                    ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+                    : 'bg-red-50 border-red-200 text-red-900'
+                }`}
+              >
+                {menuFeedback.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                )}
+                <span>{menuFeedback.message}</span>
+              </div>
+            )}
+
+            {/* Formulário de Novo / Editar Item de Cardápio */}
+            {canManage && (
+              <form
+                onSubmit={handleSaveMenuItem}
+                className="rounded-2xl bg-[#F5F2E9] p-5 space-y-4 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="font-semibold text-sm text-[#143D30]">
+                    {editingItemId ? 'Editar Item do Cardápio' : 'Adicionar Item ao Cardápio'}
+                  </div>
+                  {editingItemId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingItemId(null);
+                        setMenuItemForm(buildEmptyMenuItemForm());
+                      }}
+                      className="text-[11px] font-semibold text-[#39775B] hover:text-[#143D30] cursor-pointer"
+                    >
+                      Cancelar edição
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block font-semibold text-[#143D30] mb-1">
+                      Nome do Prato ou Bebida *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      value={menuItemForm.name}
+                      onChange={(e) => setMenuItemForm({ ...menuItemForm, name: e.target.value })}
+                      placeholder="Ex.: Ancho na Lenha com Chimichurri"
+                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#143D30] mb-1">Preço *</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={40}
+                      value={menuItemForm.priceLabel}
+                      onChange={(e) =>
+                        setMenuItemForm({ ...menuItemForm, priceLabel: e.target.value })
+                      }
+                      placeholder="R$ 54,00"
+                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 font-mono text-[#242424]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-[#143D30] mb-1">Categoria *</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={60}
+                      value={menuItemForm.category}
+                      onChange={(e) =>
+                        setMenuItemForm({ ...menuItemForm, category: e.target.value })
+                      }
+                      placeholder="Prato Principal, Bebida, Sobremesa..."
+                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-semibold text-[#143D30] mb-1">
+                      Nota de Alergênicos do Item (Opcional · Declarativa)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={300}
+                      value={menuItemForm.allergenNote}
+                      onChange={(e) =>
+                        setMenuItemForm({ ...menuItemForm, allergenNote: e.target.value })
+                      }
+                      placeholder="Ex.: Contém glúten e derivados de leite"
+                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block font-semibold text-[#143D30] mb-1">
+                      Descrição do Item *
+                    </label>
+                    <textarea
+                      required
+                      rows={2}
+                      minLength={5}
+                      maxLength={500}
+                      value={menuItemForm.description}
+                      onChange={(e) =>
+                        setMenuItemForm({ ...menuItemForm, description: e.target.value })
+                      }
+                      placeholder="Ingredientes principais, porção e acompanhamentos..."
+                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={menuItemForm.isVegetarian}
+                        onChange={(e) =>
+                          setMenuItemForm({ ...menuItemForm, isVegetarian: e.target.checked })
+                        }
+                        className="accent-[#39775B]"
+                      />
+                      <span>Vegetariano</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={menuItemForm.isVegan}
+                        onChange={(e) =>
+                          setMenuItemForm({ ...menuItemForm, isVegan: e.target.checked })
+                        }
+                        className="accent-[#39775B]"
+                      />
+                      <span>Vegano</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={menuItemForm.available}
+                        onChange={(e) =>
+                          setMenuItemForm({ ...menuItemForm, available: e.target.checked })
+                        }
+                        className="accent-[#143D30]"
+                      />
+                      <span className="font-semibold text-[#143D30]">Disponível hoje</span>
+                    </label>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingMenuItem}
+                    className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    <span>
+                      {savingMenuItem
+                        ? 'Salvando...'
+                        : editingItemId
+                        ? 'Atualizar Item'
+                        : 'Adicionar ao Cardápio'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Lista de Itens do Cardápio */}
+            <div className="space-y-3">
+              <div className="text-xs font-semibold text-[#143D30]">
+                Itens Cadastrados ({activeMenuItems.length})
+              </div>
+              {activeMenuItems.length === 0 ? (
+                <div className="rounded-2xl border border-[#143D30]/10 p-6 text-center text-xs text-[#242424]/65">
+                  Nenhum item cadastrado na subcoleção <code className="font-mono">/menuItems</code>{' '}
+                  para este estabelecimento.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {activeMenuItems.map((item) => (
+                    <div
+                      key={item.itemId}
+                      className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 text-xs ${
+                        item.available
+                          ? 'bg-white border-[#143D30]/12'
+                          : 'bg-[#F5F2E9]/60 border-[#143D30]/10 opacity-75'
+                      }`}
+                    >
+                      <div className="space-y-1 max-w-lg">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-sm text-[#143D30]">{item.name}</span>
+                          <span className="font-mono font-semibold text-[#39775B]">
+                            {item.priceLabel}
+                          </span>
+                          <span className="text-[11px] text-[#242424]/60">· {item.category}</span>
+                          {!item.available && (
+                            <span className="text-[11px] font-semibold text-amber-800">
+                              (Indisponível / Pausado)
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[#242424]/75 leading-relaxed">{item.description}</p>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                          {item.isVegetarian && (
+                            <span className="text-[#39775B] font-semibold inline-flex items-center gap-1">
+                              <Leaf className="w-3 h-3" /> Vegetariano
+                            </span>
+                          )}
+                          {item.isVegan && (
+                            <span className="text-[#143D30] font-semibold inline-flex items-center gap-1">
+                              <Leaf className="w-3 h-3" /> Vegano
+                            </span>
+                          )}
+                          {item.allergenNote && (
+                            <span className="text-amber-900">
+                              Alergênicos: {item.allergenNote}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {canManage && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleItemAvailability(menuPartner, item)}
+                            className="px-2.5 py-1.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-[11px] font-semibold hover:bg-[#ECE7DA] cursor-pointer"
+                          >
+                            {item.available ? 'Pausar' : 'Disponibilizar'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditMenuItem(item)}
+                            className="p-1.5 rounded-xl border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer"
+                            title="Editar item"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleRemoveMenuItem(menuPartner, item)}
+                            className="p-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 cursor-pointer"
+                            title="Remover item"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

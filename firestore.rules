@@ -1,0 +1,2664 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // GLOBAL SAFETY NET (Pillar 1: Default-Deny Catch-All)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // PRIMITIVE HELPERS (Phase 3)
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'parrillasbrasil@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function getMembership(tenantId) {
+      return get(/databases/$(database)/documents/tenants/$(tenantId)/memberships/$(request.auth.uid));
+    }
+
+    function hasMembership(tenantId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/tenants/$(tenantId)/memberships/$(request.auth.uid));
+    }
+
+    function isApprovedMember(tenantId) {
+      return isSuperAdmin() || (
+        hasMembership(tenantId) &&
+        getMembership(tenantId).data.status == 'approved'
+      );
+    }
+
+    function isTenantAdmin(tenantId) {
+      return isSuperAdmin() || (
+        hasMembership(tenantId) &&
+        getMembership(tenantId).data.status == 'approved' &&
+        (
+          getMembership(tenantId).data.role == 'community_admin' ||
+          getMembership(tenantId).data.role == 'super_admin_modtrax'
+        )
+      );
+    }
+
+    function isEventManager(tenantId) {
+      return isTenantAdmin(tenantId) || (
+        hasMembership(tenantId) &&
+        getMembership(tenantId).data.status == 'approved' &&
+        (
+          getMembership(tenantId).data.role == 'event_committee_manager' ||
+          getMembership(tenantId).data.role == 'event_organizer'
+        )
+      );
+    }
+
+    function isCommunicationManager(tenantId) {
+      return isTenantAdmin(tenantId) || (
+        hasMembership(tenantId) &&
+        getMembership(tenantId).data.status == 'approved' &&
+        getMembership(tenantId).data.role == 'communication_manager'
+      );
+    }
+
+    function isDigitalMediaManager(tenantId) {
+      return isTenantAdmin(tenantId) || (
+        hasMembership(tenantId) &&
+        getMembership(tenantId).data.status == 'approved' &&
+        getMembership(tenantId).data.role == 'digital_media_manager'
+      );
+    }
+
+    function isFoodScheduleManager(tenantId) {
+      return isTenantAdmin(tenantId) || (
+        hasMembership(tenantId) &&
+        getMembership(tenantId).data.status == 'approved' &&
+        getMembership(tenantId).data.role == 'food_partner'
+      );
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS (Pillar 2: Anti-Update-Gap)
+    // =========================================================================
+    function isValidTenant(data, tenantId) {
+      return data.keys().hasAll(['tenantId', 'name', 'slug', 'primaryColor', 'secondaryColor', 'accentColor', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['tenantId', 'name', 'slug', 'slogan', 'primaryColor', 'secondaryColor', 'accentColor', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.tenantId == tenantId &&
+        data.tenantId is string && data.tenantId.size() >= 3 && data.tenantId.size() <= 128 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        (!('slogan' in data) || (data.slogan is string && data.slogan.size() >= 2 && data.slogan.size() <= 200)) &&
+        data.primaryColor is string && data.primaryColor.size() == 7 && data.primaryColor.matches('^#[0-9A-Fa-f]{6}$') &&
+        data.secondaryColor is string && data.secondaryColor.size() == 7 && data.secondaryColor.matches('^#[0-9A-Fa-f]{6}$') &&
+        data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9A-Fa-f]{6}$') &&
+        data.status in ['active', 'suspended', 'onboarding'] &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'defaultTenantId', 'approvalStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'defaultTenantId', 'approvalStatus', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120 &&
+        data.defaultTenantId is string && data.defaultTenantId.size() >= 3 && data.defaultTenantId.size() <= 128 &&
+        data.approvalStatus in ['pending_approval', 'approved', 'rejected', 'suspended'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMembership(data, tenantId, userId) {
+      return data.keys().hasAll(['membershipId', 'tenantId', 'userId', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['membershipId', 'tenantId', 'userId', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        data.membershipId is string && data.membershipId.size() >= 3 && data.membershipId.size() <= 128 &&
+        data.tenantId == tenantId &&
+        data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120 &&
+        data.role in [
+          'super_admin_modtrax',
+          'community_admin',
+          'event_committee_manager',
+          'event_organizer',
+          'communication_manager',
+          'digital_media_manager',
+          'financial_manager',
+          'food_partner',
+          'sponsor',
+          'resident',
+          'digital_signage_device'
+        ] &&
+        data.status in ['pending_approval', 'approved', 'rejected', 'suspended'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidResidentPrivate(data, tenantId, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'tenantId',
+          'fullName',
+          'email',
+          'phone',
+          'street',
+          'houseNumber',
+          'commPush',
+          'commEmail',
+          'commWhatsapp',
+          'lgpdConsent',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'tenantId',
+          'fullName',
+          'email',
+          'phone',
+          'street',
+          'houseNumber',
+          'photoUrl',
+          'commPush',
+          'commEmail',
+          'commWhatsapp',
+          'lgpdConsent',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 32 &&
+        data.street is string && data.street.size() >= 2 && data.street.size() <= 120 &&
+        data.houseNumber is string && data.houseNumber.size() >= 1 && data.houseNumber.size() <= 24 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.commPush is bool &&
+        data.commEmail is bool &&
+        data.commWhatsapp is bool &&
+        data.lgpdConsent is bool && data.lgpdConsent == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data, tenantId, eventId) {
+      return data.keys().hasAll([
+          'eventId',
+          'tenantId',
+          'title',
+          'description',
+          'category',
+          'location',
+          'startDate',
+          'endDate',
+          'timeRange',
+          'estimatedAudience',
+          'audienceClassification',
+          'visibility',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'eventId',
+          'tenantId',
+          'title',
+          'description',
+          'category',
+          'location',
+          'startDate',
+          'endDate',
+          'timeRange',
+          'coverImage',
+          'estimatedAudience',
+          'audienceClassification',
+          'regulationSummary',
+          'attractions',
+          'foodPartnersIds',
+          'sponsorIds',
+          'visibility',
+          'status',
+          'passEditionYear',
+          'passCountsForEdition',
+          'passStampImageUrl',
+          'passStampSubtitle',
+          'passCheckinEnabled',
+          'passCheckinWindowStart',
+          'passCheckinWindowEnd',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.eventId == eventId &&
+        data.tenantId == tenantId &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 140 &&
+        data.startDate is string && data.startDate.size() >= 10 && data.startDate.size() <= 40 &&
+        data.endDate is string && data.endDate.size() >= 10 && data.endDate.size() <= 40 &&
+        data.timeRange is string && data.timeRange.size() >= 3 && data.timeRange.size() <= 60 &&
+        (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500)) &&
+        data.estimatedAudience is int && data.estimatedAudience >= 0 && data.estimatedAudience <= 5000 &&
+        data.audienceClassification is string && data.audienceClassification.size() >= 2 && data.audienceClassification.size() <= 120 &&
+        (!('regulationSummary' in data) || (data.regulationSummary is string && data.regulationSummary.size() <= 1200)) &&
+        (!('attractions' in data) || (data.attractions is list && data.attractions.size() <= 15)) &&
+        (!('foodPartnersIds' in data) || (data.foodPartnersIds is list && data.foodPartnersIds.size() <= 20)) &&
+        (!('sponsorIds' in data) || (data.sponsorIds is list && data.sponsorIds.size() <= 20)) &&
+        data.visibility in ['residents_only', 'public_summary'] &&
+        data.status in ['draft', 'scheduled', 'published', 'in_progress', 'completed', 'cancelled', 'rescheduled'] &&
+        (!('passEditionYear' in data) || (data.passEditionYear is int && data.passEditionYear >= 2025 && data.passEditionYear <= 2099)) &&
+        (!('passCountsForEdition' in data) || data.passCountsForEdition is bool) &&
+        (!('passStampImageUrl' in data) || (data.passStampImageUrl is string && data.passStampImageUrl.size() <= 400000)) &&
+        (!('passStampSubtitle' in data) || (data.passStampSubtitle is string && data.passStampSubtitle.size() <= 80)) &&
+        (!('passCheckinEnabled' in data) || data.passCheckinEnabled is bool) &&
+        (!('passCheckinWindowStart' in data) || data.passCheckinWindowStart is timestamp) &&
+        (!('passCheckinWindowEnd' in data) || data.passCheckinWindowEnd is timestamp) &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventSchedule(data, tenantId, eventId, scheduleId) {
+      return data.keys().hasAll([
+          'scheduleId',
+          'tenantId',
+          'eventId',
+          'timeSlot',
+          'title',
+          'location',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'scheduleId',
+          'tenantId',
+          'eventId',
+          'timeSlot',
+          'title',
+          'location',
+          'notes',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.scheduleId == scheduleId &&
+        data.tenantId == tenantId &&
+        data.eventId == eventId &&
+        data.timeSlot is string && data.timeSlot.size() >= 3 && data.timeSlot.size() <= 40 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 400)) &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventConfirmation(data, tenantId, eventId, userId) {
+      return data.keys().hasAll(['confirmationId', 'tenantId', 'eventId', 'userId', 'adultsCount', 'childrenCount', 'guestsCount', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['confirmationId', 'tenantId', 'eventId', 'userId', 'displayName', 'adultsCount', 'childrenCount', 'guestsCount', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        data.confirmationId is string && data.confirmationId.size() >= 3 && data.confirmationId.size() <= 128 &&
+        data.tenantId == tenantId &&
+        data.eventId == eventId &&
+        data.userId == userId &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.adultsCount is int && data.adultsCount >= 1 && data.adultsCount <= 20 &&
+        data.childrenCount is int && data.childrenCount >= 0 && data.childrenCount <= 20 &&
+        data.guestsCount is int && data.guestsCount >= 0 && data.guestsCount <= 20 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        data.status in ['confirmed', 'cancelled'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFoodPartner(data, tenantId, partnerId) {
+      return data.keys().hasAll(['partnerId', 'tenantId', 'name', 'category', 'description', 'allergenDisclaimer', 'ownerId', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'partnerId',
+          'tenantId',
+          'name',
+          'category',
+          'description',
+          'coverImage',
+          'servingToday',
+          'scheduleSummary',
+          'hours',
+          'whatsapp',
+          'instagram',
+          'hasVegetarian',
+          'hasVegan',
+          'glutenInfo',
+          'lactoseInfo',
+          'allergenDisclaimer',
+          'eventIds',
+          'ownerId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.partnerId == partnerId &&
+        data.tenantId == tenantId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.category in ['food_truck', 'restaurant', 'burger', 'pizzeria', 'cafe', 'confectionery', 'other'] &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+        (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500)) &&
+        (!('servingToday' in data) || data.servingToday is bool) &&
+        (!('scheduleSummary' in data) || (data.scheduleSummary is string && data.scheduleSummary.size() <= 160)) &&
+        (!('hours' in data) || (data.hours is string && data.hours.size() <= 80)) &&
+        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
+        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
+        (!('hasVegetarian' in data) || data.hasVegetarian is bool) &&
+        (!('hasVegan' in data) || data.hasVegan is bool) &&
+        (!('glutenInfo' in data) || (data.glutenInfo is string && data.glutenInfo.size() <= 240)) &&
+        (!('lactoseInfo' in data) || (data.lactoseInfo is string && data.lactoseInfo.size() <= 240)) &&
+        data.allergenDisclaimer is string && data.allergenDisclaimer.size() >= 5 && data.allergenDisclaimer.size() <= 500 &&
+        (!('eventIds' in data) || (data.eventIds is list && data.eventIds.size() <= 20 && (data.eventIds.size() == 0 || data.eventIds[0] is string))) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.status in ['active', 'inactive'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMenuItem(data, tenantId, partnerId, itemId) {
+      return data.keys().hasAll([
+          'itemId',
+          'tenantId',
+          'partnerId',
+          'name',
+          'category',
+          'description',
+          'priceLabel',
+          'isVegetarian',
+          'isVegan',
+          'available',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'itemId',
+          'tenantId',
+          'partnerId',
+          'name',
+          'category',
+          'description',
+          'priceLabel',
+          'isVegetarian',
+          'isVegan',
+          'allergenNote',
+          'available',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.itemId == itemId &&
+        data.tenantId == tenantId &&
+        data.partnerId == partnerId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.description is string && data.description.size() >= 3 && data.description.size() <= 400 &&
+        data.priceLabel is string && data.priceLabel.size() >= 2 && data.priceLabel.size() <= 32 &&
+        data.isVegetarian is bool &&
+        data.isVegan is bool &&
+        (!('allergenNote' in data) || (data.allergenNote is string && data.allergenNote.size() <= 240)) &&
+        data.available is bool &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSponsor(data, tenantId, sponsorId) {
+      return data.keys().hasAll(['sponsorId', 'tenantId', 'companyName', 'tier', 'description', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'sponsorId',
+          'tenantId',
+          'companyName',
+          'tier',
+          'category',
+          'description',
+          'residentBenefit',
+          'contactPhone',
+          'whatsapp',
+          'instagram',
+          'websiteUrl',
+          'logoUrl',
+          'promotionalImageUrl',
+          'validFrom',
+          'validUntil',
+          'displayOrder',
+          'eventIds',
+          'tvImpressionsCount',
+          'appViewsCount',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.sponsorId == sponsorId &&
+        data.tenantId == tenantId &&
+        data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 120 &&
+        data.tier in ['master', 'official', 'gold', 'supporter', 'institutional'] &&
+        (!('category' in data) || (data.category is string && data.category.size() >= 2 && data.category.size() <= 80)) &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
+        (!('residentBenefit' in data) || (data.residentBenefit is string && data.residentBenefit.size() <= 400)) &&
+        (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 40)) &&
+        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
+        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
+        (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
+        (!('promotionalImageUrl' in data) || (data.promotionalImageUrl is string && data.promotionalImageUrl.size() <= 350000)) &&
+        (!('validFrom' in data) || (data.validFrom is string && data.validFrom.size() <= 40)) &&
+        (!('validUntil' in data) || (data.validUntil is string && data.validUntil.size() <= 40)) &&
+        (!('displayOrder' in data) || (data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999)) &&
+        (!('eventIds' in data) || (data.eventIds is list && data.eventIds.size() <= 20 && (data.eventIds.size() == 0 || data.eventIds[0] is string))) &&
+        (!('tvImpressionsCount' in data) || (data.tvImpressionsCount is int && data.tvImpressionsCount >= 0 && data.tvImpressionsCount <= 10000000)) &&
+        (!('appViewsCount' in data) || (data.appViewsCount is int && data.appViewsCount >= 0 && data.appViewsCount <= 10000000)) &&
+        data.status in ['active', 'inactive', 'expired', 'paused'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSponsorCampaign(data, tenantId, sponsorId, campaignId) {
+      return data.keys().hasAll([
+          'campaignId',
+          'tenantId',
+          'sponsorId',
+          'title',
+          'benefitHeadline',
+          'placement',
+          'impressionsCount',
+          'appClicksCount',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'campaignId',
+          'tenantId',
+          'sponsorId',
+          'title',
+          'benefitHeadline',
+          'benefitDetails',
+          'validFrom',
+          'validUntil',
+          'placement',
+          'impressionsCount',
+          'appClicksCount',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.campaignId == campaignId &&
+        data.tenantId == tenantId &&
+        data.sponsorId == sponsorId &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.benefitHeadline is string && data.benefitHeadline.size() >= 3 && data.benefitHeadline.size() <= 200 &&
+        (!('benefitDetails' in data) || (data.benefitDetails is string && data.benefitDetails.size() <= 600)) &&
+        (!('validFrom' in data) || (data.validFrom is string && data.validFrom.size() <= 40)) &&
+        (!('validUntil' in data) || (data.validUntil is string && data.validUntil.size() <= 40)) &&
+        data.placement in ['resident_home', 'event_highlight', 'benefits_club'] &&
+        data.impressionsCount is int && data.impressionsCount >= 0 && data.impressionsCount <= 10000000 &&
+        data.appClicksCount is int && data.appClicksCount >= 0 && data.appClicksCount <= 10000000 &&
+        data.status in ['active', 'paused', 'ended'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data, tenantId, announcementId) {
+      return data.keys().hasAll(['announcementId', 'tenantId', 'title', 'body', 'priority', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['announcementId', 'tenantId', 'title', 'body', 'category', 'priority', 'channels', 'expiresAt', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.announcementId == announcementId &&
+        data.tenantId == tenantId &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.body is string && data.body.size() >= 5 && data.body.size() <= 2000 &&
+        (!('category' in data) || (data.category is string && data.category.size() >= 2 && data.category.size() <= 60)) &&
+        data.priority in ['normal', 'high', 'urgent'] &&
+        (!('channels' in data) || (data.channels is list && data.channels.size() <= 4 && (data.channels.size() == 0 || data.channels[0] is string))) &&
+        (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 40)) &&
+        data.status in ['draft', 'published', 'expired'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTvDevice(data, tenantId, deviceId) {
+      return data.keys().hasAll(['deviceId', 'tenantId', 'name', 'location', 'activePlaylistId', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['deviceId', 'tenantId', 'name', 'location', 'activePlaylistId', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.deviceId == deviceId &&
+        data.tenantId == tenantId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        data.activePlaylistId is string && data.activePlaylistId.size() >= 3 && data.activePlaylistId.size() <= 128 &&
+        data.status in ['online', 'offline', 'pairing', 'disabled'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSuggestion(data, tenantId, suggestionId) {
+      return data.keys().hasAll(['suggestionId', 'tenantId', 'userId', 'category', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['suggestionId', 'tenantId', 'userId', 'authorDisplayName', 'category', 'message', 'status', 'adminReply', 'repliedByName', 'createdAt', 'updatedAt']) &&
+        data.suggestionId == suggestionId &&
+        data.tenantId == tenantId &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        (!('authorDisplayName' in data) || (data.authorDisplayName is string && data.authorDisplayName.size() <= 120)) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 1000 &&
+        data.status in ['submitted', 'in_review', 'answered', 'archived'] &&
+        (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 1000)) &&
+        (!('repliedByName' in data) || (data.repliedByName is string && data.repliedByName.size() <= 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidResidentPreference(data, tenantId, userId) {
+      return data.keys().hasAll(['userId', 'tenantId', 'favoriteEventIds', 'favoritePartnerIds', 'readAnnouncementIds', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'tenantId', 'favoriteEventIds', 'favoritePartnerIds', 'readAnnouncementIds', 'createdAt', 'updatedAt']) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.favoriteEventIds is list && data.favoriteEventIds.size() <= 30 &&
+        (data.favoriteEventIds.size() == 0 || data.favoriteEventIds[0] is string) &&
+        data.favoritePartnerIds is list && data.favoritePartnerIds.size() <= 30 &&
+        (data.favoritePartnerIds.size() == 0 || data.favoritePartnerIds[0] is string) &&
+        data.readAnnouncementIds is list && data.readAnnouncementIds.size() <= 50 &&
+        (data.readAnnouncementIds.size() == 0 || data.readAnnouncementIds[0] is string) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotificationSubscription(data, tenantId, userId) {
+      return data.keys().hasAll(['userId', 'tenantId', 'platform', 'permissionStatus', 'enabled', 'topics', 'deviceLabel', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'userId',
+          'tenantId',
+          'platform',
+          'permissionStatus',
+          'enabled',
+          'topics',
+          'deviceLabel',
+          'pushEndpoint',
+          'pushP256dh',
+          'pushAuth',
+          'tokenStatus',
+          'lastDispatchError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.tenantId == tenantId &&
+        data.platform in ['web_pwa', 'ios_pwa', 'android_capacitor'] &&
+        data.permissionStatus in ['granted', 'denied', 'default', 'unsupported'] &&
+        data.enabled is bool &&
+        data.topics is list && data.topics.size() <= 6 &&
+        (data.topics.size() == 0 || data.topics[0] is string) &&
+        data.deviceLabel is string && data.deviceLabel.size() >= 2 && data.deviceLabel.size() <= 80 &&
+        (!('pushEndpoint' in data) || (data.pushEndpoint is string && data.pushEndpoint.size() <= 600 && data.pushEndpoint.matches('^https://.*'))) &&
+        (!('pushP256dh' in data) || (data.pushP256dh is string && data.pushP256dh.size() <= 200)) &&
+        (!('pushAuth' in data) || (data.pushAuth is string && data.pushAuth.size() <= 100)) &&
+        (!('tokenStatus' in data) || data.tokenStatus in ['active', 'invalid', 'missing']) &&
+        (!('lastDispatchError' in data) || (data.lastDispatchError is string && data.lastDispatchError.size() <= 200)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFoodSchedule(data, tenantId, scheduleId) {
+      return data.keys().hasAll(['scheduleId', 'tenantId', 'partnerId', 'partnerName', 'date', 'timeRange', 'location', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['scheduleId', 'tenantId', 'partnerId', 'partnerName', 'date', 'timeRange', 'location', 'highlightDish', 'notes', 'status', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.scheduleId == scheduleId &&
+        data.tenantId == tenantId &&
+        data.partnerId is string && data.partnerId.size() >= 3 && data.partnerId.size() <= 128 &&
+        data.partnerName is string && data.partnerName.size() >= 2 && data.partnerName.size() <= 120 &&
+        data.date is string && data.date.size() >= 10 && data.date.size() <= 20 &&
+        data.timeRange is string && data.timeRange.size() >= 3 && data.timeRange.size() <= 80 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 140 &&
+        (!('highlightDish' in data) || (data.highlightDish is string && data.highlightDish.size() <= 180)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 400)) &&
+        data.status in ['confirmed', 'cancelled'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityPet(data, tenantId, petId) {
+      return data.keys().hasAll(['petId', 'tenantId', 'ownerUserId', 'petName', 'species', 'ownerName', 'ownerPhone', 'address', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['petId', 'tenantId', 'ownerUserId', 'petName', 'species', 'breed', 'ownerName', 'ownerPhone', 'address', 'photoUrl', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        data.petId == petId &&
+        data.tenantId == tenantId &&
+        data.ownerUserId is string && data.ownerUserId.size() >= 1 && data.ownerUserId.size() <= 128 &&
+        data.petName is string && data.petName.size() >= 2 && data.petName.size() <= 80 &&
+        data.species in ['dog', 'cat', 'other'] &&
+        (!('breed' in data) || (data.breed is string && data.breed.size() <= 80)) &&
+        data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 120 &&
+        data.ownerPhone is string && data.ownerPhone.size() >= 8 && data.ownerPhone.size() <= 40 &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 180 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 400000)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 400)) &&
+        data.status in ['active', 'lost'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventPassQrConfig(data, tenantId, eventId, configId) {
+      return data.keys().hasAll([
+          'configId',
+          'tenantId',
+          'eventId',
+          'activeToken',
+          'tokenVersion',
+          'checkinEnabled',
+          'revoked',
+          'windowStart',
+          'windowEnd',
+          'qrMode',
+          'rotationIntervalSeconds',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'configId',
+          'tenantId',
+          'eventId',
+          'activeToken',
+          'tokenVersion',
+          'checkinEnabled',
+          'revoked',
+          'windowStart',
+          'windowEnd',
+          'qrMode',
+          'rotationIntervalSeconds',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.configId == configId &&
+        data.configId == 'qr' &&
+        data.tenantId == tenantId &&
+        data.eventId == eventId &&
+        data.activeToken is string && data.activeToken.size() >= 24 && data.activeToken.size() <= 128 && data.activeToken.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.tokenVersion is int && data.tokenVersion >= 1 && data.tokenVersion <= 10000 &&
+        data.checkinEnabled is bool &&
+        data.revoked is bool &&
+        data.windowStart is timestamp &&
+        data.windowEnd is timestamp &&
+        data.windowEnd > data.windowStart &&
+        data.qrMode in ['static', 'dynamic_totp'] &&
+        data.rotationIntervalSeconds is int && data.rotationIntervalSeconds >= 0 && data.rotationIntervalSeconds <= 3600 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPassEdition(data, tenantId, editionId) {
+      return data.keys().hasAll([
+          'editionId',
+          'tenantId',
+          'editionYear',
+          'title',
+          'regulationText',
+          'status',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'editionId',
+          'tenantId',
+          'editionYear',
+          'title',
+          'coverSubtitle',
+          'regulationText',
+          'finalRewardHighlight',
+          'officialEventIds',
+          'status',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.editionId == editionId &&
+        data.editionId is string && data.editionId.size() >= 4 && data.editionId.size() <= 32 &&
+        data.tenantId == tenantId &&
+        data.editionYear is int && data.editionYear >= 2025 && data.editionYear <= 2099 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        (!('coverSubtitle' in data) || (data.coverSubtitle is string && data.coverSubtitle.size() <= 200)) &&
+        data.regulationText is string && data.regulationText.size() >= 10 && data.regulationText.size() <= 4000 &&
+        (!('finalRewardHighlight' in data) || (data.finalRewardHighlight is string && data.finalRewardHighlight.size() <= 300)) &&
+        (!('officialEventIds' in data) || (data.officialEventIds is list && data.officialEventIds.size() <= 30 && (data.officialEventIds.size() == 0 || data.officialEventIds[0] is string))) &&
+        data.status in ['draft', 'active', 'archived'] &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPassCheckin(data, tenantId, checkinId) {
+      return data.keys().hasAll([
+          'checkinId',
+          'tenantId',
+          'eventId',
+          'editionYear',
+          'userId',
+          'residentDisplayName',
+          'countsForEdition',
+          'status',
+          'source',
+          'qrTokenVersion',
+          'checkedInAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'checkinId',
+          'tenantId',
+          'eventId',
+          'editionYear',
+          'userId',
+          'residentDisplayName',
+          'countsForEdition',
+          'status',
+          'source',
+          'qrTokenSubmitted',
+          'qrTokenVersion',
+          'manualAdjustmentReason',
+          'adjustedByAdminId',
+          'checkedInAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.checkinId == checkinId &&
+        data.tenantId == tenantId &&
+        data.eventId is string && data.eventId.size() >= 3 && data.eventId.size() <= 128 && data.eventId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.editionYear is int && data.editionYear >= 2025 && data.editionYear <= 2099 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.checkinId == data.eventId + '_' + data.userId &&
+        data.residentDisplayName is string && data.residentDisplayName.size() >= 2 && data.residentDisplayName.size() <= 120 &&
+        data.countsForEdition is bool &&
+        data.status in ['valid', 'revoked_by_admin'] &&
+        data.source in ['qr_app', 'qr_native_camera', 'manual_admin'] &&
+        (!('qrTokenSubmitted' in data) || (data.qrTokenSubmitted is string && data.qrTokenSubmitted.size() <= 128)) &&
+        data.qrTokenVersion is int && data.qrTokenVersion >= 0 && data.qrTokenVersion <= 10000 &&
+        (!('manualAdjustmentReason' in data) || (data.manualAdjustmentReason is string && data.manualAdjustmentReason.size() <= 400)) &&
+        (!('adjustedByAdminId' in data) || (data.adjustedByAdminId is string && data.adjustedByAdminId.size() <= 128)) &&
+        data.checkedInAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidResidentPassCheckinEvent(tenantId, eventId, data) {
+      let ev = get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId)).data;
+      return ev.status in ['published', 'active', 'finished'] &&
+        (!('passCountsForEdition' in ev) || data.countsForEdition == ev.passCountsForEdition) &&
+        (!('passEditionYear' in ev) || data.editionYear == ev.passEditionYear);
+    }
+
+    function isValidPassReward(data, tenantId, rewardId) {
+      return data.keys().hasAll([
+          'rewardId',
+          'tenantId',
+          'editionYear',
+          'name',
+          'description',
+          'requiredStamps',
+          'isFinalEventBenefit',
+          'totalQuantity',
+          'redeemedCount',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'rewardId',
+          'tenantId',
+          'editionYear',
+          'name',
+          'description',
+          'imageUrl',
+          'sponsorId',
+          'sponsorName',
+          'requiredStamps',
+          'eligibleEventIds',
+          'isFinalEventBenefit',
+          'totalQuantity',
+          'redeemedCount',
+          'validUntil',
+          'redemptionCriteria',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.rewardId == rewardId &&
+        data.tenantId == tenantId &&
+        data.editionYear is int && data.editionYear >= 2025 && data.editionYear <= 2099 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 400000)) &&
+        (!('sponsorId' in data) || (data.sponsorId is string && data.sponsorId.size() <= 128)) &&
+        (!('sponsorName' in data) || (data.sponsorName is string && data.sponsorName.size() <= 120)) &&
+        data.requiredStamps is int && data.requiredStamps >= 1 && data.requiredStamps <= 50 &&
+        (!('eligibleEventIds' in data) || (data.eligibleEventIds is list && data.eligibleEventIds.size() <= 30 && (data.eligibleEventIds.size() == 0 || data.eligibleEventIds[0] is string))) &&
+        data.isFinalEventBenefit is bool &&
+        data.totalQuantity is int && data.totalQuantity >= 0 && data.totalQuantity <= 5000 &&
+        data.redeemedCount is int && data.redeemedCount >= 0 && data.redeemedCount <= 5000 &&
+        (!('validUntil' in data) || (data.validUntil is string && data.validUntil.size() <= 40)) &&
+        (!('redemptionCriteria' in data) || (data.redemptionCriteria is string && data.redemptionCriteria.size() <= 600)) &&
+        data.status in ['active', 'paused', 'ended'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPassRewardRedemption(data, tenantId, redemptionId) {
+      return data.keys().hasAll([
+          'redemptionId',
+          'tenantId',
+          'rewardId',
+          'editionYear',
+          'userId',
+          'residentDisplayName',
+          'redemptionCode',
+          'status',
+          'requestedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'redemptionId',
+          'tenantId',
+          'rewardId',
+          'editionYear',
+          'userId',
+          'residentDisplayName',
+          'redemptionCode',
+          'status',
+          'validatedByAdminId',
+          'notes',
+          'requestedAt',
+          'redeemedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.redemptionId == redemptionId &&
+        data.tenantId == tenantId &&
+        data.rewardId is string && data.rewardId.size() >= 3 && data.rewardId.size() <= 128 && data.rewardId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.editionYear is int && data.editionYear >= 2025 && data.editionYear <= 2099 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.redemptionId == data.rewardId + '_' + data.userId &&
+        data.residentDisplayName is string && data.residentDisplayName.size() >= 2 && data.residentDisplayName.size() <= 120 &&
+        data.redemptionCode is string && data.redemptionCode.size() >= 6 && data.redemptionCode.size() <= 24 && data.redemptionCode.matches('^[A-Z0-9\\-]+$') &&
+        data.status in ['unlocked_requested', 'redeemed', 'cancelled'] &&
+        (!('validatedByAdminId' in data) || (data.validatedByAdminId is string && data.validatedByAdminId.size() <= 128)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 400)) &&
+        data.requestedAt is timestamp &&
+        (!('redeemedAt' in data) || data.redeemedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPassAuditLog(data, tenantId, logId) {
+      return data.keys().hasAll([
+          'logId',
+          'tenantId',
+          'action',
+          'reason',
+          'actorUserId',
+          'actorDisplayName',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'logId',
+          'tenantId',
+          'eventId',
+          'targetUserId',
+          'action',
+          'reason',
+          'actorUserId',
+          'actorDisplayName',
+          'createdAt'
+        ]) &&
+        data.logId == logId &&
+        data.tenantId == tenantId &&
+        (!('eventId' in data) || (data.eventId is string && data.eventId.size() <= 128)) &&
+        (!('targetUserId' in data) || (data.targetUserId is string && data.targetUserId.size() <= 128)) &&
+        data.action in [
+          'qr_generated',
+          'qr_regenerated',
+          'qr_revoked',
+          'qr_toggled',
+          'window_updated',
+          'manual_checkin_added',
+          'manual_checkin_revoked',
+          'manual_checkin_restored',
+          'reward_redeemed',
+          'reward_delivery_recorded',
+          'edition_updated',
+          'edition_official_events_updated'
+        ] &&
+        data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 500 &&
+        data.actorUserId is string && data.actorUserId.size() >= 1 && data.actorUserId.size() <= 128 &&
+        data.actorDisplayName is string && data.actorDisplayName.size() >= 2 && data.actorDisplayName.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPoll(data, tenantId, pollId) {
+      return data.keys().hasAll([
+          'pollId',
+          'tenantId',
+          'question',
+          'category',
+          'closesAt',
+          'status',
+          'options',
+          'totalVotes',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'pollId',
+          'tenantId',
+          'question',
+          'description',
+          'category',
+          'closesAt',
+          'status',
+          'options',
+          'totalVotes',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.pollId == pollId &&
+        data.tenantId == tenantId &&
+        data.question is string && data.question.size() >= 5 && data.question.size() <= 240 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 600)) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.closesAt is string && data.closesAt.size() >= 4 && data.closesAt.size() <= 40 &&
+        data.status in ['open', 'closed'] &&
+        data.options is list && data.options.size() >= 2 && data.options.size() <= 8 &&
+        data.options[0] is map &&
+        data.options[0].optionId is string && data.options[0].optionId.size() <= 64 &&
+        data.options[0].label is string && data.options[0].label.size() <= 160 &&
+        data.options[0].votes is int && data.options[0].votes >= 0 &&
+        data.totalVotes is int && data.totalVotes >= 0 && data.totalVotes <= 100000 &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPollVote(data, tenantId, pollId, userId) {
+      return data.keys().hasAll([
+          'voteId',
+          'tenantId',
+          'pollId',
+          'userId',
+          'optionId',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'voteId',
+          'tenantId',
+          'pollId',
+          'userId',
+          'optionId',
+          'createdAt'
+        ]) &&
+        data.voteId == userId &&
+        data.tenantId == tenantId &&
+        data.pollId == pollId &&
+        data.userId == userId &&
+        data.optionId is string && data.optionId.size() >= 1 && data.optionId.size() <= 64 && data.optionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidRaffle(data, tenantId, raffleId) {
+      return data.keys().hasAll([
+          'raffleId',
+          'tenantId',
+          'title',
+          'description',
+          'prizeDescription',
+          'eligibilityMode',
+          'winnersCount',
+          'drawDate',
+          'status',
+          'entriesCount',
+          'winners',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'raffleId',
+          'tenantId',
+          'title',
+          'description',
+          'prizeDescription',
+          'sponsorName',
+          'linkedEventId',
+          'linkedEventTitle',
+          'eligibilityMode',
+          'winnersCount',
+          'drawDate',
+          'status',
+          'entriesCount',
+          'winners',
+          'drawSeedHash',
+          'drawnByAdminId',
+          'drawnAt',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.raffleId == raffleId &&
+        data.tenantId == tenantId &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
+        data.prizeDescription is string && data.prizeDescription.size() >= 3 && data.prizeDescription.size() <= 300 &&
+        (!('sponsorName' in data) || (data.sponsorName is string && data.sponsorName.size() <= 120)) &&
+        (!('linkedEventId' in data) || (data.linkedEventId is string && data.linkedEventId.size() <= 128)) &&
+        (!('linkedEventTitle' in data) || (data.linkedEventTitle is string && data.linkedEventTitle.size() <= 160)) &&
+        data.eligibilityMode in ['all_approved_residents', 'event_checked_in'] &&
+        data.winnersCount is int && data.winnersCount >= 1 && data.winnersCount <= 50 &&
+        data.drawDate is string && data.drawDate.size() >= 4 && data.drawDate.size() <= 40 &&
+        data.status in ['open', 'closed', 'drawn', 'cancelled'] &&
+        data.entriesCount is int && data.entriesCount >= 0 && data.entriesCount <= 100000 &&
+        data.winners is list && data.winners.size() <= 50 &&
+        (data.winners.size() == 0 || (
+          data.winners[0] is map &&
+          data.winners[0].userId is string && data.winners[0].userId.size() <= 128 &&
+          data.winners[0].residentDisplayName is string && data.winners[0].residentDisplayName.size() <= 120 &&
+          data.winners[0].ticketCode is string && data.winners[0].ticketCode.size() <= 24
+        )) &&
+        (!('drawSeedHash' in data) || (data.drawSeedHash is string && data.drawSeedHash.size() <= 128)) &&
+        (!('drawnByAdminId' in data) || (data.drawnByAdminId is string && data.drawnByAdminId.size() <= 128)) &&
+        (!('drawnAt' in data) || data.drawnAt is timestamp) &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRaffleEntry(data, tenantId, raffleId, userId) {
+      return data.keys().hasAll([
+          'entryId',
+          'tenantId',
+          'raffleId',
+          'userId',
+          'residentDisplayName',
+          'ticketCode',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'entryId',
+          'tenantId',
+          'raffleId',
+          'userId',
+          'residentDisplayName',
+          'ticketCode',
+          'createdAt'
+        ]) &&
+        data.entryId == userId &&
+        data.tenantId == tenantId &&
+        data.raffleId == raffleId &&
+        data.userId == userId &&
+        data.residentDisplayName is string && data.residentDisplayName.size() >= 2 && data.residentDisplayName.size() <= 120 &&
+        data.ticketCode is string && data.ticketCode.size() >= 6 && data.ticketCode.size() <= 24 && data.ticketCode.matches('^[A-Z0-9\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTenantAuditLog(data, tenantId, logId) {
+      return data.keys().hasAll([
+          'logId',
+          'tenantId',
+          'module',
+          'action',
+          'summary',
+          'actorUserId',
+          'actorDisplayName',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'logId',
+          'tenantId',
+          'module',
+          'action',
+          'summary',
+          'targetId',
+          'actorUserId',
+          'actorDisplayName',
+          'createdAt'
+        ]) &&
+        data.logId == logId &&
+        data.tenantId == tenantId &&
+        data.module in ['polls', 'raffles', 'residents', 'events', 'security', 'sponsors', 'gastronomy', 'commercial_guide', 'memories', 'system'] &&
+        data.action is string && data.action.size() >= 3 && data.action.size() <= 80 &&
+        data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 500 &&
+        (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128)) &&
+        data.actorUserId is string && data.actorUserId.size() >= 1 && data.actorUserId.size() <= 128 && data.actorUserId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.actorDisplayName is string && data.actorDisplayName.size() >= 2 && data.actorDisplayName.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCommercialGuideItem(data, tenantId, businessId) {
+      return data.keys().hasAll([
+          'businessId',
+          'tenantId',
+          'name',
+          'category',
+          'description',
+          'deliveryAvailable',
+          'featured',
+          'displayOrder',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessId',
+          'tenantId',
+          'name',
+          'category',
+          'description',
+          'address',
+          'openingHours',
+          'phone',
+          'whatsapp',
+          'instagram',
+          'websiteUrl',
+          'logoUrl',
+          'deliveryAvailable',
+          'featured',
+          'displayOrder',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.businessId == businessId &&
+        data.tenantId == tenantId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 240)) &&
+        (!('openingHours' in data) || (data.openingHours is string && data.openingHours.size() <= 120)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40)) &&
+        (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80)) &&
+        (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
+        data.deliveryAvailable is bool &&
+        data.featured is bool &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.status in ['active', 'inactive'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryAlbum(data, tenantId, albumId) {
+      return data.keys().hasAll([
+          'albumId',
+          'tenantId',
+          'title',
+          'description',
+          'editionYear',
+          'allowResidentSubmissions',
+          'displayOrder',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'albumId',
+          'tenantId',
+          'title',
+          'description',
+          'editionYear',
+          'eventId',
+          'eventTitle',
+          'eventDateLabel',
+          'coverPhotoUrl',
+          'allowResidentSubmissions',
+          'displayOrder',
+          'status',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.albumId == albumId &&
+        data.tenantId == tenantId &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 600 &&
+        data.editionYear is int && data.editionYear >= 2024 && data.editionYear <= 2035 &&
+        (!('eventId' in data) || (data.eventId is string && data.eventId.size() <= 128)) &&
+        (!('eventTitle' in data) || (data.eventTitle is string && data.eventTitle.size() <= 160)) &&
+        (!('eventDateLabel' in data) || (data.eventDateLabel is string && data.eventDateLabel.size() <= 60)) &&
+        (!('coverPhotoUrl' in data) || (data.coverPhotoUrl is string && data.coverPhotoUrl.size() <= 350000)) &&
+        data.allowResidentSubmissions is bool &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.status in ['published', 'draft', 'archived'] &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryPhoto(data, tenantId, photoId) {
+      return data.keys().hasAll([
+          'photoId',
+          'tenantId',
+          'albumId',
+          'caption',
+          'photoUrl',
+          'photographerName',
+          'submittedByUserId',
+          'submissionOrigin',
+          'moderationStatus',
+          'likesCount',
+          'featured',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'photoId',
+          'tenantId',
+          'albumId',
+          'caption',
+          'photoUrl',
+          'photographerName',
+          'submittedByUserId',
+          'submissionOrigin',
+          'moderationStatus',
+          'moderatedByName',
+          'likesCount',
+          'featured',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.photoId == photoId &&
+        data.tenantId == tenantId &&
+        data.albumId is string && data.albumId.size() >= 3 && data.albumId.size() <= 128 && data.albumId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.caption is string && data.caption.size() >= 2 && data.caption.size() <= 300 &&
+        data.photoUrl is string && data.photoUrl.size() >= 5 && data.photoUrl.size() <= 350000 &&
+        data.photographerName is string && data.photographerName.size() >= 2 && data.photographerName.size() <= 120 &&
+        data.submittedByUserId is string && data.submittedByUserId.size() >= 1 && data.submittedByUserId.size() <= 128 && data.submittedByUserId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.submissionOrigin in ['admin', 'resident'] &&
+        data.moderationStatus in ['approved', 'pending', 'rejected'] &&
+        (!('moderatedByName' in data) || (data.moderatedByName is string && data.moderatedByName.size() <= 120)) &&
+        data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 100000 &&
+        data.featured is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryPhotoLike(data, tenantId, photoId, userId) {
+      return data.keys().hasAll([
+          'likeId',
+          'tenantId',
+          'photoId',
+          'userId',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'likeId',
+          'tenantId',
+          'photoId',
+          'userId',
+          'createdAt'
+        ]) &&
+        data.likeId == userId &&
+        data.tenantId == tenantId &&
+        data.photoId == photoId &&
+        data.userId == userId &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // COLLECTION RULES
+    // =========================================================================
+
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId) || isSuperAdmin();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isSuperAdmin());
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUser(incoming(), userId) &&
+        (incoming().approvalStatus == 'pending_approval' || isSuperAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isValidUser(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().approvalStatus == existing().approvalStatus &&
+            incoming().defaultTenantId == existing().defaultTenantId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /tenants/{tenantId} {
+      allow get: if isValidId(tenantId) && isSignedIn();
+      allow list: if isSignedIn() && (existing().status == 'active' || existing().ownerId == request.auth.uid);
+      allow create: if isSuperAdmin() &&
+        isValidId(tenantId) &&
+        isValidTenant(incoming(), tenantId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(tenantId) &&
+        isValidTenant(incoming(), tenantId) &&
+        incoming().tenantId == existing().tenantId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() ||
+          (
+            isTenantAdmin(tenantId) &&
+            existing().status != 'suspended' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slogan', 'primaryColor', 'secondaryColor', 'accentColor', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(tenantId) && isSuperAdmin();
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: memberships
+      // -----------------------------------------------------------------------
+      match /memberships/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+        allow list: if isSignedIn() && (
+          existing().userId == request.auth.uid ||
+          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+        );
+        allow create: if isValidId(tenantId) && isValidId(userId) &&
+          isValidMembership(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            isTenantAdmin(tenantId) ||
+            (
+              isOwner(userId) &&
+              incoming().role == 'resident' &&
+              incoming().status == 'pending_approval'
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isValidMembership(incoming(), tenantId, userId) &&
+          incoming().membershipId == existing().membershipId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'displayName', 'updatedAt'])
+            ) ||
+            (
+              isOwner(userId) &&
+              incoming().role == existing().role &&
+              incoming().status == existing().status &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(userId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: residentsPrivate (LGPD PII Isolation)
+      // -----------------------------------------------------------------------
+      match /residentsPrivate/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+        allow list: if isSignedIn() && (
+          existing().userId == request.auth.uid ||
+          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+        );
+        allow create: if isOwner(userId) &&
+          isValidId(tenantId) && isValidId(userId) &&
+          isValidResidentPrivate(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isValidResidentPrivate(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fullName',
+                'phone',
+                'street',
+                'houseNumber',
+                'photoUrl',
+                'commPush',
+                'commEmail',
+                'commWhatsapp',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: events
+      // -----------------------------------------------------------------------
+      match /events/{eventId} {
+        allow get: if isValidId(tenantId) && isValidId(eventId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(eventId) &&
+          isValidEvent(incoming(), tenantId, eventId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isEventManager(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(eventId) &&
+          isValidEvent(incoming(), tenantId, eventId) &&
+          incoming().eventId == existing().eventId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isEventManager(tenantId) &&
+              existing().status != 'completed' &&
+              existing().status != 'cancelled' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title',
+                'description',
+                'category',
+                'location',
+                'startDate',
+                'endDate',
+                'timeRange',
+                'coverImage',
+                'estimatedAudience',
+                'audienceClassification',
+                'regulationSummary',
+                'attractions',
+                'foodPartnersIds',
+                'sponsorIds',
+                'visibility',
+                'status',
+                'passEditionYear',
+                'passCountsForEdition',
+                'passStampImageUrl',
+                'passStampSubtitle',
+                'passCheckinEnabled',
+                'passCheckinWindowStart',
+                'passCheckinWindowEnd',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(eventId) && isTenantAdmin(tenantId);
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: passConfig (Segredo QR Code do Evento — Restrito ao Gestor Geral)
+        // ---------------------------------------------------------------------
+        match /passConfig/{configId} {
+          allow get: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) && isTenantAdmin(tenantId);
+          allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId && existing().eventId == eventId;
+          allow create: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) &&
+            isValidEventPassQrConfig(incoming(), tenantId, eventId, configId) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId)) &&
+            isTenantAdmin(tenantId);
+          allow update: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) &&
+            isValidEventPassQrConfig(incoming(), tenantId, eventId, configId) &&
+            incoming().configId == existing().configId &&
+            incoming().tenantId == existing().tenantId &&
+            incoming().eventId == existing().eventId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time && (
+              isSuperAdmin() ||
+              (
+                isTenantAdmin(tenantId) &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'activeToken',
+                  'tokenVersion',
+                  'checkinEnabled',
+                  'revoked',
+                  'windowStart',
+                  'windowEnd',
+                  'qrMode',
+                  'rotationIntervalSeconds',
+                  'updatedBy',
+                  'updatedAt'
+                ])
+              )
+            );
+          allow delete: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) && isTenantAdmin(tenantId);
+        }
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: schedules (Programação por Horários — Ciclo C02)
+        // ---------------------------------------------------------------------
+        match /schedules/{scheduleId} {
+          allow get: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) && isApprovedMember(tenantId);
+          allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && existing().eventId == eventId;
+          allow create: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) &&
+            isValidEventSchedule(incoming(), tenantId, eventId, scheduleId) &&
+            incoming().authorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId)) &&
+            isEventManager(tenantId);
+          allow update: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) &&
+            isValidEventSchedule(incoming(), tenantId, eventId, scheduleId) &&
+            incoming().scheduleId == existing().scheduleId &&
+            incoming().tenantId == existing().tenantId &&
+            incoming().eventId == existing().eventId &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time && (
+              isSuperAdmin() ||
+              (
+                isEventManager(tenantId) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['timeSlot', 'title', 'location', 'notes', 'updatedAt'])
+              )
+            );
+          allow delete: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) && isEventManager(tenantId);
+        }
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: confirmations
+        // ---------------------------------------------------------------------
+        match /confirmations/{userId} {
+          allow get: if isValidId(tenantId) && isValidId(eventId) && isValidId(userId) && (isOwner(userId) || isEventManager(tenantId));
+          allow list: if isSignedIn() && (
+            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+            (isEventManager(tenantId) && existing().tenantId == tenantId && existing().eventId == eventId)
+          );
+          allow create: if isOwner(userId) &&
+            isValidId(tenantId) && isValidId(eventId) && isValidId(userId) &&
+            isValidEventConfirmation(incoming(), tenantId, eventId, userId) &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            isApprovedMember(tenantId) &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId));
+          allow update: if isValidId(tenantId) && isValidId(eventId) && isValidId(userId) &&
+            isValidEventConfirmation(incoming(), tenantId, eventId, userId) &&
+            incoming().confirmationId == existing().confirmationId &&
+            incoming().tenantId == existing().tenantId &&
+            incoming().eventId == existing().eventId &&
+            incoming().userId == existing().userId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time && (
+              isSuperAdmin() ||
+              (
+                isOwner(userId) &&
+                isApprovedMember(tenantId) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'adultsCount', 'childrenCount', 'guestsCount', 'notes', 'status', 'updatedAt'])
+              )
+            );
+          allow delete: if isValidId(tenantId) && isValidId(eventId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: foodPartners (Gastronomia e Cardápios — Ciclo C06)
+      // -----------------------------------------------------------------------
+      match /foodPartners/{partnerId} {
+        allow get: if isValidId(tenantId) && isValidId(partnerId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(partnerId) &&
+          isValidFoodPartner(incoming(), tenantId, partnerId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          (isEventManager(tenantId) || isFoodScheduleManager(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(partnerId) &&
+          isValidFoodPartner(incoming(), tenantId, partnerId) &&
+          incoming().partnerId == existing().partnerId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              (isEventManager(tenantId) || isFoodScheduleManager(tenantId) || (isOwner(existing().ownerId) && isApprovedMember(tenantId))) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'category',
+                'description',
+                'coverImage',
+                'servingToday',
+                'scheduleSummary',
+                'hours',
+                'whatsapp',
+                'instagram',
+                'hasVegetarian',
+                'hasVegan',
+                'glutenInfo',
+                'lactoseInfo',
+                'allergenDisclaimer',
+                'eventIds',
+                'status',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(partnerId) && isFoodScheduleManager(tenantId);
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: menuItems (Itens de Cardápio — Ciclo C06)
+        // ---------------------------------------------------------------------
+        match /menuItems/{itemId} {
+          allow get: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) && isApprovedMember(tenantId);
+          allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && existing().partnerId == partnerId;
+          allow create: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) &&
+            isValidMenuItem(incoming(), tenantId, partnerId, itemId) &&
+            incoming().authorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/foodPartners/$(partnerId)) && (
+              isEventManager(tenantId) ||
+              isFoodScheduleManager(tenantId) ||
+              (
+                isApprovedMember(tenantId) &&
+                get(/databases/$(database)/documents/tenants/$(tenantId)/foodPartners/$(partnerId)).data.ownerId == request.auth.uid
+              )
+            );
+          allow update: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) &&
+            isValidMenuItem(incoming(), tenantId, partnerId, itemId) &&
+            incoming().itemId == existing().itemId &&
+            incoming().tenantId == existing().tenantId &&
+            incoming().partnerId == existing().partnerId &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time && (
+              isSuperAdmin() ||
+              (
+                (
+                  isEventManager(tenantId) ||
+                  isFoodScheduleManager(tenantId) ||
+                  (
+                    isApprovedMember(tenantId) &&
+                    get(/databases/$(database)/documents/tenants/$(tenantId)/foodPartners/$(partnerId)).data.ownerId == request.auth.uid
+                  )
+                ) &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'name',
+                  'category',
+                  'description',
+                  'priceLabel',
+                  'isVegetarian',
+                  'isVegan',
+                  'allergenNote',
+                  'available',
+                  'updatedAt'
+                ])
+              )
+            );
+          allow delete: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) && (
+            isEventManager(tenantId) ||
+            isFoodScheduleManager(tenantId) ||
+            (
+              isApprovedMember(tenantId) &&
+              get(/databases/$(database)/documents/tenants/$(tenantId)/foodPartners/$(partnerId)).data.ownerId == request.auth.uid
+            )
+          );
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: sponsors (Patrocinadores e Parceiros — Ciclo C07)
+      // -----------------------------------------------------------------------
+      match /sponsors/{sponsorId} {
+        allow get: if isValidId(tenantId) && isValidId(sponsorId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(sponsorId) &&
+          isValidSponsor(incoming(), tenantId, sponsorId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isEventManager(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(sponsorId) &&
+          isValidSponsor(incoming(), tenantId, sponsorId) &&
+          incoming().sponsorId == existing().sponsorId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isEventManager(tenantId) &&
+              existing().status != 'expired' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'companyName',
+                'tier',
+                'category',
+                'description',
+                'residentBenefit',
+                'contactPhone',
+                'whatsapp',
+                'instagram',
+                'websiteUrl',
+                'logoUrl',
+                'promotionalImageUrl',
+                'validFrom',
+                'validUntil',
+                'displayOrder',
+                'eventIds',
+                'tvImpressionsCount',
+                'appViewsCount',
+                'status',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              existing().status == 'active' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['appViewsCount', 'updatedAt']) &&
+              incoming().appViewsCount is int && (
+                (!('appViewsCount' in existing()) && incoming().appViewsCount == 1) ||
+                ('appViewsCount' in existing() && existing().appViewsCount is int && incoming().appViewsCount == existing().appViewsCount + 1)
+              )
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(sponsorId) && isTenantAdmin(tenantId);
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: campaigns (Campanhas e Benefícios — Ciclo C07)
+        // ---------------------------------------------------------------------
+        match /campaigns/{campaignId} {
+          allow get: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) && isApprovedMember(tenantId);
+          allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && existing().sponsorId == sponsorId;
+          allow create: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) &&
+            isValidSponsorCampaign(incoming(), tenantId, sponsorId, campaignId) &&
+            incoming().authorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/sponsors/$(sponsorId)) &&
+            isEventManager(tenantId);
+          allow update: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) &&
+            isValidSponsorCampaign(incoming(), tenantId, sponsorId, campaignId) &&
+            incoming().campaignId == existing().campaignId &&
+            incoming().tenantId == existing().tenantId &&
+            incoming().sponsorId == existing().sponsorId &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time && (
+              isSuperAdmin() ||
+              (
+                isEventManager(tenantId) &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'title',
+                  'benefitHeadline',
+                  'benefitDetails',
+                  'validFrom',
+                  'validUntil',
+                  'placement',
+                  'impressionsCount',
+                  'appClicksCount',
+                  'status',
+                  'updatedAt'
+                ])
+              )
+            );
+          allow delete: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) && isEventManager(tenantId);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: announcements
+      // -----------------------------------------------------------------------
+      match /announcements/{announcementId} {
+        allow get: if isValidId(tenantId) && isValidId(announcementId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(announcementId) &&
+          isValidAnnouncement(incoming(), tenantId, announcementId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isCommunicationManager(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(announcementId) &&
+          isValidAnnouncement(incoming(), tenantId, announcementId) &&
+          incoming().announcementId == existing().announcementId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isCommunicationManager(tenantId) &&
+              existing().status != 'expired' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'priority', 'channels', 'expiresAt', 'status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(announcementId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: tvDevices
+      // -----------------------------------------------------------------------
+      match /tvDevices/{deviceId} {
+        allow get: if isValidId(tenantId) && isValidId(deviceId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(deviceId) &&
+          isValidTvDevice(incoming(), tenantId, deviceId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isDigitalMediaManager(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(deviceId) &&
+          isValidTvDevice(incoming(), tenantId, deviceId) &&
+          incoming().deviceId == existing().deviceId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isDigitalMediaManager(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'location', 'activePlaylistId', 'status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(deviceId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: suggestions (Canal de Sugestões Comunitárias — Ciclos C04 & C08)
+      // -----------------------------------------------------------------------
+      match /suggestions/{suggestionId} {
+        allow get: if isValidId(tenantId) && isValidId(suggestionId) && (isOwner(existing().userId) || isEventManager(tenantId) || isCommunicationManager(tenantId));
+        allow list: if isSignedIn() && (
+          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+          ((isEventManager(tenantId) || isCommunicationManager(tenantId)) && existing().tenantId == tenantId)
+        );
+        allow create: if isValidId(tenantId) && isValidId(suggestionId) &&
+          isValidSuggestion(incoming(), tenantId, suggestionId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().status == 'submitted' &&
+          !('adminReply' in incoming()) &&
+          !('repliedByName' in incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isApprovedMember(tenantId) &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(suggestionId) &&
+          isValidSuggestion(incoming(), tenantId, suggestionId) &&
+          incoming().suggestionId == existing().suggestionId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().userId == existing().userId &&
+          incoming().category == existing().category &&
+          incoming().message == existing().message &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              (isEventManager(tenantId) || isCommunicationManager(tenantId)) &&
+              existing().status != 'archived' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'repliedByName', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(suggestionId) && (isOwner(existing().userId) || isTenantAdmin(tenantId));
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: residentPreferences (Favoritos e Notificações — Ciclo C04)
+      // -----------------------------------------------------------------------
+      match /residentPreferences/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId);
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow create: if isOwner(userId) &&
+          isValidId(tenantId) && isValidId(userId) &&
+          isValidResidentPreference(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isApprovedMember(tenantId) &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isValidResidentPreference(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isOwner(userId) &&
+              isApprovedMember(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['favoriteEventIds', 'favoritePartnerIds', 'readAnnouncementIds', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: notificationSubscriptions (Web Push / FCM — Ciclo C05)
+      // -----------------------------------------------------------------------
+      match /notificationSubscriptions/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isCommunicationManager(tenantId));
+        allow list: if isSignedIn() && (
+          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+          (isCommunicationManager(tenantId) && existing().tenantId == tenantId)
+        );
+        allow create: if isOwner(userId) &&
+          isValidId(tenantId) && isValidId(userId) &&
+          isValidNotificationSubscription(incoming(), tenantId, userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isApprovedMember(tenantId) &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(userId) &&
+          isValidNotificationSubscription(incoming(), tenantId, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isOwner(userId) &&
+              isApprovedMember(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'platform',
+                'permissionStatus',
+                'enabled',
+                'topics',
+                'deviceLabel',
+                'pushEndpoint',
+                'pushP256dh',
+                'pushAuth',
+                'tokenStatus',
+                'lastDispatchError',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isCommunicationManager(tenantId) &&
+              incoming().tokenStatus == 'invalid' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'pushEndpoint',
+                'pushP256dh',
+                'pushAuth',
+                'tokenStatus',
+                'lastDispatchError',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: foodSchedules (Calendário de Food Trucks no Bairro)
+      // -----------------------------------------------------------------------
+      match /foodSchedules/{scheduleId} {
+        allow get: if isValidId(tenantId) && isValidId(scheduleId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(scheduleId) &&
+          isValidFoodSchedule(incoming(), tenantId, scheduleId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          (isEventManager(tenantId) || isFoodScheduleManager(tenantId));
+        allow update: if isValidId(tenantId) && isValidId(scheduleId) &&
+          isValidFoodSchedule(incoming(), tenantId, scheduleId) &&
+          incoming().scheduleId == existing().scheduleId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              (isEventManager(tenantId) || isFoodScheduleManager(tenantId)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['partnerId', 'partnerName', 'date', 'timeRange', 'location', 'highlightDish', 'notes', 'status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(scheduleId) && (isEventManager(tenantId) || isFoodScheduleManager(tenantId));
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: pets (Pet do Chácara — Restrito a Moradores Aprovados)
+      // -----------------------------------------------------------------------
+      match /pets/{petId} {
+        allow get: if isValidId(tenantId) && isValidId(petId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(petId) &&
+          isValidCommunityPet(incoming(), tenantId, petId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+            (isApprovedMember(tenantId) && incoming().ownerUserId == request.auth.uid) ||
+            isTenantAdmin(tenantId)
+          );
+        allow update: if isValidId(tenantId) && isValidId(petId) &&
+          isValidCommunityPet(incoming(), tenantId, petId) &&
+          incoming().petId == existing().petId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().ownerUserId == existing().ownerUserId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              (isTenantAdmin(tenantId) || (isOwner(existing().ownerUserId) && isApprovedMember(tenantId))) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['petName', 'species', 'breed', 'ownerName', 'ownerPhone', 'address', 'photoUrl', 'notes', 'status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(petId) && (isOwner(existing().ownerUserId) || isTenantAdmin(tenantId));
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: passEditions (Edições Anuais do Chácara Pass — Ciclo C09)
+      // -----------------------------------------------------------------------
+      match /passEditions/{editionId} {
+        allow get: if isValidId(tenantId) && isValidId(editionId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(editionId) &&
+          isValidPassEdition(incoming(), tenantId, editionId) &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(editionId) &&
+          isValidPassEdition(incoming(), tenantId, editionId) &&
+          incoming().editionId == existing().editionId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'editionYear',
+                'title',
+                'coverSubtitle',
+                'regulationText',
+                'finalRewardHighlight',
+                'officialEventIds',
+                'status',
+                'updatedBy',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(editionId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: passCheckins (Validação Autoritativa de Check-in — Ciclo C14)
+      // -----------------------------------------------------------------------
+      match /passCheckins/{checkinId} {
+        allow get: if isValidId(tenantId) && isValidId(checkinId) && (isOwner(existing().userId) || isTenantAdmin(tenantId));
+        allow list: if isSignedIn() && (
+          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+        );
+        allow create: if isValidId(tenantId) && isValidId(checkinId) &&
+          isValidPassCheckin(incoming(), tenantId, checkinId) &&
+          incoming().checkedInAt == request.time &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)) && (
+            (
+              isApprovedMember(tenantId) &&
+              incoming().userId == request.auth.uid &&
+              incoming().status == 'valid' &&
+              incoming().source in ['qr_app', 'qr_native_camera'] &&
+              !('manualAdjustmentReason' in incoming()) &&
+              !('adjustedByAdminId' in incoming()) &&
+              isValidResidentPassCheckinEvent(tenantId, incoming().eventId, incoming()) &&
+              exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr) &&
+              get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr).data.checkinEnabled == true &&
+              get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr).data.revoked == false &&
+              incoming().qrTokenSubmitted == get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr).data.activeToken &&
+              incoming().qrTokenVersion == get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr).data.tokenVersion &&
+              request.time >= get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr).data.windowStart &&
+              request.time <= get(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)/passConfig/qr).data.windowEnd
+            ) ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().source == 'manual_admin' &&
+              'manualAdjustmentReason' in incoming() &&
+              incoming().manualAdjustmentReason.size() >= 5 &&
+              incoming().adjustedByAdminId == request.auth.uid
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(checkinId) &&
+          isValidPassCheckin(incoming(), tenantId, checkinId) &&
+          incoming().checkinId == existing().checkinId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().eventId == existing().eventId &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              'manualAdjustmentReason' in incoming() &&
+              incoming().manualAdjustmentReason.size() >= 5 &&
+              incoming().adjustedByAdminId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'countsForEdition',
+                'manualAdjustmentReason',
+                'adjustedByAdminId',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(checkinId) && isSuperAdmin();
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: passRewards (Recompensas Integrado ao Clube de Benefícios)
+      // -----------------------------------------------------------------------
+      match /passRewards/{rewardId} {
+        allow get: if isValidId(tenantId) && isValidId(rewardId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(rewardId) &&
+          isValidPassReward(incoming(), tenantId, rewardId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(rewardId) &&
+          isValidPassReward(incoming(), tenantId, rewardId) &&
+          incoming().rewardId == existing().rewardId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'editionYear',
+                'name',
+                'description',
+                'imageUrl',
+                'sponsorId',
+                'sponsorName',
+                'requiredStamps',
+                'eligibleEventIds',
+                'isFinalEventBenefit',
+                'totalQuantity',
+                'redeemedCount',
+                'validUntil',
+                'redemptionCriteria',
+                'status',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(rewardId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: passRewardRedemptions (Resgates com Código Digital)
+      // -----------------------------------------------------------------------
+      match /passRewardRedemptions/{redemptionId} {
+        allow get: if isValidId(tenantId) && isValidId(redemptionId) && (isOwner(existing().userId) || isTenantAdmin(tenantId));
+        allow list: if isSignedIn() && (
+          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+        );
+        allow create: if isValidId(tenantId) && isValidId(redemptionId) &&
+          isValidPassRewardRedemption(incoming(), tenantId, redemptionId) &&
+          incoming().requestedAt == request.time &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)/passRewards/$(incoming().rewardId)) &&
+          get(/databases/$(database)/documents/tenants/$(tenantId)/passRewards/$(incoming().rewardId)).data.status == 'active' && (
+            (
+              isApprovedMember(tenantId) &&
+              incoming().userId == request.auth.uid &&
+              incoming().status == 'unlocked_requested' &&
+              !('validatedByAdminId' in incoming()) &&
+              !('redeemedAt' in incoming())
+            ) ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().status == 'redeemed' &&
+              incoming().validatedByAdminId == request.auth.uid &&
+              incoming().redeemedAt == request.time
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(redemptionId) &&
+          isValidPassRewardRedemption(incoming(), tenantId, redemptionId) &&
+          incoming().redemptionId == existing().redemptionId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().rewardId == existing().rewardId &&
+          incoming().userId == existing().userId &&
+          incoming().redemptionCode == existing().redemptionCode &&
+          incoming().requestedAt == existing().requestedAt &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              existing().status != 'cancelled' &&
+              existing().status != 'redeemed' &&
+              incoming().validatedByAdminId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'validatedByAdminId',
+                'notes',
+                'redeemedAt',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(redemptionId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: passAuditLogs (Auditoria Imutável Append-Only)
+      // -----------------------------------------------------------------------
+      match /passAuditLogs/{logId} {
+        allow get: if isValidId(tenantId) && isValidId(logId) && isTenantAdmin(tenantId);
+        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(logId) &&
+          isValidPassAuditLog(incoming(), tenantId, logId) &&
+          incoming().actorUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update, delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: polls (Enquetes Comunitárias — Ciclo C10)
+      // -----------------------------------------------------------------------
+      match /polls/{pollId} {
+        allow get: if isValidId(tenantId) && isValidId(pollId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(pollId) &&
+          isValidPoll(incoming(), tenantId, pollId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().totalVotes == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(pollId) &&
+          isValidPoll(incoming(), tenantId, pollId) &&
+          incoming().pollId == existing().pollId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'question',
+                'description',
+                'category',
+                'closesAt',
+                'status',
+                'options',
+                'totalVotes',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              existing().status == 'open' &&
+              incoming().status == 'open' &&
+              incoming().totalVotes == existing().totalVotes + 1 &&
+              !exists(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)/votes/$(request.auth.uid)) &&
+              existsAfter(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)/votes/$(request.auth.uid)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'options',
+                'totalVotes',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(pollId) && isTenantAdmin(tenantId);
+
+        match /votes/{userId} {
+          allow get: if isValidId(tenantId) && isValidId(pollId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+          allow list: if isSignedIn() && (
+            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+            (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          );
+          allow create: if isValidId(tenantId) && isValidId(pollId) && isValidId(userId) &&
+            isOwner(userId) &&
+            isValidPollVote(incoming(), tenantId, pollId, userId) &&
+            incoming().createdAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)) &&
+            get(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)).data.status == 'open' &&
+            isApprovedMember(tenantId);
+          allow update: if false;
+          allow delete: if isValidId(tenantId) && isValidId(pollId) && isValidId(userId) && isSuperAdmin();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: raffles (Sorteios Comunitários Gratuitos — Ciclo C10)
+      // -----------------------------------------------------------------------
+      match /raffles/{raffleId} {
+        allow get: if isValidId(tenantId) && isValidId(raffleId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(raffleId) &&
+          isValidRaffle(incoming(), tenantId, raffleId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().entriesCount == 0 &&
+          incoming().winners.size() == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(raffleId) &&
+          isValidRaffle(incoming(), tenantId, raffleId) &&
+          incoming().raffleId == existing().raffleId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isTenantAdmin(tenantId) &&
+              existing().status != 'drawn' &&
+              existing().status != 'cancelled' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title',
+                'description',
+                'prizeDescription',
+                'sponsorName',
+                'linkedEventId',
+                'linkedEventTitle',
+                'eligibilityMode',
+                'winnersCount',
+                'drawDate',
+                'status',
+                'entriesCount',
+                'winners',
+                'drawSeedHash',
+                'drawnByAdminId',
+                'drawnAt',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              existing().status == 'open' &&
+              incoming().status == 'open' &&
+              incoming().entriesCount == existing().entriesCount + 1 &&
+              !exists(/databases/$(database)/documents/tenants/$(tenantId)/raffles/$(raffleId)/entries/$(request.auth.uid)) &&
+              existsAfter(/databases/$(database)/documents/tenants/$(tenantId)/raffles/$(raffleId)/entries/$(request.auth.uid)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'entriesCount',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(raffleId) && isTenantAdmin(tenantId);
+
+        match /entries/{userId} {
+          allow get: if isValidId(tenantId) && isValidId(raffleId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+          allow list: if isSignedIn() && (
+            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+            (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          );
+          allow create: if isValidId(tenantId) && isValidId(raffleId) && isValidId(userId) &&
+            isOwner(userId) &&
+            isValidRaffleEntry(incoming(), tenantId, raffleId, userId) &&
+            incoming().createdAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/raffles/$(raffleId)) &&
+            get(/databases/$(database)/documents/tenants/$(tenantId)/raffles/$(raffleId)).data.status == 'open' &&
+            isApprovedMember(tenantId);
+          allow update: if false;
+          allow delete: if isValidId(tenantId) && isValidId(raffleId) && isValidId(userId) && isTenantAdmin(tenantId);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: commercialGuide (Guia Comercial Externo — Ciclo C16)
+      // -----------------------------------------------------------------------
+      match /commercialGuide/{businessId} {
+        allow get: if isValidId(tenantId) && isValidId(businessId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(businessId) &&
+          isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isEventManager(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(businessId) &&
+          isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isEventManager(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'category',
+                'description',
+                'address',
+                'openingHours',
+                'phone',
+                'whatsapp',
+                'instagram',
+                'websiteUrl',
+                'logoUrl',
+                'deliveryAvailable',
+                'featured',
+                'displayOrder',
+                'status',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(businessId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: memoryAlbums (Mural de Memórias — Ciclo C17)
+      // -----------------------------------------------------------------------
+      match /memoryAlbums/{albumId} {
+        allow get: if isValidId(tenantId) && isValidId(albumId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(albumId) &&
+          isValidMemoryAlbum(incoming(), tenantId, albumId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isEventManager(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(albumId) &&
+          isValidMemoryAlbum(incoming(), tenantId, albumId) &&
+          incoming().albumId == existing().albumId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isEventManager(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title',
+                'description',
+                'editionYear',
+                'eventId',
+                'eventTitle',
+                'eventDateLabel',
+                'coverPhotoUrl',
+                'allowResidentSubmissions',
+                'displayOrder',
+                'status',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(albumId) && isTenantAdmin(tenantId);
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: memoryPhotos (Fotos & Moderação do Mural — Ciclo C17)
+      // -----------------------------------------------------------------------
+      match /memoryPhotos/{photoId} {
+        allow get: if isValidId(tenantId) && isValidId(photoId) && isApprovedMember(tenantId);
+        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(photoId) &&
+          isValidMemoryPhoto(incoming(), tenantId, photoId) &&
+          incoming().submittedByUserId == request.auth.uid &&
+          incoming().likesCount == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)/memoryAlbums/$(incoming().albumId)) && (
+            (
+              isEventManager(tenantId) &&
+              incoming().submissionOrigin == 'admin'
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              incoming().submissionOrigin == 'resident' &&
+              incoming().moderationStatus == 'pending' &&
+              incoming().featured == false &&
+              get(/databases/$(database)/documents/tenants/$(tenantId)/memoryAlbums/$(incoming().albumId)).data.status == 'published' &&
+              get(/databases/$(database)/documents/tenants/$(tenantId)/memoryAlbums/$(incoming().albumId)).data.allowResidentSubmissions == true
+            )
+          );
+        allow update: if isValidId(tenantId) && isValidId(photoId) &&
+          isValidMemoryPhoto(incoming(), tenantId, photoId) &&
+          incoming().photoId == existing().photoId &&
+          incoming().tenantId == existing().tenantId &&
+          incoming().albumId == existing().albumId &&
+          incoming().submittedByUserId == existing().submittedByUserId &&
+          incoming().submissionOrigin == existing().submissionOrigin &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() ||
+            (
+              isEventManager(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'caption',
+                'photographerName',
+                'moderationStatus',
+                'moderatedByName',
+                'featured',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              existing().moderationStatus == 'approved' &&
+              incoming().moderationStatus == 'approved' &&
+              incoming().likesCount == existing().likesCount + 1 &&
+              !exists(/databases/$(database)/documents/tenants/$(tenantId)/memoryPhotos/$(photoId)/likes/$(request.auth.uid)) &&
+              existsAfter(/databases/$(database)/documents/tenants/$(tenantId)/memoryPhotos/$(photoId)/likes/$(request.auth.uid)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'likesCount',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              isApprovedMember(tenantId) &&
+              existing().moderationStatus == 'approved' &&
+              incoming().moderationStatus == 'approved' &&
+              existing().likesCount > 0 &&
+              incoming().likesCount == existing().likesCount - 1 &&
+              exists(/databases/$(database)/documents/tenants/$(tenantId)/memoryPhotos/$(photoId)/likes/$(request.auth.uid)) &&
+              !existsAfter(/databases/$(database)/documents/tenants/$(tenantId)/memoryPhotos/$(photoId)/likes/$(request.auth.uid)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'likesCount',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(photoId) && isTenantAdmin(tenantId);
+
+        match /likes/{userId} {
+          allow get: if isValidId(tenantId) && isValidId(photoId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+          allow list: if isSignedIn() && (
+            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
+            (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          );
+          allow create: if isValidId(tenantId) && isValidId(photoId) && isValidId(userId) &&
+            isOwner(userId) &&
+            isValidMemoryPhotoLike(incoming(), tenantId, photoId, userId) &&
+            incoming().createdAt == request.time &&
+            exists(/databases/$(database)/documents/tenants/$(tenantId)/memoryPhotos/$(photoId)) &&
+            get(/databases/$(database)/documents/tenants/$(tenantId)/memoryPhotos/$(photoId)).data.moderationStatus == 'approved' &&
+            isApprovedMember(tenantId);
+          allow update: if false;
+          allow delete: if isValidId(tenantId) && isValidId(photoId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: auditLogs (Auditoria Operacional Imutável — Ciclo C11)
+      // -----------------------------------------------------------------------
+      match /auditLogs/{logId} {
+        allow get: if isValidId(tenantId) && isValidId(logId) && isTenantAdmin(tenantId);
+        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow create: if isValidId(tenantId) && isValidId(logId) &&
+          isValidTenantAuditLog(incoming(), tenantId, logId) &&
+          incoming().actorUserId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          isTenantAdmin(tenantId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}
