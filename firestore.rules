@@ -1116,7 +1116,7 @@ service cloud.firestore {
         ]) &&
         data.logId == logId &&
         data.tenantId == tenantId &&
-        data.module in ['polls', 'raffles', 'residents', 'events', 'security', 'sponsors', 'gastronomy', 'commercial_guide', 'memories', 'gym', 'system'] &&
+        data.module in ['polls', 'raffles', 'residents', 'events', 'security', 'sponsors', 'gastronomy', 'commercial_guide', 'memories', 'gym', 'system', 'notices'] &&
         data.action is string && data.action.size() >= 3 && data.action.size() <= 80 &&
         data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 500 &&
         (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128)) &&
@@ -3270,6 +3270,62 @@ service cloud.firestore {
           isTenantAdmin(tenantId) ||
           (isApprovedMember(tenantId) && existing().authorId == request.auth.uid)
         );
+      }
+
+      // -----------------------------------------------------------------------
+      // CENTRAL DE AVISOS (v1)
+      // Avisos e entregas são escritos SOMENTE pelo backend (Admin SDK) após validação
+      // de Master, confirmação, limite de disparos, deduplicação e auditoria.
+      // -----------------------------------------------------------------------
+      match /notices/{noticeId} {
+        allow get: if isValidId(tenantId) && isValidId(noticeId) && isTenantAdmin(tenantId);
+        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow write: if false;
+
+        match /deliveries/{userId} {
+          allow read: if isValidId(tenantId) && isTenantAdmin(tenantId);
+          allow write: if false;
+        }
+      }
+
+      // Notificações internas do morador: leitura e marcação de lida apenas pelo próprio destinatário
+      match /inboxNotifications/{notificationId} {
+        allow get: if isValidId(tenantId) && isValidId(notificationId) &&
+          isSignedIn() && existing().userId == request.auth.uid;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow update: if isValidId(tenantId) && isValidId(notificationId) &&
+          isSignedIn() && existing().userId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAt']) &&
+          incoming().read == true &&
+          incoming().readAt == request.time;
+        allow create, delete: if false;
+      }
+
+      match /noticeCategories/{categoryId} {
+        allow read: if isValidId(tenantId) && isApprovedMember(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(categoryId) &&
+          isTenantAdmin(tenantId) &&
+          incoming().keys().hasOnly(['categoryId', 'tenantId', 'label', 'active', 'displayOrder', 'essential', 'updatedAt']) &&
+          incoming().categoryId == categoryId &&
+          incoming().tenantId == tenantId &&
+          incoming().label is string && incoming().label.size() >= 2 && incoming().label.size() <= 40 &&
+          incoming().active is bool &&
+          incoming().displayOrder is int && incoming().displayOrder >= 0 && incoming().displayOrder <= 999 &&
+          (!('essential' in incoming()) || incoming().essential is bool) &&
+          incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /noticePreferences/{userId} {
+        allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId);
+        allow create, update: if isValidId(tenantId) && isValidId(userId) &&
+          isOwner(userId) && isApprovedMember(tenantId) &&
+          incoming().keys().hasOnly(['userId', 'tenantId', 'mutedCategoryIds', 'updatedAt']) &&
+          incoming().userId == userId &&
+          incoming().tenantId == tenantId &&
+          incoming().mutedCategoryIds is list && incoming().mutedCategoryIds.size() <= 30 &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tenantId) && isValidId(userId) && isOwner(userId);
       }
 
       // -----------------------------------------------------------------------

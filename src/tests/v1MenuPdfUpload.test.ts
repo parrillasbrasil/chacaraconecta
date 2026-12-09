@@ -41,7 +41,7 @@ function upload(body: Buffer, token?: string, partnerId = 'fp-teste') {
   return fetch(`${baseUrl}/api/v1/uploads/menu-pdf?tenantId=chacara-das-nascentes&partnerId=${partnerId}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/pdf', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body,
+    body: new Uint8Array(body),
   });
 }
 

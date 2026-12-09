@@ -24,6 +24,10 @@ self.addEventListener('push', (event) => {
           body: typeof parsed.body === 'string' && parsed.body.trim() ? parsed.body.trim() : payload.body,
           url: typeof parsed.url === 'string' && parsed.url.startsWith('/') ? parsed.url : '/',
           tag: typeof parsed.tag === 'string' && parsed.tag.trim() ? parsed.tag.trim() : payload.tag,
+          image:
+            typeof parsed.image === 'string' && parsed.image.startsWith('https://')
+              ? parsed.image
+              : undefined,
         };
       }
     } catch {
@@ -40,6 +44,7 @@ self.addEventListener('push', (event) => {
       icon: '/pwa-192x192.png',
       badge: '/pwa-192x192.png',
       tag: payload.tag,
+      image: payload.image,
       renotify: true,
       data: {
         url: payload.url,

@@ -11,7 +11,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import * as webpush from 'web-push';
+import os from 'os';
+import { getAdminFirestore, getAdminStatus } from './server/firebaseAdmin';
 import { registerMenuUploadRoutes } from './server/menuUploads';
+import { startNoticeScheduler } from './server/notices/engine';
+import { FirestoreNoticeStore } from './server/notices/firestoreStore';
+import { registerNoticeRoutes } from './server/notices/routes';
+import { createWebPushSender } from './server/notices/webPushSender';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -380,6 +386,8 @@ async function startServer() {
       firestoreDatabaseId,
       firebaseConfigSource: firebaseCfg.configSource,
       vapidPushConfigured: vapid.configured,
+      // Central de Avisos (informativo; não bloqueia a prontidão do app)
+      noticeCenterConfigured: getAdminStatus().configured,
       distReady,
       pwaReady,
       ...(configErrors.length > 0 ? { configErrors } : {}),
@@ -1013,6 +1021,32 @@ async function startServer() {
     projectId: firebaseProjectId,
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,
+  });
+
+  // ===========================================================================
+  // 4D. CENTRAL DE AVISOS (v1) — API do Master + agendador persistente no backend
+  // ===========================================================================
+  const noticePush = createWebPushSender();
+  const noticeDb = getAdminFirestore(firebaseProjectId, firestoreDatabaseId);
+  let noticeScheduler: { kick: () => void; stop: () => void } | null = null;
+  if (noticeDb) {
+    noticeScheduler = startNoticeScheduler({
+      store: new FirestoreNoticeStore(noticeDb),
+      push: noticePush,
+      owner: `${os.hostname()}-${process.pid}-${crypto.randomBytes(3).toString('hex')}`,
+      log: (msg) => console.log(msg),
+    });
+    console.log('[AVISOS] Agendador da Central de Avisos ativo.');
+  } else {
+    console.warn(`[AVISOS] Central de Avisos indisponível: ${getAdminStatus().error}`);
+  }
+  registerNoticeRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+    getDb: () => noticeDb,
+    push: noticePush,
+    kickScheduler: () => noticeScheduler?.kick(),
   });
 
   // ===========================================================================
