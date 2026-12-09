@@ -658,17 +658,6 @@ export const ResidentApp: React.FC = () => {
                 Painel Admin
               </Link>
             )}
-            {(activeRole === UserRole.FOOD_PARTNER ||
-              activeRole === UserRole.COMMUNITY_ADMIN ||
-              activeRole === UserRole.SUPER_ADMIN_MODTRAX ||
-              isBootstrappedSuperAdminEmail(firebaseUser?.email)) && (
-              <Link
-                to="/parceiros"
-                className="px-3 py-1.5 rounded-lg bg-white border border-[#143D30]/15 text-[#143D30] font-medium hover:bg-[#143D30] hover:text-[#F5F2E9] transition-colors whitespace-nowrap shrink-0"
-              >
-                Portal Parceiros
-              </Link>
-            )}
             {(activeRole === UserRole.SUPER_ADMIN_MODTRAX ||
               isBootstrappedSuperAdminEmail(firebaseUser?.email)) && (
               <Link

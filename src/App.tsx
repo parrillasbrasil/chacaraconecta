@@ -24,9 +24,6 @@ const ResidentApp = lazy(() =>
 const AdminDashboard = lazy(() =>
   import('./environments/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
 );
-const PartnerPortal = lazy(() =>
-  import('./environments/PartnerPortal').then((m) => ({ default: m.PartnerPortal })),
-);
 const SuperAdminModtrax = lazy(() =>
   import('./environments/SuperAdminModtrax').then((m) => ({ default: m.SuperAdminModtrax })),
 );
@@ -100,22 +97,8 @@ export default function App() {
                 }
               />
 
-              {/* Ambiente C: Portal dos Parceiros Gastronômicos e Patrocinadores */}
-              <Route
-                path="/parceiros"
-                element={
-                  <AccessGate
-                    allowedRoles={[
-                      UserRole.FOOD_PARTNER,
-                      UserRole.COMMUNITY_ADMIN,
-                      UserRole.SUPER_ADMIN_MODTRAX,
-                    ]}
-                    areaLabel="o Portal de Parceiros"
-                  >
-                    <PartnerPortal />
-                  </AccessGate>
-                }
-              />
+              {/* Portal dos Parceiros removido na v1: rota antiga redireciona para o início */}
+              <Route path="/parceiros" element={<Navigate to="/" replace />} />
 
               {/* Ambiente D: Super Admin MODTRAX */}
               <Route

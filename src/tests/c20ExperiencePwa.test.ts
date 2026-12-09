@@ -26,7 +26,7 @@ describe('Ciclo C20 — Experiência, Performance e Distribuição Mobile/PWA (v
     expect(appSrc).toContain('<OfflineBanner />');
     expect(appSrc).toContain("import('./environments/ResidentApp')");
     expect(appSrc).toContain("import('./environments/AdminDashboard')");
-    expect(appSrc).toContain("import('./environments/PartnerPortal')");
+    expect(appSrc).not.toContain("import('./environments/PartnerPortal')");
     expect(appSrc).toContain("import('./environments/SuperAdminModtrax')");
     expect(appSrc).toContain("import('./environments/CheckinLandingPage')");
   });

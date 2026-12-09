@@ -530,7 +530,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                       <span>Acesso Master (Gestão &amp; Homologação)</span>
                     </div>
                     <p className="text-[11px] text-[#242424]/70 leading-relaxed">
-                      Entre com a conta Google Master autorizada (<code className="font-mono text-[#143D30]">parrillasbrasil@gmail.com</code>) para acesso imediato ao App, Painel Admin, Parceiros e aprovação de moradores.
+                      Entre com a conta Google Master autorizada (<code className="font-mono text-[#143D30]">parrillasbrasil@gmail.com</code>) para acesso imediato ao App, Painel Admin e aprovação de moradores.
                     </p>
                   </div>
                   <button
@@ -890,7 +890,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
   }
 
   // =========================================================================
-  // 6. VERIFICAÇÃO DE PERFIL PARA ÁREAS RESTRITAS (/admin, /parceiros, /super-admin)
+  // 6. VERIFICAÇÃO DE PERFIL PARA ÁREAS RESTRITAS (/admin, /super-admin)
   // =========================================================================
   if (
     allowedRoles &&
