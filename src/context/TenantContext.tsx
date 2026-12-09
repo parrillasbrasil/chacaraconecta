@@ -126,6 +126,7 @@ import {
   registerWithEmailPassword,
   requestPasswordReset,
   resendVerificationEmail,
+  updateResidentLotByAdmin,
   updateResidentMembershipByAdmin,
 } from '../services/residentService';
 import {
@@ -396,6 +397,8 @@ interface TenantContextValue {
     displayName: string;
     isDemoRecord?: boolean;
   }) => Promise<void>;
+  /** Correção do lote pela administração (o morador não altera o lote após o cadastro). */
+  correctResidentLot: (targetUserId: string, lot: string) => Promise<{ ok: boolean; message: string }>;
   provisionTenantInFirestore: (tenant: Tenant) => Promise<boolean>;
   saveTenantConfig: (input: {
     tenantId: string;
@@ -1490,6 +1493,27 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     await refreshResidentDirectory();
+  };
+
+  const correctResidentLot = async (
+    targetUserId: string,
+    lot: string,
+  ): Promise<{ ok: boolean; message: string }> => {
+    try {
+      const houseNumber = await updateResidentLotByAdmin({
+        tenantId: activeTenant.tenantId,
+        targetUserId,
+        lot,
+      });
+      if (firebaseUser && targetUserId === firebaseUser.uid) {
+        setResidentPrivateProfile((prev) => (prev ? { ...prev, houseNumber } : prev));
+      }
+      await refreshResidentDirectory();
+      return { ok: true, message: `Lote atualizado para "${houseNumber}".` };
+    } catch (err) {
+      logTechnicalError('resident.correctLot', err);
+      return { ok: false, message: toFriendlyErrorMessage(err) };
+    }
   };
 
   const provisionTenantInFirestore = async (tenant: Tenant) => {
@@ -4116,6 +4140,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         residentDirectory: combinedDirectory,
         refreshResidentDirectory,
         updateResidentStatusAndRole,
+        correctResidentLot,
         provisionTenantInFirestore,
         saveTenantConfig,
         events: combinedEvents,

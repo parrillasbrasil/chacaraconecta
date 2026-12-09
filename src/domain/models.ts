@@ -7,7 +7,7 @@
  * `firebase-blueprint.json` e `firestore.rules`.
  */
 
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.4.2';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -680,6 +680,8 @@ export interface ResidentRegistrationInput {
 // o valor digitado é preservado; símbolos inválidos geram mensagem clara.
 // ============================================================================
 export const LOT_IDENTIFIER_MAX_LEN = 18;
+export const LOT_LOCKED_MESSAGE =
+  'O lote não pode ser alterado após o cadastro. Para corrigi-lo, fale com a administração da comunidade.';
 const LOT_IDENTIFIER_PATTERN = /^[0-9A-Za-zÀ-ÖØ-öø-ÿ](?:[0-9A-Za-zÀ-ÖØ-öø-ÿ \-/.]*[0-9A-Za-zÀ-ÖØ-öø-ÿ])?$/;
 
 /** Remove apenas o prefixo "Lote " e espaços nas pontas (não altera letras, números ou símbolos). */

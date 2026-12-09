@@ -126,6 +126,7 @@ export const AdminDashboard: React.FC = () => {
     residentDirectory,
     refreshResidentDirectory,
     updateResidentStatusAndRole,
+    correctResidentLot,
     saveTenantConfig,
   } = useTenant();
 
@@ -136,6 +137,23 @@ export const AdminDashboard: React.FC = () => {
   // C01: Filtros e ações da Fila de Cadastros (3 Tipos)
   const [statusFilter, setStatusFilter] = useState<'all' | ApprovalStatus>('all');
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
+  // Correção de lote (exclusiva da administração — o morador não altera após o cadastro)
+  const [lotEdit, setLotEdit] = useState<{ userId: string; value: string } | null>(null);
+  const [lotFeedback, setLotFeedback] = useState<{
+    userId: string;
+    ok: boolean;
+    message: string;
+  } | null>(null);
+  const [savingLot, setSavingLot] = useState(false);
+
+  const handleSaveLot = async () => {
+    if (!lotEdit) return;
+    setSavingLot(true);
+    const res = await correctResidentLot(lotEdit.userId, lotEdit.value);
+    setLotFeedback({ userId: lotEdit.userId, ...res });
+    setSavingLot(false);
+    if (res.ok) setLotEdit(null);
+  };
   const [syncingDirectory, setSyncingDirectory] = useState(false);
   const [adminActionBanner, setAdminActionBanner] = useState<{
     type: 'success' | 'error';
@@ -852,9 +870,68 @@ export const AdminDashboard: React.FC = () => {
                                 <td className="py-4 px-4 space-y-1">
                                   {canManageResidents && privateInfo ? (
                                     <>
-                                      <div className="font-medium text-[#143D30]">
-                                        {privateInfo.houseNumber}
-                                      </div>
+                                      {lotEdit?.userId === membership.userId ? (
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                          <input
+                                            type="text"
+                                            maxLength={18}
+                                            autoComplete="off"
+                                            autoCorrect="off"
+                                            autoCapitalize="characters"
+                                            spellCheck={false}
+                                            aria-label="Novo lote"
+                                            value={lotEdit.value}
+                                            onChange={(e) =>
+                                              setLotEdit({ userId: membership.userId, value: e.target.value })
+                                            }
+                                            placeholder="Ex: G7"
+                                            className="w-24 min-h-[34px] rounded-lg border border-[#143D30]/20 bg-[#F5F2E9] px-2 py-1 text-xs"
+                                          />
+                                          <button
+                                            type="button"
+                                            disabled={savingLot}
+                                            onClick={() => void handleSaveLot()}
+                                            className="min-h-[34px] px-2.5 rounded-lg bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
+                                          >
+                                            {savingLot ? 'Salvando...' : 'Salvar'}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setLotEdit(null)}
+                                            className="min-h-[34px] px-2.5 rounded-lg border border-[#143D30]/20 text-[#143D30] text-[11px] font-semibold cursor-pointer"
+                                          >
+                                            Cancelar
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-2">
+                                          <span className="font-medium text-[#143D30]">
+                                            {privateInfo.houseNumber}
+                                          </span>
+                                          {!membership.isDemoData && (
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setLotFeedback(null);
+                                                setLotEdit({
+                                                  userId: membership.userId,
+                                                  value: privateInfo.houseNumber.replace(/^lote\s+/i, ''),
+                                                });
+                                              }}
+                                              className="text-[11px] font-semibold text-[#39775B] underline underline-offset-2 hover:text-[#143D30] cursor-pointer"
+                                            >
+                                              Corrigir lote
+                                            </button>
+                                          )}
+                                        </div>
+                                      )}
+                                      {lotFeedback?.userId === membership.userId && (
+                                        <div
+                                          className={`text-[11px] ${lotFeedback.ok ? 'text-[#39775B]' : 'text-red-700'}`}
+                                        >
+                                          {lotFeedback.message}
+                                        </div>
+                                      )}
                                       <div className="text-[#242424]/75 font-mono text-[11px]">
                                         {privateInfo.email} · {privateInfo.phone}
                                       </div>

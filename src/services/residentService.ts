@@ -35,7 +35,10 @@ import {
   ResidentPrivateRecord,
   ResidentRegistrationInput,
   Tenant,
+  LOT_LOCKED_MESSAGE,
+  stripLotPrefix,
   UserRole,
+  validateLotIdentifier,
   validateResidentRegistrationInput,
 } from '../domain/models';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
@@ -297,6 +300,16 @@ export async function registerOrUpdateResidentInFirestore(
   const cleanHouseNumber = input.houseNumber.trim().slice(0, 24);
   const cleanPhotoUrl = (input.photoUrl || '').trim().slice(0, 500);
 
+  // TRAVA DO LOTE: após o primeiro envio do cadastro, o morador não altera o lote.
+  // Somente a administração corrige (updateResidentLotByAdmin). Regras Firestore
+  // aplicam a mesma trava no servidor.
+  if (privSnap.exists() && !isSuper) {
+    const lockedLot = String((privSnap.data() as ResidentPrivateRecord).houseNumber || '');
+    if (lockedLot && lockedLot !== cleanHouseNumber) {
+      throw new Error(LOT_LOCKED_MESSAGE);
+    }
+  }
+
   const batch = writeBatch(db);
 
   // 1. Documento público /users/{userId}
@@ -456,6 +469,28 @@ export async function listTenantResidentsForAdmin(
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, `${membershipsPath} | ${privatePath}`);
   }
+}
+
+/** Correção do lote pela administração (Master ou gestor da comunidade). */
+export async function updateResidentLotByAdmin(input: {
+  tenantId: string;
+  targetUserId: string;
+  lot: string;
+}): Promise<string> {
+  const cleanLot = stripLotPrefix(input.lot);
+  const lotError = validateLotIdentifier(cleanLot);
+  if (lotError) throw new Error(lotError);
+  const houseNumber = `Lote ${cleanLot}`;
+  const path = `tenants/${input.tenantId}/residentsPrivate/${input.targetUserId}`;
+  try {
+    await updateDoc(doc(db, 'tenants', input.tenantId, 'residentsPrivate', input.targetUserId), {
+      houseNumber,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+  return houseNumber;
 }
 
 export async function updateResidentMembershipByAdmin(input: {

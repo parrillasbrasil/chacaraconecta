@@ -4,6 +4,17 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.4.2] — Trava do lote após o cadastro
+
+### Alterado
+- **O morador não altera mais o lote depois de enviar o cadastro** (inclusive enquanto pendente). A trava vale em três camadas: regras Firestore (o ramo do próprio morador em `residentsPrivate` não inclui `houseNumber`), serviço (`LOT_LOCKED_MESSAGE`) e telas (campo somente leitura com orientação).
+- **Correção do lote pela administração:** botão "Corrigir lote" na lista de moradores do Painel Master. Master e gestores (`community_admin` aprovados) alteram somente `houseNumber` + `updatedAt`; os demais dados pessoais continuam exclusivos do titular.
+
+### Segurança
+- Regras publicadas no projeto `chacaraconecta` e validadas com `scripts/verify-published-rules.mjs` (49 cenários; nova opção `--local` para validar antes de publicar).
+
+---
+
 ## [1.4.1] — Correções da homologação em produção (cadastro de moradores)
 
 ### Corrigido

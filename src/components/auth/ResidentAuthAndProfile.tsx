@@ -30,6 +30,7 @@ import {
 import { useTenant } from '../../context/TenantContext';
 import { logTechnicalError, toFriendlyErrorMessage } from '../../services/errorMessages';
 import { stripLotPrefix, validateLotIdentifier } from '../../domain/models';
+import { isBootstrappedSuperAdminEmail } from '../../services/residentService';
 import { FIREBASE_RUNTIME_INFO } from '../../services/firebase';
 
 type AuthMode = 'login' | 'register' | 'reset';
@@ -67,6 +68,14 @@ export const ResidentAuthAndProfile: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [lote, setLote] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
+  // TRAVA DO LOTE: depois do primeiro envio, o morador não altera o lote (só a administração).
+  const lotLocked = Boolean(
+    firebaseUser &&
+      residentPrivateProfile &&
+      residentPrivateProfile.userId === firebaseUser.uid &&
+      residentPrivateProfile.houseNumber &&
+      !isBootstrappedSuperAdminEmail(firebaseUser.email),
+  );
   const [profileFeedback, setProfileFeedback] = useState<{
     ok: boolean;
     message: string;
@@ -176,7 +185,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
     setProfileFeedback(null);
 
     const cleanLote = stripLotPrefix(lote);
-    const lotError = validateLotIdentifier(cleanLote);
+    const lotError = lotLocked ? null : validateLotIdentifier(cleanLote);
     if (lotError) {
       setProfileFeedback({ ok: false, message: lotError });
       setSavingProfile(false);
@@ -525,11 +534,26 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 autoCorrect="off"
                 autoCapitalize="characters"
                 spellCheck={false}
+                readOnly={lotLocked}
+                aria-readonly={lotLocked}
                 value={lote}
-                onChange={(e) => setLote(e.target.value)}
+                onChange={(e) => {
+                  if (!lotLocked) setLote(e.target.value);
+                }}
                 placeholder="Ex: G7"
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                className={`w-full rounded-xl border px-3.5 py-2.5 text-xs ${
+                  lotLocked
+                    ? 'border-[#143D30]/15 bg-[#ECE7DA]/70 text-[#242424]/75 cursor-not-allowed'
+                    : 'border-[#143D30]/20 bg-[#F5F2E9] text-[#242424]'
+                }`}
               />
+              {lotLocked && (
+                <p className="mt-1 text-[11px] text-[#242424]/65 inline-flex items-center gap-1">
+                  <Lock className="w-3 h-3" />
+                  O lote não pode ser alterado após o cadastro. Para corrigir, fale com a
+                  administração.
+                </p>
+              )}
             </div>
 
             <div>

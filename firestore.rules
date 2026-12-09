@@ -2202,12 +2202,15 @@ service cloud.firestore {
           touchedNow() && (
             isSuperAdmin() ||
             (
+              isTenantAdmin(tenantId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['houseNumber', 'updatedAt'])
+            ) ||
+            (
               isOwner(userId) &&
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'fullName',
                 'phone',
                 'street',
-                'houseNumber',
                 'photoUrl',
                 'commPush',
                 'commEmail',

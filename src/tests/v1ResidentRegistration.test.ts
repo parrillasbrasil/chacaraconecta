@@ -20,6 +20,7 @@ import {
   toFriendlyErrorMessage,
 } from '../services/errorMessages';
 import {
+  LOT_LOCKED_MESSAGE,
   stripLotPrefix,
   validateLotIdentifier,
   validateResidentRegistrationInput,
@@ -154,7 +155,7 @@ describe('BUG-001 — Lote preservado (G7 nunca vira G&)', () => {
     ]) {
       const src = read(file);
       expect(src).not.toMatch(/onKeyDown|onKeyPress|onKeyUp/);
-      expect(src).toContain('onChange={(e) => setLote(e.target.value)}');
+      expect(src).toContain('if (!lotLocked) setLote(e.target.value);');
     }
   });
 });
@@ -197,12 +198,38 @@ describe('Regras de negócio — lote, nome e telefone NÃO são únicos', () =>
     expect(svc).toContain("doc(db, 'tenants', input.tenantId, 'memberships', input.userId)");
   });
 
-  it('morador pode corrigir o próprio lote, mas nunca role/status (regras publicadas)', () => {
+  it('TRAVA: morador não altera o lote após o cadastro; só a administração corrige (regras)', () => {
     const rules = read('firestore.rules');
-    const priv = rules.slice(rules.indexOf('match /residentsPrivate/{userId}'));
-    expect(priv.slice(0, 2500)).toContain("'houseNumber',");
+    const start = rules.indexOf('match /residentsPrivate/{userId}');
+    const priv = rules.slice(start, rules.indexOf('allow delete', start));
+    // Administração: somente lote + updatedAt
+    expect(priv).toContain("isTenantAdmin(tenantId) &&");
+    expect(priv).toContain("affectedKeys().hasOnly(['houseNumber', 'updatedAt'])");
+    // Ramo do próprio morador NÃO inclui houseNumber
+    const ownerBranch = priv.slice(priv.indexOf('isOwner(userId) &&', priv.indexOf('allow update')));
+    expect(ownerBranch).not.toContain("'houseNumber'");
     const mem = rules.slice(rules.indexOf('match /memberships/{userId}'));
     expect(mem.slice(0, 2500)).toContain("unchanged(['role', 'status'])");
+  });
+
+  it('TRAVA: serviço recusa troca de lote pelo morador e a tela deixa o campo somente leitura', () => {
+    const svc = read('src/services/residentService.ts');
+    expect(svc).toContain('if (privSnap.exists() && !isSuper)');
+    expect(svc).toContain('throw new Error(LOT_LOCKED_MESSAGE)');
+    expect(svc).toContain('export async function updateResidentLotByAdmin');
+    for (const file of [
+      'src/components/auth/AccessGate.tsx',
+      'src/components/auth/ResidentAuthAndProfile.tsx',
+    ]) {
+      const src = read(file);
+      expect(src).toContain('readOnly={lotLocked}');
+      expect(src).toContain('O lote não pode ser alterado após o cadastro.');
+    }
+    expect(read('src/environments/AdminDashboard.tsx')).toContain('Corrigir lote');
+  });
+
+  it('TRAVA: mensagem em português chega intacta ao morador', () => {
+    expect(toFriendlyErrorMessage(new Error(LOT_LOCKED_MESSAGE))).toBe(LOT_LOCKED_MESSAGE);
   });
 });
 

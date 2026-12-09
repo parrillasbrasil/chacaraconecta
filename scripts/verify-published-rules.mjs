@@ -8,7 +8,8 @@
  * Firebase Rules API (`projects.test`). Nada é gravado no banco: os testes rodam
  * apenas contra o avaliador de regras, com documentos simulados.
  *
- * Uso: node scripts/verify-published-rules.mjs
+ * Uso: node scripts/verify-published-rules.mjs            (testa o ruleset publicado)
+ *      node scripts/verify-published-rules.mjs --local    (testa o firestore.rules local antes de publicar)
  * Credencial: token da Firebase CLI (`firebase login`) ou GOOGLE_OAUTH_ACCESS_TOKEN.
  */
 
@@ -112,10 +113,30 @@ for (let i = 1; i <= 5; i++) {
 }
 add('Lote', 'Regras não interpretam o lote (G7, 12, Q3-L15 aceitos)', 'ALLOW', 'create', `tenants/${T}/residentsPrivate/morador06`, auth('morador06'), { data: privDoc('morador06', 'Lote Q3-L15') });
 
-// Cadastro interrompido / correção do lote
-add('Perfil', 'Morador corrige o próprio lote (12 → G7)', 'ALLOW', 'update', `tenants/${T}/residentsPrivate/morador01`, auth('morador01'), {
+// Trava do lote: depois do cadastro, só a administração altera
+add('Trava do lote', 'Morador tenta alterar o próprio lote (12 → G7)', 'DENY', 'update', `tenants/${T}/residentsPrivate/morador01`, auth('morador01'), {
   current: existing(privDoc('morador01', 'Lote 12')), data: { ...existing(privDoc('morador01', 'Lote G7')), updatedAt: NOW },
 });
+add('Trava do lote', 'Morador atualiza telefone mantendo o lote', 'ALLOW', 'update', `tenants/${T}/residentsPrivate/morador01`, auth('morador01'), {
+  current: existing(privDoc('morador01', 'Lote 12')), data: { ...existing(privDoc('morador01', 'Lote 12')), phone: '(51) 98888-1111', updatedAt: NOW },
+});
+add('Trava do lote', 'Master corrige o lote do morador (12 → G7)', 'ALLOW', 'update', `tenants/${T}/residentsPrivate/morador01`, MASTER, {
+  current: existing(privDoc('morador01', 'Lote 12')), data: { ...existing(privDoc('morador01', 'Lote G7')), updatedAt: NOW },
+});
+add('Trava do lote', 'Gestor (community_admin) corrige o lote do morador', 'ALLOW', 'update', `tenants/${T}/residentsPrivate/morador01`, auth('gestor01'), {
+  current: existing(privDoc('morador01', 'Lote 12')), data: { ...existing(privDoc('morador01', 'Lote G7')), updatedAt: NOW },
+  memberships: { gestor01: memDoc('gestor01', 'community_admin', 'approved') },
+});
+add('Trava do lote', 'Gestor não altera outros dados pessoais do morador', 'DENY', 'update', `tenants/${T}/residentsPrivate/morador01`, auth('gestor01'), {
+  current: existing(privDoc('morador01', 'Lote 12')), data: { ...existing(privDoc('morador01', 'Lote 12')), phone: '(51) 90000-0000', updatedAt: NOW },
+  memberships: { gestor01: memDoc('gestor01', 'community_admin', 'approved') },
+});
+add('Trava do lote', 'Morador comum não corrige lote de outro morador', 'DENY', 'update', `tenants/${T}/residentsPrivate/morador02`, auth('morador03'), {
+  current: existing(privDoc('morador02', 'Lote 12')), data: { ...existing(privDoc('morador02', 'Lote G7')), updatedAt: NOW },
+  memberships: { morador03: memDoc('morador03', 'resident', 'approved') },
+});
+
+// Cadastro interrompido
 add('Perfil', 'Morador lê o próprio cadastro', 'ALLOW', 'get', `tenants/${T}/residentsPrivate/morador01`, auth('morador01'));
 add('Perfil', 'Retomada: morador atualiza nome na membership pendente', 'ALLOW', 'update', `tenants/${T}/memberships/morador01`, auth('morador01'), {
   current: existing(memDoc('morador01')), data: { ...existing(memDoc('morador01')), displayName: 'Maria S.', updatedAt: NOW },
@@ -178,10 +199,12 @@ add('Master', 'Master (Google) lê o tenant', 'ALLOW', 'get', `tenants/${T}`, MA
 add('Master', 'Master lê cadastro privado de morador', 'ALLOW', 'get', `tenants/${T}/residentsPrivate/morador01`, MASTER);
 add('Master', 'Visitante sem login', 'DENY', 'get', `tenants/${T}`, null);
 
+const USE_LOCAL = process.argv.includes('--local');
+console.log(`Ruleset testado: ${USE_LOCAL ? 'LOCAL (firestore.rules)' : 'PUBLICADO'}`);
 const result = await api(`https://firebaserules.googleapis.com/v1/projects/${PROJECT}:test`, {
   method: 'POST',
   body: JSON.stringify({
-    source: { files: [{ name: 'firestore.rules', content: published }] },
+    source: { files: [{ name: 'firestore.rules', content: USE_LOCAL ? local : published }] },
     testSuite: { testCases: cases.map((c) => c.tc) },
   }),
 });
@@ -198,5 +221,5 @@ result.testResults.forEach((r, i) => {
   if (!ok) failures++;
   console.log(`${ok ? 'PASS' : 'FAIL'}  [${c.expectation}] ${c.name}${ok ? '' : `  -> ${JSON.stringify(r.debugMessages || r.errorPosition || r)}`}`);
 });
-console.log(`\n${cases.length - failures}/${cases.length} cenários conforme esperado (ruleset publicado).`);
+console.log(`\n${cases.length - failures}/${cases.length} cenários conforme esperado (ruleset ${USE_LOCAL ? 'local' : 'publicado'}).`);
 process.exit(failures ? 1 : 0);
