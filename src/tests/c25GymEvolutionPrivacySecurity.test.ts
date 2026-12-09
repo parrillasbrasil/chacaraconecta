@@ -354,8 +354,7 @@ describe('§7 — Suíte Integral dos 15 Testes Obrigatórios de Segurança (Por
     expect(profBlock).toContain("incoming().verificationStatus == 'pending_review'");
     expect(profBlock).toContain('incoming().professionalPortalEnabled == false');
     // CREF imutável após aprovação do Master
-    expect(profBlock).toContain('incoming().crefNumber == existing().crefNumber');
-    expect(profBlock).toContain('incoming().regionalCouncil == existing().regionalCouncil');
+    expect(profBlock).toMatch(/unchanged\(\[[^\]]*'crefNumber'[^\]]*'regionalCouncil'/);
   });
 
   it('Cenário 4 e 5: profissional não acessa dados de morador sem vínculo ativo bilateral ou após revogação/encerramento', () => {

@@ -25,6 +25,28 @@ service cloud.firestore {
       return resource.data;
     }
 
+    // Campos imutáveis: nenhum dos campos listados pode mudar na atualização
+    function unchanged(keys) {
+      return !incoming().diff(existing()).affectedKeys().hasAny(keys);
+    }
+
+    // Criação: createdAt e updatedAt iguais ao relógio do servidor
+    function stampedNow() {
+      return incoming().createdAt == request.time && incoming().updatedAt == request.time;
+    }
+
+    function touchedNow() {
+      return incoming().updatedAt == request.time;
+    }
+
+    function inTenant(tenantId) {
+      return existing().tenantId == tenantId;
+    }
+
+    function tenantExists(tenantId) {
+      return exists(/databases/$(database)/documents/tenants/$(tenantId));
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -2081,18 +2103,15 @@ service cloud.firestore {
         isValidId(userId) &&
         isValidUser(incoming(), userId) &&
         (incoming().approvalStatus == 'pending_approval' || isSuperAdmin()) &&
-        incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        stampedNow();
       allow update: if isValidId(userId) &&
         isValidUser(incoming(), userId) &&
-        incoming().uid == existing().uid &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time && (
+        unchanged(['uid', 'createdAt']) &&
+        touchedNow() && (
           isSuperAdmin() ||
           (
             isOwner(userId) &&
-            incoming().approvalStatus == existing().approvalStatus &&
-            incoming().defaultTenantId == existing().defaultTenantId &&
+            unchanged(['approvalStatus', 'defaultTenantId']) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
           )
         );
@@ -2106,14 +2125,11 @@ service cloud.firestore {
         isValidId(tenantId) &&
         isValidTenant(incoming(), tenantId) &&
         incoming().ownerId == request.auth.uid &&
-        incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        stampedNow();
       allow update: if isValidId(tenantId) &&
         isValidTenant(incoming(), tenantId) &&
-        incoming().tenantId == existing().tenantId &&
-        incoming().ownerId == existing().ownerId &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time && (
+        unchanged(['tenantId', 'ownerId', 'createdAt']) &&
+        touchedNow() && (
           isSuperAdmin() ||
           (
             isTenantAdmin(tenantId) &&
@@ -2134,14 +2150,13 @@ service cloud.firestore {
         );
         allow list: if isSignedIn() && (
           existing().userId == request.auth.uid ||
-          (isTenantAdmin(tenantId) && existing().tenantId == tenantId) ||
-          (isVerifiedActiveGymProfessional(tenantId) && existing().tenantId == tenantId && existing().status == 'approved')
+          (isTenantAdmin(tenantId) && inTenant(tenantId)) ||
+          (isVerifiedActiveGymProfessional(tenantId) && inTenant(tenantId) && existing().status == 'approved')
         );
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isValidMembership(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             isTenantAdmin(tenantId) ||
             (
               isOwner(userId) &&
@@ -2151,11 +2166,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isValidMembership(incoming(), tenantId, userId) &&
-          incoming().membershipId == existing().membershipId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().userId == existing().userId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['membershipId', 'tenantId', 'userId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -2163,8 +2175,7 @@ service cloud.firestore {
             ) ||
             (
               isOwner(userId) &&
-              incoming().role == existing().role &&
-              incoming().status == existing().status &&
+              unchanged(['role', 'status']) &&
               incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
             )
           );
@@ -2178,20 +2189,17 @@ service cloud.firestore {
         allow get: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
         allow list: if isSignedIn() && (
           existing().userId == request.auth.uid ||
-          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          (isTenantAdmin(tenantId) && inTenant(tenantId))
         );
         allow create: if isOwner(userId) &&
           isValidId(tenantId) && isValidId(userId) &&
           isValidResidentPrivate(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          stampedNow() &&
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isValidResidentPrivate(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isOwner(userId) &&
@@ -2216,21 +2224,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /events/{eventId} {
         allow get: if isValidId(tenantId) && isValidId(eventId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(eventId) &&
           isValidEvent(incoming(), tenantId, eventId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isEventManager(tenantId);
         allow update: if isValidId(tenantId) && isValidId(eventId) &&
           isValidEvent(incoming(), tenantId, eventId) &&
-          incoming().eventId == existing().eventId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['eventId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isEventManager(tenantId) &&
@@ -2271,22 +2275,18 @@ service cloud.firestore {
         // ---------------------------------------------------------------------
         match /passConfig/{configId} {
           allow get: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) && isTenantAdmin(tenantId);
-          allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId && existing().eventId == eventId;
+          allow list: if isTenantAdmin(tenantId) && inTenant(tenantId) && existing().eventId == eventId;
           allow create: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) &&
             isValidEventPassQrConfig(incoming(), tenantId, eventId, configId) &&
             incoming().updatedBy == request.auth.uid &&
-            incoming().createdAt == request.time &&
-            incoming().updatedAt == request.time &&
+            stampedNow() &&
             exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId)) &&
             isTenantAdmin(tenantId);
           allow update: if isValidId(tenantId) && isValidId(eventId) && isValidId(configId) &&
             isValidEventPassQrConfig(incoming(), tenantId, eventId, configId) &&
-            incoming().configId == existing().configId &&
-            incoming().tenantId == existing().tenantId &&
-            incoming().eventId == existing().eventId &&
-            incoming().createdAt == existing().createdAt &&
+            unchanged(['configId', 'tenantId', 'eventId', 'createdAt']) &&
             incoming().updatedBy == request.auth.uid &&
-            incoming().updatedAt == request.time && (
+            touchedNow() && (
               isSuperAdmin() ||
               (
                 isTenantAdmin(tenantId) &&
@@ -2312,22 +2312,17 @@ service cloud.firestore {
         // ---------------------------------------------------------------------
         match /schedules/{scheduleId} {
           allow get: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) && isApprovedMember(tenantId);
-          allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && existing().eventId == eventId;
+          allow list: if isApprovedMember(tenantId) && inTenant(tenantId) && existing().eventId == eventId;
           allow create: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) &&
             isValidEventSchedule(incoming(), tenantId, eventId, scheduleId) &&
             incoming().authorId == request.auth.uid &&
-            incoming().createdAt == request.time &&
-            incoming().updatedAt == request.time &&
+            stampedNow() &&
             exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId)) &&
             isEventManager(tenantId);
           allow update: if isValidId(tenantId) && isValidId(eventId) && isValidId(scheduleId) &&
             isValidEventSchedule(incoming(), tenantId, eventId, scheduleId) &&
-            incoming().scheduleId == existing().scheduleId &&
-            incoming().tenantId == existing().tenantId &&
-            incoming().eventId == existing().eventId &&
-            incoming().authorId == existing().authorId &&
-            incoming().createdAt == existing().createdAt &&
-            incoming().updatedAt == request.time && (
+            unchanged(['scheduleId', 'tenantId', 'eventId', 'authorId', 'createdAt']) &&
+            touchedNow() && (
               isSuperAdmin() ||
               (
                 isEventManager(tenantId) &&
@@ -2343,24 +2338,19 @@ service cloud.firestore {
         match /confirmations/{userId} {
           allow get: if isValidId(tenantId) && isValidId(eventId) && isValidId(userId) && (isOwner(userId) || isEventManager(tenantId));
           allow list: if isSignedIn() && (
-            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-            (isEventManager(tenantId) && existing().tenantId == tenantId && existing().eventId == eventId)
+            (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+            (isEventManager(tenantId) && inTenant(tenantId) && existing().eventId == eventId)
           );
           allow create: if isOwner(userId) &&
             isValidId(tenantId) && isValidId(eventId) && isValidId(userId) &&
             isValidEventConfirmation(incoming(), tenantId, eventId, userId) &&
-            incoming().createdAt == request.time &&
-            incoming().updatedAt == request.time &&
+            stampedNow() &&
             isApprovedMember(tenantId) &&
             exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(eventId));
           allow update: if isValidId(tenantId) && isValidId(eventId) && isValidId(userId) &&
             isValidEventConfirmation(incoming(), tenantId, eventId, userId) &&
-            incoming().confirmationId == existing().confirmationId &&
-            incoming().tenantId == existing().tenantId &&
-            incoming().eventId == existing().eventId &&
-            incoming().userId == existing().userId &&
-            incoming().createdAt == existing().createdAt &&
-            incoming().updatedAt == request.time && (
+            unchanged(['confirmationId', 'tenantId', 'eventId', 'userId', 'createdAt']) &&
+            touchedNow() && (
               isSuperAdmin() ||
               (
                 isOwner(userId) &&
@@ -2377,21 +2367,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /foodPartners/{partnerId} {
         allow get: if isValidId(tenantId) && isValidId(partnerId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(partnerId) &&
           isValidFoodPartner(incoming(), tenantId, partnerId) &&
           incoming().ownerId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           (isEventManager(tenantId) || isFoodScheduleManager(tenantId));
         allow update: if isValidId(tenantId) && isValidId(partnerId) &&
           isValidFoodPartner(incoming(), tenantId, partnerId) &&
-          incoming().partnerId == existing().partnerId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().ownerId == existing().ownerId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['partnerId', 'tenantId', 'ownerId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               (isEventManager(tenantId) || isFoodScheduleManager(tenantId) || (isOwner(existing().ownerId) && isApprovedMember(tenantId))) &&
@@ -2424,12 +2410,11 @@ service cloud.firestore {
         // ---------------------------------------------------------------------
         match /menuItems/{itemId} {
           allow get: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) && isApprovedMember(tenantId);
-          allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && existing().partnerId == partnerId;
+          allow list: if isApprovedMember(tenantId) && inTenant(tenantId) && existing().partnerId == partnerId;
           allow create: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) &&
             isValidMenuItem(incoming(), tenantId, partnerId, itemId) &&
             incoming().authorId == request.auth.uid &&
-            incoming().createdAt == request.time &&
-            incoming().updatedAt == request.time &&
+            stampedNow() &&
             exists(/databases/$(database)/documents/tenants/$(tenantId)/foodPartners/$(partnerId)) && (
               isEventManager(tenantId) ||
               isFoodScheduleManager(tenantId) ||
@@ -2440,12 +2425,8 @@ service cloud.firestore {
             );
           allow update: if isValidId(tenantId) && isValidId(partnerId) && isValidId(itemId) &&
             isValidMenuItem(incoming(), tenantId, partnerId, itemId) &&
-            incoming().itemId == existing().itemId &&
-            incoming().tenantId == existing().tenantId &&
-            incoming().partnerId == existing().partnerId &&
-            incoming().authorId == existing().authorId &&
-            incoming().createdAt == existing().createdAt &&
-            incoming().updatedAt == request.time && (
+            unchanged(['itemId', 'tenantId', 'partnerId', 'authorId', 'createdAt']) &&
+            touchedNow() && (
               isSuperAdmin() ||
               (
                 (
@@ -2485,21 +2466,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /sponsors/{sponsorId} {
         allow get: if isValidId(tenantId) && isValidId(sponsorId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(sponsorId) &&
           isValidSponsor(incoming(), tenantId, sponsorId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isEventManager(tenantId);
         allow update: if isValidId(tenantId) && isValidId(sponsorId) &&
           isValidSponsor(incoming(), tenantId, sponsorId) &&
-          incoming().sponsorId == existing().sponsorId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['sponsorId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isEventManager(tenantId) &&
@@ -2543,22 +2520,17 @@ service cloud.firestore {
         // ---------------------------------------------------------------------
         match /campaigns/{campaignId} {
           allow get: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) && isApprovedMember(tenantId);
-          allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && existing().sponsorId == sponsorId;
+          allow list: if isApprovedMember(tenantId) && inTenant(tenantId) && existing().sponsorId == sponsorId;
           allow create: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) &&
             isValidSponsorCampaign(incoming(), tenantId, sponsorId, campaignId) &&
             incoming().authorId == request.auth.uid &&
-            incoming().createdAt == request.time &&
-            incoming().updatedAt == request.time &&
+            stampedNow() &&
             exists(/databases/$(database)/documents/tenants/$(tenantId)/sponsors/$(sponsorId)) &&
             isEventManager(tenantId);
           allow update: if isValidId(tenantId) && isValidId(sponsorId) && isValidId(campaignId) &&
             isValidSponsorCampaign(incoming(), tenantId, sponsorId, campaignId) &&
-            incoming().campaignId == existing().campaignId &&
-            incoming().tenantId == existing().tenantId &&
-            incoming().sponsorId == existing().sponsorId &&
-            incoming().authorId == existing().authorId &&
-            incoming().createdAt == existing().createdAt &&
-            incoming().updatedAt == request.time && (
+            unchanged(['campaignId', 'tenantId', 'sponsorId', 'authorId', 'createdAt']) &&
+            touchedNow() && (
               isSuperAdmin() ||
               (
                 isEventManager(tenantId) &&
@@ -2585,21 +2557,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /announcements/{announcementId} {
         allow get: if isValidId(tenantId) && isValidId(announcementId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(announcementId) &&
           isValidAnnouncement(incoming(), tenantId, announcementId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isCommunicationManager(tenantId);
         allow update: if isValidId(tenantId) && isValidId(announcementId) &&
           isValidAnnouncement(incoming(), tenantId, announcementId) &&
-          incoming().announcementId == existing().announcementId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['announcementId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isCommunicationManager(tenantId) &&
@@ -2615,21 +2583,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /tvDevices/{deviceId} {
         allow get: if isValidId(tenantId) && isValidId(deviceId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(deviceId) &&
           isValidTvDevice(incoming(), tenantId, deviceId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isDigitalMediaManager(tenantId);
         allow update: if isValidId(tenantId) && isValidId(deviceId) &&
           isValidTvDevice(incoming(), tenantId, deviceId) &&
-          incoming().deviceId == existing().deviceId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['deviceId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isDigitalMediaManager(tenantId) &&
@@ -2645,8 +2609,8 @@ service cloud.firestore {
       match /suggestions/{suggestionId} {
         allow get: if isValidId(tenantId) && isValidId(suggestionId) && (isOwner(existing().userId) || isEventManager(tenantId) || isCommunicationManager(tenantId));
         allow list: if isSignedIn() && (
-          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-          ((isEventManager(tenantId) || isCommunicationManager(tenantId)) && existing().tenantId == tenantId)
+          (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+          ((isEventManager(tenantId) || isCommunicationManager(tenantId)) && inTenant(tenantId))
         );
         allow create: if isValidId(tenantId) && isValidId(suggestionId) &&
           isValidSuggestion(incoming(), tenantId, suggestionId) &&
@@ -2654,19 +2618,13 @@ service cloud.firestore {
           incoming().status == 'submitted' &&
           !('adminReply' in incoming()) &&
           !('repliedByName' in incoming()) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
+          stampedNow() &&
           isApprovedMember(tenantId) &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(suggestionId) &&
           isValidSuggestion(incoming(), tenantId, suggestionId) &&
-          incoming().suggestionId == existing().suggestionId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().userId == existing().userId &&
-          incoming().category == existing().category &&
-          incoming().message == existing().message &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['suggestionId', 'tenantId', 'userId', 'category', 'message', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               (isEventManager(tenantId) || isCommunicationManager(tenantId)) &&
@@ -2682,20 +2640,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /residentPreferences/{userId} {
         allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId);
-        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && inTenant(tenantId);
         allow create: if isOwner(userId) &&
           isValidId(tenantId) && isValidId(userId) &&
           isValidResidentPreference(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
+          stampedNow() &&
           isApprovedMember(tenantId) &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isValidResidentPreference(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isOwner(userId) &&
@@ -2712,22 +2667,19 @@ service cloud.firestore {
       match /notificationSubscriptions/{userId} {
         allow get: if isValidId(tenantId) && isValidId(userId) && (isOwner(userId) || isCommunicationManager(tenantId));
         allow list: if isSignedIn() && (
-          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-          (isCommunicationManager(tenantId) && existing().tenantId == tenantId)
+          (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+          (isCommunicationManager(tenantId) && inTenant(tenantId))
         );
         allow create: if isOwner(userId) &&
           isValidId(tenantId) && isValidId(userId) &&
           isValidNotificationSubscription(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
+          stampedNow() &&
           isApprovedMember(tenantId) &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isValidNotificationSubscription(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isOwner(userId) &&
@@ -2767,21 +2719,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /foodSchedules/{scheduleId} {
         allow get: if isValidId(tenantId) && isValidId(scheduleId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(scheduleId) &&
           isValidFoodSchedule(incoming(), tenantId, scheduleId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           (isEventManager(tenantId) || isFoodScheduleManager(tenantId));
         allow update: if isValidId(tenantId) && isValidId(scheduleId) &&
           isValidFoodSchedule(incoming(), tenantId, scheduleId) &&
-          incoming().scheduleId == existing().scheduleId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['scheduleId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               (isEventManager(tenantId) || isFoodScheduleManager(tenantId)) &&
@@ -2796,22 +2744,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /pets/{petId} {
         allow get: if isValidId(tenantId) && isValidId(petId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(petId) &&
           isValidCommunityPet(incoming(), tenantId, petId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             (isApprovedMember(tenantId) && incoming().ownerUserId == request.auth.uid) ||
             isTenantAdmin(tenantId)
           );
         allow update: if isValidId(tenantId) && isValidId(petId) &&
           isValidCommunityPet(incoming(), tenantId, petId) &&
-          incoming().petId == existing().petId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().ownerUserId == existing().ownerUserId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['petId', 'tenantId', 'ownerUserId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               (isTenantAdmin(tenantId) || (isOwner(existing().ownerUserId) && isApprovedMember(tenantId))) &&
@@ -2826,21 +2770,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /passEditions/{editionId} {
         allow get: if isValidId(tenantId) && isValidId(editionId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(editionId) &&
           isValidPassEdition(incoming(), tenantId, editionId) &&
           incoming().updatedBy == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(editionId) &&
           isValidPassEdition(incoming(), tenantId, editionId) &&
-          incoming().editionId == existing().editionId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
+          unchanged(['editionId', 'tenantId', 'createdAt']) &&
           incoming().updatedBy == request.auth.uid &&
-          incoming().updatedAt == request.time && (
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -2866,14 +2807,13 @@ service cloud.firestore {
       match /passCheckins/{checkinId} {
         allow get: if isValidId(tenantId) && isValidId(checkinId) && (isOwner(existing().userId) || isTenantAdmin(tenantId));
         allow list: if isSignedIn() && (
-          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+          (isTenantAdmin(tenantId) && inTenant(tenantId))
         );
         allow create: if isValidId(tenantId) && isValidId(checkinId) &&
           isValidPassCheckin(incoming(), tenantId, checkinId) &&
           incoming().checkedInAt == request.time &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
+          stampedNow() &&
           exists(/databases/$(database)/documents/tenants/$(tenantId)/events/$(incoming().eventId)) && (
             (
               isApprovedMember(tenantId) &&
@@ -2901,12 +2841,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(checkinId) &&
           isValidPassCheckin(incoming(), tenantId, checkinId) &&
-          incoming().checkinId == existing().checkinId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().eventId == existing().eventId &&
-          incoming().userId == existing().userId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['checkinId', 'tenantId', 'eventId', 'userId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -2930,21 +2866,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /passRewards/{rewardId} {
         allow get: if isValidId(tenantId) && isValidId(rewardId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(rewardId) &&
           isValidPassReward(incoming(), tenantId, rewardId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(rewardId) &&
           isValidPassReward(incoming(), tenantId, rewardId) &&
-          incoming().rewardId == existing().rewardId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['rewardId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -2976,14 +2908,13 @@ service cloud.firestore {
       match /passRewardRedemptions/{redemptionId} {
         allow get: if isValidId(tenantId) && isValidId(redemptionId) && (isOwner(existing().userId) || isTenantAdmin(tenantId));
         allow list: if isSignedIn() && (
-          (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-          (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+          (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+          (isTenantAdmin(tenantId) && inTenant(tenantId))
         );
         allow create: if isValidId(tenantId) && isValidId(redemptionId) &&
           isValidPassRewardRedemption(incoming(), tenantId, redemptionId) &&
           incoming().requestedAt == request.time &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
+          stampedNow() &&
           exists(/databases/$(database)/documents/tenants/$(tenantId)/passRewards/$(incoming().rewardId)) &&
           get(/databases/$(database)/documents/tenants/$(tenantId)/passRewards/$(incoming().rewardId)).data.status == 'active' && (
             (
@@ -3002,14 +2933,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(redemptionId) &&
           isValidPassRewardRedemption(incoming(), tenantId, redemptionId) &&
-          incoming().redemptionId == existing().redemptionId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().rewardId == existing().rewardId &&
-          incoming().userId == existing().userId &&
-          incoming().redemptionCode == existing().redemptionCode &&
-          incoming().requestedAt == existing().requestedAt &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['redemptionId', 'tenantId', 'rewardId', 'userId', 'redemptionCode', 'requestedAt', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3033,12 +2958,12 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /passAuditLogs/{logId} {
         allow get: if isValidId(tenantId) && isValidId(logId) && isTenantAdmin(tenantId);
-        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(logId) &&
           isValidPassAuditLog(incoming(), tenantId, logId) &&
           incoming().actorUserId == request.auth.uid &&
           incoming().createdAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update, delete: if false;
       }
@@ -3048,22 +2973,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /polls/{pollId} {
         allow get: if isValidId(tenantId) && isValidId(pollId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(pollId) &&
           isValidPoll(incoming(), tenantId, pollId) &&
           incoming().authorId == request.auth.uid &&
           incoming().totalVotes == 0 &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(pollId) &&
           isValidPoll(incoming(), tenantId, pollId) &&
-          incoming().pollId == existing().pollId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['pollId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3097,8 +3018,8 @@ service cloud.firestore {
         match /votes/{userId} {
           allow get: if isValidId(tenantId) && isValidId(pollId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
           allow list: if isSignedIn() && (
-            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-            (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+            (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+            (isTenantAdmin(tenantId) && inTenant(tenantId))
           );
           allow create: if isValidId(tenantId) && isValidId(pollId) && isValidId(userId) &&
             isOwner(userId) &&
@@ -3117,23 +3038,19 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /raffles/{raffleId} {
         allow get: if isValidId(tenantId) && isValidId(raffleId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(raffleId) &&
           isValidRaffle(incoming(), tenantId, raffleId) &&
           incoming().authorId == request.auth.uid &&
           incoming().entriesCount == 0 &&
           incoming().winners.size() == 0 &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(raffleId) &&
           isValidRaffle(incoming(), tenantId, raffleId) &&
-          incoming().raffleId == existing().raffleId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['raffleId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3176,8 +3093,8 @@ service cloud.firestore {
         match /entries/{userId} {
           allow get: if isValidId(tenantId) && isValidId(raffleId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
           allow list: if isSignedIn() && (
-            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-            (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+            (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+            (isTenantAdmin(tenantId) && inTenant(tenantId))
           );
           allow create: if isValidId(tenantId) && isValidId(raffleId) && isValidId(userId) &&
             isOwner(userId) &&
@@ -3196,16 +3113,15 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /commercialGuide/{businessId} {
         allow get: if isValidId(tenantId) && isValidId(businessId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         // v1: moradores aprovados cadastram empresas/prestadores (sem destaque e ordem padrão);
         // gestores cadastram com qualquer configuração.
         allow create: if isValidId(tenantId) && isValidId(businessId) &&
           isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
           incoming().keys().hasAll(['section', 'listingType']) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             isEventManager(tenantId) ||
             (
               isApprovedMember(tenantId) &&
@@ -3216,11 +3132,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(businessId) &&
           isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
-          incoming().businessId == existing().businessId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['businessId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isEventManager(tenantId) &&
@@ -3279,7 +3192,7 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /notices/{noticeId} {
         allow get: if isValidId(tenantId) && isValidId(noticeId) && isTenantAdmin(tenantId);
-        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);
         allow write: if false;
 
         match /deliveries/{userId} {
@@ -3292,7 +3205,7 @@ service cloud.firestore {
       match /inboxNotifications/{notificationId} {
         allow get: if isValidId(tenantId) && isValidId(notificationId) &&
           isSignedIn() && existing().userId == request.auth.uid;
-        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && inTenant(tenantId);
         allow update: if isValidId(tenantId) && isValidId(notificationId) &&
           isSignedIn() && existing().userId == request.auth.uid &&
           incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAt']) &&
@@ -3312,7 +3225,7 @@ service cloud.firestore {
           incoming().active is bool &&
           incoming().displayOrder is int && incoming().displayOrder >= 0 && incoming().displayOrder <= 999 &&
           (!('essential' in incoming()) || incoming().essential is bool) &&
-          incoming().updatedAt == request.time;
+          touchedNow();
         allow delete: if false;
       }
 
@@ -3324,7 +3237,7 @@ service cloud.firestore {
           incoming().userId == userId &&
           incoming().tenantId == tenantId &&
           incoming().mutedCategoryIds is list && incoming().mutedCategoryIds.size() <= 30 &&
-          incoming().updatedAt == request.time;
+          touchedNow();
         allow delete: if isValidId(tenantId) && isValidId(userId) && isOwner(userId);
       }
 
@@ -3333,19 +3246,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /benefitPartners/{benefitId} {
         allow get: if isValidId(tenantId) && isValidId(benefitId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(benefitId) &&
           isTenantAdmin(tenantId) &&
           isValidBenefitPartner(incoming(), tenantId, benefitId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time;
+          stampedNow();
         allow update: if isValidId(tenantId) && isValidId(benefitId) &&
           isTenantAdmin(tenantId) &&
           isValidBenefitPartner(incoming(), tenantId, benefitId) &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time;
+          unchanged(['authorId', 'createdAt']) &&
+          touchedNow();
         allow delete: if isValidId(tenantId) && isValidId(benefitId) && isTenantAdmin(tenantId);
       }
 
@@ -3354,21 +3265,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /memoryAlbums/{albumId} {
         allow get: if isValidId(tenantId) && isValidId(albumId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(albumId) &&
           isValidMemoryAlbum(incoming(), tenantId, albumId) &&
           incoming().authorId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isEventManager(tenantId);
         allow update: if isValidId(tenantId) && isValidId(albumId) &&
           isValidMemoryAlbum(incoming(), tenantId, albumId) &&
-          incoming().albumId == existing().albumId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().authorId == existing().authorId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['albumId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isEventManager(tenantId) &&
@@ -3395,13 +3302,12 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /memoryPhotos/{photoId} {
         allow get: if isValidId(tenantId) && isValidId(photoId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(photoId) &&
           isValidMemoryPhoto(incoming(), tenantId, photoId) &&
           incoming().submittedByUserId == request.auth.uid &&
           incoming().likesCount == 0 &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
+          stampedNow() &&
           exists(/databases/$(database)/documents/tenants/$(tenantId)/memoryAlbums/$(incoming().albumId)) && (
             (
               isEventManager(tenantId) &&
@@ -3418,13 +3324,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(photoId) &&
           isValidMemoryPhoto(incoming(), tenantId, photoId) &&
-          incoming().photoId == existing().photoId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().albumId == existing().albumId &&
-          incoming().submittedByUserId == existing().submittedByUserId &&
-          incoming().submissionOrigin == existing().submissionOrigin &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['photoId', 'tenantId', 'albumId', 'submittedByUserId', 'submissionOrigin', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isEventManager(tenantId) &&
@@ -3468,8 +3369,8 @@ service cloud.firestore {
         match /likes/{userId} {
           allow get: if isValidId(tenantId) && isValidId(photoId) && isValidId(userId) && (isOwner(userId) || isTenantAdmin(tenantId));
           allow list: if isSignedIn() && (
-            (existing().userId == request.auth.uid && existing().tenantId == tenantId) ||
-            (isTenantAdmin(tenantId) && existing().tenantId == tenantId)
+            (existing().userId == request.auth.uid && inTenant(tenantId)) ||
+            (isTenantAdmin(tenantId) && inTenant(tenantId))
           );
           allow create: if isValidId(tenantId) && isValidId(photoId) && isValidId(userId) &&
             isOwner(userId) &&
@@ -3488,21 +3389,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymSettings/{settingId} {
         allow get: if isValidId(tenantId) && isValidId(settingId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(settingId) &&
           isValidGymSettings(incoming(), tenantId, settingId) &&
           incoming().updatedBy == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(settingId) &&
           isValidGymSettings(incoming(), tenantId, settingId) &&
-          incoming().settingId == existing().settingId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
+          unchanged(['settingId', 'tenantId', 'createdAt']) &&
           incoming().updatedBy == request.auth.uid &&
-          incoming().updatedAt == request.time && (
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3532,19 +3430,16 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymEquipmentCategories/{categoryId} {
         allow get: if isValidId(tenantId) && isValidId(categoryId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(categoryId) &&
           isValidGymEquipmentCategory(incoming(), tenantId, categoryId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(categoryId) &&
           isValidGymEquipmentCategory(incoming(), tenantId, categoryId) &&
-          incoming().categoryId == existing().categoryId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['categoryId', 'tenantId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3565,19 +3460,16 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymMuscleGroups/{muscleGroupId} {
         allow get: if isValidId(tenantId) && isValidId(muscleGroupId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(muscleGroupId) &&
           isValidGymMuscleGroup(incoming(), tenantId, muscleGroupId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(muscleGroupId) &&
           isValidGymMuscleGroup(incoming(), tenantId, muscleGroupId) &&
-          incoming().muscleGroupId == existing().muscleGroupId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['muscleGroupId', 'tenantId', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3598,22 +3490,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymEquipment/{equipmentId} {
         allow get: if isValidId(tenantId) && isValidId(equipmentId) && isApprovedMember(tenantId);
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId;
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(equipmentId) &&
           isValidGymEquipment(incoming(), tenantId, equipmentId) &&
           incoming().createdByUserId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(equipmentId) &&
           isValidGymEquipment(incoming(), tenantId, equipmentId) &&
-          incoming().equipmentId == existing().equipmentId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdByUserId == existing().createdByUserId &&
-          incoming().createdByName == existing().createdByName &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['equipmentId', 'tenantId', 'createdByUserId', 'createdByName', 'createdAt']) &&
+          touchedNow() && (
             isSuperAdmin() ||
             (
               isTenantAdmin(tenantId) &&
@@ -3650,21 +3537,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymEquipmentFavorites/{userId} {
         allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
-        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isOwner(userId) &&
           isValidGymEquipmentFavorites(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isApprovedMember(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isOwner(userId) &&
           isValidGymEquipmentFavorites(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time &&
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
+          touchedNow() &&
           isApprovedMember(tenantId) &&
           incoming().diff(existing()).affectedKeys().hasOnly([
             'equipmentIds',
@@ -3684,17 +3568,16 @@ service cloud.firestore {
           (isOwner(userId) && isApprovedMember(tenantId)) ||
           (isApprovedMember(tenantId) && existing().approvalStatus == 'approved' && existing().publishAuthorized == true)
         );
-        allow list: if (isTenantAdmin(tenantId) && existing().tenantId == tenantId) ||
-          (isApprovedMember(tenantId) && existing().tenantId == tenantId && (
+        allow list: if (isTenantAdmin(tenantId) && inTenant(tenantId)) ||
+          (isApprovedMember(tenantId) && inTenant(tenantId) && (
             existing().userId == request.auth.uid ||
             (existing().approvalStatus == 'approved' && existing().publishAuthorized == true)
           ));
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isValidGymProfessional(incoming(), tenantId, userId) &&
           incoming().createdByUserId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             isTenantAdmin(tenantId) ||
             (
               isOwner(userId) &&
@@ -3709,22 +3592,13 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isValidGymProfessional(incoming(), tenantId, userId) &&
-          incoming().professionalId == existing().professionalId &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdByUserId == existing().createdByUserId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['professionalId', 'userId', 'tenantId', 'createdByUserId', 'createdAt']) &&
+          touchedNow() && (
             isTenantAdmin(tenantId) ||
             (
               isOwner(userId) &&
               isApprovedMember(tenantId) &&
-              incoming().approvalStatus == existing().approvalStatus &&
-              incoming().verificationStatus == existing().verificationStatus &&
-              incoming().professionalPortalEnabled == existing().professionalPortalEnabled &&
-              incoming().crefNumber == existing().crefNumber &&
-              incoming().regionalCouncil == existing().regionalCouncil &&
-              incoming().councilState == existing().councilState &&
+              unchanged(['approvalStatus', 'verificationStatus', 'professionalPortalEnabled', 'crefNumber', 'regionalCouncil', 'councilState']) &&
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'fullName',
                 'lotLabel',
@@ -3781,21 +3655,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymProfessionalVerifications/{userId} {
         allow get: if isValidId(tenantId) && isValidId(userId) && isTenantAdmin(tenantId);
-        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isValidGymProfessionalVerification(incoming(), tenantId, userId) &&
           incoming().verifiedByUserId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isTenantAdmin(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isValidGymProfessionalVerification(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
           incoming().verifiedByUserId == request.auth.uid &&
-          incoming().updatedAt == request.time &&
+          touchedNow() &&
           isTenantAdmin(tenantId);
         allow delete: if false;
       }
@@ -3806,21 +3677,18 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymResidentProfiles/{userId} {
         allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
-        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isOwner(userId) &&
           isValidGymResidentProfile(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+          stampedNow() &&
+          tenantExists(tenantId) &&
           isApprovedMember(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isOwner(userId) &&
           isValidGymResidentProfile(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time &&
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
+          touchedNow() &&
           isApprovedMember(tenantId);
         allow delete: if false;
       }
@@ -3835,15 +3703,14 @@ service cloud.firestore {
           existing().residentUserId == request.auth.uid ||
           (existing().professionalUserId == request.auth.uid && isVerifiedActiveGymProfessional(tenantId))
         );
-        allow list: if isApprovedMember(tenantId) && existing().tenantId == tenantId && (
+        allow list: if isApprovedMember(tenantId) && inTenant(tenantId) && (
           existing().residentUserId == request.auth.uid ||
           (existing().professionalUserId == request.auth.uid && isVerifiedActiveGymProfessional(tenantId))
         );
         allow create: if isValidId(tenantId) && isValidId(linkId) &&
           isValidGymProfessionalLink(incoming(), tenantId, linkId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             (
               isApprovedMember(tenantId) &&
               incoming().residentUserId == request.auth.uid &&
@@ -3865,12 +3732,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(linkId) &&
           isValidGymProfessionalLink(incoming(), tenantId, linkId) &&
-          incoming().linkId == existing().linkId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().professionalUserId == existing().professionalUserId &&
-          incoming().residentUserId == existing().residentUserId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['linkId', 'tenantId', 'professionalUserId', 'residentUserId', 'createdAt']) &&
+          touchedNow() && (
             // Morador: aceita convite do personal, recusa, encerra/revoga vínculo ou reenvia solicitação
             (
               isApprovedMember(tenantId) &&
@@ -3991,16 +3854,15 @@ service cloud.firestore {
           hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
         );
         allow list: if isApprovedMember(tenantId) &&
-          existing().tenantId == tenantId && (
+          inTenant(tenantId) && (
             existing().residentUserId == request.auth.uid ||
             hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
           );
         allow create: if isValidId(tenantId) && isValidId(planId) &&
           isValidGymWorkoutPlan(incoming(), tenantId, planId) &&
           incoming().versionNumber == 1 &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             // Morador criando treino próprio (resident_self ou resident_external) ou cópia pessoal adaptada
             (
               isApprovedMember(tenantId) &&
@@ -4018,11 +3880,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(planId) &&
           isValidGymWorkoutPlan(incoming(), tenantId, planId) &&
-          incoming().planId == existing().planId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().residentUserId == existing().residentUserId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time &&
+          unchanged(['planId', 'tenantId', 'residentUserId', 'createdAt']) &&
+          touchedNow() &&
           incoming().versionNumber >= existing().versionNumber && (
             // Morador editando seu próprio treino (nunca pode falsificar nem editar in-place uma prescrição profissional: resource.data.origin != 'professional_prescribed')
             (
@@ -4067,7 +3926,7 @@ service cloud.firestore {
             hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
           );
           allow list: if isApprovedMember(tenantId) &&
-            existing().tenantId == tenantId &&
+            inTenant(tenantId) &&
             existing().planId == planId && (
               existing().residentUserId == request.auth.uid ||
               hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
@@ -4101,24 +3960,20 @@ service cloud.firestore {
           isVerifiedActiveGymProfessional(tenantId) &&
           resource.data.professionalUserId == request.auth.uid;
         allow list: if isVerifiedActiveGymProfessional(tenantId) &&
-          existing().tenantId == tenantId &&
+          inTenant(tenantId) &&
           resource.data.professionalUserId == request.auth.uid;
         allow create: if isValidId(tenantId) && isValidId(templateId) &&
           isValidGymWorkoutTemplate(incoming(), tenantId, templateId) &&
           isVerifiedActiveGymProfessional(tenantId) &&
           incoming().professionalUserId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          stampedNow() &&
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(templateId) &&
           isValidGymWorkoutTemplate(incoming(), tenantId, templateId) &&
           isVerifiedActiveGymProfessional(tenantId) &&
           existing().professionalUserId == request.auth.uid &&
-          incoming().professionalUserId == existing().professionalUserId &&
-          incoming().templateId == existing().templateId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time;
+          unchanged(['professionalUserId', 'templateId', 'tenantId', 'createdAt']) &&
+          touchedNow();
         allow delete: if isValidId(tenantId) && isValidId(templateId) &&
           isVerifiedActiveGymProfessional(tenantId) &&
           existing().professionalUserId == request.auth.uid;
@@ -4134,7 +3989,7 @@ service cloud.firestore {
           hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
         );
         allow list: if isApprovedMember(tenantId) &&
-          existing().tenantId == tenantId && (
+          inTenant(tenantId) && (
             existing().residentUserId == request.auth.uid ||
             hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
           );
@@ -4142,20 +3997,14 @@ service cloud.firestore {
           isValidGymWorkoutSession(incoming(), tenantId, sessionId) &&
           isApprovedMember(tenantId) &&
           incoming().residentUserId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          stampedNow() &&
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(sessionId) &&
           isValidGymWorkoutSession(incoming(), tenantId, sessionId) &&
           isApprovedMember(tenantId) &&
           existing().residentUserId == request.auth.uid &&
-          incoming().residentUserId == existing().residentUserId &&
-          incoming().sessionId == existing().sessionId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().planId == existing().planId &&
-          incoming().planVersion == existing().planVersion &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time;
+          unchanged(['residentUserId', 'sessionId', 'tenantId', 'planId', 'planVersion', 'createdAt']) &&
+          touchedNow();
         // C25.2 LGPD: titular pode excluir seus próprios registros individuais de sessão (nem Master nem Personal podem excluir)
         allow delete: if isValidId(tenantId) && isValidId(sessionId) &&
           isApprovedMember(tenantId) &&
@@ -4171,7 +4020,7 @@ service cloud.firestore {
           (existing().notifyResident == true && 'residentUserId' in existing() && existing().residentUserId == request.auth.uid)
         );
         allow list: if isApprovedMember(tenantId) &&
-          existing().tenantId == tenantId && (
+          inTenant(tenantId) && (
             (isVerifiedActiveGymProfessional(tenantId) && existing().professionalUserId == request.auth.uid) ||
             (existing().notifyResident == true && 'residentUserId' in existing() && existing().residentUserId == request.auth.uid)
           );
@@ -4180,18 +4029,14 @@ service cloud.firestore {
           isVerifiedActiveGymProfessional(tenantId) &&
           incoming().professionalUserId == request.auth.uid &&
           (!('residentUserId' in incoming()) || incoming().residentUserId == '' || hasActiveBilateralGymLink(tenantId, request.auth.uid, incoming().residentUserId)) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          stampedNow() &&
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(agendaId) &&
           isValidGymProfessionalAgendaItem(incoming(), tenantId, agendaId) &&
           isVerifiedActiveGymProfessional(tenantId) &&
           existing().professionalUserId == request.auth.uid &&
-          incoming().professionalUserId == existing().professionalUserId &&
-          incoming().agendaId == existing().agendaId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time;
+          unchanged(['professionalUserId', 'agendaId', 'tenantId', 'createdAt']) &&
+          touchedNow();
         allow delete: if isValidId(tenantId) && isValidId(agendaId) &&
           isVerifiedActiveGymProfessional(tenantId) &&
           existing().professionalUserId == request.auth.uid;
@@ -4207,15 +4052,14 @@ service cloud.firestore {
           hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
         );
         allow list: if isApprovedMember(tenantId) &&
-          existing().tenantId == tenantId && (
+          inTenant(tenantId) && (
             existing().residentUserId == request.auth.uid ||
             hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
           );
         allow create: if isValidId(tenantId) && isValidId(messageId) &&
           isValidGymWorkoutMessage(incoming(), tenantId, messageId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             (
               isApprovedMember(tenantId) &&
               incoming().senderRole == 'resident' &&
@@ -4232,16 +4076,8 @@ service cloud.firestore {
           );
         allow update: if isValidId(tenantId) && isValidId(messageId) &&
           isValidGymWorkoutMessage(incoming(), tenantId, messageId) &&
-          incoming().messageId == existing().messageId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().planId == existing().planId &&
-          incoming().linkId == existing().linkId &&
-          incoming().professionalUserId == existing().professionalUserId &&
-          incoming().residentUserId == existing().residentUserId &&
-          incoming().senderUserId == existing().senderUserId &&
-          incoming().messageText == existing().messageText &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time &&
+          unchanged(['messageId', 'tenantId', 'planId', 'linkId', 'professionalUserId', 'residentUserId', 'senderUserId', 'messageText', 'createdAt']) &&
+          touchedNow() &&
           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) && (
             (isApprovedMember(tenantId) && existing().residentUserId == request.auth.uid) ||
             hasActiveBilateralGymLink(tenantId, request.auth.uid, existing().residentUserId)
@@ -4259,7 +4095,7 @@ service cloud.firestore {
           isTenantAdmin(tenantId)
         );
         allow list: if isSignedIn() &&
-          existing().tenantId == tenantId && (
+          inTenant(tenantId) && (
             existing().userId == request.auth.uid ||
             isTenantAdmin(tenantId)
           );
@@ -4268,7 +4104,7 @@ service cloud.firestore {
           isApprovedMember(tenantId) &&
           incoming().userId == request.auth.uid &&
           incoming().createdAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          tenantExists(tenantId);
         allow update, delete: if false;
       }
 
@@ -4281,15 +4117,14 @@ service cloud.firestore {
           isApprovedMember(tenantId) &&
           existing().recipientUserId == request.auth.uid;
         allow list: if isApprovedMember(tenantId) &&
-          existing().tenantId == tenantId &&
+          inTenant(tenantId) &&
           existing().recipientUserId == request.auth.uid;
         allow create: if isValidId(tenantId) && isValidId(notificationId) &&
           isValidGymNotification(incoming(), tenantId, notificationId) &&
           incoming().senderUserId == request.auth.uid &&
           incoming().read == false &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          stampedNow() &&
+          tenantExists(tenantId) && (
             (
               isApprovedMember(tenantId) &&
               incoming().recipientUserId == request.auth.uid &&
@@ -4314,16 +4149,8 @@ service cloud.firestore {
           isValidGymNotification(incoming(), tenantId, notificationId) &&
           isApprovedMember(tenantId) &&
           existing().recipientUserId == request.auth.uid &&
-          incoming().notificationId == existing().notificationId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().recipientUserId == existing().recipientUserId &&
-          incoming().senderUserId == existing().senderUserId &&
-          incoming().eventType == existing().eventType &&
-          incoming().title == existing().title &&
-          incoming().body == existing().body &&
-          incoming().lockScreenPreview == existing().lockScreenPreview &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time &&
+          unchanged(['notificationId', 'tenantId', 'recipientUserId', 'senderUserId', 'eventType', 'title', 'body', 'lockScreenPreview', 'createdAt']) &&
+          touchedNow() &&
           incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAtIso', 'updatedAt']);
         allow delete: if isValidId(tenantId) && isValidId(notificationId) &&
           isApprovedMember(tenantId) &&
@@ -4336,22 +4163,19 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymNotificationPreferences/{userId} {
         allow get: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
-        allow list: if isSignedIn() && existing().userId == request.auth.uid && existing().tenantId == tenantId;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(userId) &&
           isOwner(userId) &&
           isApprovedMember(tenantId) &&
           isValidGymNotificationPreferences(incoming(), tenantId, userId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          stampedNow() &&
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(userId) &&
           isOwner(userId) &&
           isApprovedMember(tenantId) &&
           isValidGymNotificationPreferences(incoming(), tenantId, userId) &&
-          incoming().userId == existing().userId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time;
+          unchanged(['userId', 'tenantId', 'createdAt']) &&
+          touchedNow();
         allow delete: if isValidId(tenantId) && isValidId(userId) && isOwner(userId) && isApprovedMember(tenantId);
       }
 
@@ -4361,21 +4185,17 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /gymAggregatedMetrics/{metricId} {
         allow get: if isValidId(tenantId) && isValidId(metricId) && isTenantAdmin(tenantId);
-        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(metricId) &&
           isApprovedMember(tenantId) &&
           isValidGymAggregatedMetric(incoming(), tenantId, metricId) &&
-          incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId));
+          stampedNow() &&
+          tenantExists(tenantId);
         allow update: if isValidId(tenantId) && isValidId(metricId) &&
           isApprovedMember(tenantId) &&
           isValidGymAggregatedMetric(incoming(), tenantId, metricId) &&
-          incoming().metricId == existing().metricId &&
-          incoming().tenantId == existing().tenantId &&
-          incoming().metricKind == existing().metricKind &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().updatedAt == request.time && (
+          unchanged(['metricId', 'tenantId', 'metricKind', 'createdAt']) &&
+          touchedNow() && (
             (
               existing().metricKind == 'summary' &&
               incoming().totalSessionsRecorded >= existing().totalSessionsRecorded &&
@@ -4384,7 +4204,7 @@ service cloud.firestore {
             ) ||
             (
               existing().metricKind == 'equipment' &&
-              incoming().equipmentId == existing().equipmentId &&
+              unchanged(['equipmentId']) &&
               incoming().viewsCount >= existing().viewsCount &&
               incoming().videoViewsCount >= existing().videoViewsCount
             )
@@ -4397,12 +4217,12 @@ service cloud.firestore {
       // -----------------------------------------------------------------------
       match /auditLogs/{logId} {
         allow get: if isValidId(tenantId) && isValidId(logId) && isTenantAdmin(tenantId);
-        allow list: if isTenantAdmin(tenantId) && existing().tenantId == tenantId;
+        allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(logId) &&
           isValidTenantAuditLog(incoming(), tenantId, logId) &&
           incoming().actorUserId == request.auth.uid &&
           incoming().createdAt == request.time &&
-          exists(/databases/$(database)/documents/tenants/$(tenantId)) && (
+          tenantExists(tenantId) && (
             isTenantAdmin(tenantId) ||
             (
               isApprovedMember(tenantId) &&
