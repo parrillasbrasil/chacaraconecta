@@ -24,7 +24,7 @@ import { mapMemoryAlbumDoc, mapMemoryPhotoDoc } from '../services/memoryWallServ
 
 describe('Ciclo C17 — Mural de Memórias e Engajamento Comunitário (v0.5.0)', () => {
   it('C17.1 Deve preservar progressão C17+, registrar coleções do Mural no catálogo e disponibilizar dados demonstrativos válidos', () => {
-    expect(['0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0', '1.14.0']).toContain(APP_VERSION);
+    expect(['0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.14.1']).toContain(APP_VERSION);
     expect(['C17', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
 
     const albumsEntry = FIRESTORE_ENTITIES_CATALOG.find((e) => e.collection === 'memoryAlbums');

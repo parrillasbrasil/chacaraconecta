@@ -4,6 +4,13 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.14.1] — Pet do Chácara: cadastro livre
+
+### Corrigido
+- **Cartão "Pet do Chácara" no Dashboard do gestor**: não mostra mais "Cadastros Pendentes" (o número era de moradores aguardando aprovação, não de pets). Agora indica "Cadastro livre" e o total de pets cadastrados — o morador aprovado cadastra o pet e ele aparece na hora, sem aprovação.
+
+---
+
 ## [1.14.0] — Comunicados na tela inicial
 
 ### Adicionado

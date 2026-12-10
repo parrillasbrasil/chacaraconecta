@@ -439,10 +439,10 @@ export const AdminDashboard: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
                       <div className="text-xs text-[#16232D]/65">
-                        Pet do Chácara · Cadastros Pendentes
+                        Pet do Chácara · Cadastro livre
                       </div>
                       <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
-                        {pets.length} pets · {pendingResidentsCount} pend.
+                        {pets.length} pets cadastrados
                       </div>
                       <button
                         type="button"
