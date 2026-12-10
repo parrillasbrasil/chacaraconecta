@@ -2,7 +2,9 @@
  * v1.15 — Gestor de comunicados: convite por e-mail (só Master), listagem e remoção de acesso.
  */
 import express from 'express';
+import { readFileSync } from 'fs';
 import type { AddressInfo } from 'net';
+import { join } from 'path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   buildCommunicationManagerInviteEmail,
@@ -221,5 +223,21 @@ describe('v1.15 — rotas de gestor de comunicados', () => {
     const body = (await r.json()) as { managers: Array<{ name: string; email: string }> };
     expect(body.managers).toHaveLength(1);
     expect(body.managers[0]).toMatchObject({ name: 'Zé Silva', email: 'ze@x.com' });
+  });
+});
+
+describe('v1.15 — ligação no servidor e regras', () => {
+  const read = (rel: string) => readFileSync(join(__dirname, '..', '..', rel), 'utf8');
+
+  it('registro communicationManagers é só do servidor', () => {
+    const rules = read('firestore.rules');
+    expect(rules).toMatch(/match \/communicationManagers\/\{uid\} \{\s*allow read, write: if false;\s*\}/);
+  });
+
+  it('server.ts registra as rotas com o Auth do Admin', () => {
+    const srv = read('server.ts');
+    expect(srv).toContain('registerCommunicationManagerRoutes(app');
+    expect(srv).toContain('new FirestoreCommManagerStore(noticeDb, adminAuth)');
+    expect(read('server/firebaseAdmin.ts')).toContain('export function getAdminAuth');
   });
 });

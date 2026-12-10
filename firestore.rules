@@ -3256,6 +3256,11 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Gestor de comunicados: registro do convite (papel anterior etc.) — somente servidor (Admin SDK).
+      match /communicationManagers/{uid} {
+        allow read, write: if false;
+      }
+
       match /notices/{noticeId} {
         allow get: if isValidId(tenantId) && isValidId(noticeId) && isTenantAdmin(tenantId);
         allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);

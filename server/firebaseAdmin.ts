@@ -8,6 +8,7 @@
  */
 
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
+import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 
 const LEGACY_PROJECT = 'gen-lang-client-0444441608';
@@ -19,7 +20,7 @@ export interface AdminStatus {
   error: string | null;
 }
 
-let cached: { db: Firestore; status: AdminStatus } | null = null;
+let cached: { app: App; db: Firestore; status: AdminStatus } | null = null;
 let lastStatus: AdminStatus = { configured: false, projectId: null, error: 'Não inicializado.' };
 
 function parseServiceAccount(raw: string): Record<string, string> {
@@ -63,7 +64,7 @@ export function getAdminFirestore(expectedProjectId: string, databaseId: string)
       );
     const db = databaseId && databaseId !== '(default)' ? getFirestore(app, databaseId) : getFirestore(app);
     lastStatus = { configured: true, projectId: sa.project_id, error: null };
-    cached = { db, status: lastStatus };
+    cached = { app, db, status: lastStatus };
     return db;
   } catch (err) {
     lastStatus = {
@@ -73,6 +74,11 @@ export function getAdminFirestore(expectedProjectId: string, databaseId: string)
     };
     return null;
   }
+}
+
+/** Auth do Admin SDK (mesmo app). Só disponível depois de getAdminFirestore ter inicializado. */
+export function getAdminAuth(): Auth | null {
+  return cached ? getAuth(cached.app) : null;
 }
 
 export function getAdminStatus(): AdminStatus {

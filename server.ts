@@ -12,7 +12,11 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import * as webpush from 'web-push';
 import os from 'os';
-import { getAdminFirestore, getAdminStatus } from './server/firebaseAdmin';
+import { getAdminAuth, getAdminFirestore, getAdminStatus } from './server/firebaseAdmin';
+import {
+  FirestoreCommManagerStore,
+  registerCommunicationManagerRoutes,
+} from './server/communicationManagers/routes';
 import { registerMenuUploadRoutes, registerNoticeImageRoutes } from './server/menuUploads';
 import {
   registerEventCoverRoutes,
@@ -1108,6 +1112,21 @@ async function startServer() {
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,
     getStore: () => approvalStore,
+    getSender: () => approvalSender,
+    appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
+    tenantName: 'Chácara das Nascentes',
+  });
+
+  // ===========================================================================
+  // 4G. GESTOR DE COMUNICADOS (convite por e-mail — só Master)
+  // ===========================================================================
+  const adminAuth = getAdminAuth();
+  const commManagerStore = noticeDb && adminAuth ? new FirestoreCommManagerStore(noticeDb, adminAuth) : null;
+  registerCommunicationManagerRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+    getStore: () => commManagerStore,
     getSender: () => approvalSender,
     appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
     tenantName: 'Chácara das Nascentes',
