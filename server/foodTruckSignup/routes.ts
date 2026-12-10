@@ -25,7 +25,7 @@ import {
   validateFoodTruckSubmissionInput,
   type FoodTruckSubmission,
   type FoodTruckSubmissionInput,
-} from '../../src/domain/models';
+} from '../../shared/foodTruckSignup';
 import { detectImageType, looksLikePdf, MENU_PDF_MAX_BYTES, resolveUploadsDir } from '../menuUploads';
 import { authorizeTenantRole, HttpError, isSafeId, type TenantAuthDeps } from '../tenantAuth';
 import type { SignupStore } from './store';

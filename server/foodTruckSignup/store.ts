@@ -5,7 +5,7 @@
  */
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
-import type { FoodTruckSubmission } from '../../src/domain/models';
+import type { FoodTruckSubmission } from '../../shared/foodTruckSignup';
 import { HttpError } from '../tenantAuth';
 
 export interface SignupStore {
