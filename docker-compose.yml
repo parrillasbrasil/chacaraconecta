@@ -13,7 +13,7 @@ services:
       dockerfile: Dockerfile
       args:
         - VITE_APP_ENV=production
-        - VITE_APP_VERSION=1.12.0
+        - VITE_APP_VERSION=1.13.0
         - VITE_APP_CYCLE=C25
         - VITE_DEFAULT_TENANT_ID=chacara-das-nascentes
         - VITE_ENABLE_DEMO_DATA=false
@@ -42,6 +42,9 @@ services:
       - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:contato@modtrax.com.br}
       # Central de Avisos: Service Account (JSON puro ou Base64) — SOMENTE runtime, nunca build
       - FIREBASE_SERVICE_ACCOUNT_JSON=${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - EMAIL_FROM=${EMAIL_FROM:-Chácara Conecta <noreply@chacaraconecta.com.br>}
+      - PUBLIC_APP_URL=${PUBLIC_APP_URL:-https://chacaraconecta.com.br}
       - UPLOADS_DIR=/app/data/uploads
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/ready"]

@@ -24,12 +24,17 @@ import { FirestoreNoticeStore } from './server/notices/firestoreStore';
 import { registerNoticeRoutes } from './server/notices/routes';
 import { FirestoreSignupStore } from './server/foodTruckSignup/store';
 import { registerFoodTruckSignupRoutes } from './server/foodTruckSignup/routes';
+import {
+  createResendSender,
+  FirestoreApprovalNoticeStore,
+  registerApprovalNoticeRoutes,
+} from './server/approvalNotice/routes';
 import { createWebPushSender } from './server/notices/webPushSender';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.12.0';
+const SERVER_VERSION = '1.13.0';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1087,6 +1092,25 @@ async function startServer() {
     verifyIdToken: verifyFirebaseIdToken,
     getStore: () => signupStore,
     tenantId: (process.env.PUBLIC_SIGNUP_TENANT_ID || '').trim() || 'chacara-das-nascentes',
+  });
+
+  // ===========================================================================
+  // 4F. AVISO "CADASTRO APROVADO!" POR E-MAIL (Resend — RESEND_API_KEY)
+  // ===========================================================================
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+  const approvalSender = resendKey
+    ? createResendSender(resendKey, (process.env.EMAIL_FROM || '').trim() || 'Chácara Conecta <noreply@chacaraconecta.com.br>')
+    : null;
+  const approvalStore = noticeDb ? new FirestoreApprovalNoticeStore(noticeDb) : null;
+  if (!approvalSender) console.warn('[APROVAÇÃO] RESEND_API_KEY não configurada: e-mail de aprovação desativado.');
+  registerApprovalNoticeRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+    getStore: () => approvalStore,
+    getSender: () => approvalSender,
+    appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
+    tenantName: 'Chácara das Nascentes',
   });
 
   // ===========================================================================

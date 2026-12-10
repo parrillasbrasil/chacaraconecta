@@ -13,7 +13,7 @@ const rootDir = process.cwd();
 
 describe('Ciclo C20 — Experiência, Performance e Distribuição Mobile/PWA (v0.6.0)', () => {
   it('C20.1 Deve preservar progressão C20+ e assinatura MODTRAX', () => {
-    expect(['0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0']).toContain(APP_VERSION);
+    expect(['0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0']).toContain(APP_VERSION);
     expect(['C20', 'C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
     expect(APP_DEVELOPER).toBe('MODTRAX');
   });
@@ -90,7 +90,7 @@ describe('Ciclo C20 — Experiência, Performance e Distribuição Mobile/PWA (v
     expect(cssSrc).toContain('prefers-reduced-motion: reduce');
 
     const serverSrc = fs.readFileSync(path.join(rootDir, 'server.ts'), 'utf-8');
-    expect(serverSrc).toMatch(/const SERVER_VERSION = '(0\.6\.0|1\.0\.0|1\.1\.0|1\.2\.0|1\.3\.0|1\.4\.0|1\.4\.1|1\.4\.2|1\.4\.3|1\.4\.4|1\.4\.5|1\.5\.0|1\.5\.1|1\.6\.0|1\.7\.0|1\.7\.1|1\.8\.0|1\.9\.0|1\.10\.0|1\.10\.1|1\.11\.0|1\.12\.0)'/);
+    expect(serverSrc).toMatch(/const SERVER_VERSION = '(0\.6\.0|1\.0\.0|1\.1\.0|1\.2\.0|1\.3\.0|1\.4\.0|1\.4\.1|1\.4\.2|1\.4\.3|1\.4\.4|1\.4\.5|1\.5\.0|1\.5\.1|1\.6\.0|1\.7\.0|1\.7\.1|1\.8\.0|1\.9\.0|1\.10\.0|1\.10\.1|1\.11\.0|1\.12\.0|1\.13\.0)'/);
     expect(serverSrc).toMatch(/const SERVER_CYCLE = '(C20|C21|C22|C23|C24|C25)'/);
     expect(serverSrc).toContain('public, max-age=31536000, immutable');
     expect(serverSrc).toContain('no-cache, no-store, must-revalidate');

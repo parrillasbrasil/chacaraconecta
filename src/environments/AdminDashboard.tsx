@@ -64,6 +64,8 @@ import {
 } from '../domain/models';
 import { useTenant } from '../context/TenantContext';
 import { isBootstrappedSuperAdminEmail } from '../services/residentService';
+import { notifyResidentApproved } from '../services/approvalNoticeService';
+import { buildApprovalWhatsappLink } from '../../shared/approvalNotice';
 
 type AdminSectionId =
   | 'dashboard'
@@ -210,13 +212,17 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  const [approvalWhatsapp, setApprovalWhatsapp] = useState<{ name: string; link: string } | null>(null);
+
   const handleResidentUpdate = async (
     item: ResidentDirectoryItem,
     nextStatus: ApprovalStatus,
     nextRole: UserRole,
   ) => {
     setAdminActionBanner(null);
+    setApprovalWhatsapp(null);
     const targetUserId = item.membership.userId;
+    const wasApproved = item.membership.status === ApprovalStatus.APPROVED;
     const displayName = item.privateInfo?.fullName || item.membership.displayName;
     setUpdatingUserId(targetUserId);
     try {
@@ -227,10 +233,15 @@ export const AdminDashboard: React.FC = () => {
         displayName,
         isDemoRecord: Boolean(item.membership.isDemoData),
       });
-      setAdminActionBanner({
-        type: 'success',
-        message: `Vínculo de "${displayName}" (${targetUserId}) atualizado para "${APPROVAL_STATUS_LABELS[nextStatus]}" com perfil "${ROLE_LABELS[nextRole]}".`,
-      });
+      let message = `Vínculo de "${displayName}" (${targetUserId}) atualizado para "${APPROVAL_STATUS_LABELS[nextStatus]}" com perfil "${ROLE_LABELS[nextRole]}".`;
+      // Morador recém-aprovado: avisa por e-mail e oferece o WhatsApp com mensagem pronta
+      if (nextStatus === ApprovalStatus.APPROVED && !wasApproved && !item.membership.isDemoData) {
+        const notice = await notifyResidentApproved(activeTenant.tenantId, targetUserId);
+        message = `${message} ${notice.message}`;
+        const link = buildApprovalWhatsappLink(item.privateInfo?.phone || '', displayName, window.location.origin);
+        if (link) setApprovalWhatsapp({ name: displayName, link });
+      }
+      setAdminActionBanner({ type: 'success', message });
     } catch (err) {
       setAdminActionBanner({
         type: 'error',
@@ -404,6 +415,17 @@ export const AdminDashboard: React.FC = () => {
               )}
               <span>{adminActionBanner.message}</span>
             </div>
+          )}
+
+          {approvalWhatsapp && (
+            <a
+              href={approvalWhatsapp.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5"
+            >
+              Avisar {approvalWhatsapp.name} no WhatsApp
+            </a>
           )}
 
           {(

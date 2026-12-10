@@ -4,6 +4,14 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.13.0] — Aviso de cadastro aprovado
+
+### Adicionado
+- **E-mail "Cadastro aprovado!"** enviado automaticamente ao morador quando o gestor aprova o cadastro (uma única vez por morador). Envio pelo Resend, remetente `noreply@chacaraconecta.com.br`; exige `RESEND_API_KEY` no servidor — sem ela, o painel avisa que o e-mail não foi enviado.
+- **Botão "Avisar no WhatsApp"** logo após aprovar um morador (se houver telefone) ou um food truck do link público (se informou WhatsApp), com a mensagem pronta.
+
+---
+
 ## [1.12.0] — Feira Orgânica na entrada do Chácara
 
 ### Adicionado

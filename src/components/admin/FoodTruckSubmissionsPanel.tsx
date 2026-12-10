@@ -12,6 +12,7 @@ import {
   rejectSubmission,
 } from '../../services/foodTruckSignupService';
 import { FoodTruckLogo } from '../ui/DesignSystem';
+import { buildFoodTruckApprovedWhatsappLink } from '../../../shared/approvalNotice';
 
 interface Props {
   tenantId: string;
@@ -26,6 +27,7 @@ export const FoodTruckSubmissionsPanel: React.FC<Props> = ({ tenantId, onApprove
   const [confirmRejectId, setConfirmRejectId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [approvedWhatsapp, setApprovedWhatsapp] = useState<{ name: string; link: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -61,6 +63,8 @@ export const FoodTruckSubmissionsPanel: React.FC<Props> = ({ tenantId, onApprove
       await approveSubmission(tenantId, s.submissionId);
       setItems((prev) => prev.filter((i) => i.submissionId !== s.submissionId));
       setMessage({ ok: true, text: `${s.name} aprovado e publicado no app.` });
+      const link = buildFoodTruckApprovedWhatsappLink(s.whatsapp || '', s.name, window.location.origin);
+      setApprovedWhatsapp(link ? { name: s.name, link } : null);
       await onApproved();
     } catch (err) {
       setMessage({ ok: false, text: err instanceof Error ? err.message : 'Falha ao aprovar.' });
@@ -122,6 +126,17 @@ export const FoodTruckSubmissionsPanel: React.FC<Props> = ({ tenantId, onApprove
         >
           {message.text}
         </p>
+      )}
+
+      {approvedWhatsapp && (
+        <a
+          href={approvedWhatsapp.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2"
+        >
+          <MessageCircle className="w-3.5 h-3.5" /> Avisar {approvedWhatsapp.name} no WhatsApp
+        </a>
       )}
 
       {loading && items.length === 0 ? (
