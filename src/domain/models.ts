@@ -2939,6 +2939,21 @@ export interface CommercialGuideItem {
   isDemoData?: boolean;
 }
 
+// Avaliação por estrelas (1–5) — somente itens "De Fora"; uma nota por morador.
+export function isValidGuideRatingStars(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 5;
+}
+
+export function canRateGuideItem(item: CommercialGuideItem): boolean {
+  return item.section !== 'chacara' && item.status === 'active' && !item.isDemoData;
+}
+
+/** "4,3 (12)" — ou "Sem avaliações". */
+export function formatGuideRatingAverage(average: number | null, count: number): string {
+  if (!count || average === null || !Number.isFinite(average)) return 'Sem avaliações';
+  return `${average.toFixed(1).replace('.', ',')} (${count})`;
+}
+
 export interface CommercialGuideUpsertInput {
   businessId: string;
   tenantId: string;

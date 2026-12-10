@@ -3186,6 +3186,39 @@ service cloud.firestore {
           isTenantAdmin(tenantId) ||
           (isApprovedMember(tenantId) && existing().authorId == request.auth.uid)
         );
+
+        // ---------------------------------------------------------------------
+        // SUBCOLLECTION: ratings (estrelas 1–5, só itens "De Fora"; uma nota por morador)
+        // ---------------------------------------------------------------------
+        match /ratings/{userId} {
+          function parentGuide() {
+            return get(/databases/$(database)/documents/tenants/$(tenantId)/commercialGuide/$(businessId)).data;
+          }
+          function isValidRating(data) {
+            let parent = parentGuide();
+            return data.keys().hasAll(['userId', 'tenantId', 'businessId', 'stars', 'createdAt', 'updatedAt']) &&
+              data.keys().hasOnly(['userId', 'tenantId', 'businessId', 'stars', 'createdAt', 'updatedAt']) &&
+              data.userId == userId &&
+              data.tenantId == tenantId &&
+              data.businessId == businessId &&
+              data.stars is int && data.stars >= 1 && data.stars <= 5 &&
+              (!('section' in parent) || parent.section == 'externo') &&
+              parent.status == 'active';
+          }
+          allow get, list: if isValidId(tenantId) && isValidId(businessId) && isApprovedMember(tenantId);
+          allow create: if isValidId(tenantId) && isValidId(businessId) && isValidId(userId) &&
+            isApprovedMember(tenantId) &&
+            request.auth.uid == userId &&
+            isValidRating(incoming()) &&
+            stampedNow();
+          allow update: if isValidId(tenantId) && isValidId(businessId) && isValidId(userId) &&
+            isApprovedMember(tenantId) &&
+            request.auth.uid == userId &&
+            isValidRating(incoming()) &&
+            unchanged(['userId', 'tenantId', 'businessId', 'createdAt']) &&
+            touchedNow();
+          allow delete: if isTenantAdmin(tenantId);
+        }
       }
 
       // -----------------------------------------------------------------------
