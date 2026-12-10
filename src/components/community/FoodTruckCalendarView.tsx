@@ -4,7 +4,7 @@
  *
  * Exibe o calendário mensal interativo e a agenda cronológica de Food Trucks
  * confirmados no bairro. Quando `editable` está ativo (Gestor geral ou Gestor agenda trucks),
- * permite agendar, editar, cancelar e remover datas diretamente no Cloud Firestore.
+ * permite agendar, editar, cancelar e remover datas diretamente.
  */
 
 import React, { useMemo, useState } from 'react';
@@ -298,7 +298,7 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
       await refreshFoodSchedules();
       setBanner({
         type: 'success',
-        message: 'Calendário de Food Trucks sincronizado com o Cloud Firestore.',
+        message: 'Calendário de Food Trucks atualizado.',
       });
     } finally {
       setSyncing(false);

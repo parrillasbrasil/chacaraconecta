@@ -272,7 +272,7 @@ export const AdminReportsAuditManager: React.FC = () => {
       <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-xs font-semibold text-[#39775B]">
-            Ciclo C11 · Governança Operacional, Segurança & LGPD (Zero Dados Financeiros)
+            Governança Operacional, Segurança & LGPD
           </div>
           <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
             Indicadores Operacionais, Auditoria & Segurança
@@ -319,7 +319,7 @@ export const AdminReportsAuditManager: React.FC = () => {
             label: `Auditoria Imutável (${unifiedAudit.length})`,
             icon: History,
           },
-          { id: 'security' as const, label: 'Segurança, RBAC & LGPD', icon: ShieldCheck },
+          { id: 'security' as const, label: 'Segurança, Permissões & LGPD', icon: ShieldCheck },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -480,7 +480,7 @@ export const AdminReportsAuditManager: React.FC = () => {
                 Trilha de Auditoria Imutável (Append-Only)
               </h3>
               <p className="text-xs text-[#242424]/65">
-                Registros protegidos por regras Firestore (<code className="font-mono">allow update, delete: if false</code>) para transparência operacional.
+                Registros protegidos contra alteração (<code className="font-mono">allow update, delete: if false</code>) para transparência operacional.
               </p>
             </div>
             <div className="flex items-center gap-1.5 text-xs">
@@ -509,7 +509,7 @@ export const AdminReportsAuditManager: React.FC = () => {
 
           {unifiedAudit.length === 0 ? (
             <div className="py-10 text-center text-xs text-[#242424]/60">
-              Nenhum registro de auditoria gravado ainda para este tenant. Ações administrativas de QR Code, sorteios, enquetes e ajustes manuais aparecem automaticamente aqui.
+              Nenhum registro de auditoria gravado ainda para esta comunidade. Ações administrativas de QR Code, sorteios, enquetes e ajustes manuais aparecem automaticamente aqui.
             </div>
           ) : (
             <div className="divide-y divide-[#143D30]/10">
@@ -546,16 +546,16 @@ export const AdminReportsAuditManager: React.FC = () => {
             <div className="flex items-center gap-2 text-[#143D30]">
               <ShieldCheck className="w-5 h-5 text-[#39775B]" />
               <h3 className="font-editorial text-lg font-semibold">
-                Postura de Segurança & Zero-Trust
+                Segurança do Sistema
               </h3>
             </div>
             <ul className="space-y-2.5 text-[#242424]/80">
               {[
-                'Isolamento Multi-Tenant estrito por tenantId em todas as coleções e consultas.',
+                'Dados de cada comunidade separados e isolados das demais.',
                 'Isolamento LGPD de PII: dados cadastrais privados em residentsPrivate acessíveis apenas ao titular e ao Gestor Geral.',
                 'Perfis de cadastro simplificados em exatamente 3 tipos oficiais (Morador, Gestor geral, Gestor agenda trucks).',
                 'Check-in Chácara Pass com validação dupla (Guardião Express + request.time e token secreto nas Security Rules).',
-                'Voto único anônimo em enquetes e inscrição única em sorteios com trava atômica (existsAfter) no Firestore.',
+                'Voto único e anônimo em enquetes e inscrição única em sorteios.',
                 'Trilha de auditoria append-only (auditLogs e passAuditLogs) sem permissão de edição ou exclusão.',
                 'Exclusão definitiva de funcionalidades financeiras confirmada em todo o código e roadmap.',
               ].map((item) => (
@@ -571,7 +571,7 @@ export const AdminReportsAuditManager: React.FC = () => {
             <div className="flex items-center gap-2 text-[#143D30]">
               <Activity className="w-5 h-5 text-[#C8AD77]" />
               <h3 className="font-editorial text-lg font-semibold">
-                Distribuição de Perfis RBAC ({activeTenant.name})
+                Distribuição de Perfis de Acesso ({activeTenant.name})
               </h3>
             </div>
             <div className="space-y-3">
@@ -597,8 +597,8 @@ export const AdminReportsAuditManager: React.FC = () => {
               })}
             </div>
             <div className="rounded-2xl bg-[#F5F2E9] p-4 text-[11px] text-[#242424]/75 leading-relaxed">
-              Tenant ativo: <strong className="font-mono text-[#143D30]">{activeTenant.tenantId}</strong>.
-              Todas as operações sensíveis exigem sessão autenticada com e-mail verificado no Firebase Authentication.
+              Comunidade ativa: <strong className="font-mono text-[#143D30]">{activeTenant.tenantId}</strong>.
+              Todas as operações sensíveis exigem login com e-mail verificado.
             </div>
           </div>
         </div>

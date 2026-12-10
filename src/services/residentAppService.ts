@@ -51,7 +51,7 @@ function formatFirestoreDate(val: unknown): string {
 }
 
 /**
- * Busca a confirmação de presença (RSVP) do morador para uma lista de eventos do Cloud Firestore.
+ * Busca a confirmação de presença (RSVP) do morador para uma lista de eventos.
  * Utiliza leituras pontuais (`getDoc`) para eficiência de cota e isolamento estrito por `userId`.
  */
 export async function fetchResidentRsvpsFromFirestore(
@@ -96,7 +96,7 @@ export async function fetchResidentRsvpsFromFirestore(
 }
 
 /**
- * Cria ou atualiza uma confirmação de presença (RSVP) do morador no Cloud Firestore.
+ * Cria ou atualiza uma confirmação de presença (RSVP) do morador.
  */
 export async function saveEventConfirmationInFirestore(input: {
   tenantId: string;
@@ -110,7 +110,7 @@ export async function saveEventConfirmationInFirestore(input: {
 }): Promise<EventConfirmationRecord> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
-    throw new Error('Autenticação com e-mail verificado obrigatória para registrar presença no Cloud Firestore.');
+    throw new Error('Autenticação com e-mail verificado obrigatória para registrar presença.');
   }
 
   const sanitizedDisplayName = (input.displayName || user.displayName || 'Morador')
@@ -193,7 +193,7 @@ export async function saveEventConfirmationInFirestore(input: {
 }
 
 /**
- * Carrega as preferências do morador (favoritos e comunicados lidos) no Cloud Firestore.
+ * Carrega as preferências do morador (favoritos e comunicados lidos).
  */
 export async function fetchResidentPreferencesFromFirestore(
   tenantId: string,
@@ -224,7 +224,7 @@ export async function fetchResidentPreferencesFromFirestore(
 }
 
 /**
- * Persiste favoritos (eventos/parceiros) e comunicados lidos do morador no Cloud Firestore.
+ * Persiste favoritos (eventos/parceiros) e comunicados lidos do morador.
  */
 export async function saveResidentPreferencesInFirestore(input: {
   tenantId: string;
@@ -327,7 +327,7 @@ export async function listResidentSuggestionsFromFirestore(
 }
 
 /**
- * Registra uma nova sugestão comunitária do morador no Cloud Firestore.
+ * Registra uma nova sugestão comunitária do morador.
  */
 export async function createSuggestionInFirestore(input: {
   tenantId: string;
@@ -337,7 +337,7 @@ export async function createSuggestionInFirestore(input: {
 }): Promise<ResidentSuggestionRecord> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
-    throw new Error('Autenticação com e-mail verificado obrigatória para enviar sugestões ao Cloud Firestore.');
+    throw new Error('Autenticação com e-mail verificado obrigatória para enviar sugestões.');
   }
 
   const suggestionId = `sug-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -389,7 +389,7 @@ export async function createSuggestionInFirestore(input: {
 }
 
 /**
- * Lista comunicados publicados do tenant no Cloud Firestore.
+ * Lista comunicados publicados do tenant.
  */
 export async function listTenantAnnouncementsFromFirestore(
   tenantId: string,
@@ -433,7 +433,7 @@ export async function listTenantAnnouncementsFromFirestore(
 }
 
 /**
- * Lista parceiros gastronômicos do tenant no Cloud Firestore.
+ * Lista parceiros gastronômicos do tenant.
  */
 export async function listTenantFoodPartnersFromFirestore(
   tenantId: string,
@@ -449,7 +449,7 @@ export async function listTenantFoodPartnersFromFirestore(
 }
 
 /**
- * Lista patrocinadores oficiais do tenant no Cloud Firestore.
+ * Lista patrocinadores oficiais do tenant.
  */
 export async function listTenantSponsorsFromFirestore(tenantId: string): Promise<Sponsor[]> {
   const path = `tenants/${tenantId}/sponsors`;

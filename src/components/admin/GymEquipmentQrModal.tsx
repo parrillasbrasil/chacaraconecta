@@ -271,7 +271,7 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
             <Info className="w-4 h-4 text-[#8C6E36] shrink-0 mt-0.5" />
             <div>
               <strong className="font-semibold">Orientação de aplicação física:</strong> o QR Code
-              gerado é único e persistente por equipamento, não contém dados pessoais (zero PII) e
+              gerado é único e persistente por equipamento, não contém dados pessoais e
               direciona diretamente para a página do aparelho no Chácara Conecta. A fixação física
               das etiquetas depende de autorização prévia para uso em áreas comuns.
             </div>

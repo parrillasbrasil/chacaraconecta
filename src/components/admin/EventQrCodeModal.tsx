@@ -645,8 +645,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
             <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-amber-950 flex items-start gap-2.5 print:hidden">
               <AlertCircle className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
               <span>
-                <strong>Modo Demonstrativo:</strong> Faça login como Gestor Geral verificado e salve o evento no Firestore para persistir o token secreto em{' '}
-                <code className="font-mono">/passConfig/qr</code> e registrar auditoria real.
+                <strong>Evento ainda não salvo:</strong> Faça login como Gestor Geral verificado e salve o evento para gerar o código de check-in oficial.
               </span>
             </div>
           )}
@@ -797,7 +796,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                 <div className="pt-2 border-t border-[#143D30]/10 text-[10px] text-[#242424]/60 text-left space-y-1 print:hidden">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[#143D30]">
-                      Link de Check-in (Zero PII de Moradores)
+                      Link de Check-in (sem dados pessoais)
                     </span>
                     <button
                       type="button"

@@ -92,7 +92,7 @@ export async function listAllTenantFoodPartnersFromFirestore(
 }
 
 /**
- * Cria ou atualiza um estabelecimento gastronômico no Cloud Firestore.
+ * Cria ou atualiza um estabelecimento gastronômico.
  */
 export async function saveFoodPartnerInFirestore(
   input: FoodPartnerUpsertInput,
@@ -101,7 +101,7 @@ export async function saveFoodPartnerInFirestore(
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
     throw new Error(
-      'É necessário estar autenticado com e-mail verificado para gerenciar estabelecimentos no Cloud Firestore.',
+      'É necessário estar autenticado com e-mail verificado para gerenciar estabelecimentos.',
     );
   }
 
@@ -330,7 +330,7 @@ export async function saveFoodMenuItemInFirestore(
 }
 
 /**
- * Exclui um item de cardápio no Cloud Firestore.
+ * Exclui um item de cardápio.
  */
 export async function deleteFoodMenuItemFromFirestore(
   tenantId: string,

@@ -246,7 +246,7 @@ export const AdminSponsorsManager: React.FC = () => {
       await refreshSponsors();
       setBanner({
         type: 'success',
-        message: 'Divulgação de patrocinadores sincronizada com o Cloud Firestore.',
+        message: 'Lista de patrocinadores atualizada.',
       });
     } finally {
       setSyncing(false);
@@ -533,10 +533,10 @@ export const AdminSponsorsManager: React.FC = () => {
           <div className="flex items-start gap-2.5 max-w-3xl">
             <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
             <span>
-              <strong>Diretriz C15 — Divulgação Institucional:</strong> Este módulo destina-se
+              <strong>Divulgação Institucional:</strong> Este módulo destina-se
               exclusivamente a divulgar as marcas que apoiam os eventos do Chácara (1 Patrocinador
               Master com maior destaque visual e 6 Patrocinadores Oficiais com destaque equivalente
-              entre si). Logotipos oficiais são preservados com <code className="font-mono">object-contain</code>.
+              entre si). Logotipos oficiais são exibidos inteiros, sem cortes.
               O Clube de Benefícios permanece opcional e independente.
             </span>
           </div>
@@ -881,7 +881,7 @@ export const AdminSponsorsManager: React.FC = () => {
             <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
               <div>
                 <div className="text-xs font-semibold text-[#39775B]">
-                  Ciclo C15 · Divulgação dos Patrocinadores (Programa Anual 2027)
+                  Divulgação dos Patrocinadores (Programa Anual 2027)
                 </div>
                 <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
                   {editingExisting ? 'Editar Patrocinador' : 'Cadastrar Patrocinador'}

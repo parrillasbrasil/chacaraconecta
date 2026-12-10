@@ -578,7 +578,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
             Nenhum aluno com vínculo bilateral ativo no momento
           </p>
           <p className="text-xs text-[#143D30]/65 max-w-md mx-auto">
-            Por segurança e privacidade (Complemento §3), prescrições profissionais exigem vínculo
+            Por segurança e privacidade, prescrições profissionais exigem vínculo
             ativo autorizado pelo morador e pelo profissional.
           </p>
         </div>

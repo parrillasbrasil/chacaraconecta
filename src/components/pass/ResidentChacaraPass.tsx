@@ -437,7 +437,7 @@ export const ResidentChacaraPass: React.FC = () => {
                   Titular do Passaporte
                 </span>
                 <span className="text-[10px] font-mono text-[#F5F2E9]/75">
-                  {isLiveSession ? 'Conta Verificada' : 'Prévia Demonstrativa'}
+                  {isLiveSession ? 'Conta Verificada' : 'Prévia'}
                 </span>
               </div>
               <div className="font-editorial text-lg font-semibold text-white">

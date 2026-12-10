@@ -391,7 +391,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           <ClipboardList className="w-5 h-5 text-[#39775B] mb-2" />
           <p className="text-xs font-extrabold text-[#143D30]">Meus treinos</p>
           <p className="text-[11px] text-[#143D30]/65 mt-0.5">
-            {workoutPlans.filter((p) => p.status === 'active').length} ficha(s) vigente(s) · C24
+            {workoutPlans.filter((p) => p.status === 'active').length} ficha(s) vigente(s)
           </p>
         </button>
 
@@ -410,7 +410,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           <Play className="w-5 h-5 text-[#39775B] mb-2" />
           <p className="text-xs font-extrabold text-[#143D30]">Iniciar treino</p>
           <p className="text-[11px] text-[#143D30]/65 mt-0.5">
-            Execução guiada & descanso · C24
+            Execução guiada & descanso
           </p>
         </button>
 

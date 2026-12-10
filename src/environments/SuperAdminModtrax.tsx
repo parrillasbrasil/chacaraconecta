@@ -21,7 +21,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { ModtraxFooter } from '../components/ui/DesignSystem';
-import { FIRESTORE_ENTITIES_CATALOG, isValidResourceId } from '../domain/models';
+import { isValidResourceId } from '../domain/models';
 import { useTenant } from '../context/TenantContext';
 import { FIREBASE_RUNTIME_INFO } from '../services/firebase';
 
@@ -34,121 +34,6 @@ interface BackendHealthResponse {
   multiTenantMode: string;
   timestamp: string;
 }
-
-const ROADMAP_CYCLES = [
-  { code: 'C00', title: 'Fundação, arquitetura e identidade visual', status: 'CONCLUÍDO' },
-  {
-    code: 'C01',
-    title: 'Autenticação, moradores, multi-tenancy e permissões',
-    status: 'CONCLUÍDO',
-  },
-  { code: 'C02', title: 'Gestão de eventos e calendário', status: 'CONCLUÍDO' },
-  {
-    code: 'C04',
-    title: 'Aplicativo dos moradores (integração real)',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C05',
-    title: 'Comunicação e notificações (FCM / Web Push)',
-    status: 'CONCLUÍDO',
-  },
-  { code: 'C06', title: 'Food Trucks e cardápios', status: 'CONCLUÍDO' },
-  { code: 'C07', title: 'Patrocinadores e parceiros', status: 'CONCLUÍDO' },
-  {
-    code: 'C08',
-    title: 'Participação comunitária, Calendário de Food Trucks & Pet do Chácara',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C09',
-    title: 'Chácara Pass Digital, QR Code por evento e Clube de Benefícios (zero financeiro)',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C10',
-    title: 'Sorteios comunitários auditáveis e enquetes com voto único anônimo',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C11',
-    title: 'Indicadores operacionais, auditoria imutável e governança de segurança',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C12',
-    title: 'Empacotamento Android (Capacitor) e validação iOS/PWA',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C13',
-    title: 'Homologação e implantação (Coolify / VPS MODTRAX)',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C14',
-    title: 'Segurança, Chácara Pass Digital (regra única), Carimbos, Web Push real e Homologação',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C15',
-    title: 'Divulgação simplificada dos Patrocinadores (6 Oficiais + 1 Master, zero contratos/financeiro)',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C16',
-    title: 'Guia Comercial Externo (catálogo curado de comércios e serviços do entorno, sem classificados)',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C17',
-    title: 'Mural de Memórias e Melhorias de Engajamento Comunitário',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C18',
-    title: 'Cancelado definitivamente (fora de escopo do produto)',
-    status: 'CANCELADO',
-  },
-  {
-    code: 'C19',
-    title: 'Cancelado definitivamente (fora de escopo do produto)',
-    status: 'CANCELADO',
-  },
-  {
-    code: 'C20',
-    title: 'Evolução de Experiência, Performance e Distribuição Mobile/PWA',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C21',
-    title: 'Homologação Final da Expansão e Publicação Assistida',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C22',
-    title: 'Academia Conecta — Equipamentos, Categorias, Grupos Musculares, Vídeos Demonstrativos e QR Codes individuais',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C23',
-    title:
-      'Academia Conecta — Personal trainers moradores, Portal Profissional (login/permissões), verificação CREF e gerenciamento bilateral de alunos',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C24',
-    title:
-      'Academia Conecta — Dashboard profissional, fichas de treino versionadas, biblioteca de modelos, execução, agenda privada, comunicação e termos',
-    status: 'CONCLUÍDO',
-  },
-  {
-    code: 'C25',
-    title:
-      'Academia Conecta — Acompanhamento de evolução real, privacidade LGPD, notificações, auditoria, Painel Master e testes de segurança do portal profissional',
-    status: 'AGUARDANDO APROVAÇÃO',
-  },
-];
 
 export const SuperAdminModtrax: React.FC = () => {
   const {
@@ -212,7 +97,7 @@ export const SuperAdminModtrax: React.FC = () => {
       setTenantBanner({
         type: 'error',
         message:
-          'Identificador do tenant inválido. Use apenas letras minúsculas, números e hífens (ex: reserva-das-aguas).',
+          'Identificador da comunidade inválido. Use apenas letras minúsculas, números e hífens (ex: reserva-das-aguas).',
       });
       return;
     }
@@ -234,7 +119,7 @@ export const SuperAdminModtrax: React.FC = () => {
       setNewTenantName('');
       setTenantBanner({
         type: 'success',
-        message: `Comunidade "${newTenantName}" (${normalizedSlug}) provisionada na arquitetura multi-tenant e sincronizada com o Cloud Firestore.`,
+        message: `Comunidade "${newTenantName}" (${normalizedSlug}) cadastrada com sucesso.`,
       });
     } catch (err) {
       setTenantBanner({
@@ -242,7 +127,7 @@ export const SuperAdminModtrax: React.FC = () => {
         message:
           err instanceof Error
             ? err.message
-            : 'Não foi possível provisionar a comunidade no Cloud Firestore.',
+            : 'Não foi possível cadastrar a comunidade.',
       });
     } finally {
       setSubmittingTenant(false);
@@ -256,7 +141,7 @@ export const SuperAdminModtrax: React.FC = () => {
       await provisionTenantInFirestore(activeTenant);
       setTenantBanner({
         type: 'success',
-        message: `Documento do tenant "${activeTenant.name}" (${activeTenant.tenantId}) sincronizado em /tenants/${activeTenant.tenantId}.`,
+        message: `Comunidade "${activeTenant.name}" sincronizada.`,
       });
     } catch (err) {
       setTenantBanner({
@@ -264,7 +149,7 @@ export const SuperAdminModtrax: React.FC = () => {
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao sincronizar documento do tenant no Cloud Firestore.',
+            : 'Não foi possível sincronizar a comunidade.',
       });
     } finally {
       setSubmittingTenant(false);
@@ -275,7 +160,7 @@ export const SuperAdminModtrax: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
       <header className="sticky top-0 z-30 h-16 bg-[#0D2920] text-[#F5F2E9] border-b border-white/10 px-6 flex items-center justify-between gap-8">
         <div className="font-editorial text-lg font-semibold text-white whitespace-nowrap shrink-0">
-          Super Admin MODTRAX · Governança SaaS Multi-Tenant (Ciclo C01)
+          Super Admin MODTRAX · Gestão de Comunidades
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <Link
@@ -317,10 +202,10 @@ export const SuperAdminModtrax: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#143D30]">
-                Comunidades (Tenants) & Isolamento de Dados (Ciclo C01)
+                Comunidades
               </h1>
               <p className="text-sm text-[#242424]/75 mt-1">
-                Troque o tenant ativo abaixo ou provisione uma nova comunidade para validar a adaptação dinâmica de identidade visual, moradores e regras Firestore.
+                Selecione a comunidade ativa ou cadastre uma nova comunidade.
               </p>
             </div>
             <button
@@ -330,7 +215,7 @@ export const SuperAdminModtrax: React.FC = () => {
               className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${submittingTenant ? 'animate-spin' : ''}`} />
-              <span>Sincronizar Tenant Ativo no Firestore</span>
+              <span>Sincronizar comunidade ativa</span>
             </button>
           </div>
 
@@ -390,7 +275,7 @@ export const SuperAdminModtrax: React.FC = () => {
                           : 'bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA]'
                       }`}
                     >
-                      {isSelected ? 'Tenant Ativo na Sessão' : 'Ativar este Tenant'}
+                      {isSelected ? 'Comunidade ativa' : 'Ativar esta comunidade'}
                     </button>
                   </div>
                 </div>
@@ -399,16 +284,16 @@ export const SuperAdminModtrax: React.FC = () => {
           </div>
         </section>
 
-        {/* FORMULÁRIO DE PROVISIONAMENTO DE NOVA COMUNIDADE MULTI-TENANT (Ciclo C01) */}
+        {/* CADASTRO DE NOVA COMUNIDADE */}
         <section className="rounded-3xl bg-white border border-[#143D30]/10 p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-2.5">
             <PlusCircle className="w-5 h-5 text-[#39775B]" />
             <div>
               <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-                Provisionar Nova Comunidade (SaaS Multi-Tenant — Ciclo C01)
+                Cadastrar Nova Comunidade
               </h2>
               <p className="text-xs text-[#242424]/70">
-                Cria um novo tenant isolado em <code className="font-mono">/tenants/&#123;tenantId&#125;</code> com identidade visual e escopo de moradores próprios.
+                Cria uma nova comunidade, com identidade visual e moradores próprios, separada das demais.
               </p>
             </div>
           </div>
@@ -416,7 +301,7 @@ export const SuperAdminModtrax: React.FC = () => {
           <form onSubmit={handleCreateTenant} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#143D30] mb-1">
-                Slug / tenantId (ex: reserva-do-lago)
+                Identificador da comunidade (ex: reserva-do-lago)
               </label>
               <input
                 type="text"
@@ -537,7 +422,7 @@ export const SuperAdminModtrax: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Activity className="w-5 h-5 text-[#39775B]" />
                 <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-                  Health Check do Backend Node.js (<code className="font-mono text-sm">/api/health</code>)
+                  Status do Servidor
                 </h2>
               </div>
               <button
@@ -559,18 +444,15 @@ export const SuperAdminModtrax: React.FC = () => {
                   <strong>Serviço:</strong> {health.service} ({health.developer})
                 </div>
                 <div>
-                  <strong>Versão / Ciclo:</strong> {health.version} · {health.cycle}
+                  <strong>Versão:</strong> {health.version}
                 </div>
                 <div>
-                  <strong>Modo Multi-Tenant:</strong> {health.multiTenantMode}
-                </div>
-                <div>
-                  <strong>Timestamp Servidor:</strong> {health.timestamp}
+                  <strong>Horário do servidor:</strong> {health.timestamp}
                 </div>
               </div>
             ) : (
               <div className="rounded-2xl bg-[#F5F2E9] p-4 text-xs text-[#242424]/75">
-                Verificando endpoint <code className="font-mono">/api/health</code> do servidor Express...
+                Verificando o servidor...
               </div>
             )}
           </div>
@@ -579,7 +461,7 @@ export const SuperAdminModtrax: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <Database className="w-5 h-5 text-[#39775B]" />
               <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-                Provisionamento Firebase & Cloud Firestore
+                Banco de Dados
               </h2>
             </div>
             <div className="rounded-2xl bg-[#F5F2E9] p-4 font-mono text-xs space-y-1.5 tabular-nums">
@@ -594,102 +476,12 @@ export const SuperAdminModtrax: React.FC = () => {
               </div>
               <div>
                 <strong>Status de Conexão:</strong>{' '}
-                {firebaseStatus?.message || 'Cloud Firestore provisionado e regras implantadas.'}
+                {firebaseStatus?.message || 'Conectado.'}
               </div>
             </div>
           </div>
         </section>
 
-        {/* CATÁLOGO DAS 34 ENTIDADES FIRESTORE (Seção 21) */}
-        <section className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden">
-          <div className="p-6 border-b border-[#143D30]/10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <Layers className="w-5 h-5 text-[#39775B]" />
-              <div>
-                <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-                  Modelagem Cloud Firestore — {FIRESTORE_ENTITIES_CATALOG.length} Entidades Multi-Tenant
-                </h2>
-                <p className="text-xs text-[#242424]/70">
-                  Todas as coleções comunitárias possuem vínculo obrigatório com o <code className="font-mono">tenantId</code> verificado por Membership.
-                </p>
-              </div>
-            </div>
-            <span className="font-mono text-xs font-semibold text-[#143D30] tabular-nums">
-              {FIRESTORE_ENTITIES_CATALOG.length} entidades mapeadas
-            </span>
-          </div>
-
-          <div className="overflow-x-auto max-h-96">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="sticky top-0 bg-[#F5F2E9] border-b border-[#143D30]/10 text-[#242424]/70">
-                <tr>
-                  <th className="py-3 px-4 font-semibold">Entidade</th>
-                  <th className="py-3 px-4 font-semibold">Caminho Firestore (Isolamento)</th>
-                  <th className="py-3 px-4 font-semibold">Escopo</th>
-                  <th className="py-3 px-4 font-semibold">Classificação LGPD</th>
-                  <th className="py-3 px-4 font-semibold text-right">Ciclo</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#143D30]/10">
-                {FIRESTORE_ENTITIES_CATALOG.map((ent) => (
-                  <tr key={ent.collection} className="hover:bg-[#F5F2E9]/50">
-                    <td className="py-2.5 px-4 font-mono font-semibold text-[#143D30]">
-                      {ent.collection}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono text-[#242424]/80">{ent.path}</td>
-                    <td className="py-2.5 px-4">{ent.scope}</td>
-                    <td className="py-2.5 px-4 text-[#39775B] font-medium">{ent.piiLevel}</td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums">{ent.cycle}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* GOVERNANÇA DO ROADMAP DE DESENVOLVIMENTO (C00 a C25 — Roadmap Oficial) */}
-        <section className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <Building2 className="w-5 h-5 text-[#39775B]" />
-            <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-              Governança de Ciclos MODTRAX (C00 — C25)
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            {ROADMAP_CYCLES.map((c) => {
-              const isCompleted = c.status.startsWith('CONCLUÍDO');
-              const isCancelled = c.status === 'CANCELADO';
-              return (
-                <div
-                  key={c.code}
-                  className={`rounded-2xl p-4 border ${
-                    isCompleted
-                      ? 'bg-[#143D30] text-[#F5F2E9] border-[#143D30]'
-                      : isCancelled
-                        ? 'bg-neutral-100 text-neutral-500 border-neutral-200 line-through opacity-75'
-                        : 'bg-[#F5F2E9] text-[#242424] border-[#143D30]/15'
-                  }`}
-                >
-                  <div className="flex items-center justify-between font-mono text-[11px] mb-1">
-                    <span className="font-bold">{c.code}</span>
-                    <span
-                      className={
-                        isCompleted
-                          ? 'text-[#C8AD77]'
-                          : isCancelled
-                            ? 'text-neutral-500'
-                            : 'text-[#39775B]'
-                      }
-                    >
-                      {c.status}
-                    </span>
-                  </div>
-                  <div className="font-medium leading-snug">{c.title}</div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
       </main>
 
       <ModtraxFooter />

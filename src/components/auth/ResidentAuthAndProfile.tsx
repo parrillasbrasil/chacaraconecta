@@ -114,14 +114,14 @@ export const ResidentAuthAndProfile: React.FC = () => {
         await signInWithEmail(authEmail, authPassword);
         setAuthFeedback({
           type: 'success',
-          message: 'Sessão iniciada com sucesso via Firebase Authentication.',
+          message: 'Login realizado com sucesso.',
         });
       } else if (authMode === 'register') {
         await registerWithEmail(authFullName, authEmail, authPassword);
         setAuthFeedback({
           type: 'success',
           message:
-            'Conta criada! Um link de verificação foi enviado para seu e-mail. Verifique sua caixa de entrada para liberar a gravação cadastral no Firestore.',
+            'Conta criada! Um link de verificação foi enviado para seu e-mail. Confirme o e-mail para concluir seu cadastro.',
         });
       } else if (authMode === 'reset') {
         await sendPasswordReset(authEmail);
@@ -142,7 +142,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
         setAuthFeedback({
           type: 'provider_guide',
           message:
-            'O provedor de E-mail/Senha precisa ser habilitado no Console do Firebase deste projeto (o provisionamento automático habilita inicialmente o Google Login).',
+            'O acesso com e-mail e senha está temporariamente indisponível. Use o botão "Continuar com Google" ou fale com a administração da comunidade.',
         });
       } else {
         logTechnicalError('auth.submit', err, { mode: authMode });
@@ -163,7 +163,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
       await signInWithGoogle();
       setAuthFeedback({
         type: 'success',
-        message: 'Autenticado com sucesso via Google (Firebase Auth).',
+        message: 'Login com Google realizado com sucesso.',
       });
     } catch (err) {
       logTechnicalError('auth.google', err);
@@ -212,11 +212,10 @@ export const ResidentAuthAndProfile: React.FC = () => {
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#143D30]">
-          Autenticação, Cadastro de Morador & Privacidade LGPD (Ciclo C01)
+          Minha Conta e Cadastro
         </h1>
         <p className="text-sm text-[#242424]/75 mt-1">
-          Firebase Authentication integrado ao isolamento multi-tenant do tenant{' '}
-          <strong>{activeTenant.name}</strong> (<code className="font-mono">{activeTenant.tenantId}</code>).
+          Seus dados de acesso e cadastro na comunidade <strong>{activeTenant.name}</strong>.
         </p>
       </div>
 
@@ -245,7 +244,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
                   : 'Suporte a E-mail e Senha, Recuperação de Senha e Login Google'}
               </p>
               <p className="text-xs text-[#39775B] font-medium mt-0.5">
-                Perfil RBAC: {ROLE_LABELS[activeRole]} · Estado cadastral:{' '}
+                Perfil de acesso: {ROLE_LABELS[activeRole]} · Estado cadastral:{' '}
                 <strong>{APPROVAL_STATUS_LABELS[approvalStatus]}</strong>
               </p>
             </div>
@@ -269,9 +268,8 @@ export const ResidentAuthAndProfile: React.FC = () => {
             <div className="flex items-start gap-2.5">
               <MailCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
               <div>
-                <strong className="block">Verificação de E-mail Obrigatória (Seção 8):</strong>
-                Nossas regras Zero-Trust do Cloud Firestore exigem{' '}
-                <code className="font-mono">email_verified == true</code> para gravar documentos cadastrais.
+                <strong className="block">Verificação de E-mail Obrigatória:</strong>
+                Confirme seu e-mail pelo link enviado à sua caixa de entrada para concluir o cadastro.
               </div>
             </div>
             <button
@@ -418,11 +416,10 @@ export const ResidentAuthAndProfile: React.FC = () => {
 
             <div className="lg:col-span-5 rounded-2xl bg-[#F5F2E9] p-5 border border-[#143D30]/10 space-y-4">
               <div className="text-xs font-semibold text-[#143D30]">
-                Autenticação Rápida com E-mail Verificado
+                Entrar com Google
               </div>
               <p className="text-xs text-[#242424]/75 leading-relaxed">
-                O login com conta Google já entrega o token com{' '}
-                <code className="font-mono">email_verified == true</code>, permitindo testar imediatamente a gravação real no Cloud Firestore.
+                Use sua conta Google para entrar rapidamente, sem precisar confirmar o e-mail.
               </p>
               <button
                 type="button"
@@ -431,7 +428,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-[#143D30] hover:text-[#F5F2E9] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <LogIn className="w-4 h-4 text-[#39775B]" />
-                <span>Continuar com Google (Firebase Auth)</span>
+                <span>Continuar com Google</span>
               </button>
             </div>
           </div>
@@ -452,30 +449,6 @@ export const ResidentAuthAndProfile: React.FC = () => {
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{authFeedback.message}</span>
             </div>
-            {authFeedback.type === 'provider_guide' && (
-              <div className="pl-6 space-y-1.5 text-[#242424]/80">
-                <p>
-                  Para habilitar o cadastro com E-mail e Senha no projeto Firebase{' '}
-                  <code className="font-mono">{FIREBASE_RUNTIME_INFO.projectId}</code>:
-                </p>
-                <ol className="list-decimal list-inside space-y-1">
-                  <li>
-                    Acesse o Console do Firebase em{' '}
-                    <code className="font-mono">
-                      https://console.firebase.google.com/project/{FIREBASE_RUNTIME_INFO.projectId}/authentication/providers
-                    </code>
-                  </li>
-                  <li>
-                    Clique em <strong>E-mail/senha</strong>, ative a chave{' '}
-                    <strong>Ativar</strong> e clique em <strong>Salvar</strong>.
-                  </li>
-                  <li>
-                    Enquanto isso, você pode autenticar imediatamente usando o botão{' '}
-                    <strong>Continuar com Google</strong> ao lado.
-                  </li>
-                </ol>
-              </div>
-            )}
           </div>
         )}
       </section>
@@ -592,12 +565,12 @@ export const ResidentAuthAndProfile: React.FC = () => {
             <div className="flex items-center gap-2 text-[#143D30]">
               <Lock className="w-4 h-4 text-[#39775B] shrink-0" />
               <span>
-                <strong>Trava de Segurança RBAC:</strong> Vínculo (<code className="font-mono">{activeTenant.tenantId}</code>), perfil (<code className="font-mono">{activeRole}</code>) e status (<code className="font-mono">{approvalStatus}</code>) são protegidos por <code className="font-mono">firestore.rules</code> contra autoalteração pelo morador.
+                <strong>Segurança:</strong> Vínculo (<code className="font-mono">{activeTenant.tenantId}</code>), perfil (<code className="font-mono">{activeRole}</code>) e status (<code className="font-mono">{approvalStatus}</code>) são protegidos por <code className="font-mono">firestore.rules</code> contra autoalteração pelo morador.
               </span>
             </div>
             {residentMembership && (
               <span className="font-mono text-[11px] text-[#39775B] font-semibold">
-                Sincronizado no Firestore
+                Cadastro salvo
               </span>
             )}
           </div>
@@ -624,8 +597,8 @@ export const ResidentAuthAndProfile: React.FC = () => {
               <Save className="w-4 h-4 text-[#C8AD77]" />
               <span>
                 {savingProfile
-                  ? 'Gravando no Cloud Firestore...'
-                  : 'Salvar Cadastro no Cloud Firestore'}
+                  ? 'Salvando...'
+                  : 'Salvar Cadastro'}
               </span>
             </button>
           </div>

@@ -334,7 +334,7 @@ export const AdminChacaraPassManager: React.FC = () => {
       setFeedback({
         type: 'error',
         message:
-          'Entre com sua conta verificada de Gestor Geral para gerar e persistir os 6 rascunhos oficiais da Edição 2027 no Cloud Firestore.',
+          'Entre com sua conta verificada de Gestor Geral para gerar os 6 rascunhos oficiais da Edição 2027.',
       });
       return;
     }
@@ -352,7 +352,7 @@ export const AdminChacaraPassManager: React.FC = () => {
         message:
           createdEvents.length > 0
             ? `${createdEvents.length} evento(s) oficiais da Edição 2027 criados como Rascunho (com carimbo ilustrado e QR Code exclusivo). ${skippedCount} já existiam e foram preservados.`
-            : 'Todos os 6 eventos oficiais da Edição 2027 já existem neste tenant e foram preservados intactos.',
+            : 'Todos os 6 eventos oficiais da Edição 2027 já existem nesta comunidade e foram preservados.',
       });
     } catch (err) {
       setFeedback({
@@ -396,12 +396,12 @@ export const AdminChacaraPassManager: React.FC = () => {
         await loadAllPassAdminData();
         setFeedback({
           type: 'success',
-          message: `Edição ${selectedYear} do Chácara Pass salva no Cloud Firestore.`,
+          message: `Edição ${selectedYear} do Chácara Pass salva.`,
         });
       } else {
         setFeedback({
           type: 'error',
-          message: 'Faça login como Gestor Geral verificado para salvar alterações da edição no Firestore.',
+          message: 'Faça login como Gestor Geral verificado para salvar alterações da edição.',
         });
       }
     } catch (err) {
@@ -586,7 +586,7 @@ export const AdminChacaraPassManager: React.FC = () => {
     if (!isLiveSession) {
       setFeedback({
         type: 'error',
-        message: 'Faça login como Gestor Geral verificado para cadastrar a recompensa final no Firestore.',
+        message: 'Faça login como Gestor Geral verificado para cadastrar a recompensa final.',
       });
       return;
     }
@@ -1262,7 +1262,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                         exists ? 'text-[#39775B]' : 'text-amber-700'
                       }`}
                     >
-                      {exists ? 'Criado no Firestore' : 'Pronto p/ gerar'}
+                      {exists ? 'Criado' : 'Pronto p/ gerar'}
                     </div>
                   </div>
                 );
@@ -1837,7 +1837,7 @@ export const AdminChacaraPassManager: React.FC = () => {
 
                 <div>
                   <label className="block font-semibold text-[#143D30] mb-1">
-                    Critério de Elegibilidade (Regra Única C14.3)
+                    Critério de Elegibilidade
                   </label>
                   <div className="w-full rounded-xl border border-[#C8AD77] bg-[#FAF8F2] px-3 py-2 font-mono text-[#143D30] font-semibold">
                     Coleção Completa: {Math.max(1, officialEvents.length)} de {Math.max(1, officialEvents.length)} eventos oficiais

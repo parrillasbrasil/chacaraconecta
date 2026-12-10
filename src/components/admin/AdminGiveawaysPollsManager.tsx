@@ -167,7 +167,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     if (!isLive) {
       setBanner({
         type: 'error',
-        message: 'Entre com uma conta verificada de Gestor Geral para gravar sorteios no Cloud Firestore.',
+        message: 'Entre com uma conta verificada de Gestor Geral para criar sorteios.',
       });
       return;
     }
@@ -208,7 +208,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     if (!isLive || raffle.isDemoData) {
       setBanner({
         type: 'error',
-        message: 'Crie um sorteio real no Firestore para executar e selar o sorteio criptográfico oficial.',
+        message: 'Crie um sorteio para executar e registrar o resultado oficial.',
       });
       return;
     }
@@ -237,7 +237,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     if (!isLive) {
       setBanner({
         type: 'error',
-        message: 'Entre com uma conta verificada de Gestor Geral para gravar enquetes no Cloud Firestore.',
+        message: 'Entre com uma conta verificada de Gestor Geral para criar enquetes.',
       });
       return;
     }
@@ -305,7 +305,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
       <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-xs font-semibold text-[#39775B]">
-            Ciclo C10 · Engajamento Transparente (Zero Escopo Financeiro)
+            Engajamento transparente da comunidade
           </div>
           <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
             Sorteios & Enquetes Comunitárias
@@ -567,7 +567,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                       <span>{RAFFLE_STATUS_LABELS[raffle.status]}</span>
                       <span>·</span>
                       <span className="font-mono">Data: {raffle.drawDate}</span>
-                      {raffle.isDemoData && <span className="text-amber-700">· Demo</span>}
+                      {raffle.isDemoData && <span className="text-amber-700">· Exemplo</span>}
                     </div>
                     <h3 className="font-editorial text-lg font-semibold text-[#143D30] mt-0.5">
                       {raffle.title}
@@ -724,7 +724,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                 <div className="rounded-2xl bg-[#F5F2E9] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-[#242424]/80 max-w-xl">
                     O sorteio utiliza embaralhamento criptográfico (<code className="font-mono">crypto.getRandomValues</code>), seleciona{' '}
-                    <strong>{selectedRaffleForDraw.winnersCount}</strong> ganhador(es) sem repetição, sela o resultado no Firestore e grava um log imutável na auditoria.
+                    <strong>{selectedRaffleForDraw.winnersCount}</strong> ganhador(es) sem repetição, registra o resultado e grava um registro permanente na auditoria.
                   </div>
                   {confirmingDrawId === selectedRaffleForDraw.raffleId ? (
                     <div className="flex items-center gap-2">

@@ -156,7 +156,7 @@ export const ResidentRafflesPolls: React.FC = () => {
       );
       setFeedback({
         type: 'success',
-        message: `Participação demonstrativa confirmada (${demoTicket}). Em sorteios reais, sua inscrição fica registrada no Firestore.`,
+        message: `Participação demonstrativa confirmada (${demoTicket}).`,
       });
       return;
     }

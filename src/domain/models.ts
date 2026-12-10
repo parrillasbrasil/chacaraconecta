@@ -10,7 +10,7 @@
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.4.5';
+export const APP_VERSION = '1.5.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -1227,7 +1227,7 @@ export function validateFoodPartnerInput(
   const disclaimer = input.allergenDisclaimer.trim();
   if (disclaimer.length < 5 || disclaimer.length > 500) {
     errors.push(
-      'A declaração de ingredientes e alergênicos é obrigatória (entre 5 e 500 caracteres — Seção 10).',
+      'A declaração de ingredientes e alergênicos é obrigatória (entre 5 e 500 caracteres).',
     );
   }
   if (input.coverImage && input.coverImage.trim().length > 500) {
@@ -3474,7 +3474,7 @@ export function validateAndResolveGymVideoUrl(
         sourceType,
         normalizedUrl: '',
         error:
-          'Para URL direta HTTPS, informe um arquivo de vídeo (.mp4, .webm, .mov) ou link do Firebase Storage.',
+          'Para URL direta HTTPS, informe um arquivo de vídeo (.mp4, .webm, .mov) ou link de armazenamento HTTPS.',
       };
     }
 

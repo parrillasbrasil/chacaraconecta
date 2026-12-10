@@ -79,7 +79,6 @@ import {
   showForegroundNotification,
 } from '../services/communicationService';
 import {
-  DemoDataNotice,
   MobileDistributionCard,
   ModtraxFooter,
   PWAInstallButton,
@@ -415,14 +414,14 @@ export const ResidentApp: React.FC = () => {
   const handleTestForegroundNotification = async () => {
     setPushFeedback(null);
     const shown = await showForegroundNotification({
-      title: `${activeTenant.name} · Teste de Alerta`,
-      body: 'Notificação em primeiro plano validada com sucesso neste dispositivo!',
+      title: `${activeTenant.name} · Notificações ativas`,
+      body: 'As notificações estão funcionando neste dispositivo.',
       url: '/',
     });
     setPushFeedback({
       ok: shown,
       message: shown
-        ? 'Notificação de teste exibida em primeiro plano com sucesso neste dispositivo!'
+        ? 'Notificação exibida com sucesso neste dispositivo.'
         : 'Não foi possível exibir a notificação em primeiro plano. Confirme se a permissão do navegador está concedida.',
     });
   };
@@ -697,7 +696,6 @@ export const ResidentApp: React.FC = () => {
           CONTEÚDO PRINCIPAL DO APLICATIVO DOS MORADORES
           ===================================================================== */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
-        <DemoDataNotice tenantName={activeTenant.name} />
 
         {/* BLOQUEIO DE SEGURANÇA PARA CADASTROS NÃO APROVADOS (Seção 8) */}
         {!isApproved && activeTab !== 'profile' ? (
@@ -3539,7 +3537,7 @@ export const ResidentApp: React.FC = () => {
                         onClick={() => void handleTestForegroundNotification()}
                         className="w-full py-2 px-3 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] text-xs font-semibold hover:bg-[#ECE7DA] transition-colors cursor-pointer"
                       >
-                        Testar Notificação Agora (Primeiro Plano)
+                        Verificar se as notificações chegam
                       </button>
                     )}
                   </div>
@@ -3555,7 +3553,7 @@ export const ResidentApp: React.FC = () => {
                   )}
 
                   <p className="text-[10px] text-[#242424]/60 leading-snug">
-                    Zero PII: preferências e assinatura Web Push criptografada salvas em{' '}
+                    Sem dados pessoais: preferências e assinatura de notificações salvas em{' '}
                     <code className="font-mono">/notificationSubscriptions</code>. Envio em segundo plano utiliza Service Worker (<code className="font-mono">/sw-push.js</code>) e chaves VAPID no servidor.
                   </p>
                 </div>

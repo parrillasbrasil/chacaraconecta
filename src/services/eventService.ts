@@ -129,7 +129,7 @@ export async function saveEventInFirestore(
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
     throw new Error(
-      'É necessário estar autenticado com e-mail verificado para gravar eventos no Cloud Firestore.',
+      'É necessário estar autenticado com e-mail verificado para gravar eventos.',
     );
   }
 
@@ -306,7 +306,7 @@ export async function listEventSchedulesFromFirestore(
 }
 
 /**
- * Adiciona um item à programação por horários de um evento no Cloud Firestore.
+ * Adiciona um item à programação por horários de um evento.
  */
 export async function saveEventScheduleInFirestore(
   input: EventScheduleInput,
@@ -356,7 +356,7 @@ export async function saveEventScheduleInFirestore(
 }
 
 /**
- * Remove um item de programação por horário no Cloud Firestore.
+ * Remove um item de programação por horário.
  */
 export async function deleteEventScheduleFromFirestore(
   tenantId: string,

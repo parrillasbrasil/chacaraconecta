@@ -116,7 +116,7 @@ export async function listAllTenantAnnouncementsFromFirestore(
 }
 
 /**
- * Cria ou atualiza um comunicado oficial no Cloud Firestore.
+ * Cria ou atualiza um comunicado oficial.
  */
 export async function saveAnnouncementInFirestore(
   input: AnnouncementUpsertInput,
@@ -125,7 +125,7 @@ export async function saveAnnouncementInFirestore(
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
     throw new Error(
-      'É necessário estar autenticado com e-mail verificado para publicar comunicados no Cloud Firestore.',
+      'É necessário estar autenticado com e-mail verificado para publicar comunicados.',
     );
   }
 
@@ -395,7 +395,7 @@ export async function showForegroundNotification(params: {
 }
 
 /**
- * Busca a inscrição de notificações Web Push / FCM do morador atual no Cloud Firestore.
+ * Busca a inscrição de notificações Web Push / FCM do morador atual.
  */
 export async function fetchNotificationSubscriptionFromFirestore(
   tenantId: string,
@@ -442,7 +442,7 @@ export async function fetchNotificationSubscriptionFromFirestore(
 }
 
 /**
- * Persiste a inscrição real de notificações Web Push / preferências do morador no Cloud Firestore.
+ * Persiste a inscrição real de notificações Web Push / preferências do morador.
  */
 export async function saveNotificationSubscriptionInFirestore(
   input: Omit<NotificationSubscriptionInput, 'userId'>,
@@ -554,7 +554,7 @@ export async function listTenantNotificationSubscriptionsFromFirestore(
 }
 
 /**
- * Marca assinaturas Web Push rejeitadas (HTTP 404/410) como inválidas no Cloud Firestore.
+ * Marca assinaturas Web Push rejeitadas (HTTP 404/410) como inválidas.
  */
 export async function markInvalidPushSubscriptionsInFirestore(
   tenantId: string,

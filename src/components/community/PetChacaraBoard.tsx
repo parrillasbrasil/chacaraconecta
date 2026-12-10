@@ -242,7 +242,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
       await refreshPets();
       setBanner({
         type: 'success',
-        message: 'Lista do Pet do Chácara sincronizada com o Cloud Firestore.',
+        message: 'Lista do Pet do Chácara atualizada.',
       });
     } finally {
       setSyncing(false);
@@ -341,7 +341,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
       <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-3.5 text-xs text-[#143D30] flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
         <span>
-          <strong>Acesso Restrito ao Bairro:</strong> As informações de telefone e endereço do Pet do Chácara são protegidas no Cloud Firestore e exibidas exclusivamente para membros aprovados do <strong>{activeTenant.name}</strong>.
+          <strong>Acesso Restrito ao Bairro:</strong> As informações de telefone e endereço do Pet do Chácara são protegidas e exibidas exclusivamente para membros aprovados do <strong>{activeTenant.name}</strong>.
         </span>
       </div>
 

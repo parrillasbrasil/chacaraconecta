@@ -7,7 +7,7 @@
  * - Visualizar exercício atual, abrir vídeo demonstrativo do equipamento diretamente, marcar como concluído,
  *   registrar séries/repetições/carga reais, cronômetro de descanso (usando o intervalo definido na ficha),
  *   avançar/voltar, pausar/retomar, registrar observações da sessão e finalizar.
- * - Recuperação automática de sessão interrompida via localStorage + sincronização confirmada no Firestore.
+ * - Recuperação automática de sessão interrompida via localStorage + sincronização confirmada.
  * - Resumo completo ao finalizar e histórico de sessões recentes.
  */
 
@@ -355,7 +355,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
         <div className="rounded-3xl bg-amber-50 border border-amber-300 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
-              Recuperação Automática de Sessão (C24.3)
+              Treino em andamento recuperado
             </span>
             <h3 className="text-base font-extrabold text-[#143D30]">
               Sessão em andamento encontrada: {interruptedDraft.planTitle} (v
@@ -397,7 +397,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
               </div>
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
-                  Treino Salvo no Cloud Firestore
+                  Treino Salvo
                 </span>
                 <h3 className="text-lg font-extrabold text-[#143D30]">
                   Resumo da Sessão · {completedSummarySession.planTitle} (v

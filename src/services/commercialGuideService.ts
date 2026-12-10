@@ -64,7 +64,7 @@ export function mapCommercialGuideDoc(
 }
 
 /**
- * Comprime logotipo ou imagem do comércio no navegador para persistência segura no Firestore.
+ * Comprime logotipo ou imagem do comércio no navegador para persistência segura.
  */
 export async function compressCommercialGuideImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -122,7 +122,7 @@ export async function listTenantCommercialGuideFromFirestore(
 }
 
 /**
- * Cria ou atualiza um estabelecimento no Guia Comercial Externo no Cloud Firestore.
+ * Cria ou atualiza um estabelecimento no Guia Comercial Externo.
  */
 export async function saveCommercialGuideItemInFirestore(
   input: CommercialGuideUpsertInput,
@@ -131,7 +131,7 @@ export async function saveCommercialGuideItemInFirestore(
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
     throw new Error(
-      'É necessário estar autenticado com e-mail verificado para gerenciar o Guia Comercial no Cloud Firestore.',
+      'É necessário estar autenticado com e-mail verificado para gerenciar o Guia Comercial.',
     );
   }
 
@@ -201,7 +201,7 @@ export async function saveCommercialGuideItemInFirestore(
 }
 
 /**
- * Exclui definitivamente um item do Guia Comercial Externo no Cloud Firestore.
+ * Exclui definitivamente um item do Guia Comercial Externo.
  */
 export async function deleteCommercialGuideItemFromFirestore(
   tenantId: string,

@@ -351,7 +351,7 @@ export const AdminCommunicationManager: React.FC = () => {
             {stats.activeSubs} / {tenantNotificationSubscriptions.length}
           </div>
           <span className="text-[11px] text-[#39775B]">
-            Opt-ins ativos no Firestore (Zero PII)
+            Moradores com notificações ativas
           </span>
         </div>
       </div>
@@ -362,12 +362,12 @@ export const AdminCommunicationManager: React.FC = () => {
           <Lock className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-semibold text-sm">
-              Separação RBAC de Comunicação Oficial (Ciclo C05)
+              Acesso somente leitura
             </div>
             <p className="leading-relaxed">
               O perfil selecionado (<strong>{ROLE_LABELS[activeRole]}</strong>) possui acesso somente leitura. Apenas o{' '}
               <strong>Gestor de Comunicação</strong>, o <strong>Administrador da Comunidade</strong> e o{' '}
-              <strong>Super Admin MODTRAX</strong> podem criar, editar ou publicar comunicados no Cloud Firestore.
+              <strong>Super Admin MODTRAX</strong> podem criar, editar ou publicar comunicados.
             </p>
           </div>
         </div>
@@ -376,7 +376,7 @@ export const AdminCommunicationManager: React.FC = () => {
           <div className="flex items-center gap-2.5 text-[#143D30]">
             <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0" />
             <span>
-              <strong>Central de Comunicação C05:</strong> Publicação direta no App dos Moradores,
+              <strong>Central de Comunicação:</strong> Publicação direta no App dos Moradores,
               texto pronto para WhatsApp e controle de expiração. Exclusão definitiva restrita à Administração Oficial.
             </span>
           </div>
@@ -514,7 +514,7 @@ export const AdminCommunicationManager: React.FC = () => {
                       </span>
                       <span className="text-[#242424]/30">·</span>
                       <span className="font-mono text-[#242424]/55">
-                        {ann.isDemoData ? 'Demonstrativo' : 'Cloud Firestore'}
+                        {ann.isDemoData ? 'Exemplo' : 'Publicado'}
                       </span>
                     </div>
 
@@ -586,7 +586,7 @@ export const AdminCommunicationManager: React.FC = () => {
                         disabled={isBusy || isLockedExpired}
                         title={
                           isLockedExpired
-                            ? 'Comunicados expirados são bloqueados para edição conforme firestore.rules (somente Super Admin).'
+                            ? 'Comunicados expirados não podem ser editados (somente o Super Admin).'
                             : 'Editar comunicado'
                         }
                         onClick={() => openEditModal(ann)}
@@ -651,7 +651,7 @@ export const AdminCommunicationManager: React.FC = () => {
             <BellRing className="w-5 h-5 text-[#39775B]" />
             <div>
               <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
-                Auditoria & Base de Assinaturas Web Push (C14.4 · Zero PII)
+                Assinaturas de Notificações Push
               </h3>
               <p className="text-xs text-[#242424]/65">
                 Registros persistidos em <code className="font-mono">/notificationSubscriptions</code> com validação de tokens ativos e descarte automático de tokens inválidos (HTTP 404/410).
@@ -905,7 +905,7 @@ export const AdminCommunicationManager: React.FC = () => {
                   rows={5}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Escreva a orientação completa aos moradores, sem incluir dados pessoais sensíveis (Zero PII)..."
+                  placeholder="Escreva a orientação completa aos moradores, sem incluir dados pessoais sensíveis..."
                   className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-xs text-[#242424] leading-relaxed"
                 />
               </div>

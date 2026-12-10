@@ -219,7 +219,7 @@ export const ResidentGymWorkouts: React.FC<ResidentGymWorkoutsProps> = ({
     if (requireAdultConfirmation && !adultConfirmationChecked) {
       setFeedback({
         type: 'error',
-        text: 'Confirme que você possui 18 anos ou mais para registrar treinos próprios (Proteção LGPD C25.4).',
+        text: 'Confirme que você possui 18 anos ou mais para registrar treinos próprios (Proteção LGPD).',
       });
       return;
     }
@@ -561,7 +561,7 @@ export const ResidentGymWorkouts: React.FC<ResidentGymWorkoutsProps> = ({
           </div>
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#39775B]">
-              Requisito C24.5 · Aceite Obrigatório Versionado
+              Aceite obrigatório
             </span>
             <h2 className="text-lg sm:text-xl font-extrabold text-[#143D30]">
               Termo de Ciência e Responsabilidade — Prática de Exercícios Físicos
@@ -1166,7 +1166,7 @@ export const ResidentGymWorkouts: React.FC<ResidentGymWorkoutsProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-bold text-[#143D30]/80 mb-1">
-                    Origem da ficha (C24.2) *
+                    Origem da ficha *
                   </label>
                   <select
                     value={origin}
@@ -1479,7 +1479,7 @@ export const ResidentGymWorkouts: React.FC<ResidentGymWorkoutsProps> = ({
         </div>
       )}
 
-      {/* Modal: Criar Cópia Pessoal Adaptada (Complemento §10) */}
+      {/* Modal: Criar Cópia Pessoal Adaptada */}
       {adaptingPlan && (
         <div
           className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
@@ -1490,7 +1490,7 @@ export const ResidentGymWorkouts: React.FC<ResidentGymWorkoutsProps> = ({
             <div className="flex items-start justify-between gap-3 border-b border-[#143D30]/10 pb-3">
               <div>
                 <h3 className="text-base font-extrabold text-[#143D30]">
-                  Criar Cópia Pessoal Adaptada (Complemento §10)
+                  Criar Cópia Pessoal Adaptada
                 </h3>
                 <p className="text-xs text-[#143D30]/70 mt-0.5">
                   Uma ficha profissional não pode ser alterada mantendo a autoria do Personal
@@ -1785,7 +1785,7 @@ export const ResidentGymWorkouts: React.FC<ResidentGymWorkoutsProps> = ({
             <div className="flex items-start justify-between gap-3 border-b border-[#143D30]/10 pb-3">
               <div>
                 <h3 className="text-base font-extrabold text-[#143D30]">
-                  Meus Aceites de Termos de Ciência e Responsabilidade (C24.5)
+                  Meus Aceites de Termos de Ciência e Responsabilidade
                 </h3>
                 <p className="text-xs text-[#143D30]/70">
                   Registros imutáveis vinculados à sua conta, com versão e hash criptográfico.

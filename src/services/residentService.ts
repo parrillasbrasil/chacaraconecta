@@ -268,7 +268,7 @@ export async function registerOrUpdateResidentInFirestore(
   }
   if (!tenantSnap.exists()) {
     throw new Error(
-      `O tenant "${input.tenantId}" ainda não foi inicializado no Cloud Firestore pelo Super Admin MODTRAX.`,
+      `A comunidade "${input.tenantId}" ainda não foi configurada pelo Super Admin MODTRAX.`,
     );
   }
 

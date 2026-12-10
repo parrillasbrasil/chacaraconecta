@@ -196,7 +196,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
         setAuthFeedback({
           type: 'provider_guide',
           message:
-            'O acesso com e-mail e senha ainda não está ativado no Firebase deste projeto. Use o botão Google ou ative E-mail/Senha no Console do Firebase.',
+            'O acesso com e-mail e senha está temporariamente indisponível. Use o botão Google ou fale com a administração da comunidade.',
         });
       } else if (
         code === 'auth/invalid-credential' ||
@@ -551,11 +551,6 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{authFeedback.message}</span>
                   </div>
-                  {authFeedback.type === 'provider_guide' && (
-                    <p className="pl-6 text-[11px] text-amber-900/80">
-                      Projeto Firebase: <code className="font-mono">{FIREBASE_RUNTIME_INFO.projectId}</code>
-                    </p>
-                  )}
                 </div>
               )}
               {/* Acesso Master (Super Admin MODTRAX) via Firebase Auth real */}
@@ -564,7 +559,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                   <div className="space-y-0.5 text-xs">
                     <div className="font-semibold text-[#143D30] flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-[#39775B]" />
-                      <span>Acesso Master (Gestão &amp; Homologação)</span>
+                      <span>Acesso Master (Gestão)</span>
                     </div>
                     <p className="text-[11px] text-[#242424]/70 leading-relaxed">
                       Entre com a conta Google Master autorizada (<code className="font-mono text-[#143D30]">parrillasbrasil@gmail.com</code>) para acesso imediato ao App, Painel Admin e aprovação de moradores.

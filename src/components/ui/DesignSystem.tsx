@@ -19,7 +19,8 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { APP_CYCLE, APP_DEVELOPER, APP_VERSION } from '../../domain/models';
+import { APP_DEVELOPER, APP_VERSION } from '../../domain/models';
+import { toFriendlyErrorMessage } from '../../services/errorMessages';
 import { useOnlineStatus, usePWAInstall, usePWAUpdate } from '../../hooks/usePWAInstall';
 
 // ============================================================================
@@ -314,7 +315,7 @@ export const MobileDistributionCard: React.FC = () => {
         <div className="rounded-2xl bg-[#FAF8F2] border border-[#143D30]/10 p-3.5 space-y-1">
           <div className="text-[11px] text-[#242424]/60">Versão instalada</div>
           <div className="font-semibold text-[#143D30] font-mono">
-            v{APP_VERSION} · {APP_CYCLE}
+            v{APP_VERSION}
           </div>
         </div>
       </div>
@@ -365,31 +366,6 @@ export const OfflineBanner: React.FC = () => {
     >
       <WifiOff className="w-3.5 h-3.5 text-[#C8AD77] shrink-0" />
       <span>Modo Offline ativo — Exibindo conteúdo em cache. Check-ins no Chácara Pass, votos e sorteios exigem conexão com a internet.</span>
-    </div>
-  );
-};
-
-// ============================================================================
-// 4. DEMO DATA IDENTIFICATION BANNER (Regra Seção 26 e 27)
-// ============================================================================
-export const DemoDataNotice: React.FC<{ tenantName: string; compact?: boolean }> = ({
-  tenantName,
-  compact = false,
-}) => {
-  return (
-    <div className="rounded-xl bg-[#143D30]/[0.06] border border-[#143D30]/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#143D30]">
-      <div className="flex items-center gap-2">
-        <Info className="w-4 h-4 text-[#39775B] shrink-0" />
-        <span>
-          <strong>Ciclo {APP_CYCLE} · Dados Demonstrativos Identificados:</strong> Visualização arquitetural para o tenant{' '}
-          <span className="font-semibold">{tenantName}</span>. Nenhum dado pessoal real é exposto.
-        </span>
-      </div>
-      {!compact && (
-        <span className="font-mono text-[11px] text-[#143D30]/75 tabular-nums">
-          Zero-Trust Rules · LGPD Active
-        </span>
-      )}
     </div>
   );
 };
@@ -471,7 +447,7 @@ export const ModtraxFooter: React.FC<{ dark?: boolean; className?: string }> = (
     >
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-3.5 h-3.5 text-[#39775B]" />
-        <span>Chácara Conecta · Arquitetura Multi-Tenant & LGPD</span>
+        <span>Chácara Conecta · Privacidade e segurança (LGPD)</span>
       </div>
       <div className="font-medium tracking-tight tabular-nums">
         Desenvolvido por {APP_DEVELOPER} | Versão {APP_VERSION}
@@ -497,7 +473,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return {
       hasError: true,
-      errorMessage: error.message || 'Erro inesperado na aplicação.',
+      // Nunca exibir a mensagem técnica ao usuário (ela vai para o console em componentDidCatch)
+      errorMessage: toFriendlyErrorMessage(error),
     };
   }
 
@@ -513,15 +490,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
             <div className="flex items-center gap-3 text-red-800 mb-3">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <h2 className="font-editorial text-lg font-semibold">
-                Alerta de Segurança ou Permissão Detectado
+                Algo deu errado
               </h2>
             </div>
             <p className="text-xs text-[#242424]/80 mb-4 leading-relaxed">
-              A operação foi interrompida pelas regras de proteção Zero-Trust ou por falha de comunicação:
-            </p>
-            <pre className="rounded-xl bg-[#F5F2E9] p-3 text-[11px] font-mono overflow-x-auto text-[#242424] mb-4">
               {this.state.errorMessage}
-            </pre>
+            </p>
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-[#242424]/60">
                 Desenvolvido por {APP_DEVELOPER} | Versão {APP_VERSION}

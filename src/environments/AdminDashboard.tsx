@@ -19,7 +19,6 @@ import {
   CheckCircle2,
   Compass,
   Dumbbell,
-  FileSpreadsheet,
   Gift,
   BellRing,
   HeartHandshake,
@@ -37,7 +36,7 @@ import {
   Users,
   UserX,
 } from 'lucide-react';
-import { DemoDataNotice, ModtraxFooter } from '../components/ui/DesignSystem';
+import { ModtraxFooter } from '../components/ui/DesignSystem';
 import { AdminEventsManager } from '../components/admin/AdminEventsManager';
 import { AdminChacaraPassManager } from '../components/admin/AdminChacaraPassManager';
 import { AdminCommunicationManager } from '../components/admin/AdminCommunicationManager';
@@ -83,30 +82,28 @@ type AdminSectionId =
   | 'reports'
   | 'settings';
 
-type ViewDataState = 'populated' | 'loading' | 'empty' | 'error';
 
 const ADMIN_MENU_ITEMS: Array<{
   id: AdminSectionId;
   label: string;
-  cycle: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'dashboard', label: 'Dashboard', cycle: 'C00', icon: LayoutDashboard },
-  { id: 'events', label: 'Eventos', cycle: 'C02/C09', icon: Calendar },
-  { id: 'chacara_pass', label: 'Chácara Pass', cycle: 'C09', icon: Compass },
-  { id: 'pets', label: 'Pet do Chácara', cycle: 'C08', icon: PawPrint },
-  { id: 'gastronomy', label: 'Calendário Trucks', cycle: 'C06/C08', icon: Truck },
-  { id: 'sponsors', label: 'Patrocinadores', cycle: 'C15', icon: Award },
-  { id: 'commercial_guide', label: 'Guia Comercial', cycle: 'C16', icon: Store },
-  { id: 'benefits', label: 'Clube de Benefícios', cycle: 'v1', icon: Gift },
-  { id: 'memories', label: 'Mural de Memórias', cycle: 'C17', icon: Camera },
-  { id: 'gym', label: 'Academia Conecta', cycle: 'C22', icon: Dumbbell },
-  { id: 'notices', label: 'Central de Avisos', cycle: 'v1', icon: BellRing },
-  { id: 'communication', label: 'Mural de Comunicados', cycle: 'C05', icon: Megaphone },
-  { id: 'participation', label: 'Participação', cycle: 'C08', icon: HeartHandshake },
-  { id: 'giveaways', label: 'Sorteios', cycle: 'C10', icon: Gift },
-  { id: 'reports', label: 'Relatórios', cycle: 'C11', icon: BarChart3 },
-  { id: 'settings', label: 'Configurações', cycle: 'C01', icon: Settings },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'events', label: 'Eventos', icon: Calendar },
+  { id: 'chacara_pass', label: 'Chácara Pass', icon: Compass },
+  { id: 'pets', label: 'Pet do Chácara', icon: PawPrint },
+  { id: 'gastronomy', label: 'Calendário Trucks', icon: Truck },
+  { id: 'sponsors', label: 'Patrocinadores', icon: Award },
+  { id: 'commercial_guide', label: 'Guia Comercial', icon: Store },
+  { id: 'benefits', label: 'Clube de Benefícios', icon: Gift },
+  { id: 'memories', label: 'Mural de Memórias', icon: Camera },
+  { id: 'gym', label: 'Academia Conecta', icon: Dumbbell },
+  { id: 'notices', label: 'Central de Avisos', icon: BellRing },
+  { id: 'communication', label: 'Mural de Comunicados', icon: Megaphone },
+  { id: 'participation', label: 'Participação', icon: HeartHandshake },
+  { id: 'giveaways', label: 'Sorteios', icon: Gift },
+  { id: 'reports', label: 'Relatórios', icon: BarChart3 },
+  { id: 'settings', label: 'Configurações', icon: Settings },
 ];
 
 const ALLOWED_ROLES: UserRole[] = [...REGISTRATION_ROLES];
@@ -132,7 +129,6 @@ export const AdminDashboard: React.FC = () => {
 
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
   const [settingsSubTab, setSettingsSubTab] = useState<'identity' | 'accounts'>('accounts');
-  const [dataState, setDataState] = useState<ViewDataState>('populated');
 
   // C01: Filtros e ações da Fila de Cadastros (3 Tipos)
   const [statusFilter, setStatusFilter] = useState<'all' | ApprovalStatus>('all');
@@ -240,7 +236,7 @@ export const AdminDashboard: React.FC = () => {
         message:
           err instanceof Error
             ? err.message
-            : 'Não foi possível atualizar o status do morador no Cloud Firestore.',
+            : 'Não foi possível atualizar o status do morador.',
       });
     } finally {
       setUpdatingUserId(null);
@@ -264,7 +260,7 @@ export const AdminDashboard: React.FC = () => {
       });
       setAdminActionBanner({
         type: 'success',
-        message: `Configurações e identidade visual do tenant "${tenantNameInput}" salvas com sucesso.`,
+        message: `Configurações e identidade visual da comunidade "${tenantNameInput}" salvas com sucesso.`,
       });
     } catch (err) {
       setAdminActionBanner({
@@ -272,7 +268,7 @@ export const AdminDashboard: React.FC = () => {
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao salvar configurações do tenant.',
+            : 'Não foi possível salvar as configurações da comunidade.',
       });
     } finally {
       setSavingTenantSettings(false);
@@ -341,13 +337,6 @@ export const AdminDashboard: React.FC = () => {
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
-                    <span
-                      className={`font-mono text-[10px] tabular-nums ml-2 ${
-                        isActive ? 'text-[#C8AD77]' : 'text-[#242424]/45'
-                      }`}
-                    >
-                      {item.cycle}
-                    </span>
                   </button>
                 );
               })}
@@ -384,43 +373,18 @@ export const AdminDashboard: React.FC = () => {
 
         {/* VIEWPORT PRINCIPAL DO PAINEL ADMINISTRATIVO */}
         <main className="flex-1 p-6 sm:p-8 space-y-6 max-w-6xl">
-          <DemoDataNotice tenantName={activeTenant.name} />
 
-          {/* Barra de Controle de Estados da Interface (Seção 19: Carregamento, Ausência, Erro e Sucesso) */}
+          {/* Cabeçalho do módulo */}
           <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
                 {activeMenuMeta.label} · {activeTenant.name}
               </h1>
               <p className="text-xs text-[#242424]/70">
-                Perfil ativo: <strong>{ROLE_LABELS[activeRole]}</strong> · Ciclo do módulo:{' '}
-                <strong className="font-mono">{activeMenuMeta.cycle}</strong>
+                Perfil ativo: <strong>{ROLE_LABELS[activeRole]}</strong>
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[#F5F2E9] p-1 rounded-xl">
-              {(
-                [
-                  { id: 'populated', label: 'Populado (C00/C01)' },
-                  { id: 'loading', label: 'Carregando' },
-                  { id: 'empty', label: 'Sem Registros' },
-                  { id: 'error', label: 'Estado de Erro' },
-                ] as const
-              ).map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setDataState(st.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                    dataState === st.id
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'text-[#242424]/70 hover:text-[#143D30]'
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
-            </div>
           </div>
 
           {adminActionBanner && (
@@ -440,72 +404,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           )}
 
-          {/* TRATAMENTO DOS 4 ESTADOS OBRIGATÓRIOS (Seção 19) */}
-          {dataState === 'loading' && (
-            <div className="space-y-4" aria-live="polite">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[1, 2, 3, 4].map((n) => (
-                  <div
-                    key={n}
-                    className="h-28 rounded-2xl bg-white border border-[#143D30]/10 p-5 animate-pulse flex flex-col justify-between"
-                  >
-                    <div className="h-3 w-28 bg-[#ECE7DA] rounded" />
-                    <div className="h-7 w-16 bg-[#ECE7DA] rounded" />
-                  </div>
-                ))}
-              </div>
-              <div className="h-64 rounded-2xl bg-white border border-[#143D30]/10 p-6 animate-pulse space-y-4">
-                <div className="h-4 w-48 bg-[#ECE7DA] rounded" />
-                <div className="h-10 w-full bg-[#ECE7DA] rounded" />
-                <div className="h-10 w-full bg-[#ECE7DA] rounded" />
-                <div className="h-10 w-full bg-[#ECE7DA] rounded" />
-              </div>
-            </div>
-          )}
-
-          {dataState === 'empty' && (
-            <div className="rounded-3xl bg-white border border-[#143D30]/10 p-12 text-center space-y-4">
-              <FileSpreadsheet className="w-10 h-10 text-[#39775B] mx-auto" />
-              <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
-                Nenhum registro encontrado em {activeMenuMeta.label}
-              </h2>
-              <p className="text-xs text-[#242424]/70 max-w-md mx-auto leading-relaxed">
-                Quando novos documentos forem cadastrados na coleção do tenant{' '}
-                <code className="font-mono">{activeTenant.tenantId}</code>, eles serão listados aqui respeitando as regras Zero-Trust do Cloud Firestore.
-              </p>
-              <button
-                type="button"
-                onClick={() => setDataState('populated')}
-                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] cursor-pointer"
-              >
-                Restaurar Registros
-              </button>
-            </div>
-          )}
-
-          {dataState === 'error' && (
-            <div className="rounded-3xl bg-white border border-red-200 p-8 space-y-4">
-              <div className="flex items-center gap-3 text-red-800">
-                <AlertCircle className="w-6 h-6 shrink-0" />
-                <h2 className="font-editorial text-xl font-semibold">
-                  Falha ao sincronizar registros do módulo {activeMenuMeta.label}
-                </h2>
-              </div>
-              <p className="text-xs text-[#242424]/80 leading-relaxed">
-                Não foi possível concluir a consulta autenticada no Cloud Firestore ou o perfil atual não possui permissão RBAC para esta operação. Todas as falhas são registradas via <code className="font-mono">handleFirestoreError</code>.
-              </p>
-              <button
-                type="button"
-                onClick={() => setDataState('populated')}
-                className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Tentar Novamente</span>
-              </button>
-            </div>
-          )}
-
-          {dataState === 'populated' && (
+          {(
             <div className="space-y-8">
               {/* =============================================================
                   1. INDICADORES DO DASHBOARD (Seção 19)
@@ -578,7 +477,7 @@ export const AdminDashboard: React.FC = () => {
                           Próximos Eventos & Estimativa de Público
                         </h2>
                         <span className="text-[11px] text-[#242424]/60">
-                          Ciclo C08
+                          Participação
                         </span>
                       </div>
                       <div className="overflow-x-auto">
@@ -732,7 +631,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
                       <span className="text-xs text-[#242424]/65">
-                        Aguardando Aprovação (Fila C01)
+                        Aguardando Aprovação
                       </span>
                       <div className="font-mono text-2xl font-semibold text-amber-800 tabular-nums">
                         {pendingResidentsCount} cadastros
@@ -785,7 +684,7 @@ export const AdminDashboard: React.FC = () => {
                         <RefreshCw
                           className={`w-3.5 h-3.5 ${syncingDirectory ? 'animate-spin' : ''}`}
                         />
-                        <span>Sincronizar Firestore</span>
+                        <span>Atualizar lista</span>
                       </button>
                     </div>
                   )}
@@ -862,8 +761,8 @@ export const AdminDashboard: React.FC = () => {
                                   </div>
                                   <div className="text-[11px] text-[#39775B] font-medium">
                                     {membership.isDemoData
-                                      ? 'Registro Demonstrativo C00/C01'
-                                      : 'Registro Real Cloud Firestore'}
+                                      ? 'Exemplo'
+                                      : 'Cadastro real'}
                                   </div>
                                 </td>
 
@@ -1065,7 +964,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="border-b border-[#143D30]/10 pb-4 flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <div className="text-xs font-semibold text-[#39775B]">
-                        Arquitetura Multi-Tenant (Ciclo C01)
+                        Comunidade
                       </div>
                       <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
                         Identidade Visual & Parâmetros da Comunidade
@@ -1150,8 +1049,8 @@ export const AdminDashboard: React.FC = () => {
                       <Save className="w-4 h-4 text-[#C8AD77]" />
                       <span>
                         {savingTenantSettings
-                          ? 'Salvando no Cloud Firestore...'
-                          : 'Salvar Configurações do Tenant'}
+                          ? 'Salvando...'
+                          : 'Salvar Configurações da Comunidade'}
                       </span>
                     </button>
                   </div>

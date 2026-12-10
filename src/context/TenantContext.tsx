@@ -1421,7 +1421,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!firebaseUser) {
       return {
         ok: false,
-        message: 'Faça login com sua conta antes de salvar os dados cadastrais no Cloud Firestore.',
+        message: 'Faça login com sua conta antes de salvar seus dados cadastrais.',
       };
     }
 
@@ -1560,7 +1560,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           accentColor: input.accentColor,
           status: input.status,
           ownerId: firebaseUser?.uid || 'modtrax-platform',
-          cityState: 'Nova Comunidade Multi-Tenant',
+          cityState: 'Nova Comunidade',
           householdsCount: 100,
           activeModules: ['resident_app', 'events', 'communications'],
         },
@@ -1610,8 +1610,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Evento "${saved.title}" atualizado no Cloud Firestore.`
-            : `Evento "${saved.title}" criado com QR Code exclusivo do Chácara Pass no Cloud Firestore.`,
+            ? `Evento "${saved.title}" atualizado.`
+            : `Evento "${saved.title}" criado com QR Code exclusivo do Chácara Pass.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -1620,7 +1620,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao gravar evento no Cloud Firestore (verifique suas permissões RBAC).',
+              : 'Falha ao gravar evento (verifique suas permissões).',
           persistedToFirestore: false,
         };
       }
@@ -1667,7 +1667,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     return {
       ok: true,
-      message: `Evento "${localRecord.title}" salvo na sessão demonstrativa. Faça login com conta verificada de gestor para persistir no Cloud Firestore.`,
+      message: `Evento "${localRecord.title}" salvo na sessão demonstrativa. Faça login com conta verificada de gestor para persistir.`,
       persistedToFirestore: false,
     };
   };
@@ -1683,14 +1683,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteEventFromFirestore(activeTenant.tenantId, eventId);
       setFirestoreEvents((prev) => prev.filter((e) => e.eventId !== eventId));
-      return { ok: true, message: 'Evento excluído permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Evento excluído permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas o Administrador da Comunidade pode excluir eventos no Cloud Firestore.',
+            : 'Apenas o Administrador da Comunidade pode excluir eventos.',
       };
     }
   };
@@ -1726,7 +1726,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             a.timeSlot.localeCompare(b.timeSlot),
           ),
         }));
-        return { ok: true, message: 'Atividade adicionada à programação no Cloud Firestore.' };
+        return { ok: true, message: 'Atividade adicionada à programação.' };
       } catch (err) {
         return {
           ok: false,
@@ -1820,7 +1820,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Não foi possível salvar a confirmação no Cloud Firestore.',
+              : 'Não foi possível salvar a confirmação.',
           persistedToFirestore: false,
         };
       }
@@ -1892,7 +1892,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ok: true,
       persistedToFirestore,
       message: persistedToFirestore
-        ? 'Presença salva no Cloud Firestore para estimativa de público da comissão organizadora (não constitui ingresso ou liberação física na portaria).'
+        ? 'Presença registrada para estimativa de público da comissão organizadora (não constitui ingresso ou liberação física na portaria).'
         : 'Presença registrada na sessão local (evento demonstrativo ou conta não autenticada no Firestore). Não constitui ingresso físico.',
     };
   };
@@ -1927,7 +1927,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Não foi possível cancelar a confirmação no Cloud Firestore.',
+              : 'Não foi possível cancelar a confirmação.',
           persistedToFirestore: false,
         };
       }
@@ -1961,7 +1961,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ok: true,
       persistedToFirestore,
       message: persistedToFirestore
-        ? 'Confirmação de presença cancelada no Cloud Firestore.'
+        ? 'Confirmação de presença cancelada.'
         : 'Confirmação de presença cancelada na sessão local.',
     };
   };
@@ -2053,7 +2053,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           persistedToFirestore: true,
-          message: 'Sugestão gravada no Cloud Firestore e encaminhada para avaliação da comissão.',
+          message: 'Sugestão enviada e encaminhada para avaliação da comissão.',
         };
       } catch (err) {
         return {
@@ -2062,7 +2062,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Não foi possível salvar sua sugestão no Cloud Firestore.',
+              : 'Não foi possível salvar sua sugestão.',
         };
       }
     }
@@ -2083,7 +2083,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ok: true,
       persistedToFirestore: false,
       message:
-        'Sugestão registrada na sessão demonstrativa. Faça login com conta aprovada para persistir no Cloud Firestore.',
+        'Sugestão registrada na sessão demonstrativa. Faça login com conta aprovada para persistir.',
     };
   };
 
@@ -2113,8 +2113,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Comunicado "${saved.title}" atualizado no Cloud Firestore.`
-            : `Comunicado "${saved.title}" gravado no Cloud Firestore.`,
+            ? `Comunicado "${saved.title}" atualizado.`
+            : `Comunicado "${saved.title}" gravado.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2123,7 +2123,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao gravar comunicado no Cloud Firestore (verifique suas permissões RBAC).',
+              : 'Falha ao gravar comunicado (verifique suas permissões).',
           persistedToFirestore: false,
         };
       }
@@ -2151,7 +2151,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     return {
       ok: true,
-      message: `Comunicado "${localRecord.title}" salvo na sessão demonstrativa. Faça login com conta verificada de Gestor de Comunicação ou Admin para persistir no Cloud Firestore.`,
+      message: `Comunicado "${localRecord.title}" salvo na sessão demonstrativa. Faça login com conta verificada de Gestor de Comunicação ou Admin para persistir.`,
       persistedToFirestore: false,
     };
   };
@@ -2167,14 +2167,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteAnnouncementFromFirestore(activeTenant.tenantId, announcementId);
       setFirestoreAnnouncements((prev) => prev.filter((a) => a.announcementId !== announcementId));
-      return { ok: true, message: 'Comunicado excluído permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Comunicado excluído permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas a Administração da Comunidade pode excluir comunicados no Cloud Firestore.',
+            : 'Apenas a Administração da Comunidade pode excluir comunicados.',
       };
     }
   };
@@ -2248,8 +2248,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ok: true,
           persistedToFirestore: true,
           message: saved.enabled
-            ? `Preferências de notificações salvas no Cloud Firestore (Zero PII).${pushDetailNote}`
-            : 'Alertas Push pausados, token removido e preferência atualizada no Cloud Firestore.',
+            ? `Preferências de notificações salvas.${pushDetailNote}`
+            : 'Alertas Push pausados, token removido e preferência atualizada.',
         };
       } catch (err) {
         return {
@@ -2258,7 +2258,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Não foi possível salvar sua inscrição de notificações no Cloud Firestore.',
+              : 'Não foi possível salvar sua inscrição de notificações.',
         };
       }
     }
@@ -2312,8 +2312,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Estabelecimento "${saved.name}" atualizado no Cloud Firestore.`
-            : `Estabelecimento "${saved.name}" cadastrado no Cloud Firestore.`,
+            ? `Estabelecimento "${saved.name}" atualizado.`
+            : `Estabelecimento "${saved.name}" cadastrado.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2322,7 +2322,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar estabelecimento no Cloud Firestore (verifique suas permissões RBAC).',
+              : 'Falha ao salvar estabelecimento (verifique suas permissões).',
           persistedToFirestore: false,
         };
       }
@@ -2369,7 +2369,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     return {
       ok: true,
-      message: `Estabelecimento "${localPartner.name}" salvo na sessão demonstrativa. Faça login com conta verificada (Comissão, Admin ou Parceiro) para persistir no Cloud Firestore.`,
+      message: `Estabelecimento "${localPartner.name}" salvo na sessão demonstrativa. Faça login com conta verificada (Comissão, Admin ou Parceiro) para persistir.`,
       persistedToFirestore: false,
     };
   };
@@ -2390,14 +2390,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteFoodPartnerFromFirestore(activeTenant.tenantId, partnerId);
       setFirestoreFoodPartners((prev) => prev.filter((f) => f.partnerId !== partnerId));
-      return { ok: true, message: 'Estabelecimento excluído permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Estabelecimento excluído permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas a Administração da Comunidade pode excluir estabelecimentos no Cloud Firestore.',
+            : 'Apenas a Administração da Comunidade pode excluir estabelecimentos.',
       };
     }
   };
@@ -2451,8 +2451,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Item "${saved.name}" atualizado no cardápio (Cloud Firestore).`
-            : `Item "${saved.name}" adicionado ao cardápio (Cloud Firestore).`,
+            ? `Item "${saved.name}" atualizado no cardápio.`
+            : `Item "${saved.name}" adicionado ao cardápio.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2461,7 +2461,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar item do cardápio no Cloud Firestore.',
+              : 'Falha ao salvar item do cardápio.',
           persistedToFirestore: false,
         };
       }
@@ -2523,7 +2523,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao remover item do cardápio no Cloud Firestore.',
+            : 'Falha ao remover item do cardápio.',
       };
     }
   };
@@ -2554,8 +2554,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Patrocinador "${saved.companyName}" atualizado no Cloud Firestore.`
-            : `Patrocinador "${saved.companyName}" cadastrado no Cloud Firestore.`,
+            ? `Patrocinador "${saved.companyName}" atualizado.`
+            : `Patrocinador "${saved.companyName}" cadastrado.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2564,7 +2564,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar patrocinador no Cloud Firestore (verifique suas permissões RBAC).',
+              : 'Falha ao salvar patrocinador (verifique suas permissões).',
           persistedToFirestore: false,
         };
       }
@@ -2606,7 +2606,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     return {
       ok: true,
-      message: `Patrocinador "${localSponsor.companyName}" salvo na sessão demonstrativa. Faça login com conta verificada (Comissão ou Admin) para persistir no Cloud Firestore.`,
+      message: `Patrocinador "${localSponsor.companyName}" salvo na sessão demonstrativa. Faça login com conta verificada (Comissão ou Admin) para persistir.`,
       persistedToFirestore: false,
     };
   };
@@ -2627,14 +2627,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteSponsorFromFirestore(activeTenant.tenantId, sponsorId);
       setFirestoreSponsors((prev) => prev.filter((s) => s.sponsorId !== sponsorId));
-      return { ok: true, message: 'Patrocinador excluído permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Patrocinador excluído permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas a Administração da Comunidade pode excluir patrocinadores no Cloud Firestore.',
+            : 'Apenas a Administração da Comunidade pode excluir patrocinadores.',
       };
     }
   };
@@ -2669,8 +2669,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Estabelecimento "${saved.name}" atualizado no Guia Comercial (Cloud Firestore).`
-            : `Estabelecimento "${saved.name}" cadastrado no Guia Comercial (Cloud Firestore).`,
+            ? `Estabelecimento "${saved.name}" atualizado no Guia Comercial.`
+            : `Estabelecimento "${saved.name}" cadastrado no Guia Comercial.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2679,7 +2679,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar estabelecimento no Guia Comercial (verifique suas permissões RBAC).',
+              : 'Falha ao salvar estabelecimento no Guia Comercial (verifique suas permissões).',
           persistedToFirestore: false,
         };
       }
@@ -2715,7 +2715,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     return {
       ok: true,
-      message: `Estabelecimento "${localItem.name}" salvo na sessão demonstrativa. Faça login com conta verificada (Gestor Geral) para persistir no Cloud Firestore.`,
+      message: `Estabelecimento "${localItem.name}" salvo na sessão demonstrativa. Faça login com conta verificada (Gestor Geral) para persistir.`,
       persistedToFirestore: false,
     };
   };
@@ -2738,7 +2738,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
       return {
         ok: true,
-        message: 'Estabelecimento excluído permanentemente do Guia Comercial no Cloud Firestore.',
+        message: 'Estabelecimento excluído permanentemente do Guia Comercial.',
       };
     } catch (err) {
       return {
@@ -2746,7 +2746,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas o Gestor Geral pode excluir estabelecimentos do Guia Comercial no Cloud Firestore.',
+            : 'Apenas o Gestor Geral pode excluir estabelecimentos do Guia Comercial.',
       };
     }
   };
@@ -2782,8 +2782,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Álbum "${saved.title}" atualizado no Cloud Firestore.`
-            : `Álbum "${saved.title}" criado no Mural de Memórias (Cloud Firestore).`,
+            ? `Álbum "${saved.title}" atualizado.`
+            : `Álbum "${saved.title}" criado no Mural de Memórias.`,
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2792,7 +2792,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar álbum no Cloud Firestore (verifique suas permissões RBAC).',
+              : 'Falha ao salvar álbum (verifique suas permissões).',
           persistedToFirestore: false,
         };
       }
@@ -2839,14 +2839,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteMemoryAlbumFromFirestore(activeTenant.tenantId, albumId);
       setFirestoreMemoryAlbums((prev) => prev.filter((a) => a.albumId !== albumId));
-      return { ok: true, message: 'Álbum excluído permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Álbum excluído permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas o Gestor Geral pode excluir álbuns no Cloud Firestore.',
+            : 'Apenas o Gestor Geral pode excluir álbuns.',
       };
     }
   };
@@ -2887,7 +2887,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             saved.moderationStatus === 'pending'
               ? 'Foto enviada com sucesso! Ela passará pela moderação da gestão comunitária antes de aparecer no Mural.'
-              : 'Foto oficial publicada no Mural de Memórias (Cloud Firestore).',
+              : 'Foto oficial publicada no Mural de Memórias.',
           persistedToFirestore: true,
         };
       } catch (err) {
@@ -2896,7 +2896,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao enviar foto para o Cloud Firestore.',
+              : 'Não foi possível enviar a foto.',
           persistedToFirestore: false,
         };
       }
@@ -2975,14 +2975,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ),
         ),
       );
-      return { ok: true, message: 'Moderação atualizada no Cloud Firestore.' };
+      return { ok: true, message: 'Moderação atualizada.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao atualizar moderação da foto no Cloud Firestore.',
+            : 'Falha ao atualizar moderação da foto.',
       };
     }
   };
@@ -2998,7 +2998,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteMemoryPhotoFromFirestore(activeTenant.tenantId, photoId);
       setFirestoreMemoryPhotos((prev) => prev.filter((p) => p.photoId !== photoId));
-      return { ok: true, message: 'Foto excluída do Mural de Memórias no Cloud Firestore.' };
+      return { ok: true, message: 'Foto excluída do Mural de Memórias.' };
     } catch (err) {
       return {
         ok: false,
@@ -3037,7 +3037,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ok: false,
           liked: alreadyLiked,
           message:
-            err instanceof Error ? err.message : 'Falha ao registrar curtida no Cloud Firestore.',
+            err instanceof Error ? err.message : 'Falha ao registrar curtida.',
         };
       }
     }
@@ -3139,7 +3139,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           message: existsInFirestore
-            ? `Campanha "${saved.title}" atualizada no Cloud Firestore.`
+            ? `Campanha "${saved.title}" atualizada.`
             : `Campanha "${saved.title}" criada na subcoleção /campaigns.`,
           persistedToFirestore: true,
         };
@@ -3149,7 +3149,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar campanha do patrocinador no Cloud Firestore.',
+              : 'Falha ao salvar campanha do patrocinador.',
           persistedToFirestore: false,
         };
       }
@@ -3214,7 +3214,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao remover campanha no Cloud Firestore.',
+            : 'Falha ao remover campanha.',
       };
     }
   };
@@ -3266,7 +3266,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ok: true,
           persistedToFirestore: true,
-          message: 'Retorno oficial salvo no Cloud Firestore.',
+          message: 'Retorno oficial salvo.',
         };
       } catch (err) {
         return {
@@ -3275,7 +3275,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar resposta no Cloud Firestore.',
+              : 'Falha ao salvar resposta.',
         };
       }
     }
@@ -3311,14 +3311,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       await deleteSuggestionFromFirestore(activeTenant.tenantId, suggestionId);
       setAdminFirestoreSuggestions((prev) => prev.filter((s) => s.suggestionId !== suggestionId));
       setFirestoreSuggestions((prev) => prev.filter((s) => s.suggestionId !== suggestionId));
-      return { ok: true, message: 'Sugestão removida permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Sugestão removida permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Apenas o Gestor geral pode excluir sugestões no Cloud Firestore.',
+            : 'Apenas o Gestor geral pode excluir sugestões.',
       };
     }
   };
@@ -3346,7 +3346,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ok: true,
           persistedToFirestore: true,
           message: existsInFirestore
-            ? `Agendamento de "${saved.partnerName}" atualizado no Cloud Firestore.`
+            ? `Agendamento de "${saved.partnerName}" atualizado.`
             : `"${saved.partnerName}" agendado no calendário para ${saved.date}.`,
         };
       } catch (err) {
@@ -3356,7 +3356,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar agendamento no Cloud Firestore.',
+              : 'Falha ao salvar agendamento.',
         };
       }
     }
@@ -3399,14 +3399,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteFoodTruckScheduleFromFirestore(activeTenant.tenantId, scheduleId);
       setFirestoreFoodSchedules((prev) => prev.filter((s) => s.scheduleId !== scheduleId));
-      return { ok: true, message: 'Agendamento removido permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Agendamento removido permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao remover agendamento do Cloud Firestore.',
+            : 'Falha ao remover agendamento.',
       };
     }
   };
@@ -3432,7 +3432,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ok: true,
           persistedToFirestore: true,
           message: existsInFirestore
-            ? `Cadastro do pet "${saved.petName}" atualizado no Cloud Firestore.`
+            ? `Cadastro do pet "${saved.petName}" atualizado.`
             : `Pet "${saved.petName}" cadastrado no Pet do Chácara com sucesso!`,
         };
       } catch (err) {
@@ -3442,7 +3442,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           message:
             err instanceof Error
               ? err.message
-              : 'Falha ao salvar o pet no Cloud Firestore.',
+              : 'Falha ao salvar o pet.',
         };
       }
     }
@@ -3472,7 +3472,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return {
       ok: true,
       persistedToFirestore: false,
-      message: `Pet "${localPet.petName}" salvo na sessão local. Faça login com conta aprovada para persistir no Cloud Firestore.`,
+      message: `Pet "${localPet.petName}" salvo na sessão local. Faça login com conta aprovada para persistir.`,
     };
   };
 
@@ -3487,14 +3487,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await deleteCommunityPetFromFirestore(activeTenant.tenantId, petId);
       setFirestorePets((prev) => prev.filter((p) => p.petId !== petId));
-      return { ok: true, message: 'Cadastro do pet excluído permanentemente do Cloud Firestore.' };
+      return { ok: true, message: 'Cadastro do pet excluído permanentemente.' };
     } catch (err) {
       return {
         ok: false,
         message:
           err instanceof Error
             ? err.message
-            : 'Falha ao remover cadastro do pet no Cloud Firestore.',
+            : 'Falha ao remover cadastro do pet.',
       };
     }
   };
@@ -3681,7 +3681,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ...input,
       });
       setGymSettings(saved);
-      return { ok: true, message: 'Configurações da Academia Conecta salvas no Cloud Firestore.' };
+      return { ok: true, message: 'Configurações da Academia Conecta salvas.' };
     } catch (error) {
       return {
         ok: false,
@@ -3700,7 +3700,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setFirestoreGymMuscleGroups(res.muscleGroups);
       return {
         ok: true,
-        message: 'Categorias e grupos musculares padrão gravados no Cloud Firestore.',
+        message: 'Categorias e grupos musculares padrão gravados.',
       };
     } catch (error) {
       return {
@@ -3786,7 +3786,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
       return {
         ok: true,
-        message: `Equipamento "${saved.name}" ${existsInFirestore ? 'atualizado' : 'cadastrado'} no Cloud Firestore.`,
+        message: `Equipamento "${saved.name}" ${existsInFirestore ? 'atualizado' : 'cadastrado'}.`,
         equipment: saved,
       };
     } catch (error) {

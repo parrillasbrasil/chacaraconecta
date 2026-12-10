@@ -227,7 +227,7 @@ export const AdminGastronomyManager: React.FC = () => {
       await refreshFoodPartners();
       setBanner({
         type: 'success',
-        message: 'Catálogo gastronômico sincronizado com o Cloud Firestore.',
+        message: 'Catálogo gastronômico atualizado.',
       });
     } finally {
       setSyncing(false);
@@ -472,7 +472,7 @@ export const AdminGastronomyManager: React.FC = () => {
             {vegOptionsCount} parceiros
           </div>
           <div className="text-[11px] text-[#242424]/60">
-            Informações declarativas (Seção 10)
+            Informações declarativas
           </div>
         </div>
 
@@ -493,7 +493,7 @@ export const AdminGastronomyManager: React.FC = () => {
           <Lock className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-semibold text-sm">
-              Modo Somente Leitura — Permissão RBAC de Food Trucks
+              Modo Somente Leitura — Food Trucks
             </div>
             <p>
               O perfil selecionado (<strong>{ROLE_LABELS[activeRole]}</strong>) não pode cadastrar ou alterar food trucks e cardápios. Utilize o perfil de <strong>Gestor geral</strong> ou <strong>Gestor agenda trucks</strong>.
@@ -505,7 +505,7 @@ export const AdminGastronomyManager: React.FC = () => {
           <div className="flex items-start gap-2.5 max-w-2xl">
             <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
             <span>
-              <strong>Segurança Alimentar (Seção 10):</strong> Todos os avisos de glúten, lactose e alergênicos são estritamente declarativos pelo estabelecimento. O Chácara Conecta nunca infere nem garante ausência de contaminação cruzada.
+              <strong>Segurança Alimentar:</strong> Todos os avisos de glúten, lactose e alergênicos são estritamente declarativos pelo estabelecimento. O Chácara Conecta nunca infere nem garante ausência de contaminação cruzada.
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -661,7 +661,7 @@ export const AdminGastronomyManager: React.FC = () => {
                         <span>{partner.hours}</span>
                         <span>·</span>
                         <span className="font-mono">
-                          {partner.isDemoData ? 'Demo C00/C06' : 'Cloud Firestore'}
+                          {partner.isDemoData ? 'Exemplo' : 'Publicado'}
                         </span>
                       </div>
                     </div>
@@ -826,7 +826,7 @@ export const AdminGastronomyManager: React.FC = () => {
             <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
               <div>
                 <div className="text-xs font-semibold text-[#39775B]">
-                  Ciclo C06 · Coleção /tenants/{activeTenant.tenantId}/foodPartners
+                  Gastronomia · {activeTenant.name}
                 </div>
                 <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
                   {editingExisting ? 'Editar Estabelecimento' : 'Novo Estabelecimento Gastronômico'}
@@ -1002,7 +1002,7 @@ export const AdminGastronomyManager: React.FC = () => {
               {/* Opções Alimentares e Status de Hoje */}
               <div className="sm:col-span-2 rounded-2xl bg-[#F5F2E9]/80 p-4 space-y-3">
                 <div className="font-semibold text-[#143D30]">
-                  Operação & Declarações Alimentares (Seção 10)
+                  Operação & Declarações Alimentares
                 </div>
                 <div className="flex flex-wrap gap-4">
                   <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -1073,7 +1073,7 @@ export const AdminGastronomyManager: React.FC = () => {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-amber-900 mb-1">
-                    Aviso Obrigatório de Alergênicos e Segurança Alimentar (Seção 10) *
+                    Aviso Obrigatório de Alergênicos e Segurança Alimentar *
                   </label>
                   <textarea
                     required
@@ -1202,8 +1202,7 @@ export const AdminGastronomyManager: React.FC = () => {
             <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
               <div>
                 <div className="text-xs font-semibold text-[#39775B]">
-                  Subcoleção /foodPartners/{menuPartner.partnerId}/menuItems ·{' '}
-                  {menuPartner.isDemoData ? 'Sessão Demonstrativa' : 'Cloud Firestore'}
+                  Cardápio do estabelecimento
                 </div>
                 <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
                   Cardápio · {menuPartner.name}

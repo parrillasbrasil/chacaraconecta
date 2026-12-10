@@ -112,7 +112,7 @@ export async function saveSponsorInFirestore(
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
     throw new Error(
-      'É necessário estar autenticado com e-mail verificado para gerenciar patrocinadores no Cloud Firestore.',
+      'É necessário estar autenticado com e-mail verificado para gerenciar patrocinadores.',
     );
   }
 

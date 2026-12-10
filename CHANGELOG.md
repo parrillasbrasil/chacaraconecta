@@ -4,6 +4,26 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.5.0] — Sistema pronto para produção (textos finais)
+
+### Removido das telas
+- **Siglas de ciclo de desenvolvimento** (C00…C25, "Ciclo Cxx", "(C24.5)" etc.) em títulos, menus, rótulos, rodapé (`v1.5.0`, sem ciclo) e mensagens.
+- **Aviso "Ciclo C25 · Dados Demonstrativos Identificados"**, que aparecia no painel administrativo e no app dos moradores mesmo em produção (`DemoDataNotice`).
+- **Seletor de estados de teste** do painel ("Populado / Carregando / Sem Registros / Estado de Erro") e os painéis simulados que ele exibia.
+- **Tabelas internas de desenvolvimento** no Super Admin: "Governança de Ciclos MODTRAX (C00 — C25)" e "Modelagem Cloud Firestore — Entidades Multi-Tenant".
+- **Instruções de configuração do Console Firebase** exibidas na tela de login/perfil.
+
+### Alterado
+- Jargão técnico substituído por português claro em ~170 textos e mensagens: "salvo no Cloud Firestore" → "salvo", "permissões RBAC" → "permissões", "Zero PII" → "sem dados pessoais", "tenant" → "comunidade", referências a "Seção N/§N" removidas; mensagens de conexão em inglês traduzidas.
+- Tela de erro geral mostra mensagem amigável (a causa técnica vai só para o console).
+- Botão "Testar Notificação" do morador passa a "Verificar se as notificações chegam" (mesma função).
+- Mantidos com sentido legítimo: "vídeo demonstrativo" dos aparelhos da academia e o aviso de "caráter demonstrativo" dos treinos.
+
+### Testes
+- Novo `v1ProductionCopy.test.ts`: varre todos os textos exibidos (AST) e falha se reaparecerem siglas de ciclo, marcas de teste/homologação ou jargão técnico. `@babel/parser` declarado em devDependencies.
+
+---
+
 ## [1.4.5] — Eventos com data única e local padrão
 
 ### Alterado

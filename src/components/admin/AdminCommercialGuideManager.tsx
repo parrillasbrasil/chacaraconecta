@@ -223,7 +223,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
     setSyncing(false);
     setFeedback({
       type: 'success',
-      text: 'Guia Comercial sincronizado com o Cloud Firestore.',
+      text: 'Guia Comercial atualizado.',
     });
   };
 
@@ -329,7 +329,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
         <div className="space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C8AD77] uppercase tracking-wider">
             <Store className="w-4 h-4" />
-            <span>Ciclo C16 · Guia Comercial Externo</span>
+            <span>Guia Comercial Externo</span>
           </div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-semibold">
             Curadoria de Comércios & Serviços do Entorno
@@ -349,7 +349,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
             className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-[#F5F2E9] inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-            <span>Sincronizar Firestore</span>
+            <span>Atualizar lista</span>
           </button>
           {canManage && (
             <button
@@ -716,7 +716,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
             <div className="bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-semibold text-[#C8AD77] uppercase tracking-wider">
-                  Guia Comercial Externo · C16
+                  Guia Comercial Externo
                 </div>
                 <h3 className="font-editorial text-xl font-semibold">
                   {editingItem ? 'Editar Comércio / Serviço' : 'Cadastrar Comércio / Serviço'}

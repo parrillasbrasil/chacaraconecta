@@ -405,7 +405,7 @@ export const AdminGymManager: React.FC = () => {
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-xl font-extrabold text-[#143D30]">Academia Conecta</h2>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#39775B]/15 text-[#143D30]">
-                  Ciclos C22–C25 · Catálogo, CREF, Indicadores & Auditoria
+                  Catálogo, Profissionais, Indicadores & Auditoria
                 </span>
               </div>
               <p className="text-sm text-[#143D30]/75 mt-1">
@@ -520,7 +520,7 @@ export const AdminGymManager: React.FC = () => {
         {[
           { id: 'equipment' as const, label: 'Equipamentos & QR Codes', icon: Dumbbell },
           { id: 'professionals' as const, label: 'Personal Trainers & CREF', icon: Users },
-          { id: 'analytics' as const, label: 'Indicadores & Auditoria (C25)', icon: BarChart3 },
+          { id: 'analytics' as const, label: 'Indicadores & Auditoria', icon: BarChart3 },
           { id: 'taxonomy' as const, label: 'Categorias & Grupos Musculares', icon: Layers },
           { id: 'settings' as const, label: 'Configurações & Segurança', icon: Settings },
         ].map((tab) => {
@@ -772,7 +772,7 @@ export const AdminGymManager: React.FC = () => {
               <div className="text-xs text-[#143D30]">
                 <strong>Taxonomia padrão pronta para gravar:</strong> as 6 categorias e 11 grupos
                 musculares iniciais ainda estão em pré-visualização local. Clique ao lado para
-                persistir todos no Cloud Firestore do seu tenant.
+                salvar todos na sua comunidade.
               </div>
               <button
                 type="button"
@@ -780,7 +780,7 @@ export const AdminGymManager: React.FC = () => {
                 disabled={busy}
                 className="px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] shrink-0"
               >
-                Inicializar no Firestore
+                Salvar categorias iniciais
               </button>
             </div>
           )}
@@ -1034,7 +1034,7 @@ export const AdminGymManager: React.FC = () => {
                 }
                 className="w-4 h-4 accent-[#143D30]"
               />
-              Habilitar notificações privadas da Academia Conecta (C25.3)
+              Habilitar notificações privadas da Academia Conecta
             </label>
 
             <label className="flex items-center gap-2.5 text-sm font-semibold text-[#143D30] cursor-pointer">
@@ -1064,7 +1064,7 @@ export const AdminGymManager: React.FC = () => {
                 }
                 className="w-4 h-4 accent-[#143D30]"
               />
-              Exigir confirmação de maioridade (18+) para treinos próprios (LGPD C25.4)
+              Exigir confirmação de maioridade (18+) para treinos próprios (LGPD)
             </label>
           </div>
 
@@ -1106,7 +1106,7 @@ export const AdminGymManager: React.FC = () => {
           <div className="border-t border-[#143D30]/12 pt-5 space-y-4">
             <div>
               <h4 className="font-bold text-sm text-[#143D30]">
-                Termos de Ciência e Responsabilidade Versionados (Ciclo C24.5)
+                Termos de Ciência e Responsabilidade
               </h4>
               <p className="text-xs text-[#143D30]/70 mt-0.5">
                 Configure a versão vigente e as minutas dos termos obrigatórios para prática de
@@ -1135,7 +1135,7 @@ export const AdminGymManager: React.FC = () => {
                       currentTermVersion: e.target.value,
                     }))
                   }
-                  placeholder="Ex.: v1.0-c24"
+                  placeholder="Ex.: v1.0"
                   className="w-full px-3.5 py-2 rounded-xl border border-[#143D30]/15 text-sm font-mono"
                 />
               </div>
@@ -1214,8 +1214,8 @@ export const AdminGymManager: React.FC = () => {
             </div>
 
             <div className="rounded-xl bg-[#F5F2E9] border border-[#143D30]/12 p-3.5 text-xs text-[#143D30]/80">
-              <strong>Proteção de Dados Privados (Complemento §11):</strong> Em conformidade com as
-              regras de segurança implantadas no Cloud Firestore, o Master gerencia o catálogo de
+              <strong>Proteção de Dados Privados:</strong> Conforme as
+              regras de segurança do sistema, o Master gerencia o catálogo de
               equipamentos, a verificação de CREF, os indicadores agregados e as minutas versionadas
               dos termos, sem acesso indiscriminado a conversas privadas, fichas de treino ou
               registros de execução pessoais dos alunos.
@@ -1227,7 +1227,7 @@ export const AdminGymManager: React.FC = () => {
             disabled={busy}
             className="px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] transition"
           >
-            Salvar configurações e termos no Cloud Firestore
+            Salvar configurações e termos
           </button>
         </form>
       )}

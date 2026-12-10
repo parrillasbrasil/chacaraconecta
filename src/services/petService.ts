@@ -152,7 +152,7 @@ export async function deleteCommunityPetFromFirestore(
 
 /**
  * Redimensiona e comprime uma fotografia escolhida pelo morador no celular/computador
- * para um data URL JPEG otimizado (< ~150KB), compatível com armazenamento direto no Firestore.
+ * para um data URL JPEG otimizado (< ~150KB), compatível com armazenamento direto.
  */
 export function compressPetImageFile(file: File, maxDimension = 720, quality = 0.78): Promise<string> {
   return new Promise((resolve, reject) => {

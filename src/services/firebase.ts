@@ -119,7 +119,7 @@ let cachedConnectionStatus: ConnectionStatus = {
   projectId: resolvedConfig.projectId,
   databaseId: resolvedConfig.firestoreDatabaseId,
   checkedAt: new Date().toISOString(),
-  message: 'Inicializando verificação de conectividade com Cloud Firestore...',
+  message: 'Verificando conexão...',
 };
 
 export async function testConnection(): Promise<ConnectionStatus> {
@@ -131,19 +131,19 @@ export async function testConnection(): Promise<ConnectionStatus> {
       projectId: resolvedConfig.projectId,
       databaseId: resolvedConfig.firestoreDatabaseId,
       checkedAt: new Date().toISOString(),
-      message: 'Conectado ao Cloud Firestore (Zero-Trust Rules ativas).',
+      message: 'Conectado.',
     };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     if (errMsg.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      console.error('[ChacaraConecta] Banco de dados inacessível: cliente offline.');
       cachedConnectionStatus = {
         checked: true,
         online: false,
         projectId: resolvedConfig.projectId,
         databaseId: resolvedConfig.firestoreDatabaseId,
         checkedAt: new Date().toISOString(),
-        message: 'Cliente offline — verifique a configuração do Firebase.',
+        message: 'Sem conexão com o banco de dados. Verifique a internet.',
       };
     } else {
       // Missing or insufficient permissions on /test/connection confirms server reachability & default-deny rule enforcement
@@ -153,7 +153,7 @@ export async function testConnection(): Promise<ConnectionStatus> {
         projectId: resolvedConfig.projectId,
         databaseId: resolvedConfig.firestoreDatabaseId,
         checkedAt: new Date().toISOString(),
-        message: 'Cloud Firestore alcançável e protegido por Default-Deny Security Rules.',
+        message: 'Conectado (acesso protegido por regras de segurança).',
       };
     }
   }

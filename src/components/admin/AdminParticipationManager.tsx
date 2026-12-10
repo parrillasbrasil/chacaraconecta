@@ -124,7 +124,7 @@ export const AdminParticipationManager: React.FC = () => {
       await refreshAdminSuggestions();
       setBanner({
         type: 'success',
-        message: 'Dados de participação comunitária sincronizados com o Cloud Firestore.',
+        message: 'Dados de participação atualizados.',
       });
     } finally {
       setSyncing(false);
@@ -145,7 +145,7 @@ export const AdminParticipationManager: React.FC = () => {
     URL.revokeObjectURL(url);
     setBanner({
       type: 'success',
-      message: 'Relatório operacional CSV (Zero PII) gerado para planejamento de público.',
+      message: 'Relatório CSV (sem dados pessoais) gerado para planejamento de público.',
     });
   };
 
@@ -287,7 +287,7 @@ export const AdminParticipationManager: React.FC = () => {
               className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4 text-[#C8AD77]" />
-              <span>Exportar CSV (Zero PII)</span>
+              <span>Exportar CSV</span>
             </button>
           </div>
 
@@ -353,7 +353,7 @@ export const AdminParticipationManager: React.FC = () => {
               <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
                 Lista Operacional de Confirmações ({confirmations.length})
               </h3>
-              <span className="text-[11px] font-mono text-[#39775B]">Zero PII · Sem Ranking</span>
+              <span className="text-[11px] font-mono text-[#39775B]">Sem dados pessoais · Sem ranking</span>
             </div>
 
             {confirmations.length === 0 ? (

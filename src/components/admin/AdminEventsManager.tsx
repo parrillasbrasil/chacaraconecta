@@ -464,7 +464,7 @@ export const AdminEventsManager: React.FC = () => {
         <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 flex items-start gap-2.5">
           <Lock className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
           <span>
-            <strong>Modo Somente Leitura (RBAC Seção 20):</strong> O perfil{' '}
+            <strong>Modo Somente Leitura:</strong> O perfil{' '}
             <strong>{ROLE_LABELS[activeRole]}</strong> pode visualizar o calendário, mas a criação e edição de eventos é restrita à Administração da Comunidade e à Comissão de Eventos.
           </span>
         </div>
@@ -587,8 +587,8 @@ export const AdminEventsManager: React.FC = () => {
                         <span className="font-semibold text-[#39775B]">
                           {evt.category} ·{' '}
                           {evt.isDemoData
-                            ? 'Demonstrativo C00/C02'
-                            : 'Persistido no Cloud Firestore'}
+                            ? 'Exemplo'
+                            : 'Publicado no app'}
                         </span>
                         <span className="font-mono text-[11px] font-semibold text-[#143D30] uppercase">
                           {EVENT_STATUS_LABELS[evt.status]}
@@ -832,7 +832,7 @@ export const AdminEventsManager: React.FC = () => {
                   {editingEventId ? 'Editar Evento Comunitário' : 'Novo Evento Comunitário'}
                 </h2>
                 <p className="text-[11px] text-[#C8AD77]">
-                  Tenant: {activeTenant.name} · Validação sincronizada com Firestore Rules
+                  {activeTenant.name}
                 </p>
               </div>
               <button

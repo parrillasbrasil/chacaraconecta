@@ -163,7 +163,7 @@ export async function listTenantSuggestionsForAdminFromFirestore(
 }
 
 /**
- * Registra resposta oficial e transição de status em uma sugestão comunitária no Cloud Firestore.
+ * Registra resposta oficial e transição de status em uma sugestão comunitária.
  */
 export async function replyToSuggestionInFirestore(
   input: SuggestionReplyInput,
@@ -175,7 +175,7 @@ export async function replyToSuggestionInFirestore(
 }> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
-    throw new Error('Autenticação com e-mail verificado obrigatória para responder sugestões no Cloud Firestore.');
+    throw new Error('Autenticação com e-mail verificado obrigatória para responder sugestões.');
   }
 
   const sanitizedReply = (input.adminReply || '').trim().slice(0, 1000);

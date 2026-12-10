@@ -269,7 +269,7 @@ export async function savePollInFirestore(
         targetId: input.pollId,
       });
     }
-    return { ok: true, message: 'Enquete salva com sucesso no Cloud Firestore.' };
+    return { ok: true, message: 'Enquete salva com sucesso.' };
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);
   }
@@ -502,7 +502,7 @@ export async function saveRaffleInFirestore(
         targetId: input.raffleId,
       });
     }
-    return { ok: true, message: 'Sorteio salvo com sucesso no Cloud Firestore.' };
+    return { ok: true, message: 'Sorteio salvo com sucesso.' };
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);
   }
