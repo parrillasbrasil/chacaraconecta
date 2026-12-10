@@ -302,6 +302,33 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
 };
 
 // ============================================================================
+// 2A. CHAMADA DE INSTALAÇÃO NA TELA DE ENTRADA (some quando o app já está instalado)
+// ============================================================================
+export const PWAInstallCallout: React.FC = () => {
+  const { isInstalled, isCapacitorNative, isIOS } = usePWAInstall();
+  if (isInstalled || isCapacitorNative) return null;
+
+  return (
+    <div
+      id="entrada-instalar-app"
+      className="rounded-2xl bg-white border border-[#8BC34A]/50 p-4 space-y-3"
+    >
+      <div className="flex items-start gap-2.5">
+        <Smartphone className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
+        <div className="text-sm text-[#16232D]/80 leading-relaxed">
+          <strong className="text-[#0B3B5A] block">Instale o app no celular</strong>
+          {isIOS
+            ? 'No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".'
+            : 'No Chrome, toque no menu ⋮ e depois em "Instalar app" ou "Adicionar à tela inicial".'}{' '}
+          Não precisa de loja de aplicativos.
+        </div>
+      </div>
+      <PWAInstallButton compact />
+    </div>
+  );
+};
+
+// ============================================================================
 // 2B. AVISO DE ATUALIZAÇÃO DO SERVICE WORKER / PWA (CICLO C20)
 // ============================================================================
 export const PWAUpdatePrompt: React.FC = () => {

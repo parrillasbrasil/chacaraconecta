@@ -158,3 +158,16 @@ describe('Servidor — POST /api/v1/uploads/food-logo', () => {
     expect(get.headers.get('content-type')).toContain('image/png');
   });
 });
+
+describe('Instalação do app na tela de entrada', () => {
+  it('tela de login mostra como instalar o app (e some quando já instalado)', () => {
+    const gate = read('src/components/auth/AccessGate.tsx');
+    const ds = read('src/components/ui/DesignSystem.tsx');
+    const visitante = gate.slice(gate.indexOf('VISITANTE SEM LOGIN'), gate.indexOf('AUTENTICADO MAS E-MAIL'));
+    expect(visitante).toContain('<PWAInstallCallout />');
+    const callout = ds.slice(ds.indexOf('export const PWAInstallCallout'), ds.indexOf('2B. AVISO DE ATUALIZAÇÃO'));
+    expect(callout).toContain('Instale o app no celular');
+    expect(callout).toContain('if (isInstalled || isCapacitorNative) return null;');
+    expect(callout).toContain('<PWAInstallButton compact />');
+  });
+});

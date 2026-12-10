@@ -41,7 +41,7 @@ import { isBootstrappedSuperAdminEmail } from '../../services/residentService';
 import { FIREBASE_RUNTIME_INFO } from '../../services/firebase';
 import { logTechnicalError, toFriendlyErrorMessage } from '../../services/errorMessages';
 import { stripLotPrefix, validateLotIdentifier } from '../../domain/models';
-import { BrandLogo, BrandSymbol, ModtraxFooter } from '../ui/DesignSystem';
+import { BrandLogo, BrandSymbol, ModtraxFooter, PWAInstallCallout } from '../ui/DesignSystem';
 
 type GateAuthMode = 'login' | 'register' | 'reset';
 
@@ -346,6 +346,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     documentos pessoais.
                   </span>
                 </div>
+                <PWAInstallCallout />
               </div>
             </div>
 
