@@ -195,7 +195,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                     Instalar Chácara Conecta
                   </h3>
                   <p className="text-xs text-[#16232D]/70">
-                    Experiência PWA para iPhone (iOS) e Android via Capacitor/Web
+                    Coloque o app na tela inicial do seu celular, sem precisar de loja de aplicativos.
                   </p>
                 </div>
               </div>
@@ -212,7 +212,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
             <div className="mt-5 space-y-4 text-sm text-[#16232D]/85">
               <div className="rounded-xl bg-white p-4 border border-[#0B3B5A]/10">
                 <p className="font-semibold text-[#0B3B5A] text-xs mb-2">
-                  No iPhone / iPad (Safari — Modo Standalone)
+                  No iPhone ou iPad (pelo Safari)
                 </p>
                 <ol className="list-decimal list-inside space-y-1.5 text-xs text-[#16232D]/80">
                   <li>
@@ -222,17 +222,28 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                     Role o menu e selecione <strong>Adicionar à Tela de Início</strong>.
                   </li>
                   <li>
-                    Confirme em <strong>Adicionar</strong> para habilitar tela cheia e Web Push (iOS 16.4+).
+                    Toque em <strong>Adicionar</strong>. O app abre em tela cheia e pode receber notificações (iOS 16.4 ou mais recente).
                   </li>
                 </ol>
               </div>
 
               <div className="rounded-xl bg-white p-4 border border-[#0B3B5A]/10">
-                <p className="font-semibold text-[#0B3B5A] text-xs mb-1.5">
-                  No Android (PWA ou Empacotamento Capacitor)
+                <p className="font-semibold text-[#0B3B5A] text-xs mb-2">
+                  No Android (pelo Chrome)
                 </p>
-                <p className="text-xs text-[#16232D]/80 leading-relaxed">
-                  No Chrome para Android, utilize a opção <strong>Instalar aplicativo</strong> no menu do navegador. O empacotamento nativo Android via Capacitor (<code className="font-mono text-[11px]">br.com.modtrax.chacaraconecta</code>) também está pronto para geração de APK/AAB.
+                <ol className="list-decimal list-inside space-y-1.5 text-xs text-[#16232D]/80">
+                  <li>
+                    Abra <strong>chacaraconecta.com.br</strong> no Chrome.
+                  </li>
+                  <li>
+                    Toque no menu <strong>⋮</strong> (três pontinhos, no canto superior direito).
+                  </li>
+                  <li>
+                    Toque em <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong> e confirme.
+                  </li>
+                </ol>
+                <p className="mt-2 text-[11px] text-[#16232D]/65 leading-relaxed">
+                  Não é preciso baixar arquivo APK: o ícone do Chácara Conecta aparece junto com os outros aplicativos.
                 </p>
               </div>
             </div>
@@ -327,7 +338,7 @@ export const MobileDistributionCard: React.FC = () => {
           </div>
           <div>
             <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
-              Aplicativo Mobile & Experiência PWA
+              Aplicativo no celular
             </h3>
             <p className="text-xs text-[#16232D]/70 mt-0.5">
               Instale o Chácara Conecta na tela inicial do seu celular para acesso rápido, atalhos diretos e navegação fluida em tela cheia.

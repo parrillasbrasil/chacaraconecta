@@ -64,9 +64,9 @@ export function usePWAInstall() {
   };
 
   const platformLabel = isCapacitorNative
-    ? 'Android Nativo (Capacitor)'
+    ? 'Aplicativo Android'
     : isInstalled
-      ? 'Aplicativo Instalado (PWA)'
+      ? 'Aplicativo instalado'
       : isIOS
         ? 'Safari no iPhone / iPad'
         : isAndroid
