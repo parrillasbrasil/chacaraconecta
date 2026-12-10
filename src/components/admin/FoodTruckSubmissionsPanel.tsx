@@ -133,7 +133,7 @@ export const FoodTruckSubmissionsPanel: React.FC<Props> = ({ tenantId, onApprove
           {items.map((s) => {
             const busy = busyId === s.submissionId;
             const type =
-              s.category === 'other' && s.categoryOther ? s.categoryOther : FOOD_PARTNER_CATEGORY_LABELS[s.category];
+              s.foodType || FOOD_PARTNER_CATEGORY_LABELS[s.category];
             return (
               <li key={s.submissionId} className="rounded-2xl border border-[#0B3B5A]/10 p-4 flex gap-3">
                 <div className="w-16 h-16 shrink-0 rounded-xl border border-[#0B3B5A]/10 overflow-hidden bg-white">

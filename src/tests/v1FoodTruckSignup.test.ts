@@ -140,7 +140,7 @@ async function sendValidFiles(url: string) {
 describe('v1 — Cadastro público de food truck', () => {
   it('envia logo e cardápio e cria cadastro pendente', async () => {
     const files = await sendValidFiles(baseUrl);
-    const r = await submit(baseUrl, { name: 'Burger do Zé', category: 'burger', whatsapp: '(11) 98888-7777', ...files });
+    const r = await submit(baseUrl, { name: 'Burger do Zé', foodType: 'Hambúrguer artesanal', whatsapp: '(11) 98888-7777', ...files });
     expect(r.status).toBe(201);
     const all = [...store.submissions.values()];
     expect(all).toHaveLength(1);
@@ -164,24 +164,24 @@ describe('v1 — Cadastro público de food truck', () => {
 
   it('recusa arquivo inexistente ou fora da pasta de cadastros', async () => {
     const files = await sendValidFiles(baseUrl);
-    const bad1 = await submit(baseUrl, { name: 'X Truck', category: 'burger', ...files, logoFile: '../../x.png' });
+    const bad1 = await submit(baseUrl, { name: 'X Truck', foodType: 'Hambúrguer', ...files, logoFile: '../../x.png' });
     expect(bad1.status).toBe(400);
     expect(((await bad1.json()) as { code: string }).code).toBe('invalid_file');
-    const bad2 = await submit(baseUrl, { name: 'X Truck', category: 'burger', ...files, menuFile: 'signup-0000000000aaaaaaaaaa.pdf' });
+    const bad2 = await submit(baseUrl, { name: 'X Truck', foodType: 'Hambúrguer', ...files, menuFile: 'signup-0000000000aaaaaaaaaa.pdf' });
     expect(bad2.status).toBe(400);
   });
 
-  it('valida tipo "Outro" e WhatsApp', async () => {
+  it('exige tipo de comida digitado e valida WhatsApp', async () => {
     const files = await sendValidFiles(baseUrl);
     expect((await submit(baseUrl, { name: 'X Truck', category: 'other', ...files })).status).toBe(400);
-    expect((await submit(baseUrl, { name: 'X Truck', category: 'burger', whatsapp: 'abc', ...files })).status).toBe(400);
+    expect((await submit(baseUrl, { name: 'X Truck', foodType: 'Hambúrguer', whatsapp: 'abc', ...files })).status).toBe(400);
     expect((await submit(baseUrl, { name: 'X Truck', category: 'sushi', ...files })).status).toBe(400);
   });
 
   it('honeypot preenchido responde 201 sem gravar', async () => {
     const before = store.submissions.size;
     const files = await sendValidFiles(baseUrl);
-    const r = await submit(baseUrl, { name: 'Robô', category: 'burger', website: 'http://spam', ...files });
+    const r = await submit(baseUrl, { name: 'Robô', foodType: 'Hambúrguer', website: 'http://spam', ...files });
     expect(r.status).toBe(201);
     expect(store.submissions.size).toBe(before);
   });
@@ -200,7 +200,7 @@ describe('v1 — Cadastro público de food truck', () => {
         const menu = ((await (await uploadFile(url2, 'menu', PDF, 'application/pdf')).json()) as { file: string }).file;
         const subs: number[] = [];
         for (let i = 0; i < 6; i++) {
-          subs.push((await submit(url2, { name: `Truck ${i}`, category: 'burger', logoFile: logo, menuFile: menu })).status);
+          subs.push((await submit(url2, { name: `Truck ${i}`, foodType: 'Hambúrguer', logoFile: logo, menuFile: menu })).status);
         }
         expect(subs.slice(0, 5)).toEqual([201, 201, 201, 201, 201]);
         expect(subs[5]).toBe(429);
@@ -215,7 +215,7 @@ describe('v1 — Cadastro público de food truck', () => {
   it('sem Service Account responde 503', async () => {
     const { srv, url } = await startApp(() => null);
     try {
-      const r = await submit(url, { name: 'X Truck', category: 'burger', logoFile: 'a.png', menuFile: 'b.pdf' });
+      const r = await submit(url, { name: 'X Truck', foodType: 'Hambúrguer', logoFile: 'a.png', menuFile: 'b.pdf' });
       expect(r.status).toBe(503);
       expect(((await r.json()) as { code: string }).code).toBe('signup_unavailable');
     } finally {
@@ -225,9 +225,9 @@ describe('v1 — Cadastro público de food truck', () => {
 });
 
 describe('v1 — Aprovação de cadastros pelo Master', () => {
-  async function newPending(url: string, local: MemorySignupStore, name: string, category = 'burger', extra: Record<string, unknown> = {}) {
+  async function newPending(url: string, local: MemorySignupStore, name: string, foodType = 'Hambúrguer', extra: Record<string, unknown> = {}) {
     const files = await sendValidFiles(url);
-    const r = await submit(url, { name, category, ...files, ...extra });
+    const r = await submit(url, { name, foodType, ...files, ...extra });
     expect(r.status).toBe(201);
     return [...local.submissions.values()].find((s) => s.name === name)!;
   }
@@ -255,7 +255,7 @@ describe('v1 — Aprovação de cadastros pelo Master', () => {
     const local = new MemorySignupStore();
     const { srv, url } = await startApp(() => local);
     try {
-      const sub = await newPending(url, local, 'Pastel da Vila', 'other', { categoryOther: 'Pastel e caldo de cana', whatsapp: '11 98888-7777' });
+      const sub = await newPending(url, local, 'Pastel da Vila', 'Pastel e caldo de cana', { whatsapp: '11 98888-7777' });
       const r = await review(url, sub.submissionId, 'approve', 'master');
       expect(r.status).toBe(200);
       const { partnerId } = (await r.json()) as { partnerId: string };
@@ -264,6 +264,7 @@ describe('v1 — Aprovação de cadastros pelo Master', () => {
       expect(String(partner.coverImage)).toMatch(new RegExp(`^/uploads/food/${TENANT}/food-[a-f0-9]{20}\.png$`));
       expect(isValidMenuPdfPath(String(partner.menuPdfUrl))).toBe(true);
       expect(partner.description).toBe('Pastel e caldo de cana');
+      expect(partner.category).toBe('food_truck');
       expect(partner.whatsapp).toBe('11988887777');
       expect(partner.status).toBe('active');
       expect(partner.ownerId).toBe('masterUid');
@@ -314,8 +315,8 @@ describe('v1 — Correções da revisão final', () => {
       expect(a).not.toBe(b);
       const menu1 = ((await (await uploadFile(url, 'menu', PDF, 'application/pdf')).json()) as { file: string }).file;
       const menu2 = ((await (await uploadFile(url, 'menu', PDF, 'application/pdf')).json()) as { file: string }).file;
-      await submit(url, { name: 'Dup Um', category: 'burger', logoFile: a, menuFile: menu1 });
-      await submit(url, { name: 'Dup Dois', category: 'burger', logoFile: b, menuFile: menu2 });
+      await submit(url, { name: 'Dup Um', foodType: 'Hambúrguer', logoFile: a, menuFile: menu1 });
+      await submit(url, { name: 'Dup Dois', foodType: 'Hambúrguer', logoFile: b, menuFile: menu2 });
       const [one, two] = [...local.submissions.values()];
       const rej = await fetch(`${url}/api/v1/foodtruck-submissions/${one.submissionId}/reject?tenantId=${TENANT}`, {
         method: 'POST',
@@ -363,7 +364,7 @@ describe('v1 — Correções da revisão final', () => {
     fs.utimesSync(path.join(dir, orphan), old, old);
     fs.utimesSync(path.join(dir, used), old, old);
     local.submissions.set('fts-x', {
-      submissionId: 'fts-x', tenantId: TENANT, name: 'Usado', category: 'burger', whatsapp: '',
+      submissionId: 'fts-x', tenantId: TENANT, name: 'Usado', category: 'food_truck', foodType: 'Hambúrguer', whatsapp: '',
       logoFile: used, menuFile: used, logoUrl: '', menuUrl: '', status: 'pending', createdAt: '',
     });
     const removed = await sweepSignupFiles(TENANT, local, 48 * 3600_000);
@@ -371,6 +372,27 @@ describe('v1 — Correções da revisão final', () => {
     expect(fs.existsSync(path.join(dir, orphan))).toBe(false);
     expect(fs.existsSync(path.join(dir, used))).toBe(true);
     expect(fs.existsSync(path.join(dir, fresh))).toBe(true);
+  });
+
+  it('tipo de comida curto ainda gera descrição válida', async () => {
+    const local = new MemorySignupStore();
+    const { srv, url } = await startApp(() => local);
+    try {
+      const files = await sendValidFiles(url);
+      expect((await submit(url, { name: 'Açaí da Praça', foodType: 'Açaí', ...files })).status).toBe(201);
+      const sub = [...local.submissions.values()][0];
+      const r = await fetch(`${url}/api/v1/foodtruck-submissions/${sub.submissionId}/approve?tenantId=${TENANT}`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer master' },
+      });
+      const { partnerId } = (await r.json()) as { partnerId: string };
+      const partner = local.partners.get(partnerId)!;
+      expect(String(partner.description).length).toBeGreaterThanOrEqual(5);
+      expect(String(partner.description)).toContain('Açaí');
+      expect(validateFoodPartnerInput(partner as unknown as FoodPartnerUpsertInput).valid).toBe(true);
+    } finally {
+      srv.close();
+    }
   });
 
   it('reduz foto grande do celular mantendo a proporção', () => {

@@ -4,6 +4,14 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.10.1] — Cadastro de food truck mais fácil
+
+### Alterado
+- **Tipo de comida digitado livremente** no cadastro público (ex.: "Hambúrguer artesanal", "Açaí"); vira a descrição do food truck ao aprovar e a categoria fica "Food Truck".
+- **Botões de envio**: "Enviar logo" e, para o cardápio, "Enviar PDF" ou "Enviar foto" (abre galeria/câmera no celular). Cada arquivo sobe na hora, com prévia, ✓ e opção de trocar. Fotos em formatos como HEIC são convertidas para JPEG.
+
+---
+
 ## [1.10.0] — Estrelas no Guia Comercial (De Fora)
 
 ### Adicionado

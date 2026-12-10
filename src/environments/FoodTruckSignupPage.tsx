@@ -2,14 +2,14 @@
  * CHÁCARA CONECTA — CADASTRO PÚBLICO DE FOOD TRUCK
  * Rota: /cadastro-foodtruck (sem login)
  *
- * O food truck envia nome, tipo de comida, logo e cardápio. O cadastro entra numa fila
- * e só aparece no app depois que o Master aprova. Depois de enviado, só o Master edita.
+ * O food truck envia nome, tipo de comida (texto livre), logo e cardápio (PDF ou foto).
+ * Cada arquivo sobe assim que é escolhido. O cadastro entra numa fila e só aparece no app
+ * depois que o Master aprova. Depois de enviado, só o Master edita.
  */
 
-import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, FileText, ImageIcon, Loader2, Truck } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { AlertCircle, Camera, CheckCircle2, FileText, ImageIcon, Loader2, Truck, Upload } from 'lucide-react';
 import { BrandSymbol } from '../components/ui/DesignSystem';
-import { FOOD_PARTNER_CATEGORY_LABELS, type FoodPartnerCategory } from '../domain/models';
 import {
   SIGNUP_IMAGE_MAX_BYTES,
   SIGNUP_PDF_MAX_BYTES,
@@ -19,61 +19,129 @@ import {
 import { shrinkImageIfNeeded } from '../services/imageResize';
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const CATEGORY_OPTIONS = Object.keys(FOOD_PARTNER_CATEGORY_LABELS) as FoodPartnerCategory[];
 
-function checkFile(file: File | null, kind: 'logo' | 'menu'): string | null {
-  if (!file) return kind === 'logo' ? 'Escolha o logo.' : 'Escolha o cardápio.';
+interface UploadState {
+  status: 'idle' | 'uploading' | 'done' | 'error';
+  /** Nome do arquivo guardado no servidor. */
+  file?: string;
+  /** Nome original, para mostrar. */
+  label?: string;
+  /** Prévia local (somente imagens). */
+  preview?: string;
+  isPdf?: boolean;
+  error?: string;
+}
+
+function checkFile(file: File, kind: 'logo' | 'menu'): string | null {
   const isImage = IMAGE_TYPES.includes(file.type);
   const isPdf = file.type === 'application/pdf';
-  if (kind === 'logo' && !isImage) return 'O logo precisa ser uma imagem JPG, PNG ou WebP.';
-  if (kind === 'menu' && !isImage && !isPdf) return 'O cardápio precisa ser PDF ou foto (JPG, PNG, WebP).';
-  if (isImage && file.size > SIGNUP_IMAGE_MAX_BYTES) {
-    return `${kind === 'logo' ? 'O logo' : 'A foto do cardápio'} passa de 2 MB.`;
-  }
-  if (isPdf && file.size > SIGNUP_PDF_MAX_BYTES) return 'O PDF do cardápio passa de 10 MB.';
+  if (kind === 'logo' && !isImage) return 'O logo precisa ser uma imagem (JPG, PNG ou WebP).';
+  if (kind === 'menu' && !isImage && !isPdf) return 'O cardápio precisa ser PDF ou foto (JPG, PNG ou WebP).';
+  if (isImage && file.size > SIGNUP_IMAGE_MAX_BYTES) return 'A imagem é grande demais, mesmo depois de reduzida. Tente outra foto.';
+  if (isPdf && file.size > SIGNUP_PDF_MAX_BYTES) return 'O PDF passa de 10 MB.';
   return null;
 }
 
 const inputClass =
   'w-full min-h-[48px] rounded-2xl border border-[#0B3B5A]/20 bg-white px-4 text-sm text-[#0B3B5A] focus:outline-none focus:ring-2 focus:ring-[#2F7D24]/40';
 const labelClass = 'block text-sm font-semibold text-[#0B3B5A] mb-1.5';
+const uploadButtonClass =
+  'flex-1 min-h-[48px] rounded-2xl border-2 border-dashed border-[#2F7D24]/50 bg-[#F1F6F6] hover:bg-[#E3EFE3] text-[#2F7D24] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60';
+
+const UploadStatus: React.FC<{ state: UploadState; onClear: () => void }> = ({ state, onClear }) => {
+  if (state.status === 'idle') return null;
+  if (state.status === 'uploading') {
+    return (
+      <p className="mt-2 text-xs text-[#16232D]/70 inline-flex items-center gap-1.5">
+        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Enviando…
+      </p>
+    );
+  }
+  if (state.status === 'error') {
+    return <p className="mt-2 text-xs text-red-700">{state.error}</p>;
+  }
+  return (
+    <div className="mt-2 flex items-center gap-3 rounded-2xl border border-[#2F7D24]/30 bg-white p-2">
+      {state.preview ? (
+        <img src={state.preview} alt="" className="w-12 h-12 rounded-xl object-cover border border-[#0B3B5A]/10" />
+      ) : (
+        <div className="w-12 h-12 rounded-xl bg-[#F1F6F6] flex items-center justify-center">
+          <FileText className="w-6 h-6 text-[#2F7D24]" />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold text-[#2F7D24] inline-flex items-center gap-1">
+          <CheckCircle2 className="w-3.5 h-3.5" /> Enviado
+        </p>
+        <p className="text-xs text-[#16232D]/70 truncate">{state.label}</p>
+      </div>
+      <button type="button" onClick={onClear} className="text-xs font-semibold text-[#0B3B5A] underline px-2 cursor-pointer">
+        Trocar
+      </button>
+    </div>
+  );
+};
 
 export const FoodTruckSignupPage: React.FC = () => {
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<FoodPartnerCategory>('food_truck');
-  const [categoryOther, setCategoryOther] = useState('');
+  const [foodType, setFoodType] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [website, setWebsite] = useState(''); // honeypot
-  const [logo, setLogo] = useState<File | null>(null);
-  const [menu, setMenu] = useState<File | null>(null);
+  const [logo, setLogo] = useState<UploadState>({ status: 'idle' });
+  const [menu, setMenu] = useState<UploadState>({ status: 'idle' });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  const logoInput = useRef<HTMLInputElement>(null);
+  const menuPdfInput = useRef<HTMLInputElement>(null);
+  const menuPhotoInput = useRef<HTMLInputElement>(null);
+
+  const handlePick = async (
+    kind: 'logo' | 'menu',
+    picked: File | undefined,
+    setState: React.Dispatch<React.SetStateAction<UploadState>>,
+  ) => {
+    if (!picked) return;
+    setError(null);
+    setState({ status: 'uploading', label: picked.name });
+    try {
+      const ready = await shrinkImageIfNeeded(picked, SIGNUP_IMAGE_MAX_BYTES);
+      const problem = checkFile(ready, kind);
+      if (problem) {
+        setState({ status: 'error', error: problem });
+        return;
+      }
+      const file = await uploadSignupFile(kind, ready);
+      const isPdf = ready.type === 'application/pdf';
+      setState({
+        status: 'done',
+        file,
+        label: picked.name,
+        isPdf,
+        preview: isPdf ? undefined : URL.createObjectURL(ready),
+      });
+    } catch (err) {
+      setState({ status: 'error', error: err instanceof Error ? err.message : 'Não foi possível enviar o arquivo.' });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (name.trim().length < 2) return setError('Informe o nome do negócio.');
-    if (category === 'other' && categoryOther.trim().length < 2) return setError('Informe qual é o tipo de comida.');
+    if (foodType.trim().length < 2) return setError('Informe o tipo de comida.');
+    if (logo.status !== 'done' || !logo.file) return setError('Envie o logo.');
+    if (menu.status !== 'done' || !menu.file) return setError('Envie o cardápio (PDF ou foto).');
+
     setSending(true);
     try {
-      // Fotos grandes do celular são reduzidas aqui antes de conferir o tamanho
-      const logoReady = logo ? await shrinkImageIfNeeded(logo, SIGNUP_IMAGE_MAX_BYTES) : null;
-      const menuReady = menu ? await shrinkImageIfNeeded(menu, SIGNUP_IMAGE_MAX_BYTES) : null;
-      const fileError = checkFile(logoReady, 'logo') || checkFile(menuReady, 'menu');
-      if (fileError) {
-        setError(fileError);
-        return;
-      }
-      const logoFile = await uploadSignupFile('logo', logoReady!);
-      const menuFile = await uploadSignupFile('menu', menuReady!);
       await submitFoodTruckSignup({
         name: name.trim(),
-        category,
-        ...(category === 'other' ? { categoryOther: categoryOther.trim() } : {}),
+        foodType: foodType.trim(),
         whatsapp: whatsapp.trim(),
-        logoFile,
-        menuFile,
+        logoFile: logo.file,
+        menuFile: menu.file,
         website,
       });
       setDone(true);
@@ -124,57 +192,94 @@ export const FoodTruckSignupPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="ft-category" className={labelClass}>Tipo de comida</label>
-              <select
-                id="ft-category"
+              <label htmlFor="ft-food" className={labelClass}>Tipo de comida</label>
+              <input
+                id="ft-food"
                 className={inputClass}
-                value={category}
-                onChange={(e) => setCategory(e.target.value as FoodPartnerCategory)}
-              >
-                {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c} value={c}>
-                    {c === 'other' ? 'Outro' : FOOD_PARTNER_CATEGORY_LABELS[c]}
-                  </option>
-                ))}
-              </select>
-              {category === 'other' && (
-                <input
-                  aria-label="Qual tipo de comida?"
-                  placeholder="Qual? Ex.: pastel, açaí, comida japonesa"
-                  className={`${inputClass} mt-2`}
-                  value={categoryOther}
-                  maxLength={60}
-                  onChange={(e) => setCategoryOther(e.target.value)}
-                />
+                placeholder="Ex.: hambúrguer artesanal, pastel, açaí"
+                value={foodType}
+                maxLength={60}
+                onChange={(e) => setFoodType(e.target.value)}
+              />
+            </div>
+
+            {/* Logo */}
+            <div>
+              <span className={labelClass}>Logo</span>
+              <input
+                ref={logoInput}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  void handlePick('logo', e.target.files?.[0], setLogo);
+                  e.target.value = '';
+                }}
+              />
+              {logo.status !== 'done' && (
+                <button
+                  type="button"
+                  disabled={logo.status === 'uploading'}
+                  onClick={() => logoInput.current?.click()}
+                  className={`${uploadButtonClass} w-full`}
+                >
+                  <ImageIcon className="w-5 h-5" /> Enviar logo
+                </button>
               )}
+              <UploadStatus
+                state={logo}
+                onClear={() => {
+                  setLogo({ status: 'idle' });
+                  logoInput.current?.click();
+                }}
+              />
             </div>
 
+            {/* Cardápio: PDF ou foto */}
             <div>
-              <label htmlFor="ft-logo" className={labelClass}>
-                <ImageIcon className="w-4 h-4 inline mr-1 -mt-0.5" /> Logo
-              </label>
+              <span className={labelClass}>Cardápio (PDF ou foto)</span>
               <input
-                id="ft-logo"
+                ref={menuPdfInput}
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="block w-full text-sm"
-                onChange={(e) => setLogo(e.target.files?.[0] ?? null)}
+                accept="application/pdf,.pdf"
+                className="hidden"
+                onChange={(e) => {
+                  void handlePick('menu', e.target.files?.[0], setMenu);
+                  e.target.value = '';
+                }}
               />
-              <p className="text-xs text-[#16232D]/60 mt-1">JPG, PNG ou WebP. Fotos grandes são reduzidas automaticamente.</p>
-            </div>
-
-            <div>
-              <label htmlFor="ft-menu" className={labelClass}>
-                <FileText className="w-4 h-4 inline mr-1 -mt-0.5" /> Cardápio
-              </label>
               <input
-                id="ft-menu"
+                ref={menuPhotoInput}
                 type="file"
-                accept="application/pdf,image/png,image/jpeg,image/webp"
-                className="block w-full text-sm"
-                onChange={(e) => setMenu(e.target.files?.[0] ?? null)}
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  void handlePick('menu', e.target.files?.[0], setMenu);
+                  e.target.value = '';
+                }}
               />
-              <p className="text-xs text-[#16232D]/60 mt-1">PDF (até 10 MB) ou foto. Fotos grandes são reduzidas automaticamente.</p>
+              {menu.status !== 'done' && (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={menu.status === 'uploading'}
+                    onClick={() => menuPdfInput.current?.click()}
+                    className={uploadButtonClass}
+                  >
+                    <Upload className="w-5 h-5" /> Enviar PDF
+                  </button>
+                  <button
+                    type="button"
+                    disabled={menu.status === 'uploading'}
+                    onClick={() => menuPhotoInput.current?.click()}
+                    className={uploadButtonClass}
+                  >
+                    <Camera className="w-5 h-5" /> Enviar foto
+                  </button>
+                </div>
+              )}
+              <UploadStatus state={menu} onClear={() => setMenu({ status: 'idle' })} />
+              <p className="text-xs text-[#16232D]/60 mt-1">PDF até 10 MB. Fotos grandes são reduzidas automaticamente.</p>
             </div>
 
             <div>
@@ -208,7 +313,7 @@ export const FoodTruckSignupPage: React.FC = () => {
 
             <button
               type="submit"
-              disabled={sending}
+              disabled={sending || logo.status === 'uploading' || menu.status === 'uploading'}
               className="w-full min-h-[52px] rounded-2xl bg-[#2F7D24] hover:bg-[#256A1C] disabled:opacity-60 text-white font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               {sending && <Loader2 className="w-4 h-4 animate-spin" />}

@@ -13,11 +13,13 @@ export function fitWithin(width: number, height: number, maxSide: number): { wid
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /**
- * Se a imagem passar de `maxBytes`, redesenha em JPEG (lado maior até 2000 px).
+ * Se a imagem passar de `maxBytes` ou não for PNG/JPEG/WebP, redesenha em JPEG (lado maior até 2000 px).
  * PDFs e imagens pequenas voltam sem alteração. Em caso de falha, devolve o original.
  */
 export async function shrinkImageIfNeeded(file: File, maxBytes: number, maxSide = 2000): Promise<File> {
-  if (!IMAGE_TYPES.includes(file.type) || file.size <= maxBytes) return file;
+  if (!file.type.startsWith('image/')) return file;
+  // Formatos aceitos e já pequenos seguem como estão; outros (ex.: HEIC) são convertidos para JPEG
+  if (IMAGE_TYPES.includes(file.type) && file.size <= maxBytes) return file;
   try {
     const bitmap = await createImageBitmap(file);
     const { width, height } = fitWithin(bitmap.width, bitmap.height, maxSide);

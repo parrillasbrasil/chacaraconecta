@@ -59,8 +59,8 @@ const SIGNUP_IMAGE_FILE_REGEX = /^signup-[a-f0-9]{20}\.(png|jpg|webp)$/;
 
 export interface FoodTruckSubmissionInput {
   name: string;
-  category: FoodPartnerCategory;
-  categoryOther?: string;
+  /** Tipo de comida digitado pelo food truck (ex.: "Hambúrguer artesanal"). */
+  foodType: string;
   whatsapp?: string;
   logoFile: string;
   menuFile: string;
@@ -73,9 +73,9 @@ export function buildFoodPartnerFromSubmission(
   s: FoodTruckSubmission,
   ids: { partnerId: string; ownerId: string; coverImage: string; menuPdfUrl: string },
 ): FoodPartnerFromSubmission {
-  const label = FOOD_PARTNER_CATEGORY_LABELS[s.category];
-  const description =
-    s.category === 'other' && s.categoryOther ? s.categoryOther.trim() : `${label} no Chácara Conecta.`;
+  const foodType = String(s.foodType || '').trim();
+  // A descrição precisa de pelo menos 5 caracteres (regras do Firestore)
+  const description = foodType.length >= 5 ? foodType : `${foodType || FOOD_PARTNER_CATEGORY_LABELS[s.category]} — food truck`;
   return {
     partnerId: ids.partnerId,
     tenantId: s.tenantId,
@@ -102,6 +102,8 @@ export function buildFoodPartnerFromSubmission(
 
 export interface FoodTruckSubmission extends Omit<FoodTruckSubmissionInput, 'website'> {
   submissionId: string;
+  /** Sempre 'food_truck' nos cadastros pelo link público. */
+  category: FoodPartnerCategory;
   tenantId: string;
   status: 'pending' | 'approved' | 'rejected';
   logoUrl: string;
@@ -125,13 +127,9 @@ export function validateFoodTruckSubmissionInput(
   if (name.length < 2 || name.length > 80) {
     errors.push('O nome do negócio deve ter entre 2 e 80 caracteres.');
   }
-  if (!Object.prototype.hasOwnProperty.call(FOOD_PARTNER_CATEGORY_LABELS, input.category)) {
-    errors.push('Escolha um tipo de comida válido.');
-  } else if (input.category === 'other') {
-    const other = String(input.categoryOther || '').trim();
-    if (other.length < 2 || other.length > 60) {
-      errors.push('Informe qual é o tipo de comida (2 a 60 caracteres).');
-    }
+  const foodType = typeof input.foodType === 'string' ? input.foodType.trim() : '';
+  if (foodType.length < 2 || foodType.length > 60) {
+    errors.push('Informe o tipo de comida (2 a 60 caracteres).');
   }
   const phone = normalizeWhatsapp(input.whatsapp);
   if (String(input.whatsapp || '').trim() && (phone.length < 10 || phone.length > 13)) {
