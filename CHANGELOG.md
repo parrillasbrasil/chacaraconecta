@@ -7,7 +7,7 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 ## [1.12.0] — Feira Orgânica na entrada do Chácara
 
 ### Adicionado
-- **Feira Orgânica programada:** já vem cadastrada toda quinta-feira, das 17h às 20h, na entrada do Chácara. No dia da feira, os moradores veem um aviso no topo da tela inicial ("Hoje tem Feira Orgânica!"), que some sozinho no fim do horário.
+- **Feira Orgânica programada:** já vem cadastrada toda quinta-feira, das 16h às 20h, na entrada do Chácara. No dia da feira, os moradores veem um aviso no topo da tela inicial ("Hoje tem Feira Orgânica!"), que some sozinho no fim do horário.
 - **Painel › Dashboard › Feira Orgânica:** o gestor liga/desliga a feira, muda o dia da semana e o horário, e cancela datas específicas tocando nelas.
   - Configuração em `tenants/{tenantId}/settings/organicFair` (moradores leem; só o gestor grava).
 

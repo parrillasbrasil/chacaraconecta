@@ -15,11 +15,11 @@ export interface OrganicFairConfig {
   skipDates: string[];
 }
 
-/** Já vem cadastrada: toda quinta-feira, das 17h às 20h. */
+/** Já vem cadastrada: toda quinta-feira, das 16h às 20h. */
 export const DEFAULT_ORGANIC_FAIR: OrganicFairConfig = {
   enabled: true,
   weekday: 4,
-  startTime: '17:00',
+  startTime: '16:00',
   endTime: '20:00',
   skipDates: [],
 };

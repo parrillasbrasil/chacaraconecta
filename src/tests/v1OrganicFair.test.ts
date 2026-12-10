@@ -16,8 +16,8 @@ import {
 const thu = (h: number, m = 0) => new Date(2026, 11, 10, h, m);
 
 describe('v1 — Feira Orgânica', () => {
-  it('vem cadastrada: toda quinta, 17h às 20h, ligada', () => {
-    expect(DEFAULT_ORGANIC_FAIR).toEqual({ enabled: true, weekday: 4, startTime: '17:00', endTime: '20:00', skipDates: [] });
+  it('vem cadastrada: toda quinta, 16h às 20h, ligada', () => {
+    expect(DEFAULT_ORGANIC_FAIR).toEqual({ enabled: true, weekday: 4, startTime: '16:00', endTime: '20:00', skipDates: [] });
   });
 
   it('aparece só na quinta, e some depois das 20h', () => {
