@@ -35,6 +35,7 @@ import {
   canManageEvents,
   CHACARA_PASS_STAMP_PRESETS,
   CommunityEvent,
+  DEFAULT_EVENT_LOCATION,
   EVENT_STATUS_LABELS,
   EventStatus,
   ROLE_LABELS,
@@ -141,9 +142,9 @@ export const AdminEventsManager: React.FC = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(EVENT_CATEGORIES[0]);
-  const [location, setLocation] = useState('Praça do Coreto — Chácara das Nascentes');
+  // Local padrão dos eventos da comunidade
+  const [location, setLocation] = useState(DEFAULT_EVENT_LOCATION);
   const [startDate, setStartDate] = useState('2027-02-14');
-  const [endDate, setEndDate] = useState('2027-02-14');
   const [timeRange, setTimeRange] = useState('17h00 às 22h30');
   const [coverImage, setCoverImage] = useState<string>(COVER_PRESETS[0].url);
   const [estimatedAudience, setEstimatedAudience] = useState<number>(450);
@@ -180,7 +181,7 @@ export const AdminEventsManager: React.FC = () => {
   const [scheduleModalEvent, setScheduleModalEvent] = useState<CommunityEvent | null>(null);
   const [scheduleTimeSlot, setScheduleTimeSlot] = useState('18h00');
   const [scheduleTitle, setScheduleTitle] = useState('');
-  const [scheduleLocation, setScheduleLocation] = useState('Praça do Coreto');
+  const [scheduleLocation, setScheduleLocation] = useState(DEFAULT_EVENT_LOCATION);
   const [scheduleNotes, setScheduleNotes] = useState('');
   const [savingSchedule, setSavingSchedule] = useState(false);
 
@@ -204,9 +205,8 @@ export const AdminEventsManager: React.FC = () => {
     setTitle('');
     setDescription('');
     setCategory(EVENT_CATEGORIES[0]);
-    setLocation('Praça do Coreto — Chácara das Nascentes');
+    setLocation(DEFAULT_EVENT_LOCATION);
     setStartDate('2027-02-20');
-    setEndDate('2027-02-20');
     setTimeRange('17h00 às 22h30');
     setCoverImage(COVER_PRESETS[0].url);
     setEstimatedAudience(450);
@@ -233,7 +233,6 @@ export const AdminEventsManager: React.FC = () => {
     setCategory(evt.category);
     setLocation(evt.location);
     setStartDate(evt.startDate);
-    setEndDate(evt.endDate);
     setTimeRange(evt.timeRange);
     setCoverImage(evt.coverImage);
     setEstimatedAudience(evt.estimatedAudience);
@@ -320,7 +319,8 @@ export const AdminEventsManager: React.FC = () => {
         category,
         location,
         startDate,
-        endDate,
+        // Eventos têm apenas data de início; o término é o próprio dia (QR válido até 23h59)
+        endDate: startDate,
         timeRange,
         coverImage,
         estimatedAudience: Number(estimatedAudience) || 0,
@@ -356,7 +356,7 @@ export const AdminEventsManager: React.FC = () => {
       category: evt.category,
       location: evt.location,
       startDate: evt.startDate,
-      endDate: evt.endDate,
+      endDate: evt.startDate,
       timeRange: evt.timeRange,
       coverImage: evt.coverImage,
       estimatedAudience: evt.estimatedAudience,
@@ -608,7 +608,6 @@ export const AdminEventsManager: React.FC = () => {
                           <Calendar className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
                           <span>
                             {evt.startDate}
-                            {evt.endDate !== evt.startDate ? ` a ${evt.endDate}` : ''}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -904,19 +903,6 @@ export const AdminEventsManager: React.FC = () => {
                     required
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 font-mono text-[#242424]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
-                    Data de Término *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
                     className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 font-mono text-[#242424]"
                   />
                 </div>

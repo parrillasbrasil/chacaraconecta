@@ -4,6 +4,15 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.4.5] — Eventos com data única e local padrão
+
+### Alterado
+- **Eventos têm apenas data de início.** O campo "Data de Término" saiu do cadastro e a lista mostra só a data. Ao salvar, `endDate` recebe a própria data de início (as regras Firestore continuam exigindo o campo, e o QR do Chácara Pass segue válido até 23h59 do dia do evento). Sem alteração nas regras.
+- **Local padrão "Rua da Mata"** (`DEFAULT_EVENT_LOCATION`) ao criar evento e itens de programação; continua editável.
+- Os 2 eventos publicados em produção já tinham data única e local "Rua da Mata" (nada migrado).
+
+---
+
 ## [1.4.4] — Envio de imagens no cadastro de patrocinadores
 
 ### Alterado

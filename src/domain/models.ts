@@ -7,7 +7,10 @@
  * `firebase-blueprint.json` e `firestore.rules`.
  */
 
-export const APP_VERSION = '1.4.4';
+/** Local padrão sugerido ao cadastrar um novo evento. */
+export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
+
+export const APP_VERSION = '1.4.5';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 

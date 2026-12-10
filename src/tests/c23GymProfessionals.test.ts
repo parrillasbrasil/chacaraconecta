@@ -35,13 +35,13 @@ function readProjectFile(relPath: string): string {
 
 describe('Ciclo C23 — Academia Conecta: Personal Trainers, CREF, Portal Profissional & Vínculos (v1.2.0)', () => {
   it('C23.0 Deve sincronizar versão 1.2.0 / C23, manter os 3 perfis oficiais de cadastro e registrar as 4 coleções C23', () => {
-    expect(['1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4']).toContain(APP_VERSION);
+    expect(['1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5']).toContain(APP_VERSION);
     expect(['C23', 'C24', 'C25']).toContain(APP_CYCLE);
     expect(APP_DEVELOPER).toBe('MODTRAX');
     expect(REGISTRATION_ROLES).toHaveLength(3);
 
     const pkg = JSON.parse(readProjectFile('package.json')) as { version: string };
-    expect(['1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4']).toContain(pkg.version);
+    expect(['1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5']).toContain(pkg.version);
 
     const collections = FIRESTORE_ENTITIES_CATALOG.map((e) => e.collection);
     expect(collections).toContain('gymProfessionals');

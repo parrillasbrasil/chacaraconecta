@@ -1,7 +1,7 @@
 # Chácara Conecta
 
 > **Conectando pessoas. Fortalecendo nossa comunidade.**  
-> Desenvolvido por **MODTRAX** | Versão `1.4.4` (Ciclo `C25` — Academia Conecta & Portal do Personal Trainer Concluídos)
+> Desenvolvido por **MODTRAX** | Versão `1.4.5` (Ciclo `C25` — Academia Conecta & Portal do Personal Trainer Concluídos)
 
 Plataforma digital multi-tenant — iniciativa particular e independente de moradores — voltada a **eventos, gastronomia, entretenimento, divulgação comercial, relacionamento comunitário e bem-estar (Academia Conecta)**, concebida inicialmente para o bairro planejado **Chácara das Nascentes** com arquitetura **SaaS Multi-Tenant** desde sua fundação.
 
@@ -64,4 +64,4 @@ npm run build
 
 ---
 
-*Desenvolvido por MODTRAX | Versão 1.4.4*
+*Desenvolvido por MODTRAX | Versão 1.4.5*
