@@ -22,6 +22,8 @@ import {
 import { startNoticeScheduler } from './server/notices/engine';
 import { FirestoreNoticeStore } from './server/notices/firestoreStore';
 import { registerNoticeRoutes } from './server/notices/routes';
+import { FirestoreSignupStore } from './server/foodTruckSignup/store';
+import { registerFoodTruckSignupRoutes } from './server/foodTruckSignup/routes';
 import { createWebPushSender } from './server/notices/webPushSender';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1073,6 +1075,18 @@ async function startServer() {
     getDb: () => noticeDb,
     push: noticePush,
     kickScheduler: () => noticeScheduler?.kick(),
+  });
+
+  // ===========================================================================
+  // 4E. CADASTRO PÚBLICO DE FOOD TRUCKS (link sem login → aprovação do Master)
+  // ===========================================================================
+  const signupStore = noticeDb ? new FirestoreSignupStore(noticeDb) : null;
+  registerFoodTruckSignupRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+    getStore: () => signupStore,
+    tenantId: (process.env.PUBLIC_SIGNUP_TENANT_ID || '').trim() || 'chacara-das-nascentes',
   });
 
   // ===========================================================================
