@@ -44,6 +44,10 @@ const PersonalTrainerPortalPage = lazy(() =>
   })),
 );
 
+const FoodTruckSignupPage = lazy(() =>
+  import('./environments/FoodTruckSignupPage').then((m) => ({ default: m.FoodTruckSignupPage })),
+);
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -114,6 +118,9 @@ export default function App() {
               />
 
               {/* Fallback seguro para rota inicial */}
+              {/* Cadastro público de food truck (sem login) — entra na fila de aprovação do Master */}
+              <Route path="/cadastro-foodtruck" element={<FoodTruckSignupPage />} />
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
