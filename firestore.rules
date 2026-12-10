@@ -3193,6 +3193,15 @@ service cloud.firestore {
       // Avisos e entregas são escritos SOMENTE pelo backend (Admin SDK) após validação
       // de Master, confirmação, limite de disparos, deduplicação e auditoria.
       // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // SUBCOLLECTION: foodTruckSubmissions (cadastro público de food trucks — fila do Master)
+      // Escrita somente pelo servidor (Admin SDK); o app só lê.
+      // -----------------------------------------------------------------------
+      match /foodTruckSubmissions/{submissionId} {
+        allow get, list: if isValidId(tenantId) && isTenantAdmin(tenantId);
+        allow write: if false;
+      }
+
       match /notices/{noticeId} {
         allow get: if isValidId(tenantId) && isValidId(noticeId) && isTenantAdmin(tenantId);
         allow list: if isTenantAdmin(tenantId) && inTenant(tenantId);

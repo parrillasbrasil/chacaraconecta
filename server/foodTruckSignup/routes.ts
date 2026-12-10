@@ -6,6 +6,10 @@
  *   POST /api/v1/public/foodtruck-signup                       JSON FoodTruckSubmissionInput
  *   GET  /uploads/signups/:tenantId/:file
  *
+ * Somente Master:
+ *   POST /api/v1/foodtruck-submissions/:id/approve?tenantId=   → cria foodPartners/{partnerId}
+ *   POST /api/v1/foodtruck-submissions/:id/reject?tenantId=    → recusa e apaga os arquivos
+ *
  * Os arquivos ficam em UPLOADS_DIR/signups/<tenantId>/ até o Master aprovar ou recusar.
  * Nenhuma rota pública altera um cadastro existente: só o Master edita.
  */
@@ -15,6 +19,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import {
+  buildFoodPartnerFromSubmission,
   normalizeWhatsapp,
   SIGNUP_FILE_REGEX,
   validateFoodTruckSubmissionInput,
@@ -22,7 +27,7 @@ import {
   type FoodTruckSubmissionInput,
 } from '../../src/domain/models';
 import { detectImageType, looksLikePdf, MENU_PDF_MAX_BYTES, resolveUploadsDir } from '../menuUploads';
-import { HttpError, isSafeId, type TenantAuthDeps } from '../tenantAuth';
+import { authorizeTenantRole, HttpError, isSafeId, type TenantAuthDeps } from '../tenantAuth';
 import type { SignupStore } from './store';
 
 export const SIGNUP_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
@@ -30,6 +35,7 @@ export const SIGNUP_PDF_MAX_BYTES = MENU_PDF_MAX_BYTES;
 const SUBMISSIONS_PER_HOUR = 5;
 const FILES_PER_HOUR = 20;
 const HOUR_MS = 3600_000;
+const MASTER_ROLES = new Set(['super_admin_modtrax', 'community_admin']);
 
 export const SIGNUP_CONTENT_TYPES: Record<string, string> = {
   pdf: 'application/pdf',
@@ -70,6 +76,36 @@ function createLimiter(max: number) {
     recent.push(now);
     hits.set(key, recent);
   };
+}
+
+/** "Pastel da Vila!" → "pastel-da-vila" (máx. 40). */
+export function slugify(name: string): string {
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/g, '');
+  return slug || 'food-truck';
+}
+
+/** Copia um arquivo do cadastro para a pasta definitiva e devolve o nome final. */
+function copyInto(srcPath: string, destDir: string, destName: string): void {
+  fs.mkdirSync(destDir, { recursive: true });
+  const finalPath = path.join(destDir, destName);
+  if (!fs.existsSync(finalPath)) {
+    const tmp = `${finalPath}.${process.pid}.tmp`;
+    fs.copyFileSync(srcPath, tmp);
+    fs.renameSync(tmp, finalPath);
+  }
+}
+
+function removeSignupFiles(tenantId: string, s: FoodTruckSubmission) {
+  for (const f of [s.logoFile, s.menuFile]) {
+    if (SIGNUP_FILE_REGEX.test(f)) fs.rmSync(path.join(signupDir(tenantId), f), { force: true });
+  }
 }
 
 function unavailable(): HttpError {
@@ -176,6 +212,74 @@ export function registerFoodTruckSignupRoutes(app: express.Express, deps: FoodTr
       res.status(201).json({ ok: true });
     } catch (err) {
       sendError(res, err, 'Falha ao gravar cadastro');
+    }
+  });
+
+  async function loadForReview(req: express.Request) {
+    const tenantId = String(req.query.tenantId || '');
+    const user = await authorizeTenantRole(req, tenantId, MASTER_ROLES, deps);
+    if (!user.isMaster) throw new HttpError(403, 'forbidden', 'Somente o Master analisa cadastros.');
+    const id = String(req.params.id || '');
+    if (!isSafeId(id, 3)) throw new HttpError(400, 'invalid_id', 'Cadastro inválido.');
+    const store = deps.getStore();
+    if (!store) throw unavailable();
+    const submission = await store.get(tenantId, id);
+    if (!submission) throw new HttpError(404, 'not_found', 'Cadastro não encontrado.');
+    if (submission.status !== 'pending') {
+      throw new HttpError(409, 'already_reviewed', 'Este cadastro já foi analisado.');
+    }
+    return { tenantId, user, id, store, submission };
+  }
+
+  app.post('/api/v1/foodtruck-submissions/:id/approve', async (req, res) => {
+    try {
+      const { tenantId, user, id, store, submission } = await loadForReview(req);
+      const src = signupDir(tenantId);
+      const logoSrc = path.join(src, submission.logoFile);
+      const menuSrc = path.join(src, submission.menuFile);
+      if (!fs.existsSync(logoSrc) || !fs.existsSync(menuSrc)) {
+        throw new HttpError(410, 'files_missing', 'Os arquivos deste cadastro não existem mais.');
+      }
+      const partnerId = `fp-${slugify(submission.name)}-${crypto.randomBytes(2).toString('hex')}`;
+      const logoExt = submission.logoFile.slice(submission.logoFile.lastIndexOf('.') + 1);
+      const menuExt = submission.menuFile.slice(submission.menuFile.lastIndexOf('.') + 1);
+      const logoHash = submission.logoFile.slice('signup-'.length, 'signup-'.length + 20);
+      const logoName = `food-${logoHash}.${logoExt}`;
+      const menuName = `${partnerId}-${submission.menuFile.slice('signup-'.length, 'signup-'.length + 16)}.${menuExt}`;
+      copyInto(logoSrc, path.join(resolveUploadsDir(), 'food', tenantId), logoName);
+      copyInto(menuSrc, path.join(resolveUploadsDir(), 'menus', tenantId), menuName);
+
+      const partner = buildFoodPartnerFromSubmission(submission, {
+        partnerId,
+        ownerId: user.uid,
+        coverImage: `/uploads/food/${tenantId}/${logoName}`,
+        menuPdfUrl: `/uploads/menus/${tenantId}/${menuName}`,
+      });
+      await store.review(
+        tenantId,
+        id,
+        { status: 'approved', reviewedAt: new Date().toISOString(), reviewedBy: user.uid, partnerId },
+        partner as unknown as Record<string, unknown>,
+      );
+      removeSignupFiles(tenantId, submission);
+      res.json({ ok: true, partnerId });
+    } catch (err) {
+      sendError(res, err, 'Falha ao aprovar cadastro');
+    }
+  });
+
+  app.post('/api/v1/foodtruck-submissions/:id/reject', async (req, res) => {
+    try {
+      const { tenantId, user, id, store, submission } = await loadForReview(req);
+      await store.review(tenantId, id, {
+        status: 'rejected',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: user.uid,
+      });
+      removeSignupFiles(tenantId, submission);
+      res.json({ ok: true });
+    } catch (err) {
+      sendError(res, err, 'Falha ao recusar cadastro');
     }
   });
 

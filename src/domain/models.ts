@@ -1235,6 +1235,38 @@ export interface FoodTruckSubmissionInput {
   website?: string;
 }
 
+/** Documento de foodPartners criado ao aprovar um cadastro público (timestamps ficam com o servidor). */
+export function buildFoodPartnerFromSubmission(
+  s: FoodTruckSubmission,
+  ids: { partnerId: string; ownerId: string; coverImage: string; menuPdfUrl: string },
+): FoodPartnerUpsertInput & { ownerId: string } {
+  const label = FOOD_PARTNER_CATEGORY_LABELS[s.category];
+  const description =
+    s.category === 'other' && s.categoryOther ? s.categoryOther.trim() : `${label} no Chácara Conecta.`;
+  return {
+    partnerId: ids.partnerId,
+    tenantId: s.tenantId,
+    name: s.name.trim(),
+    category: s.category,
+    description,
+    coverImage: ids.coverImage,
+    servingToday: false,
+    scheduleSummary: 'Agenda comunitária',
+    hours: 'Consultar horários',
+    whatsapp: s.whatsapp || '',
+    instagram: '',
+    hasVegetarian: false,
+    hasVegan: false,
+    glutenInfo: '',
+    lactoseInfo: '',
+    allergenDisclaimer: FOOD_PARTNER_DEFAULT_DISCLAIMER,
+    menuPdfUrl: ids.menuPdfUrl,
+    eventIds: [],
+    ownerId: ids.ownerId,
+    status: 'active',
+  };
+}
+
 export interface FoodTruckSubmission extends Omit<FoodTruckSubmissionInput, 'website'> {
   submissionId: string;
   tenantId: string;

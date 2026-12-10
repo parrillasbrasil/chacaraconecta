@@ -8,10 +8,16 @@ import path from 'path';
 import type { AddressInfo } from 'net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerMenuUploadRoutes } from '../../server/menuUploads';
+import { registerFoodLogoRoutes } from '../../server/imageUploads';
 import { HttpError } from '../../server/tenantAuth';
 import type { SignupStore } from '../../server/foodTruckSignup/store';
 import { registerFoodTruckSignupRoutes } from '../../server/foodTruckSignup/routes';
-import { isValidMenuPdfPath, type FoodTruckSubmission } from '../domain/models';
+import {
+  isValidMenuPdfPath,
+  validateFoodPartnerInput,
+  type FoodPartnerUpsertInput,
+  type FoodTruckSubmission,
+} from '../domain/models';
 
 const TENANT = 'chacara-das-nascentes';
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chacara-signup-'));
@@ -19,6 +25,7 @@ let baseUrl = '';
 let server: ReturnType<express.Express['listen']>;
 
 const fakeVerify = async (token: string) => {
+  if (token === 'unverified') return { uid: 'u2', emailVerified: false, email: 'x@y.z' };
   if (token === 'master') return { uid: 'masterUid', emailVerified: true, email: 'parrillasbrasil@gmail.com' };
   throw new Error('Token inválido');
 };
@@ -48,6 +55,7 @@ async function startApp(getStore: () => SignupStore | null) {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
   registerMenuUploadRoutes(app, authDeps);
+  registerFoodLogoRoutes(app, authDeps);
   registerFoodTruckSignupRoutes(app, { ...authDeps, getStore, tenantId: TENANT });
   const srv = await new Promise<ReturnType<express.Express['listen']>>((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
@@ -191,6 +199,80 @@ describe('v1 — Cadastro público de food truck', () => {
       const r = await submit(url, { name: 'X Truck', category: 'burger', logoFile: 'a.png', menuFile: 'b.pdf' });
       expect(r.status).toBe(503);
       expect(((await r.json()) as { code: string }).code).toBe('signup_unavailable');
+    } finally {
+      srv.close();
+    }
+  });
+});
+
+describe('v1 — Aprovação de cadastros pelo Master', () => {
+  async function newPending(url: string, local: MemorySignupStore, name: string, category = 'burger', extra: Record<string, unknown> = {}) {
+    const files = await sendValidFiles(url);
+    const r = await submit(url, { name, category, ...files, ...extra });
+    expect(r.status).toBe(201);
+    return [...local.submissions.values()].find((s) => s.name === name)!;
+  }
+  function review(url: string, id: string, action: 'approve' | 'reject', token?: string) {
+    return fetch(`${url}/api/v1/foodtruck-submissions/${id}/${action}?tenantId=${TENANT}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  }
+
+  it('exige Master', async () => {
+    const local = new MemorySignupStore();
+    const { srv, url } = await startApp(() => local);
+    try {
+      const sub = await newPending(url, local, 'Truck Auth');
+      expect((await review(url, sub.submissionId, 'approve')).status).toBe(401);
+      expect((await review(url, sub.submissionId, 'approve', 'unverified')).status).toBe(403);
+      expect(local.partners.size).toBe(0);
+    } finally {
+      srv.close();
+    }
+  });
+
+  it('aprovar cria o food truck com logo e cardápio e não duplica', async () => {
+    const local = new MemorySignupStore();
+    const { srv, url } = await startApp(() => local);
+    try {
+      const sub = await newPending(url, local, 'Pastel da Vila', 'other', { categoryOther: 'Pastel e caldo de cana', whatsapp: '11 98888-7777' });
+      const r = await review(url, sub.submissionId, 'approve', 'master');
+      expect(r.status).toBe(200);
+      const { partnerId } = (await r.json()) as { partnerId: string };
+      const partner = local.partners.get(partnerId)!;
+      expect(partner).toBeTruthy();
+      expect(String(partner.coverImage)).toMatch(new RegExp(`^/uploads/food/${TENANT}/food-[a-f0-9]{20}\.png$`));
+      expect(isValidMenuPdfPath(String(partner.menuPdfUrl))).toBe(true);
+      expect(partner.description).toBe('Pastel e caldo de cana');
+      expect(partner.whatsapp).toBe('11988887777');
+      expect(partner.status).toBe('active');
+      expect(partner.ownerId).toBe('masterUid');
+      expect(validateFoodPartnerInput(partner as unknown as FoodPartnerUpsertInput).valid).toBe(true);
+      expect((await fetch(`${url}${partner.coverImage}`)).status).toBe(200);
+      expect((await fetch(`${url}${partner.menuPdfUrl}`)).status).toBe(200);
+      expect(local.submissions.get(sub.submissionId)!.status).toBe('approved');
+      expect(local.submissions.get(sub.submissionId)!.partnerId).toBe(partnerId);
+
+      const again = await review(url, sub.submissionId, 'approve', 'master');
+      expect(again.status).toBe(409);
+      expect(((await again.json()) as { code: string }).code).toBe('already_reviewed');
+      expect(local.partners.size).toBe(1);
+    } finally {
+      srv.close();
+    }
+  });
+
+  it('recusar marca como recusado e apaga os arquivos enviados', async () => {
+    const local = new MemorySignupStore();
+    const { srv, url } = await startApp(() => local);
+    try {
+      const sub = await newPending(url, local, 'Truck Recusado');
+      const r = await review(url, sub.submissionId, 'reject', 'master');
+      expect(r.status).toBe(200);
+      expect(local.submissions.get(sub.submissionId)!.status).toBe('rejected');
+      expect((await fetch(`${url}${sub.logoUrl}`)).status).toBe(404);
+      expect(local.partners.size).toBe(0);
     } finally {
       srv.close();
     }

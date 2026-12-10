@@ -35,6 +35,7 @@ import {
   canApproveResidents,
   canManageGastronomy,
   FOOD_PARTNER_CATEGORY_LABELS,
+  FOOD_PARTNER_DEFAULT_DISCLAIMER,
   FoodMenuItem,
   FoodPartner,
   FoodPartnerCategory,
@@ -82,8 +83,7 @@ interface MenuItemFormState {
   available: boolean;
 }
 
-const DEFAULT_DISCLAIMER =
-  'Informações declaradas pelo estabelecimento. A cozinha pode compartilhar utensílios; pessoas com alergias severas ou doença celíaca devem consultar o responsável antes do consumo.';
+const DEFAULT_DISCLAIMER = FOOD_PARTNER_DEFAULT_DISCLAIMER;
 
 function buildEmptyPartnerForm(): PartnerFormState {
   return {
