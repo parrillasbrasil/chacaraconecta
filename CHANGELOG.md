@@ -4,6 +4,22 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.8.0] — Importação de equipamentos da academia e nome do app instalado
+
+### Adicionado
+- **Importar lista de equipamentos com ficha técnica** (Painel Master › Academia Conecta › "Importar lista"). Cole o texto (ou carregue um `.txt`) no formato "01. Nome / Categoria / Quantidade / Descrição / Grupos musculares / Instruções de utilização / Instruções de regulagem / Segurança / Fonte"; o sistema mostra a prévia de cada equipamento (categoria, quantidade, grupos, avisos), permite desmarcar itens e escolher entre publicar já ou salvar desativado.
+  - Títulos de seção sem "Categoria:" são ignorados; restos de links copiados na fonte são descartados; observações internas (ex.: "Necessário confirmar o modelo instalado") viram aviso e não vão para a ficha.
+  - Grupos musculares do texto convertidos para o catálogo ("pernas" → quadríceps + posteriores; "braços" → bíceps + tríceps). Novos grupos criados quando necessário: Adutores, Abdutores, Antebraços, Lombar, Oblíquos e Flexores do quadril. Categorias e grupos padrão são criados automaticamente se a academia ainda estiver vazia.
+  - Quantidade não numérica ("Diversos pesos") é registrada como 1 e o texto original é anotado na descrição.
+  - Reimportar não duplica: equipamentos com o mesmo nome são ignorados. Equipamentos existentes nunca são alterados.
+  - Validado com a ficha real da academia (20 equipamentos, todos aprovados pela mesma validação do cadastro manual).
+
+### Corrigido
+- **Nome do app instalado:** "Chácara Conecta" (antes aparecia só "Chácara") no Android (`short_name`) e no iPhone (`apple-mobile-web-app-title`).
+- **Ícone do app instalado:** endereços dos ícones versionados (`?v=2`) para que celulares e navegadores deixem de usar o ícone antigo em cache.
+
+---
+
 ## [1.7.1] — Patrocinadores no topo: título, Master fixo e carrossel
 
 ### Alterado

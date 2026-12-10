@@ -460,7 +460,7 @@ describe('Ciclo C14.5 — Homologação Completa: Segurança, Chácara Pass, Rec
   // =========================================================================
 
   it('C14.5.11 [Regressão & Diretrizes Permanentes] Deve preservar progressão C14–C22, 3 tipos de cadastro e 6 artes oficiais de 2027', () => {
-    expect(['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1']).toContain(APP_VERSION);
+    expect(['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0']).toContain(APP_VERSION);
     expect(['C14', 'C15', 'C16', 'C17', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
     expect(EDITION_2027_OFFICIAL_TEMPLATES.length).toBe(6);
     expect(REGISTRATION_ROLES).toEqual([

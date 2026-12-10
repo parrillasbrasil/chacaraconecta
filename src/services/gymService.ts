@@ -11,6 +11,7 @@
  * - Trilha de auditoria imutável em `/tenants/{tenantId}/auditLogs/{logId}` (`module: 'gym'`)
  */
 
+import { GymImportPlanItem, missingMuscleGroups } from '../domain/gymEquipmentImport';
 import {
   collection,
   doc,
@@ -812,6 +813,82 @@ export async function saveGymEquipmentInFirestore(
  * Desativa ou republica um equipamento sem NUNCA excluir o registro do Firestore,
  * preservando a integridade do histórico de treinos dos moradores.
  */
+/**
+ * Importação em lote de equipamentos a partir da ficha técnica (texto colado).
+ * 1. Garante a taxonomia padrão (categorias e grupos) — só cria o que falta.
+ * 2. Cria os grupos musculares extras usados pela ficha (adutores, lombar…).
+ * 3. Grava cada equipamento novo; os já cadastrados (mesmo nome) são ignorados.
+ * Nunca altera equipamentos existentes.
+ */
+export async function importGymEquipmentBatchInFirestore(params: {
+  tenantId: string;
+  items: GymImportPlanItem[];
+  status: GymEquipmentStatus;
+  actorDisplayName?: string;
+  onProgress?: (done: number, total: number) => void;
+}): Promise<{ created: string[]; skipped: string[]; failed: Array<{ name: string; error: string }> }> {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    throw new Error('Autenticação com e-mail verificado obrigatória para importar equipamentos.');
+  }
+  const toImport = params.items.filter((i) => !i.duplicateOf && i.errors.length === 0);
+  const skipped = params.items.filter((i) => i.duplicateOf || i.errors.length > 0).map((i) => i.name);
+
+  const taxonomy = await initializeDefaultGymTaxonomyInFirestore(params.tenantId);
+  for (const mg of missingMuscleGroups(toImport, taxonomy.muscleGroups)) {
+    await saveGymMuscleGroupInFirestore(
+      { muscleGroupId: mg.muscleGroupId, tenantId: params.tenantId, name: mg.name, displayOrder: mg.displayOrder, active: true },
+      false,
+    );
+  }
+
+  const created: string[] = [];
+  const failed: Array<{ name: string; error: string }> = [];
+  let done = 0;
+  params.onProgress?.(0, toImport.length);
+  for (const item of toImport) {
+    try {
+      await saveGymEquipmentInFirestore(
+        {
+          equipmentId: item.equipmentId,
+          tenantId: params.tenantId,
+          name: item.name,
+          categoryId: item.categoryId,
+          categoryName: item.categoryName,
+          description: item.description,
+          quantity: item.quantity,
+          additionalPhotoUrls: [],
+          muscleGroupIds: item.muscleGroupIds,
+          muscleGroupNames: item.muscleGroupNames,
+          videoSourceType: 'none',
+          usageInstructions: item.usageInstructions || undefined,
+          adjustmentInstructions: item.adjustmentInstructions || undefined,
+          safetyGuidelines: item.safetyGuidelines || undefined,
+          contentSource: item.contentSource || undefined,
+          displayOrder: item.order,
+          status: params.status,
+        },
+        false,
+        params.actorDisplayName,
+      );
+      created.push(item.name);
+    } catch (err) {
+      failed.push({ name: item.name, error: err instanceof Error ? err.message : String(err) });
+    }
+    done += 1;
+    params.onProgress?.(done, toImport.length);
+  }
+
+  if (created.length > 0) {
+    await recordGymAuditLog(
+      params.tenantId,
+      'gym_equipment_imported',
+      `Importação de ficha técnica: ${created.length} equipamento(s) criado(s), ${skipped.length} ignorado(s), ${failed.length} com falha.`,
+    );
+  }
+  return { created, skipped, failed };
+}
+
 export async function toggleGymEquipmentStatusInFirestore(
   tenantId: string,
   equipmentId: string,

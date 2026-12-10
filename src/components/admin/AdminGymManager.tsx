@@ -11,6 +11,7 @@
  * - Configurações institucionais (iniciativa particular independente, sem vínculo administrativo)
  */
 
+import { GymEquipmentImportModal } from './GymEquipmentImportModal';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -36,6 +37,7 @@ import {
   Users,
   Video,
   X,
+  FileText,
 } from 'lucide-react';
 import { useTenant } from '../../context/TenantContext';
 import {
@@ -79,6 +81,7 @@ export const AdminGymManager: React.FC = () => {
   const {
     activeTenant,
     activeRole,
+    firebaseUser,
     gymSettings,
     gymCategories,
     gymMuscleGroups,
@@ -104,6 +107,8 @@ export const AdminGymManager: React.FC = () => {
 
   // Modal de QR Code (individual ou lote)
   const [qrModalItems, setQrModalItems] = useState<GymEquipment[] | null>(null);
+  // Importação em lote da ficha técnica
+  const [importOpen, setImportOpen] = useState(false);
 
   // Modal de cadastro/edição de equipamento
   const [editingEquipment, setEditingEquipment] = useState<GymEquipmentUpsertInput | null>(null);
@@ -439,6 +444,14 @@ export const AdminGymManager: React.FC = () => {
             )}
             <button
               type="button"
+              onClick={() => setImportOpen(true)}
+              className="px-3.5 py-2 rounded-xl border border-[#0B3B5A]/25 bg-white text-xs font-bold text-[#0B3B5A] hover:bg-[#F1F6F6] transition flex items-center gap-1.5"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Importar lista
+            </button>
+            <button
+              type="button"
               onClick={openNewEquipmentModal}
               className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] transition flex items-center gap-1.5 shadow-xs"
             >
@@ -614,6 +627,16 @@ export const AdminGymManager: React.FC = () => {
                 <Plus className="w-4 h-4" />
                 Cadastrar primeiro equipamento
               </button>
+              {adminGymEquipment.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => setImportOpen(true)}
+                  className="mt-4 ml-2 px-4 py-2.5 rounded-xl border border-[#0B3B5A]/25 bg-white text-[#0B3B5A] text-xs font-bold hover:bg-[#F1F6F6] transition inline-flex items-center gap-1.5"
+                >
+                  <FileText className="w-4 h-4" />
+                  Importar lista com ficha técnica
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3">
@@ -1674,6 +1697,16 @@ export const AdminGymManager: React.FC = () => {
       )}
 
       {/* MODAL DE QR CODE & ETIQUETAS (C22.5) */}
+      {importOpen && (
+        <GymEquipmentImportModal
+          tenantId={activeTenant.tenantId}
+          existingEquipment={adminGymEquipment}
+          actorDisplayName={firebaseUser?.displayName || undefined}
+          onClose={() => setImportOpen(false)}
+          onImported={() => refreshGymModule()}
+        />
+      )}
+
       {qrModalItems && (
         <GymEquipmentQrModal
           tenantId={activeTenant.tenantId}
