@@ -14,7 +14,7 @@ import * as webpush from 'web-push';
 import os from 'os';
 import { getAdminFirestore, getAdminStatus } from './server/firebaseAdmin';
 import { registerMenuUploadRoutes, registerNoticeImageRoutes } from './server/menuUploads';
-import { registerEventCoverRoutes } from './server/eventCoverUploads';
+import { registerEventCoverRoutes, registerSponsorImageRoutes } from './server/imageUploads';
 import { startNoticeScheduler } from './server/notices/engine';
 import { FirestoreNoticeStore } from './server/notices/firestoreStore';
 import { registerNoticeRoutes } from './server/notices/routes';
@@ -23,7 +23,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.4.3';
+const SERVER_VERSION = '1.4.4';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1028,8 +1028,13 @@ async function startServer() {
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,
   });
-  // Imagem do card (capa) dos eventos — mesmo volume persistente
+  // Imagem do card (capa) dos eventos e imagens dos patrocinadores — mesmo volume persistente
   registerEventCoverRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+  });
+  registerSponsorImageRoutes(app, {
     projectId: firebaseProjectId,
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,

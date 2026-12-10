@@ -616,8 +616,8 @@ export const IMAGE_UPLOAD_SPECS = {
     label: 'Logotipo do Patrocinador',
     dimensions: '400 × 400 px',
     aspectRatio: '1:1 (ou 2:1 horizontal)',
-    formats: 'PNG transparente, JPG ou WebP',
-    maxSize: 'até 5 MB',
+    formats: 'PNG transparente, JPG, WebP ou SVG',
+    maxSize: 'até 15 MB (otimizado automaticamente)',
     tip: 'Use fundo transparente ou branco sem margens excessivas.',
   },
   sponsorPromoBanner: {
@@ -626,7 +626,7 @@ export const IMAGE_UPLOAD_SPECS = {
     dimensions: '1200 × 675 px',
     aspectRatio: '16:9 (horizontal)',
     formats: 'JPG, PNG ou WebP',
-    maxSize: 'até 5 MB',
+    maxSize: 'até 15 MB (otimizado automaticamente)',
     tip: 'Exibido em destaque no app e no player Chácara TV 16:9.',
   },
   commercialGuideLogo: {

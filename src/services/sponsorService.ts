@@ -87,50 +87,6 @@ export function mapSponsorDoc(
 }
 
 /**
- * Comprime logotipo ou imagem promocional no navegador (Data URL) preservando transparência
- * em PNG para logotipos ou gerando JPEG otimizado para banners promocionais (< 250 KB).
- */
-export async function compressSponsorImageFile(
-  file: File,
-  mode: 'logo' | 'banner',
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Falha ao ler o arquivo de imagem selecionado.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Arquivo de imagem inválido ou corrompido.'));
-      img.onload = () => {
-        const maxWidth = mode === 'logo' ? 420 : 960;
-        const maxHeight = mode === 'logo' ? 240 : 540;
-        let width = img.width;
-        let height = img.height;
-        if (width > maxWidth || height > maxHeight) {
-          const ratio = Math.min(maxWidth / width, maxHeight / height);
-          width = Math.max(1, Math.round(width * ratio));
-          height = Math.max(1, Math.round(height * ratio));
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(String(reader.result || ''));
-          return;
-        }
-        ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        const mimeType = mode === 'logo' && file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-        const dataUrl = canvas.toDataURL(mimeType, mode === 'logo' ? 0.88 : 0.82);
-        resolve(dataUrl);
-      };
-      img.src = String(reader.result || '');
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-/**
  * Lista todos os patrocinadores do tenant (ativos e inativos) com limite de cota.
  */
 export async function listAllTenantSponsorsFromFirestore(

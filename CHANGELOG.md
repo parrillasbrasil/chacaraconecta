@@ -4,6 +4,18 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.4.4] — Envio de imagens no cadastro de patrocinadores
+
+### Alterado
+- **Logotipo e imagem promocional dos patrocinadores agora são enviados ao servidor** (volume persistente `UPLOADS_DIR`/`sponsors`), como as capas de eventos. Antes a imagem era gravada em base64 dentro do documento Firestore (limite de 350 mil caracteres, que logotipos PNG ultrapassavam, e documentos pesados para todos os moradores); agora o Firestore guarda apenas a URL curta (`/uploads/sponsors/...`).
+- Logotipo: PNG/JPG/WebP/SVG até 15 MB, reduzido para no máximo 800 px e salvo em **PNG com transparência**. Imagem promocional: JPG/PNG/WebP até 15 MB, reduzida para 1600 px em JPEG. Mensagens de erro em português (inclusive HEIC do iPhone).
+- Servidor: `server/eventCoverUploads.ts` generalizado em `server/imageUploads.ts` (eventos + patrocinadores, mesma validação de assinatura, limite de 3 MB e permissões `isEventManager`). Cliente: `src/services/eventCoverUpload.ts` → `src/services/imageUpload.ts` com perfis por tipo de imagem.
+
+### Removido
+- `compressSponsorImageFile` (compressão para base64), sem uso.
+
+---
+
 ## [1.4.3] — Envio da imagem do card dos eventos
 
 ### Adicionado

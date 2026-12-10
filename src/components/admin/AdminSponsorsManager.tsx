@@ -58,7 +58,7 @@ import {
   UserRole,
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
-import { compressSponsorImageFile } from '../../services/sponsorService';
+import { uploadManagedImage } from '../../services/imageUpload';
 
 const PLACEMENT_OPTIONS: SponsorCampaignPlacement[] = [
   'resident_home',
@@ -290,25 +290,36 @@ export const AdminSponsorsManager: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement>,
     mode: 'logo' | 'banner',
   ) => {
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
+    input.value = ''; // permite escolher o mesmo arquivo novamente
     if (!file) return;
     setUploadingImage(mode);
     setBanner(null);
     try {
-      const compressedDataUrl = await compressSponsorImageFile(file, mode);
-      setSponsorForm((prev) =>
-        mode === 'logo'
-          ? { ...prev, logoUrl: compressedDataUrl }
-          : { ...prev, promotionalImageUrl: compressedDataUrl },
+      // Imagem salva no servidor (volume persistente); no Firestore fica só a URL curta
+      const url = await uploadManagedImage(
+        mode === 'logo' ? 'sponsorLogo' : 'sponsorBanner',
+        activeTenant.tenantId,
+        file,
       );
+      setSponsorForm((prev) =>
+        mode === 'logo' ? { ...prev, logoUrl: url } : { ...prev, promotionalImageUrl: url },
+      );
+      setBanner({
+        type: 'success',
+        message:
+          mode === 'logo'
+            ? 'Logotipo enviado. Clique em salvar o patrocinador para publicar.'
+            : 'Imagem promocional enviada. Clique em salvar o patrocinador para publicar.',
+      });
     } catch (err) {
       setBanner({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Falha ao processar imagem selecionada.',
+        message: err instanceof Error ? err.message : 'Não foi possível enviar a imagem.',
       });
     } finally {
       setUploadingImage(null);
-      e.target.value = '';
     }
   };
 
@@ -1104,11 +1115,12 @@ export const AdminSponsorsManager: React.FC = () => {
                   <label className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/20 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3.5 h-3.5 text-[#39775B]" />
                     <span>
-                      {uploadingImage === 'logo' ? 'Processando...' : 'Enviar Arquivo de Logotipo'}
+                      {uploadingImage === 'logo' ? 'Enviando...' : 'Enviar Arquivo de Logotipo'}
                     </span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      disabled={uploadingImage !== null}
                       onChange={(e) => void handleImageUpload(e, 'logo')}
                       className="hidden"
                     />
@@ -1153,12 +1165,13 @@ export const AdminSponsorsManager: React.FC = () => {
                     <Upload className="w-3.5 h-3.5 text-[#39775B]" />
                     <span>
                       {uploadingImage === 'banner'
-                        ? 'Processando...'
+                        ? 'Enviando...'
                         : 'Enviar Imagem Promocional'}
                     </span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
+                      disabled={uploadingImage !== null}
                       onChange={(e) => void handleImageUpload(e, 'banner')}
                       className="hidden"
                     />

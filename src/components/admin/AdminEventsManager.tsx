@@ -41,7 +41,7 @@ import {
 } from '../../domain/models';
 import { VISUAL_ASSETS } from '../../data/demoData';
 import { compressStampOrRewardImage } from '../../services/chacaraPassService';
-import { uploadEventCoverImage } from '../../services/eventCoverUpload';
+import { uploadEventCoverImage } from '../../services/imageUpload';
 import { useTenant } from '../../context/TenantContext';
 import { ImageUploadSpecBadge, ResilientImage } from '../ui/DesignSystem';
 import { EventQrCodeModal } from './EventQrCodeModal';

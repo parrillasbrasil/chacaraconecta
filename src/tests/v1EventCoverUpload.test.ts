@@ -12,16 +12,20 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 vi.mock('../services/firebase', () => ({ auth: { currentUser: null } }));
 
 import {
-  EVENT_COVER_MAX_BYTES,
-  EVENT_COVER_ROLES,
+  EVENT_MANAGER_ROLES as EVENT_COVER_ROLES,
+  MANAGED_IMAGE_MAX_BYTES as EVENT_COVER_MAX_BYTES,
   registerEventCoverRoutes,
-} from '../../server/eventCoverUploads';
+} from '../../server/imageUploads';
 import {
   computeCoverTargetSize,
-  EVENT_COVER_MAX_UPLOAD_BYTES,
+  IMAGE_MAX_UPLOAD_BYTES as EVENT_COVER_MAX_UPLOAD_BYTES,
+  IMAGE_PROFILES,
   uploadEventCoverImage,
-  validateEventCoverFile,
-} from '../services/eventCoverUpload';
+  validateImageFile,
+} from '../services/imageUpload';
+
+const validateEventCoverFile = (f: { type: string; size: number; name?: string }) =>
+  validateImageFile(f, IMAGE_PROFILES.eventCover);
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chacara-event-covers-'));
 let baseUrl = '';
