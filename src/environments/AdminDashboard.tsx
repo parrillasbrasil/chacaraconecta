@@ -51,6 +51,7 @@ import { AdminGymManager } from '../components/admin/AdminGymManager';
 import { AdminParticipationManager } from '../components/admin/AdminParticipationManager';
 import { AdminGiveawaysPollsManager } from '../components/admin/AdminGiveawaysPollsManager';
 import { AdminReportsAuditManager } from '../components/admin/AdminReportsAuditManager';
+import { CommunicationManagersCard } from '../components/admin/CommunicationManagersCard';
 import { PetChacaraBoard } from '../components/community/PetChacaraBoard';
 import {
   APPROVAL_STATUS_LABELS,
@@ -669,6 +670,7 @@ export const AdminDashboard: React.FC = () => {
 
                   {settingsSubTab === 'accounts' && (
                 <div className="space-y-6">
+                  {canManageResidents && <CommunicationManagersCard tenantId={activeTenant.tenantId} />}
                   {/* Indicadores Rápidos do Diretório de Moradores */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">

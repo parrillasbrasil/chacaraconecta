@@ -272,3 +272,10 @@ describe('v1.15 — acesso do gestor de comunicados no app', () => {
     );
   });
 });
+
+describe('v1.15 — cartão do Master', () => {
+  it('Configurações › contas mostra o cartão só para quem gerencia moradores', () => {
+    const dash = readFileSync(join(__dirname, '..', '..', 'src/environments/AdminDashboard.tsx'), 'utf8');
+    expect(dash).toMatch(/canManageResidents && <CommunicationManagersCard tenantId=\{activeTenant\.tenantId\} \/>/);
+  });
+});
