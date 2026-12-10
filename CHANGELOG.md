@@ -4,6 +4,13 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.14.2] — Lista de moradores completa
+
+### Corrigido
+- **Lista de moradores do painel parava em 50**: o painel buscava só os 50 primeiros cadastros, então quem passava disso não aparecia na lista nem na contagem. Nenhum cadastro foi apagado ou sobrescrito — cada morador continua salvo no próprio registro (pelo identificador da conta). Agora a lista mostra todos.
+
+---
+
 ## [1.14.1] — Pet do Chácara: cadastro livre
 
 ### Corrigido

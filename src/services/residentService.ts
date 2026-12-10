@@ -20,7 +20,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  limit,
   query,
   serverTimestamp,
   setDoc,
@@ -440,12 +439,10 @@ export async function listTenantResidentsForAdmin(
     const memQuery = query(
       collection(db, 'tenants', tenantId, 'memberships'),
       where('tenantId', '==', tenantId),
-      limit(50),
     );
     const privQuery = query(
       collection(db, 'tenants', tenantId, 'residentsPrivate'),
       where('tenantId', '==', tenantId),
-      limit(50),
     );
 
     const [memSnap, privSnap] = await Promise.all([getDocs(memQuery), getDocs(privQuery)]);
