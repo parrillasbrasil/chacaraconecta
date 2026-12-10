@@ -174,14 +174,18 @@ export const ResidentChacaraPass: React.FC = () => {
   const edition = useMemo<PassEdition>(() => {
     const found = editions.find((e) => e.editionYear === selectedEditionYear);
     if (found) return found;
+    // Sem edição cadastrada: usa os textos padrão, mas SEM a lista de IDs da demonstração —
+    // assim todos os eventos publicados do ano contam (mesma regra do painel administrativo).
     return {
       ...DEMO_PASS_EDITIONS[0],
       editionId: `edition-${selectedEditionYear}`,
+      tenantId: activeTenant.tenantId,
       editionYear: selectedEditionYear,
       title: `Chácara Pass ${selectedEditionYear}`,
       status: selectedEditionYear < 2027 ? 'archived' : 'active',
+      officialEventIds: undefined,
     };
-  }, [editions, selectedEditionYear]);
+  }, [activeTenant.tenantId, editions, selectedEditionYear]);
 
   const editionYear = edition.editionYear || 2027;
 
@@ -190,7 +194,8 @@ export const ResidentChacaraPass: React.FC = () => {
     const tenantEventsForEdition = events.filter(
       (evt) =>
         (evt.passEditionYear ?? Number(evt.startDate.slice(0, 4)) ?? 2027) === editionYear &&
-        evt.status !== EventStatus.CANCELLED,
+        evt.status !== EventStatus.CANCELLED &&
+        evt.status !== EventStatus.DRAFT,
     );
     if (tenantEventsForEdition.length > 0) {
       return [...tenantEventsForEdition].sort((a, b) => a.startDate.localeCompare(b.startDate));

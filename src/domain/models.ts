@@ -10,7 +10,7 @@
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.5.1';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -2118,10 +2118,12 @@ export function getOfficialEventsForEdition(
   editionYear: number,
   configuredOfficialEventIds?: string[],
 ): CommunityEvent[] {
+  // Rascunhos (ainda não publicados) e cancelados nunca contam como eventos oficiais
   const editionNonCancelled = events.filter(
     (e) =>
       (e.passEditionYear ?? Number(e.startDate.slice(0, 4))) === editionYear &&
-      e.status !== EventStatus.CANCELLED,
+      e.status !== EventStatus.CANCELLED &&
+      e.status !== EventStatus.DRAFT,
   );
 
   const configuredSet =

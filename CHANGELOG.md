@@ -4,6 +4,15 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.5.1] — Chácara Pass mostrava "0 de 0 eventos"
+
+### Corrigido
+- **Contagem de eventos oficiais do Chácara Pass.** Causa: sem documento de edição em `passEditions` (situação atual de produção), a tela do morador montava uma edição de reserva copiada da demonstração, cuja lista `officialEventIds` contém apenas os IDs dos 6 modelos (`evt-2027-carnaval-chacara`…). Os eventos publicados pelo formulário têm outros IDs (`evt-festa-junina-2027-2027`…) e nunca eram contados. Agora, sem edição cadastrada, contam todos os eventos do ano não cancelados — a mesma regra do painel administrativo.
+- **Rascunhos não contam** como eventos oficiais nem aparecem no passaporte do morador (antes o painel os contava).
+- Edições configuradas no painel (lista explícita de oficiais) continuam valendo.
+
+---
+
 ## [1.5.0] — Sistema pronto para produção (textos finais)
 
 ### Removido das telas
