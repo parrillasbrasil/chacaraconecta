@@ -321,36 +321,36 @@ export const AdminCommunicationManager: React.FC = () => {
     <div className="space-y-6">
       {/* KPIs de Comunicação & Notificações (Ciclo C05) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Comunicados Publicados</span>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Comunicados Publicados</span>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {stats.published} ativos
           </div>
-          <span className="text-[11px] text-[#39775B]">Visíveis no App dos Moradores</span>
+          <span className="text-[11px] text-[#2F7D24]">Visíveis no App dos Moradores</span>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Rascunhos em Revisão</span>
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Rascunhos em Revisão</span>
           <div className="font-mono text-2xl font-semibold text-amber-800 tabular-nums">
             {stats.drafts} rascunhos
           </div>
-          <span className="text-[11px] text-[#242424]/60">Ocultos até publicação oficial</span>
+          <span className="text-[11px] text-[#16232D]/60">Ocultos até publicação oficial</span>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Prioridade Alta / Urgente</span>
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Prioridade Alta / Urgente</span>
           <div className="font-mono text-2xl font-semibold text-red-800 tabular-nums">
             {stats.highOrUrgent} avisos
           </div>
-          <span className="text-[11px] text-[#242424]/60">Destaque na Central de Notificações</span>
+          <span className="text-[11px] text-[#16232D]/60">Destaque na Central de Notificações</span>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Assinantes Push / FCM</span>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Assinantes Push / FCM</span>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {stats.activeSubs} / {tenantNotificationSubscriptions.length}
           </div>
-          <span className="text-[11px] text-[#39775B]">
+          <span className="text-[11px] text-[#2F7D24]">
             Moradores com notificações ativas
           </span>
         </div>
@@ -372,9 +372,9 @@ export const AdminCommunicationManager: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-[#143D30]">
-            <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0" />
+        <div className="rounded-2xl bg-[#0B3B5A]/5 border border-[#0B3B5A]/15 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-[#0B3B5A]">
+            <ShieldCheck className="w-4 h-4 text-[#2F7D24] shrink-0" />
             <span>
               <strong>Central de Comunicação:</strong> Publicação direta no App dos Moradores,
               texto pronto para WhatsApp e controle de expiração. Exclusão definitiva restrita à Administração Oficial.
@@ -385,7 +385,7 @@ export const AdminCommunicationManager: React.FC = () => {
               type="button"
               onClick={() => void handleSync()}
               disabled={syncing}
-              className="px-3 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sincronizar</span>
@@ -393,9 +393,9 @@ export const AdminCommunicationManager: React.FC = () => {
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 text-[#C8AD77]" />
+              <Plus className="w-3.5 h-3.5 text-[#8BC34A]" />
               <span>Novo Comunicado</span>
             </button>
           </div>
@@ -406,12 +406,12 @@ export const AdminCommunicationManager: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             banner.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {banner.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#39775B]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#2F7D24]" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-700" />
           )}
@@ -436,8 +436,8 @@ export const AdminCommunicationManager: React.FC = () => {
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === tab.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'bg-white border border-[#143D30]/10 text-[#242424]/75 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'bg-white border border-[#0B3B5A]/10 text-[#16232D]/75 hover:text-[#0B3B5A]'
               }`}
             >
               {tab.label}
@@ -446,14 +446,14 @@ export const AdminCommunicationManager: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="priority-filter" className="text-[#242424]/65 font-medium">
+          <label htmlFor="priority-filter" className="text-[#16232D]/65 font-medium">
             Prioridade:
           </label>
           <select
             id="priority-filter"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as 'all' | AnnouncementPriority)}
-            className="rounded-xl border border-[#143D30]/15 bg-white px-3 py-2 text-xs text-[#143D30] font-medium"
+            className="rounded-xl border border-[#0B3B5A]/15 bg-white px-3 py-2 text-xs text-[#0B3B5A] font-medium"
           >
             <option value="all">Todas</option>
             <option value="urgent">Urgente</option>
@@ -466,12 +466,12 @@ export const AdminCommunicationManager: React.FC = () => {
       {/* Lista de Comunicados */}
       <div className="space-y-4">
         {filteredAnnouncements.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center space-y-3">
-            <Megaphone className="w-8 h-8 text-[#39775B] mx-auto" />
-            <div className="font-editorial text-lg font-semibold text-[#143D30]">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center space-y-3">
+            <Megaphone className="w-8 h-8 text-[#2F7D24] mx-auto" />
+            <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
               Nenhum comunicado encontrado com os filtros selecionados
             </div>
-            <p className="text-xs text-[#242424]/65">
+            <p className="text-xs text-[#16232D]/65">
               Ajuste os filtros de status ou prioridade, ou crie um novo comunicado oficial para os moradores.
             </p>
           </div>
@@ -482,7 +482,7 @@ export const AdminCommunicationManager: React.FC = () => {
             return (
               <article
                 key={ann.announcementId}
-                className="rounded-3xl bg-white border border-[#143D30]/10 p-5 sm:p-6 space-y-4"
+                className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-5 sm:p-6 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1.5 max-w-2xl">
@@ -493,35 +493,35 @@ export const AdminCommunicationManager: React.FC = () => {
                             ? 'text-red-700'
                             : ann.priority === 'high'
                             ? 'text-amber-800'
-                            : 'text-[#39775B]'
+                            : 'text-[#2F7D24]'
                         }
                       >
                         {ANNOUNCEMENT_PRIORITY_LABELS[ann.priority]}
                       </span>
-                      <span className="text-[#242424]/30">·</span>
-                      <span className="text-[#242424]/70">{ann.category}</span>
-                      <span className="text-[#242424]/30">·</span>
+                      <span className="text-[#16232D]/30">·</span>
+                      <span className="text-[#16232D]/70">{ann.category}</span>
+                      <span className="text-[#16232D]/30">·</span>
                       <span
                         className={
                           ann.status === 'published'
-                            ? 'text-[#143D30]'
+                            ? 'text-[#0B3B5A]'
                             : ann.status === 'draft'
                             ? 'text-amber-700'
-                            : 'text-[#242424]/55'
+                            : 'text-[#16232D]/55'
                         }
                       >
                         Status: {ANNOUNCEMENT_STATUS_LABELS[ann.status]}
                       </span>
-                      <span className="text-[#242424]/30">·</span>
-                      <span className="font-mono text-[#242424]/55">
+                      <span className="text-[#16232D]/30">·</span>
+                      <span className="font-mono text-[#16232D]/55">
                         {ann.isDemoData ? 'Exemplo' : 'Publicado'}
                       </span>
                     </div>
 
-                    <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+                    <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                       {ann.title}
                     </h3>
-                    <p className="text-xs text-[#242424]/80 leading-relaxed whitespace-pre-line">
+                    <p className="text-xs text-[#16232D]/80 leading-relaxed whitespace-pre-line">
                       {ann.body}
                     </p>
                   </div>
@@ -530,12 +530,12 @@ export const AdminCommunicationManager: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleCopyWhatsApp(ann)}
-                      className="px-3 py-1.5 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#ECE7DA] inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#E1ECEC] inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {copiedId === ann.announcementId ? (
-                        <Check className="w-3.5 h-3.5 text-[#39775B]" />
+                        <Check className="w-3.5 h-3.5 text-[#2F7D24]" />
                       ) : (
-                        <Copy className="w-3.5 h-3.5 text-[#39775B]" />
+                        <Copy className="w-3.5 h-3.5 text-[#2F7D24]" />
                       )}
                       <span>
                         {copiedId === ann.announcementId ? 'Copiado!' : 'Copiar WhatsApp'}
@@ -547,9 +547,9 @@ export const AdminCommunicationManager: React.FC = () => {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleQuickStatus(ann, 'published')}
-                        className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Send className="w-3 h-3 text-[#C8AD77]" />
+                        <Send className="w-3 h-3 text-[#8BC34A]" />
                         <span>Publicar</span>
                       </button>
                     )}
@@ -560,9 +560,9 @@ export const AdminCommunicationManager: React.FC = () => {
                           type="button"
                           disabled={dispatchingPushId === ann.announcementId}
                           onClick={() => void handleDispatchWebPush(ann)}
-                          className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <BellRing className="w-3 h-3 text-[#C8AD77]" />
+                          <BellRing className="w-3 h-3 text-[#8BC34A]" />
                           <span>
                             {dispatchingPushId === ann.announcementId
                               ? 'Enviando...'
@@ -590,7 +590,7 @@ export const AdminCommunicationManager: React.FC = () => {
                             : 'Editar comunicado'
                         }
                         onClick={() => openEditModal(ann)}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
                       >
                         {isLockedExpired ? (
                           <Lock className="w-3 h-3" />
@@ -615,7 +615,7 @@ export const AdminCommunicationManager: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#143D30]/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#242424]/65">
+                <div className="pt-3 border-t border-[#0B3B5A]/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#16232D]/65">
                   <div className="flex flex-wrap items-center gap-3">
                     <span>
                       Publicado em <strong className="font-mono">{ann.publishedAt}</strong>
@@ -634,7 +634,7 @@ export const AdminCommunicationManager: React.FC = () => {
                       </strong>
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-[#242424]/50">
+                  <span className="font-mono text-[10px] text-[#16232D]/50">
                     ID: {ann.announcementId}
                   </span>
                 </div>
@@ -645,58 +645,58 @@ export const AdminCommunicationManager: React.FC = () => {
       </div>
 
       {/* Painel Auditado de Assinaturas & Prontidão Web Push (Ciclo C14.4) */}
-      <section className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#143D30]/10 pb-4">
+      <section className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B3B5A]/10 pb-4">
           <div className="flex items-center gap-2.5">
-            <BellRing className="w-5 h-5 text-[#39775B]" />
+            <BellRing className="w-5 h-5 text-[#2F7D24]" />
             <div>
-              <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+              <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                 Assinaturas de Notificações Push
               </h3>
-              <p className="text-xs text-[#242424]/65">
+              <p className="text-xs text-[#16232D]/65">
                 Registros persistidos em <code className="font-mono">/notificationSubscriptions</code> com validação de tokens ativos e descarte automático de tokens inválidos (HTTP 404/410).
               </p>
             </div>
           </div>
-          <span className="font-mono text-xs text-[#143D30] font-semibold tabular-nums">
+          <span className="font-mono text-xs text-[#0B3B5A] font-semibold tabular-nums">
             {stats.validPushTokens} tokens ativos · {stats.invalidPushTokens} inválidos · {stats.activeSubs}/{tenantNotificationSubscriptions.length} opt-ins
           </span>
         </div>
 
         {/* Diagnóstico Real do Servidor Web Push + Matriz Android / iOS / PWA */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/10 p-3.5 space-y-1">
-            <div className="font-semibold text-[#143D30]">Servidor Web Push (VAPID)</div>
+          <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-3.5 space-y-1">
+            <div className="font-semibold text-[#0B3B5A]">Servidor Web Push (VAPID)</div>
             <div
               className={`font-mono text-[11px] font-semibold ${
-                pushServerStatus?.vapidConfigured ? 'text-[#39775B]' : 'text-amber-800'
+                pushServerStatus?.vapidConfigured ? 'text-[#2F7D24]' : 'text-amber-800'
               }`}
             >
               {pushServerStatus?.vapidConfigured
                 ? 'VAPID Configurado e Pronto'
                 : 'Aguardando VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY'}
             </div>
-            <p className="text-[11px] text-[#242424]/70">
+            <p className="text-[11px] text-[#16232D]/70">
               Service Worker: <code className="font-mono">{pushServerStatus?.serviceWorkerPushScript || '/sw-push.js'}</code>
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/10 p-3.5 space-y-1">
-            <div className="font-semibold text-[#143D30]">Android & Desktop PWA</div>
-            <div className="text-[11px] text-[#39775B] font-semibold">
+          <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-3.5 space-y-1">
+            <div className="font-semibold text-[#0B3B5A]">Android & Desktop PWA</div>
+            <div className="text-[11px] text-[#2F7D24] font-semibold">
               Primeiro e segundo plano suportados
             </div>
-            <p className="text-[11px] text-[#242424]/70">
+            <p className="text-[11px] text-[#16232D]/70">
               Chrome, Edge, Firefox e PWA instalado suportam PushManager + Service Worker nativamente.
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/10 p-3.5 space-y-1">
-            <div className="font-semibold text-[#143D30]">iOS (iPhone / iPad)</div>
+          <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-3.5 space-y-1">
+            <div className="font-semibold text-[#0B3B5A]">iOS (iPhone / iPad)</div>
             <div className="text-[11px] text-amber-800 font-semibold">
               Requer PWA na Tela de Início (iOS 16.4+)
             </div>
-            <p className="text-[11px] text-[#242424]/70">
+            <p className="text-[11px] text-[#16232D]/70">
               A Apple habilita Web Push somente quando o morador instala o app na Tela de Início via Safari.
             </p>
           </div>
@@ -706,7 +706,7 @@ export const AdminCommunicationManager: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#143D30]/10 text-[#242424]/60 bg-[#F5F2E9]/60">
+                <tr className="border-b border-[#0B3B5A]/10 text-[#16232D]/60 bg-[#F1F6F6]/60">
                   <th className="py-2.5 px-3 font-medium">Dispositivo / Plataforma</th>
                   <th className="py-2.5 px-3 font-medium">Permissão</th>
                   <th className="py-2.5 px-3 font-medium">Token Web Push</th>
@@ -715,32 +715,32 @@ export const AdminCommunicationManager: React.FC = () => {
                   <th className="py-2.5 px-3 font-medium text-right">Atualizado em</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#143D30]/10">
+              <tbody className="divide-y divide-[#0B3B5A]/10">
                 {tenantNotificationSubscriptions.map((sub) => (
                   <tr key={sub.userId}>
-                    <td className="py-2.5 px-3 font-medium text-[#143D30]">
+                    <td className="py-2.5 px-3 font-medium text-[#0B3B5A]">
                       {sub.deviceLabel}{' '}
-                      <span className="font-mono text-[10px] text-[#242424]/55">
+                      <span className="font-mono text-[10px] text-[#16232D]/55">
                         ({sub.platform})
                       </span>
                     </td>
                     <td className="py-2.5 px-3 font-mono text-[11px]">{sub.permissionStatus}</td>
                     <td className="py-2.5 px-3 font-mono text-[11px]">
                       {sub.tokenStatus === 'active' && sub.pushEndpoint ? (
-                        <span className="text-[#39775B] font-semibold">Ativo (VAPID)</span>
+                        <span className="text-[#2F7D24] font-semibold">Ativo (VAPID)</span>
                       ) : sub.tokenStatus === 'invalid' ? (
                         <span className="text-red-700 font-semibold" title={sub.lastDispatchError}>
                           Inválido (404/410)
                         </span>
                       ) : (
-                        <span className="text-[#242424]/55">Apenas 1º plano</span>
+                        <span className="text-[#16232D]/55">Apenas 1º plano</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-[11px] text-[#242424]/80">
+                    <td className="py-2.5 px-3 text-[11px] text-[#16232D]/80">
                       {sub.topics.map((t) => NOTIFICATION_TOPIC_LABELS[t] || t).join(', ')}
                     </td>
                     <td className="py-2.5 px-3 font-semibold">
-                      <span className={sub.enabled ? 'text-[#39775B]' : 'text-[#242424]/55'}>
+                      <span className={sub.enabled ? 'text-[#2F7D24]' : 'text-[#16232D]/55'}>
                         {sub.enabled ? 'Ativo' : 'Pausado'}
                       </span>
                     </td>
@@ -765,21 +765,21 @@ export const AdminCommunicationManager: React.FC = () => {
         >
           <form
             onSubmit={handleSubmitForm}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#0B3B5A]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#143D30]/10 pb-4">
+            <div className="flex items-center justify-between border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Comunicação Oficial · {activeTenant.name}
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   {editingId ? 'Editar Comunicado' : 'Novo Comunicado Comunitário'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-[#F5F2E9] text-[#242424]/70 cursor-pointer"
+                className="p-2 rounded-xl hover:bg-[#F1F6F6] text-[#16232D]/70 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -794,7 +794,7 @@ export const AdminCommunicationManager: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Título do Comunicado (mín. 4, máx. 140 caracteres)
                 </label>
                 <input
@@ -805,19 +805,19 @@ export const AdminCommunicationManager: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ex.: Horário especial da portaria durante o Natal Encantado"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-xs text-[#16232D]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Categoria
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2.5 text-xs text-[#16232D]"
                   >
                     {CATEGORY_PRESETS.map((cat) => (
                       <option key={cat} value={cat}>
@@ -828,13 +828,13 @@ export const AdminCommunicationManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Prioridade
                   </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as AnnouncementPriority)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2.5 text-xs text-[#16232D]"
                   >
                     <option value="normal">Informativo</option>
                     <option value="high">Alta Prioridade</option>
@@ -843,13 +843,13 @@ export const AdminCommunicationManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Status de Publicação
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as AnnouncementStatus)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2.5 text-xs text-[#16232D]"
                   >
                     <option value="published">Publicado (Imediato no App)</option>
                     <option value="draft">Rascunho (Revisão Interna)</option>
@@ -860,32 +860,32 @@ export const AdminCommunicationManager: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Data de Validade (Opcional)
                   </label>
                   <input
                     type="date"
                     value={expiresAt}
                     onChange={(e) => setExpiresAt(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-xs font-mono text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-xs font-mono text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold text-[#143D30] mb-1.5">
+                  <span className="block text-xs font-semibold text-[#0B3B5A] mb-1.5">
                     Canais de Distribuição (máx. 4)
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {CHANNEL_OPTIONS.map((ch) => (
                       <label
                         key={ch.id}
-                        className="flex items-center gap-2 text-xs text-[#242424] cursor-pointer"
+                        className="flex items-center gap-2 text-xs text-[#16232D] cursor-pointer"
                       >
                         <input
                           type="checkbox"
                           checked={channels.includes(ch.id)}
                           onChange={() => toggleChannel(ch.id)}
-                          className="rounded border-[#143D30]/30 accent-[#143D30]"
+                          className="rounded border-[#0B3B5A]/30 accent-[#0B3B5A]"
                         />
                         <span>{ch.label}</span>
                       </label>
@@ -895,7 +895,7 @@ export const AdminCommunicationManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Texto do Comunicado (mín. 10, máx. 4000 caracteres)
                 </label>
                 <textarea
@@ -906,25 +906,25 @@ export const AdminCommunicationManager: React.FC = () => {
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder="Escreva a orientação completa aos moradores, sem incluir dados pessoais sensíveis..."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-xs text-[#242424] leading-relaxed"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-xs text-[#16232D] leading-relaxed"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#143D30]/10">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#0B3B5A]/10">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] text-xs font-semibold text-[#242424] hover:bg-[#ECE7DA] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F1F6F6] text-xs font-semibold text-[#16232D] hover:bg-[#E1ECEC] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5 text-[#C8AD77]" />
+                <Send className="w-3.5 h-3.5 text-[#8BC34A]" />
                 <span>{saving ? 'Salvando...' : editingId ? 'Salvar Alterações' : 'Publicar / Salvar'}</span>
               </button>
             </div>

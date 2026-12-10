@@ -50,7 +50,9 @@ export default defineConfig(({ command, mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
-          'icon.svg',
+          'favicon.ico',
+          'favicon-48.png',
+          'brand/logo-simbolo.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
@@ -64,8 +66,8 @@ export default defineConfig(({ command, mode }) => {
           short_name: 'Chácara',
           description:
             'Conectando pessoas. Fortalecendo nossa comunidade. Plataforma digital desenvolvida pela MODTRAX.',
-          theme_color: '#143D30',
-          background_color: '#F5F2E9',
+          theme_color: '#0B3B5A',
+          background_color: '#F1F6F6',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -124,7 +126,7 @@ export default defineConfig(({ command, mode }) => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
           importScripts: ['/sw-push.js'],
           navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
           runtimeCaching: [

@@ -325,16 +325,16 @@ export const AdminCommercialGuideManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Cabeçalho Institucional */}
-      <div className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C8AD77] uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8BC34A] uppercase tracking-wider">
             <Store className="w-4 h-4" />
             <span>Guia Comercial Externo</span>
           </div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-semibold">
             Curadoria de Comércios & Serviços do Entorno
           </h2>
-          <p className="text-xs sm:text-sm text-[#F5F2E9]/80 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#F1F6F6]/80 leading-relaxed">
             Cadastre farmácias, mercados, clínicas, serviços residenciais e comércios externos que
             atendem a Chácara das Nascentes. Este diretório é independente de{' '}
             <strong>Nossos Patrocinadores</strong> e do <strong>Clube de Benefícios</strong>, e não
@@ -346,7 +346,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
             type="button"
             onClick={() => void handleSync()}
             disabled={syncing}
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-[#F5F2E9] inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-[#F1F6F6] inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
             <span>Atualizar lista</span>
@@ -355,7 +355,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-4 py-2.5 rounded-xl bg-[#C8AD77] hover:bg-[#d6bc88] text-[#143D30] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#8BC34A] hover:bg-[#9DD05E] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Novo Comércio / Serviço</span>
@@ -409,54 +409,54 @@ export const AdminCommercialGuideManager: React.FC = () => {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Ativos no Guia</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Ativos no Guia</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {activeItemsCount}
           </div>
-          <div className="text-[11px] text-[#39775B]">Visíveis para moradores</div>
+          <div className="text-[11px] text-[#2F7D24]">Visíveis para moradores</div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Entrega / Atendimento no Bairro</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Entrega / Atendimento no Bairro</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {deliveryCount}
           </div>
-          <div className="text-[11px] text-[#39775B]">Delivery ou domicílio</div>
+          <div className="text-[11px] text-[#2F7D24]">Delivery ou domicílio</div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Categorias Ativas</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Categorias Ativas</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {categoriesCoveredCount}
           </div>
-          <div className="text-[11px] text-[#242424]/60">
+          <div className="text-[11px] text-[#16232D]/60">
             de {COMMERCIAL_GUIDE_CATEGORIES.length} segmentos padrão
           </div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Inativos / Pausados</div>
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Inativos / Pausados</div>
           <div className="font-mono text-2xl font-semibold text-amber-800 tabular-nums">
             {inactiveItemsCount}
           </div>
-          <div className="text-[11px] text-[#242424]/60">Ocultos no app do morador</div>
+          <div className="text-[11px] text-[#16232D]/60">Ocultos no app do morador</div>
         </div>
       </div>
 
       {/* Filtros e Busca */}
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar por nome, categoria, serviço ou endereço..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/60 text-xs text-[#242424] focus:outline-none focus:border-[#143D30]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/60 text-xs text-[#16232D] focus:outline-none focus:border-[#0B3B5A]"
           />
         </div>
         <select
           value={sectionFilter}
           onChange={(e) => setSectionFilter(e.target.value as 'all' | CommercialGuideSection)}
-          className="px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/60 text-xs font-medium text-[#143D30]"
+          className="px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/60 text-xs font-medium text-[#0B3B5A]"
           aria-label="Filtrar por seção do guia"
         >
           <option value="all">Do Chácara + De Fora</option>
@@ -466,7 +466,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/60 text-xs font-medium text-[#143D30]"
+          className="px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/60 text-xs font-medium text-[#0B3B5A]"
         >
           <option value="all">Todas as categorias ({adminCommercialGuideItems.length})</option>
           {availableCategories.map((cat) => (
@@ -475,7 +475,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
             </option>
           ))}
         </select>
-        <div className="inline-flex rounded-xl bg-[#F5F2E9] p-1 border border-[#143D30]/10">
+        <div className="inline-flex rounded-xl bg-[#F1F6F6] p-1 border border-[#0B3B5A]/10">
           {(
             [
               { id: 'all', label: 'Todos' },
@@ -489,8 +489,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === tab.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'text-[#143D30]/70 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'text-[#0B3B5A]/70 hover:text-[#0B3B5A]'
               }`}
             >
               {tab.label}
@@ -501,12 +501,12 @@ export const AdminCommercialGuideManager: React.FC = () => {
 
       {/* Lista de Estabelecimentos */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-dashed border-[#143D30]/20 p-10 text-center space-y-2">
-          <Store className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-          <div className="font-editorial text-lg font-semibold text-[#143D30]">
+        <div className="rounded-2xl bg-white border border-dashed border-[#0B3B5A]/20 p-10 text-center space-y-2">
+          <Store className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+          <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
             Nenhum comércio ou serviço encontrado
           </div>
-          <p className="text-xs text-[#242424]/65 max-w-md mx-auto">
+          <p className="text-xs text-[#16232D]/65 max-w-md mx-auto">
             Ajuste os filtros de busca ou clique em &quot;Novo Comércio / Serviço&quot; para incluir
             um estabelecimento no Guia Comercial Externo.
           </p>
@@ -524,14 +524,14 @@ export const AdminCommercialGuideManager: React.FC = () => {
                 key={item.businessId}
                 className={`rounded-2xl bg-white border p-5 flex flex-col justify-between gap-4 transition-all ${
                   item.status === 'active'
-                    ? 'border-[#143D30]/12 shadow-sm'
-                    : 'border-[#143D30]/10 opacity-75 bg-[#F5F2E9]/40'
+                    ? 'border-[#0B3B5A]/12 shadow-sm'
+                    : 'border-[#0B3B5A]/10 opacity-75 bg-[#F1F6F6]/40'
                 }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-start gap-3.5">
                     {item.logoUrl ? (
-                      <div className="w-16 h-16 rounded-2xl border border-[#143D30]/10 bg-[#F5F2E9]/60 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-16 h-16 rounded-2xl border border-[#0B3B5A]/10 bg-[#F1F6F6]/60 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
                         <img
                           src={item.logoUrl}
                           alt={item.name}
@@ -539,23 +539,23 @@ export const AdminCommercialGuideManager: React.FC = () => {
                         />
                       </div>
                     ) : (
-                      <div className="w-16 h-16 rounded-2xl bg-[#143D30] text-[#C8AD77] font-editorial text-xl font-semibold flex items-center justify-center shrink-0">
+                      <div className="w-16 h-16 rounded-2xl bg-[#0B3B5A] text-[#8BC34A] font-editorial text-xl font-semibold flex items-center justify-center shrink-0">
                         {item.name.slice(0, 2).toUpperCase()}
                       </div>
                     )}
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-[#143D30] text-[11px] font-semibold text-[#F5F2E9]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#0B3B5A] text-[11px] font-semibold text-[#F1F6F6]">
                           {COMMERCIAL_GUIDE_SECTION_LABELS[item.section]} ·{' '}
                           {COMMERCIAL_GUIDE_LISTING_TYPE_LABELS[item.listingType]}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#F5F2E9] border border-[#143D30]/10 text-[11px] font-semibold text-[#143D30]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#F1F6F6] border border-[#0B3B5A]/10 text-[11px] font-semibold text-[#0B3B5A]">
                           {item.category}
                         </span>
                         {item.featured && (
-                          <span className="px-2 py-0.5 rounded-md bg-[#C8AD77]/25 text-[11px] font-semibold text-[#143D30] inline-flex items-center gap-1">
-                            <Sparkles className="w-3 h-3 text-[#9b7d3e]" />
+                          <span className="px-2 py-0.5 rounded-md bg-[#8BC34A]/25 text-[11px] font-semibold text-[#0B3B5A] inline-flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 text-[#1B7F8C]" />
                             Destaque
                           </span>
                         )}
@@ -568,7 +568,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
                         <span
                           className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                             item.status === 'active'
-                              ? 'bg-[#143D30]/10 text-[#143D30]'
+                              ? 'bg-[#0B3B5A]/10 text-[#0B3B5A]'
                               : 'bg-amber-100 text-amber-900'
                           }`}
                         >
@@ -581,26 +581,26 @@ export const AdminCommercialGuideManager: React.FC = () => {
                         )}
                       </div>
 
-                      <h3 className="font-editorial text-lg font-semibold text-[#143D30] leading-snug">
+                      <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] leading-snug">
                         {item.name}
                       </h3>
-                      <p className="text-xs text-[#242424]/75 leading-relaxed line-clamp-2">
+                      <p className="text-xs text-[#16232D]/75 leading-relaxed line-clamp-2">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
                   {/* Metadados de endereço, horário e canais */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-[#242424]/75">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-[#16232D]/75">
                     {item.address && (
                       <div className="flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#39775B] shrink-0 mt-0.5" />
+                        <MapPin className="w-3.5 h-3.5 text-[#2F7D24] shrink-0 mt-0.5" />
                         <span>{item.address}</span>
                       </div>
                     )}
                     {item.openingHours && (
                       <div className="flex items-start gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#39775B] shrink-0 mt-0.5" />
+                        <Clock className="w-3.5 h-3.5 text-[#2F7D24] shrink-0 mt-0.5" />
                         <span>{item.openingHours}</span>
                       </div>
                     )}
@@ -619,8 +619,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
                       </a>
                     )}
                     {item.phone && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#F5F2E9] text-[#143D30] text-[11px] font-medium inline-flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-[#39775B]" />
+                      <span className="px-2.5 py-1 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-medium inline-flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-[#2F7D24]" />
                         <span>{item.phone}</span>
                       </span>
                     )}
@@ -629,9 +629,9 @@ export const AdminCommercialGuideManager: React.FC = () => {
                         href={igHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-[#F5F2E9] text-[#143D30] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[#e8e3d5]"
+                        className="px-2.5 py-1 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[#E1ECEC]"
                       >
-                        <Instagram className="w-3 h-3 text-[#39775B]" />
+                        <Instagram className="w-3 h-3 text-[#2F7D24]" />
                         <span>{item.instagram}</span>
                       </a>
                     )}
@@ -640,9 +640,9 @@ export const AdminCommercialGuideManager: React.FC = () => {
                         href={webHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-[#F5F2E9] text-[#143D30] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[#e8e3d5]"
+                        className="px-2.5 py-1 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[#E1ECEC]"
                       >
-                        <Globe className="w-3 h-3 text-[#39775B]" />
+                        <Globe className="w-3 h-3 text-[#2F7D24]" />
                         <span>Site</span>
                         <ExternalLink className="w-2.5 h-2.5" />
                       </a>
@@ -651,8 +651,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
                 </div>
 
                 {/* Rodapé de ações administrativas */}
-                <div className="pt-3 border-t border-[#143D30]/10 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-[#242424]/55">
+                <div className="pt-3 border-t border-[#0B3B5A]/10 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-[#16232D]/55">
                     Ordem #{item.displayOrder}
                   </span>
 
@@ -661,14 +661,14 @@ export const AdminCommercialGuideManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleToggleStatus(item)}
-                        className="px-3 py-1.5 rounded-lg border border-[#143D30]/15 bg-[#F5F2E9]/70 hover:bg-[#F5F2E9] text-[11px] font-semibold text-[#143D30] cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-[#0B3B5A]/15 bg-[#F1F6F6]/70 hover:bg-[#F1F6F6] text-[11px] font-semibold text-[#0B3B5A] cursor-pointer"
                       >
                         {item.status === 'active' ? 'Inativar' : 'Ativar'}
                       </button>
                       <button
                         type="button"
                         onClick={() => openEditModal(item)}
-                        className="px-3 py-1.5 rounded-lg bg-[#143D30] hover:bg-[#1c5240] text-[#F5F2E9] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#0B3B5A] hover:bg-[#134E73] text-[#F1F6F6] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Editar</span>
@@ -685,7 +685,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setPendingDeleteId(null)}
-                            className="px-2 py-1.5 rounded-lg border border-[#143D30]/15 text-[11px] text-[#242424] cursor-pointer"
+                            className="px-2 py-1.5 rounded-lg border border-[#0B3B5A]/15 text-[11px] text-[#16232D] cursor-pointer"
                           >
                             Cancelar
                           </button>
@@ -712,10 +712,10 @@ export const AdminCommercialGuideManager: React.FC = () => {
       {/* Modal de Cadastro / Edição */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-3xl bg-white border border-[#143D30]/15 shadow-2xl overflow-hidden my-6">
-            <div className="bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+          <div className="w-full max-w-2xl rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-2xl overflow-hidden my-6">
+            <div className="bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-[#C8AD77] uppercase tracking-wider">
+                <div className="text-[11px] font-semibold text-[#8BC34A] uppercase tracking-wider">
                   Guia Comercial Externo
                 </div>
                 <h3 className="font-editorial text-xl font-semibold">
@@ -738,7 +738,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Nome do Comércio ou Serviço *
                   </label>
                   <input
@@ -749,43 +749,43 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Farmácia Nascentes"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Seção do guia *
                   </label>
                   <select
                     value={section}
                     onChange={(e) => setSection(e.target.value as CommercialGuideSection)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   >
                     <option value="chacara">Do Chácara (de moradores)</option>
                     <option value="externo">De Fora (fora do bairro)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Tipo de cadastro *
                   </label>
                   <select
                     value={listingType}
                     onChange={(e) => setListingType(e.target.value as CommercialGuideListingType)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   >
                     <option value="empresa">Empresa</option>
                     <option value="prestador">Prestador de serviço</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Categoria *
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   >
                     {COMMERCIAL_GUIDE_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -797,7 +797,7 @@ export const AdminCommercialGuideManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Descrição dos Produtos ou Serviços *
                 </label>
                 <textarea
@@ -808,13 +808,13 @@ export const AdminCommercialGuideManager: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Descreva os principais serviços, diferenciais e especialidades..."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Endereço / Referência Próxima
                   </label>
                   <input
@@ -823,11 +823,11 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Ex: Av. das Palmeiras, 412 — a 4 min da portaria"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Horário de Funcionamento
                   </label>
                   <input
@@ -836,14 +836,14 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={openingHours}
                     onChange={(e) => setOpeningHours(e.target.value)}
                     placeholder="Ex: Seg a Sáb · 08h às 20h"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     WhatsApp
                   </label>
                   <input
@@ -852,11 +852,11 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="(51) 99999-0000"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Telefone Fixo / Comercial
                   </label>
                   <input
@@ -865,14 +865,14 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="(51) 3344-0000"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Instagram
                   </label>
                   <input
@@ -881,11 +881,11 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={instagram}
                     onChange={(e) => setInstagram(e.target.value)}
                     placeholder="@estabelecimento"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Site (URL)
                   </label>
                   <input
@@ -894,19 +894,19 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://..."
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
               </div>
 
               {/* Logotipo ou Foto */}
-              <div className="rounded-2xl bg-[#F5F2E9]/60 border border-[#143D30]/10 p-4 space-y-2.5">
+              <div className="rounded-2xl bg-[#F1F6F6]/60 border border-[#0B3B5A]/10 p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#143D30]">
+                  <label className="text-xs font-semibold text-[#0B3B5A]">
                     Logotipo ou Foto (opcional)
                   </label>
-                  <label className="px-3 py-1.5 rounded-lg bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#39775B]" />
+                  <label className="px-3 py-1.5 rounded-lg bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>{uploadingImage ? 'Comprimindo...' : 'Enviar arquivo'}</span>
                     <input
                       type="file"
@@ -922,14 +922,14 @@ export const AdminCommercialGuideManager: React.FC = () => {
                   value={logoUrl}
                   onChange={(e) => setLogoUrl(e.target.value)}
                   placeholder="Cole uma URL https:// ou envie um arquivo PNG/JPG acima"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 text-xs text-[#16232D]"
                 />
                 {logoUrl && (
                   <div className="flex items-center gap-3 pt-1">
                     <img
                       src={logoUrl}
                       alt="Prévia"
-                      className="w-14 h-14 rounded-xl object-contain bg-white border border-[#143D30]/10 p-1"
+                      className="w-14 h-14 rounded-xl object-contain bg-white border border-[#0B3B5A]/10 p-1"
                     />
                     <button
                       type="button"
@@ -944,29 +944,29 @@ export const AdminCommercialGuideManager: React.FC = () => {
 
               {/* Opções de exibição e status */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                <label className="flex items-center gap-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#143D30] cursor-pointer">
+                <label className="flex items-center gap-2.5 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#0B3B5A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={deliveryAvailable}
                     onChange={(e) => setDeliveryAvailable(e.target.checked)}
-                    className="accent-[#143D30]"
+                    className="accent-[#0B3B5A]"
                   />
                   <span className="font-medium">Atende no bairro / Delivery</span>
                 </label>
 
-                <label className="flex items-center gap-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#143D30] cursor-pointer">
+                <label className="flex items-center gap-2.5 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#0B3B5A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={featured}
                     onChange={(e) => setFeatured(e.target.checked)}
-                    className="accent-[#143D30]"
+                    className="accent-[#0B3B5A]"
                   />
                   <span className="font-medium">Destaque editorial</span>
                 </label>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#143D30] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#0B3B5A] mb-1">
                       Ordem
                     </label>
                     <input
@@ -975,17 +975,17 @@ export const AdminCommercialGuideManager: React.FC = () => {
                       max={999}
                       value={displayOrder}
                       onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3 py-2 text-xs text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2 text-xs text-[#16232D]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#143D30] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#0B3B5A] mb-1">
                       Status
                     </label>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as CommercialGuideStatus)}
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-2.5 py-2 text-xs text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-2.5 py-2 text-xs text-[#16232D]"
                     >
                       <option value="active">Ativo</option>
                       <option value="inactive">Inativo</option>
@@ -994,20 +994,20 @@ export const AdminCommercialGuideManager: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#143D30]/10 flex items-center justify-end gap-2.5">
+              <div className="pt-3 border-t border-[#0B3B5A]/10 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-[#143D30] hover:bg-[#1c5240] text-[#F5F2E9] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] hover:bg-[#134E73] text-[#F1F6F6] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <Save className="w-4 h-4 text-[#C8AD77]" />
+                  <Save className="w-4 h-4 text-[#8BC34A]" />
                   <span>{saving ? 'Salvando...' : 'Salvar no Guia Comercial'}</span>
                 </button>
               </div>

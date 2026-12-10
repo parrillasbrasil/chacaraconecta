@@ -50,12 +50,12 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   if (!src || hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#143D30] via-[#1E5240] to-[#39775B] text-[#F5F2E9] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0B3B5A] via-[#134E73] to-[#2F7D24] text-[#F1F6F6] p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Trees className="w-8 h-8 text-[#C8AD77] mb-2 opacity-90" />
-        <span className="font-editorial text-sm font-medium text-[#F5F2E9]/90 max-w-xs">
+        <Trees className="w-8 h-8 text-[#8BC34A] mb-2 opacity-90" />
+        <span className="font-editorial text-sm font-medium text-[#F1F6F6]/90 max-w-xs">
           {fallbackTitle || alt}
         </span>
       </div>
@@ -77,24 +77,70 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
 };
 
 // ============================================================================
+// 1A. MARCA CHÁCARA CONECTA (logo oficial)
+// ============================================================================
+export const BRAND_LOGO_SRC = '/brand/logo-chacara-conecta.webp';
+export const BRAND_SYMBOL_SRC = '/brand/logo-simbolo.webp';
+
+/** Logo completo (símbolo + nome). Use sobre fundo claro. */
+export const BrandLogo: React.FC<{ className?: string; priority?: boolean }> = ({
+  className = 'w-40',
+  priority = false,
+}) => (
+  <img
+    src={BRAND_LOGO_SRC}
+    alt="Chácara Conecta"
+    width={560}
+    height={665}
+    decoding="async"
+    fetchPriority={priority ? 'high' : 'auto'}
+    className={`brand-logo h-auto ${className}`}
+  />
+);
+
+/**
+ * Símbolo circular do logo. Sobre fundo escuro (`onDark`), fica dentro de um disco
+ * branco — como um selo — para manter visíveis as partes em azul-marinho do desenho.
+ */
+export const BrandSymbol: React.FC<{ size?: number; onDark?: boolean; className?: string }> = ({
+  size = 40,
+  onDark = false,
+  className = '',
+}) => {
+  const img = (
+    <img
+      src={BRAND_SYMBOL_SRC}
+      alt=""
+      aria-hidden="true"
+      width={onDark ? Math.round(size * 0.84) : size}
+      height={onDark ? Math.round(size * 0.84) : size}
+      decoding="async"
+      className="brand-logo"
+    />
+  );
+  if (!onDark) return <span className={`inline-flex shrink-0 ${className}`}>{img}</span>;
+  return (
+    <span
+      className={`inline-flex items-center justify-center shrink-0 rounded-full bg-white shadow-[0_0_0_2px_rgba(139,195,74,0.55)] ${className}`}
+      style={{ width: size, height: size }}
+    >
+      {img}
+    </span>
+  );
+};
+
+// ============================================================================
 // 1B. APP SHELL SKELETON (Fallback Leve para Code Splitting por Rota — C20)
 // ============================================================================
 export const AppShellSkeleton: React.FC = () => {
   return (
     <div
-      className="min-h-screen bg-[#F5F2E9] flex flex-col items-center justify-center p-6 text-center"
+      className="min-h-screen bg-[#F1F6F6] flex flex-col items-center justify-center p-6 text-center"
       role="status"
       aria-live="polite"
     >
-      <div className="w-14 h-14 rounded-2xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center shadow-sm mb-4">
-        <Trees className="w-7 h-7 animate-pulse" />
-      </div>
-      <div className="font-editorial text-xl font-semibold text-[#143D30]">
-        Chácara Conecta
-      </div>
-      <p className="text-xs text-[#242424]/70 mt-1">
-        Carregando ambiente da comunidade...
-      </p>
+      <BrandLogo className="w-36 mb-5 motion-safe:animate-pulse" priority />
+      <p className="text-sm text-[#16232D]/70">Carregando sua comunidade…</p>
     </div>
   );
 };
@@ -123,11 +169,11 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <button
         type="button"
         onClick={handleInstallClick}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#C8AD77]/50 bg-[#143D30] text-[#F5F2E9] hover:bg-[#1C5240] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#8BC34A]/50 bg-[#0B3B5A] text-[#F1F6F6] hover:bg-[#134E73] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
           compact ? 'px-3 py-2 text-xs font-medium min-h-[40px]' : 'px-4 py-2.5 text-xs font-semibold min-h-[44px]'
         }`}
       >
-        <Download className="w-4 h-4 text-[#C8AD77]" />
+        <Download className="w-4 h-4 text-[#8BC34A]" />
         <span>{isIOS ? 'Instalar no iPhone' : 'Instalar App'}</span>
       </button>
 
@@ -138,17 +184,17 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           aria-modal="true"
           aria-labelledby="pwa-install-title"
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#F5F2E9] border border-[#143D30]/15 p-6 text-[#242424] shadow-xl">
+          <div className="w-full max-w-md rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/15 p-6 text-[#16232D] shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#143D30] flex items-center justify-center text-[#C8AD77] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0B3B5A] flex items-center justify-center text-[#8BC34A] shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 id="pwa-install-title" className="font-editorial text-lg font-semibold text-[#143D30]">
+                  <h3 id="pwa-install-title" className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                     Instalar Chácara Conecta
                   </h3>
-                  <p className="text-xs text-[#242424]/70">
+                  <p className="text-xs text-[#16232D]/70">
                     Experiência PWA para iPhone (iOS) e Android via Capacitor/Web
                   </p>
                 </div>
@@ -156,21 +202,21 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-[#242424]/60 hover:text-[#242424] hover:bg-black/5 transition-colors"
+                className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-[#16232D]/60 hover:text-[#16232D] hover:bg-black/5 transition-colors"
                 aria-label="Fechar instruções de instalação"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="mt-5 space-y-4 text-sm text-[#242424]/85">
-              <div className="rounded-xl bg-white p-4 border border-[#143D30]/10">
-                <p className="font-semibold text-[#143D30] text-xs mb-2">
+            <div className="mt-5 space-y-4 text-sm text-[#16232D]/85">
+              <div className="rounded-xl bg-white p-4 border border-[#0B3B5A]/10">
+                <p className="font-semibold text-[#0B3B5A] text-xs mb-2">
                   No iPhone / iPad (Safari — Modo Standalone)
                 </p>
-                <ol className="list-decimal list-inside space-y-1.5 text-xs text-[#242424]/80">
+                <ol className="list-decimal list-inside space-y-1.5 text-xs text-[#16232D]/80">
                   <li>
-                    Toque no ícone <strong>Compartilhar</strong> (<Share className="w-3.5 h-3.5 inline text-[#39775B]" />) na barra inferior do Safari.
+                    Toque no ícone <strong>Compartilhar</strong> (<Share className="w-3.5 h-3.5 inline text-[#2F7D24]" />) na barra inferior do Safari.
                   </li>
                   <li>
                     Role o menu e selecione <strong>Adicionar à Tela de Início</strong>.
@@ -181,11 +227,11 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                 </ol>
               </div>
 
-              <div className="rounded-xl bg-white p-4 border border-[#143D30]/10">
-                <p className="font-semibold text-[#143D30] text-xs mb-1.5">
+              <div className="rounded-xl bg-white p-4 border border-[#0B3B5A]/10">
+                <p className="font-semibold text-[#0B3B5A] text-xs mb-1.5">
                   No Android (PWA ou Empacotamento Capacitor)
                 </p>
-                <p className="text-xs text-[#242424]/80 leading-relaxed">
+                <p className="text-xs text-[#16232D]/80 leading-relaxed">
                   No Chrome para Android, utilize a opção <strong>Instalar aplicativo</strong> no menu do navegador. O empacotamento nativo Android via Capacitor (<code className="font-mono text-[11px]">br.com.modtrax.chacaraconecta</code>) também está pronto para geração de APK/AAB.
                 </p>
               </div>
@@ -195,7 +241,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] transition-colors min-h-[44px]"
+                className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] transition-colors min-h-[44px]"
               >
                 Entendi
               </button>
@@ -218,30 +264,30 @@ export const PWAUpdatePrompt: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 rounded-2xl bg-[#143D30] text-[#F5F2E9] border border-[#C8AD77]/50 shadow-xl p-4 flex items-start gap-3"
+      className="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 rounded-2xl bg-[#0B3B5A] text-[#F1F6F6] border border-[#8BC34A]/50 shadow-xl p-4 flex items-start gap-3"
     >
-      <div className="w-9 h-9 rounded-xl bg-white/10 text-[#C8AD77] flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-xl bg-white/10 text-[#8BC34A] flex items-center justify-center shrink-0">
         <RefreshCw className="w-4 h-4" />
       </div>
       <div className="flex-1 min-w-0 space-y-2">
-        <div className="text-xs font-semibold text-[#F5F2E9]">
+        <div className="text-xs font-semibold text-[#F1F6F6]">
           Nova versão do Chácara Conecta disponível
         </div>
-        <p className="text-[11px] text-[#F5F2E9]/80 leading-relaxed">
+        <p className="text-[11px] text-[#F1F6F6]/80 leading-relaxed">
           Atualize agora para carregar as melhorias mais recentes de experiência e desempenho.
         </p>
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => void updateServiceWorker()}
-            className="px-3.5 py-1.5 rounded-lg bg-[#C8AD77] hover:bg-[#d5bc89] text-[#143D30] text-xs font-semibold cursor-pointer"
+            className="px-3.5 py-1.5 rounded-lg bg-[#8BC34A] hover:bg-[#9DD05E] text-[#0B3B5A] text-xs font-semibold cursor-pointer"
           >
             Atualizar agora
           </button>
           <button
             type="button"
             onClick={dismissUpdate}
-            className="px-2.5 py-1.5 rounded-lg text-[#F5F2E9]/75 hover:text-white text-xs cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg text-[#F1F6F6]/75 hover:text-white text-xs cursor-pointer"
           >
             Depois
           </button>
@@ -273,17 +319,17 @@ export const MobileDistributionCard: React.FC = () => {
   };
 
   return (
-    <section className="rounded-3xl bg-white border border-[#143D30]/12 p-6 space-y-4">
+    <section className="rounded-3xl bg-white border border-[#0B3B5A]/12 p-6 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#0B3B5A] text-[#8BC34A] flex items-center justify-center shrink-0">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+            <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
               Aplicativo Mobile & Experiência PWA
             </h3>
-            <p className="text-xs text-[#242424]/70 mt-0.5">
+            <p className="text-xs text-[#16232D]/70 mt-0.5">
               Instale o Chácara Conecta na tela inicial do seu celular para acesso rápido, atalhos diretos e navegação fluida em tela cheia.
             </p>
           </div>
@@ -292,13 +338,13 @@ export const MobileDistributionCard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div className="rounded-2xl bg-[#FAF8F2] border border-[#143D30]/10 p-3.5 space-y-1">
-          <div className="text-[11px] text-[#242424]/60">Modo de acesso</div>
-          <div className="font-semibold text-[#143D30]">{platformLabel}</div>
+        <div className="rounded-2xl bg-[#F8FBFB] border border-[#0B3B5A]/10 p-3.5 space-y-1">
+          <div className="text-[11px] text-[#16232D]/60">Modo de acesso</div>
+          <div className="font-semibold text-[#0B3B5A]">{platformLabel}</div>
         </div>
-        <div className="rounded-2xl bg-[#FAF8F2] border border-[#143D30]/10 p-3.5 space-y-1">
-          <div className="text-[11px] text-[#242424]/60">Conexão atual</div>
-          <div className="font-semibold text-[#143D30] inline-flex items-center gap-1.5">
+        <div className="rounded-2xl bg-[#F8FBFB] border border-[#0B3B5A]/10 p-3.5 space-y-1">
+          <div className="text-[11px] text-[#16232D]/60">Conexão atual</div>
+          <div className="font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5">
             {isOnline ? (
               <>
                 <Wifi className="w-3.5 h-3.5 text-emerald-700" />
@@ -312,16 +358,16 @@ export const MobileDistributionCard: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="rounded-2xl bg-[#FAF8F2] border border-[#143D30]/10 p-3.5 space-y-1">
-          <div className="text-[11px] text-[#242424]/60">Versão instalada</div>
-          <div className="font-semibold text-[#143D30] font-mono">
+        <div className="rounded-2xl bg-[#F8FBFB] border border-[#0B3B5A]/10 p-3.5 space-y-1">
+          <div className="text-[11px] text-[#16232D]/60">Versão instalada</div>
+          <div className="font-semibold text-[#0B3B5A] font-mono">
             v{APP_VERSION}
           </div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="text-xs text-[#242424]/70 inline-flex items-center gap-1.5">
+        <div className="text-xs text-[#16232D]/70 inline-flex items-center gap-1.5">
           {(isInstalled || isCapacitorNative) && (
             <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
           )}
@@ -336,15 +382,15 @@ export const MobileDistributionCard: React.FC = () => {
           type="button"
           onClick={() => void handleCheckUpdate()}
           disabled={checkingUpdate}
-          className="px-3.5 py-2 rounded-xl bg-[#F5F2E9] hover:bg-[#ECE7DA] text-[#143D30] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          className="px-3.5 py-2 rounded-xl bg-[#F1F6F6] hover:bg-[#E1ECEC] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#39775B] ${checkingUpdate ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-[#2F7D24] ${checkingUpdate ? 'animate-spin' : ''}`} />
           <span>{checkingUpdate ? 'Verificando...' : 'Verificar atualização'}</span>
         </button>
       </div>
 
       {updateFeedback && (
-        <div className="rounded-xl bg-[#143D30]/[0.06] border border-[#143D30]/15 px-3.5 py-2 text-xs text-[#143D30]">
+        <div className="rounded-xl bg-[#0B3B5A]/[0.06] border border-[#0B3B5A]/15 px-3.5 py-2 text-xs text-[#0B3B5A]">
           {updateFeedback}
         </div>
       )}
@@ -362,9 +408,9 @@ export const OfflineBanner: React.FC = () => {
   return (
     <div
       role="status"
-      className="bg-amber-900 text-[#F5F2E9] px-4 py-2 text-xs font-medium flex items-center justify-center gap-2"
+      className="bg-amber-900 text-[#F1F6F6] px-4 py-2 text-xs font-medium flex items-center justify-center gap-2"
     >
-      <WifiOff className="w-3.5 h-3.5 text-[#C8AD77] shrink-0" />
+      <WifiOff className="w-3.5 h-3.5 text-[#8BC34A] shrink-0" />
       <span>Modo Offline ativo — Exibindo conteúdo em cache. Check-ins no Chácara Pass, votos e sorteios exigem conexão com a internet.</span>
     </div>
   );
@@ -421,7 +467,7 @@ export const QrCodeGraphic: React.FC<{ value: string; size?: number }> = ({
               width="8.5"
               height="8.5"
               rx="1.5"
-              fill="#143D30"
+              fill="#0B3B5A"
             />
           ) : null,
         ),
@@ -441,12 +487,12 @@ export const ModtraxFooter: React.FC<{ dark?: boolean; className?: string }> = (
     <footer
       className={`border-t py-4 px-6 text-xs flex flex-wrap items-center justify-between gap-3 ${
         dark
-          ? 'border-white/10 bg-[#0D2920] text-[#F5F2E9]/70'
-          : 'border-[#143D30]/10 bg-[#ECE7DA]/60 text-[#242424]/70'
+          ? 'border-white/10 bg-[#072B42] text-[#F1F6F6]/70'
+          : 'border-[#0B3B5A]/10 bg-[#E1ECEC]/60 text-[#16232D]/70'
       } ${className}`}
     >
       <div className="flex items-center gap-2">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#39775B]" />
+        <BrandSymbol size={dark ? 22 : 20} onDark={dark} />
         <span>Chácara Conecta · Privacidade e segurança (LGPD)</span>
       </div>
       <div className="font-medium tracking-tight tabular-nums">
@@ -485,7 +531,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F5F2E9] text-[#242424] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#F1F6F6] text-[#16232D] flex items-center justify-center p-6">
           <div className="max-w-lg w-full rounded-2xl bg-white border border-red-200 p-6 shadow-sm">
             <div className="flex items-center gap-3 text-red-800 mb-3">
               <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -493,17 +539,17 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
                 Algo deu errado
               </h2>
             </div>
-            <p className="text-xs text-[#242424]/80 mb-4 leading-relaxed">
+            <p className="text-xs text-[#16232D]/80 mb-4 leading-relaxed">
               {this.state.errorMessage}
             </p>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-[#242424]/60">
+              <span className="text-[11px] text-[#16232D]/60">
                 Desenvolvido por {APP_DEVELOPER} | Versão {APP_VERSION}
               </span>
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, errorMessage: '' })}
-                className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240]"
+                className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73]"
               >
                 Retomar Aplicação
               </button>
@@ -658,21 +704,21 @@ export const ImageUploadSpecBadge: React.FC<ImageUploadSpecBadgeProps> = ({
   return (
     <div
       data-image-spec={spec.id}
-      className={`rounded-lg bg-[#F5F2E9] border border-[#143D30]/15 px-3 py-2 text-[11px] text-[#143D30] leading-snug ${className}`}
+      className={`rounded-lg bg-[#F1F6F6] border border-[#0B3B5A]/15 px-3 py-2 text-[11px] text-[#0B3B5A] leading-snug ${className}`}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span className="inline-flex items-center gap-1 font-bold text-[#143D30]">
-          <Maximize2 className="w-3 h-3 text-[#39775B] shrink-0" />
+        <span className="inline-flex items-center gap-1 font-bold text-[#0B3B5A]">
+          <Maximize2 className="w-3 h-3 text-[#2F7D24] shrink-0" />
           <span>Medida recomendada:</span>
         </span>
-        <span className="font-mono font-bold text-[#143D30] tabular-nums">{spec.dimensions}</span>
-        <span className="text-[#143D30]/75">· {spec.aspectRatio}</span>
-        <span className="text-[#143D30]/70">
+        <span className="font-mono font-bold text-[#0B3B5A] tabular-nums">{spec.dimensions}</span>
+        <span className="text-[#0B3B5A]/75">· {spec.aspectRatio}</span>
+        <span className="text-[#0B3B5A]/70">
           · {spec.formats} ({spec.maxSize})
         </span>
       </div>
       {!compact && spec.tip && (
-        <p className="text-[11px] text-[#143D30]/70 mt-0.5">{spec.tip}</p>
+        <p className="text-[11px] text-[#0B3B5A]/70 mt-0.5">{spec.tip}</p>
       )}
     </div>
   );

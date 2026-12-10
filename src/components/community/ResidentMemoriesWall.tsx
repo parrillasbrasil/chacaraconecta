@@ -230,16 +230,16 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
   return (
     <div className="space-y-6">
       {/* Cabeçalho Editorial do Mural */}
-      <div className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8AD77] uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8BC34A] uppercase tracking-wider">
             <Camera className="w-4 h-4" />
             <span>Mural de Memórias · {activeTenant.name}</span>
           </div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-semibold">
             Nossas Lembranças & Eventos Inesquecíveis
           </h2>
-          <p className="text-xs sm:text-sm text-[#F5F2E9]/80 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#F1F6F6]/80 leading-relaxed">
             Reviva os melhores momentos da nossa comunidade, celebre as fotos com vizinhos e envie
             seus registros dos eventos (publicados após moderação da gestão comunitária).
           </p>
@@ -247,10 +247,10 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs">
-            <div className="font-mono text-lg font-semibold text-[#C8AD77] tabular-nums">
+            <div className="font-mono text-lg font-semibold text-[#8BC34A] tabular-nums">
               {memoryPhotos.length}
             </div>
-            <div className="text-[11px] text-[#F5F2E9]/80">
+            <div className="text-[11px] text-[#F1F6F6]/80">
               fotos em {memoryAlbums.length} álbuns
             </div>
           </div>
@@ -258,7 +258,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             <button
               type="button"
               onClick={openSubmitModal}
-              className="px-4 py-3 rounded-xl bg-[#C8AD77] hover:bg-[#d6bc88] text-[#143D30] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="px-4 py-3 rounded-xl bg-[#8BC34A] hover:bg-[#9DD05E] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               <span>Enviar minha foto</span>
@@ -296,7 +296,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
       {/* Filtro por Edição Anual & Seletor de Álbuns */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-semibold text-[#143D30] uppercase tracking-wider">
+          <div className="text-xs font-semibold text-[#0B3B5A] uppercase tracking-wider">
             Álbuns da Comunidade
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -308,8 +308,8 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                 selectedYear === 'all'
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'bg-white border border-[#143D30]/12 text-[#143D30]/80 hover:bg-[#ECE7DA]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'bg-white border border-[#0B3B5A]/12 text-[#0B3B5A]/80 hover:bg-[#E1ECEC]'
               }`}
             >
               Todas as edições
@@ -324,8 +324,8 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold cursor-pointer ${
                   selectedYear === yr
-                    ? 'bg-[#39775B] text-white'
-                    : 'bg-white border border-[#143D30]/12 text-[#143D30]/80 hover:bg-[#ECE7DA]'
+                    ? 'bg-[#2F7D24] text-white'
+                    : 'bg-white border border-[#0B3B5A]/12 text-[#0B3B5A]/80 hover:bg-[#E1ECEC]'
                 }`}
               >
                 {yr}
@@ -340,14 +340,14 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             onClick={() => setSelectedAlbumId('all')}
             className={`text-left rounded-2xl p-4 border transition-all cursor-pointer flex flex-col justify-between ${
               selectedAlbumId === 'all'
-                ? 'bg-[#143D30] text-[#F5F2E9] border-[#143D30] shadow-sm'
-                : 'bg-white text-[#143D30] border-[#143D30]/12 hover:border-[#39775B]/50'
+                ? 'bg-[#0B3B5A] text-[#F1F6F6] border-[#0B3B5A] shadow-sm'
+                : 'bg-white text-[#0B3B5A] border-[#0B3B5A]/12 hover:border-[#2F7D24]/50'
             }`}
           >
             <div className="space-y-1">
               <div
                 className={`text-[10px] font-semibold uppercase tracking-wider ${
-                  selectedAlbumId === 'all' ? 'text-[#C8AD77]' : 'text-[#39775B]'
+                  selectedAlbumId === 'all' ? 'text-[#8BC34A]' : 'text-[#2F7D24]'
                 }`}
               >
                 Visão Geral
@@ -356,7 +356,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             </div>
             <div
               className={`text-[11px] mt-3 font-mono ${
-                selectedAlbumId === 'all' ? 'text-[#F5F2E9]/80' : 'text-[#242424]/60'
+                selectedAlbumId === 'all' ? 'text-[#F1F6F6]/80' : 'text-[#16232D]/60'
               }`}
             >
               {memoryPhotos.filter((p) => visibleAlbumIds.has(p.albumId)).length} fotos publicadas
@@ -373,11 +373,11 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                 onClick={() => setSelectedAlbumId(album.albumId)}
                 className={`text-left rounded-2xl overflow-hidden border transition-all cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'border-2 border-[#143D30] bg-white shadow-md'
-                    : 'border-[#143D30]/12 bg-white hover:border-[#39775B]/50'
+                    ? 'border-2 border-[#0B3B5A] bg-white shadow-md'
+                    : 'border-[#0B3B5A]/12 bg-white hover:border-[#2F7D24]/50'
                 }`}
               >
-                <div className="h-24 bg-[#143D30] relative overflow-hidden">
+                <div className="h-24 bg-[#0B3B5A] relative overflow-hidden">
                   {album.coverPhotoUrl ? (
                     <img
                       src={album.coverPhotoUrl}
@@ -385,19 +385,19 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#C8AD77]/50">
+                    <div className="w-full h-full flex items-center justify-center text-[#8BC34A]/50">
                       <ImageIcon className="w-7 h-7" />
                     </div>
                   )}
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#143D30]/85 text-[#C8AD77] text-[10px] font-mono font-semibold">
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0B3B5A]/85 text-[#8BC34A] text-[10px] font-mono font-semibold">
                     {album.eventDateLabel || album.editionYear}
                   </span>
                 </div>
                 <div className="p-3 space-y-1">
-                  <div className="font-editorial text-sm font-semibold text-[#143D30] line-clamp-1">
+                  <div className="font-editorial text-sm font-semibold text-[#0B3B5A] line-clamp-1">
                     {album.title}
                   </div>
-                  <div className="text-[11px] text-[#39775B] font-medium">
+                  <div className="text-[11px] text-[#2F7D24] font-medium">
                     {count} {count === 1 ? 'lembrança' : 'lembranças'}
                   </div>
                 </div>
@@ -409,12 +409,12 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
 
       {/* Descrição do Álbum Selecionado */}
       {selectedAlbumId !== 'all' && albumById.get(selectedAlbumId) && (
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <div className="font-editorial text-lg font-semibold text-[#143D30]">
+            <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
               {albumById.get(selectedAlbumId)!.title}
             </div>
-            <p className="text-xs text-[#242424]/75">
+            <p className="text-xs text-[#16232D]/75">
               {albumById.get(selectedAlbumId)!.description}
             </p>
           </div>
@@ -422,9 +422,9 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             <button
               type="button"
               onClick={openSubmitModal}
-              className="px-3.5 py-2 rounded-xl bg-[#F5F2E9] hover:bg-[#ECE7DA] border border-[#143D30]/15 text-xs font-semibold text-[#143D30] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#F1F6F6] hover:bg-[#E1ECEC] border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Camera className="w-3.5 h-3.5 text-[#39775B]" />
+              <Camera className="w-3.5 h-3.5 text-[#2F7D24]" />
               <span>Enviar foto neste álbum</span>
             </button>
           )}
@@ -433,12 +433,12 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
 
       {/* Galeria de Fotos */}
       {visiblePhotos.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center space-y-2">
-          <Camera className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-          <div className="font-editorial text-lg font-semibold text-[#143D30]">
+        <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center space-y-2">
+          <Camera className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+          <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
             Nenhuma foto publicada neste álbum ainda
           </div>
-          <p className="text-xs text-[#242424]/65 max-w-md mx-auto">
+          <p className="text-xs text-[#16232D]/65 max-w-md mx-auto">
             Assim que novas fotos forem aprovadas pela gestão comunitária, elas aparecerão aqui.
           </p>
         </div>
@@ -452,13 +452,13 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             return (
               <article
                 key={photo.photoId}
-                className="rounded-2xl bg-white border border-[#143D30]/12 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="rounded-2xl bg-white border border-[#0B3B5A]/12 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => setLightboxPhotoId(photo.photoId)}
-                    className="block w-full h-56 bg-[#143D30]/10 relative overflow-hidden group cursor-pointer"
+                    className="block w-full h-56 bg-[#0B3B5A]/10 relative overflow-hidden group cursor-pointer"
                   >
                     <img
                       src={photo.photoUrl}
@@ -466,7 +466,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
                     {photo.featured && (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#143D30]/90 text-[#C8AD77] text-[10px] font-semibold inline-flex items-center gap-1">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#8BC34A] text-[10px] font-semibold inline-flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />
                         Destaque
                       </span>
@@ -479,8 +479,8 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   </button>
 
                   <div className="p-4 space-y-2">
-                    <p className="text-xs text-[#242424]/85 leading-relaxed">{photo.caption}</p>
-                    <div className="flex items-center justify-between text-[11px] text-[#242424]/60">
+                    <p className="text-xs text-[#16232D]/85 leading-relaxed">{photo.caption}</p>
+                    <div className="flex items-center justify-between text-[11px] text-[#16232D]/60">
                       <span className="truncate">Por {photo.photographerName}</span>
                       {photo.createdAtLabel && (
                         <span className="font-mono shrink-0">{photo.createdAtLabel}</span>
@@ -489,19 +489,19 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   </div>
                 </div>
 
-                <div className="px-4 py-3 border-t border-[#143D30]/10 bg-[#FAF8F2] flex items-center justify-between gap-2">
+                <div className="px-4 py-3 border-t border-[#0B3B5A]/10 bg-[#F8FBFB] flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => void handleLike(photo)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                       liked
-                        ? 'bg-[#143D30] text-[#F5F2E9]'
-                        : 'bg-white border border-[#143D30]/15 text-[#143D30] hover:bg-[#ECE7DA]'
+                        ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                        : 'bg-white border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#E1ECEC]'
                     }`}
                   >
                     <Heart
                       className={`w-3.5 h-3.5 ${
-                        liked ? 'fill-[#C8AD77] text-[#C8AD77]' : 'text-[#39775B]'
+                        liked ? 'fill-[#8BC34A] text-[#8BC34A]' : 'text-[#2F7D24]'
                       }`}
                     />
                     <span className="font-mono tabular-nums">{photo.likesCount}</span>
@@ -511,9 +511,9 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleShareMemory(photo)}
-                    className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/15 hover:bg-[#ECE7DA] text-[#143D30] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 hover:bg-[#E1ECEC] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Share2 className="w-3.5 h-3.5 text-[#39775B]" />
+                    <Share2 className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>{copied ? 'Copiado!' : 'Compartilhar'}</span>
                   </button>
                 </div>
@@ -525,16 +525,16 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
 
       {/* Acompanhamento dos Envios do Próprio Morador */}
       {mySubmittedPhotos.length > 0 && (
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#143D30]">
-            <Clock className="w-4 h-4 text-[#39775B]" />
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B5A]">
+            <Clock className="w-4 h-4 text-[#2F7D24]" />
             <span>Meus envios para o Mural ({mySubmittedPhotos.length})</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {mySubmittedPhotos.map((p) => (
               <div
                 key={p.photoId}
-                className="rounded-xl bg-[#F5F2E9]/70 border border-[#143D30]/10 p-3 flex items-center gap-3"
+                className="rounded-xl bg-[#F1F6F6]/70 border border-[#0B3B5A]/10 p-3 flex items-center gap-3"
               >
                 <img
                   src={p.photoUrl}
@@ -542,7 +542,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   className="w-12 h-12 rounded-lg object-cover shrink-0"
                 />
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="text-xs font-medium text-[#143D30] truncate">{p.caption}</div>
+                  <div className="text-xs font-medium text-[#0B3B5A] truncate">{p.caption}</div>
                   <span
                     className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold ${
                       p.moderationStatus === 'approved'
@@ -564,13 +564,13 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
       {/* Lightbox de Foto */}
       {lightboxPhoto && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl rounded-3xl bg-[#143D30] text-[#F5F2E9] overflow-hidden shadow-2xl border border-white/15">
+          <div className="w-full max-w-3xl rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] overflow-hidden shadow-2xl border border-white/15">
             <div className="px-5 py-3.5 flex items-center justify-between border-b border-white/10">
               <div className="min-w-0">
-                <div className="text-[11px] font-semibold text-[#C8AD77] uppercase tracking-wider truncate">
+                <div className="text-[11px] font-semibold text-[#8BC34A] uppercase tracking-wider truncate">
                   {albumById.get(lightboxPhoto.albumId)?.title || 'Mural de Memórias'}
                 </div>
-                <div className="text-xs text-[#F5F2E9]/75">
+                <div className="text-xs text-[#F1F6F6]/75">
                   Por {lightboxPhoto.photographerName}
                   {lightboxPhoto.createdAtLabel ? ` · ${lightboxPhoto.createdAtLabel}` : ''}
                 </div>
@@ -621,7 +621,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             </div>
 
             <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-xs sm:text-sm text-[#F5F2E9]/90 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#F1F6F6]/90 leading-relaxed">
                 {lightboxPhoto.caption}
               </p>
               <div className="flex items-center gap-2 shrink-0">
@@ -633,8 +633,8 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   <Heart
                     className={`w-4 h-4 ${
                       likedMemoryPhotoIds.includes(lightboxPhoto.photoId)
-                        ? 'fill-[#C8AD77] text-[#C8AD77]'
-                        : 'text-[#C8AD77]'
+                        ? 'fill-[#8BC34A] text-[#8BC34A]'
+                        : 'text-[#8BC34A]'
                     }`}
                   />
                   <span className="font-mono">{lightboxPhoto.likesCount}</span>
@@ -642,7 +642,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleShareMemory(lightboxPhoto)}
-                  className="px-3.5 py-2 rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>
@@ -658,10 +658,10 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
       {/* Modal Enviar Foto (com moderação obrigatória) */}
       {submitModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-3xl bg-white border border-[#143D30]/15 shadow-2xl overflow-hidden my-6">
-            <div className="bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+          <div className="w-full max-w-lg rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-2xl overflow-hidden my-6">
+            <div className="bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-[#C8AD77] uppercase tracking-wider">
+                <div className="text-[11px] font-semibold text-[#8BC34A] uppercase tracking-wider">
                   Mural de Memórias · Envio Moderado
                 </div>
                 <h3 className="font-editorial text-xl font-semibold">Compartilhar uma Foto</h3>
@@ -676,20 +676,20 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
             </div>
 
             <form onSubmit={(e) => void handleSubmitPhoto(e)} className="p-6 space-y-4">
-              <div className="rounded-xl bg-[#F5F2E9] border border-[#143D30]/10 p-3 text-[11px] text-[#143D30]">
+              <div className="rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-3 text-[11px] text-[#0B3B5A]">
                 Sua foto será encaminhada para revisão da gestão comunitária antes de aparecer no
                 Mural de Memórias oficial.
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Álbum do Evento *
                 </label>
                 <select
                   required
                   value={targetAlbumId}
                   onChange={(e) => setTargetAlbumId(e.target.value)}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                 >
                   {albumsOpenForSubmissions.map((a) => (
                     <option key={a.albumId} value={a.albumId}>
@@ -700,11 +700,11 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Selecione sua foto *
                 </label>
-                <label className="w-full rounded-2xl border-2 border-dashed border-[#143D30]/20 bg-[#F5F2E9]/40 hover:bg-[#F5F2E9]/80 p-5 flex flex-col items-center justify-center gap-2 text-xs text-[#143D30] cursor-pointer">
-                  <Upload className="w-6 h-6 text-[#39775B]" />
+                <label className="w-full rounded-2xl border-2 border-dashed border-[#0B3B5A]/20 bg-[#F1F6F6]/40 hover:bg-[#F1F6F6]/80 p-5 flex flex-col items-center justify-center gap-2 text-xs text-[#0B3B5A] cursor-pointer">
+                  <Upload className="w-6 h-6 text-[#2F7D24]" />
                   <span className="font-semibold">
                     {compressing
                       ? 'Otimizando imagem...'
@@ -724,13 +724,13 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   <img
                     src={photoDataUrl}
                     alt="Prévia da lembrança"
-                    className="mt-3 w-full max-h-48 object-cover rounded-xl border border-[#143D30]/10"
+                    className="mt-3 w-full max-h-48 object-cover rounded-xl border border-[#0B3B5A]/10"
                   />
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Legenda da Lembrança *
                 </label>
                 <textarea
@@ -741,12 +741,12 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Ex: Família reunida no acendimento das luzes da Praça do Coreto!"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Crédito (seu nome ou família) *
                 </label>
                 <input
@@ -756,7 +756,7 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                   maxLength={120}
                   value={photographerName}
                   onChange={(e) => setPhotographerName(e.target.value)}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                 />
               </div>
 
@@ -764,16 +764,16 @@ export const ResidentMemoriesWall: React.FC<ResidentMemoriesWallProps> = ({
                 <button
                   type="button"
                   onClick={() => setSubmitModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#143D30]/15 text-xs font-semibold text-[#143D30] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !photoDataUrl}
-                  className="px-5 py-2 rounded-xl bg-[#143D30] hover:bg-[#1c5240] text-[#F5F2E9] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#0B3B5A] hover:bg-[#134E73] text-[#F1F6F6] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <Camera className="w-4 h-4 text-[#C8AD77]" />
+                  <Camera className="w-4 h-4 text-[#8BC34A]" />
                   <span>{submitting ? 'Enviando...' : 'Enviar para Moderação'}</span>
                 </button>
               </div>

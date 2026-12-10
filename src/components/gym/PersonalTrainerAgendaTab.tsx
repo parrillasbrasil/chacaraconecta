@@ -237,13 +237,13 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
         <p className="leading-relaxed font-medium">{GYM_AGENDA_NO_RESERVATION_DISCLAIMER}</p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-[#143D30] flex items-center gap-2">
-            <CalendarClock className="w-5 h-5 text-[#39775B]" />
+          <h2 className="text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+            <CalendarClock className="w-5 h-5 text-[#2F7D24]" />
             <span>Agenda Privada do Personal Trainer ({agendaItems.length})</span>
           </h2>
-          <p className="text-xs text-[#143D30]/70 mt-1">
+          <p className="text-xs text-[#0B3B5A]/70 mt-1">
             Organize atendimentos, revisões de treino, atualizações de fichas, acompanhamentos
             presenciais e lembretes.
           </p>
@@ -254,7 +254,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'all' | GymAgendaItemType)}
             aria-label="Filtrar tipo de compromisso"
-            className="px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+            className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
           >
             <option value="all">Todos os tipos</option>
             <option value="atendimento">Atendimentos</option>
@@ -268,7 +268,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | GymAgendaItemStatus)}
             aria-label="Filtrar status de compromisso"
-            className="px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+            className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
           >
             <option value="all">Todos os status</option>
             <option value="scheduled">Agendados</option>
@@ -279,7 +279,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
           <button
             type="button"
             onClick={openNewAgendaModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-semibold hover:bg-[#1e5241]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-semibold hover:bg-[#134E73]"
           >
             <Plus className="w-4 h-4" />
             <span>Novo Compromisso</span>
@@ -289,18 +289,18 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
 
       {loading ? (
         <div className="py-12 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-10 text-center space-y-3">
-          <CalendarClock className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-          <p className="text-sm font-bold text-[#143D30]">
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-10 text-center space-y-3">
+          <CalendarClock className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+          <p className="text-sm font-bold text-[#0B3B5A]">
             Nenhum compromisso registrado na sua agenda privada
           </p>
           <button
             type="button"
             onClick={openNewAgendaModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86]"
           >
             <Plus className="w-4 h-4" />
             <span>Adicionar Primeiro Compromisso</span>
@@ -311,15 +311,15 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
           {filteredItems.map((item) => (
             <article
               key={item.agendaId}
-              className="bg-white rounded-2xl border border-[#143D30]/12 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded bg-[#143D30] text-[#C8AD77] text-xs font-mono font-bold tabular-nums">
+                  <span className="px-2.5 py-0.5 rounded bg-[#0B3B5A] text-[#8BC34A] text-xs font-mono font-bold tabular-nums">
                     {item.scheduledDate}
                     {item.scheduledTime ? ` · ${item.scheduledTime}` : ''}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#F5F2E9] text-[#143D30] text-xs font-semibold border border-[#143D30]/15">
+                  <span className="px-2 py-0.5 rounded bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold border border-[#0B3B5A]/15">
                     {GYM_AGENDA_ITEM_TYPE_LABELS[item.itemType]}
                   </span>
                   <span
@@ -334,20 +334,20 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                     {GYM_AGENDA_ITEM_STATUS_LABELS[item.status]}
                   </span>
                   {item.notifyResident && item.residentName && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#39775B]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2F7D24]">
                       <Bell className="w-3 h-3" />
                       Visível para {item.residentName}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-sm sm:text-base font-bold text-[#143D30]">{item.title}</h3>
+                <h3 className="text-sm sm:text-base font-bold text-[#0B3B5A]">{item.title}</h3>
                 {item.residentName && (
-                  <p className="text-xs text-[#143D30]/75">
+                  <p className="text-xs text-[#0B3B5A]/75">
                     <span className="font-semibold">Aluno vinculado:</span> {item.residentName}
                   </p>
                 )}
-                {item.notes && <p className="text-xs text-[#143D30]/70">{item.notes}</p>}
+                {item.notes && <p className="text-xs text-[#0B3B5A]/70">{item.notes}</p>}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -365,7 +365,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                 <button
                   type="button"
                   onClick={() => openEditAgendaModal(item)}
-                  className="p-2 rounded-xl border border-[#143D30]/20 text-[#143D30] hover:bg-[#F5F2E9]"
+                  className="p-2 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                   title="Editar compromisso"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
@@ -393,19 +393,19 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
           aria-modal="true"
         >
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#143D30]/10 pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#0B3B5A]/10 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#143D30]">
+                <h3 className="text-base font-bold text-[#0B3B5A]">
                   {editingItem ? 'Editar Compromisso na Agenda' : 'Novo Compromisso na Agenda'}
                 </h3>
-                <p className="text-xs text-[#143D30]/70">
+                <p className="text-xs text-[#0B3B5A]/70">
                   Organização privada (não representa reserva física da academia).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 text-[#143D30]/60 hover:text-[#143D30]"
+                className="p-1 text-[#0B3B5A]/60 hover:text-[#0B3B5A]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -414,13 +414,13 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
             <form onSubmit={handleSaveAgendaItem} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Tipo de compromisso *
                   </label>
                   <select
                     value={itemType}
                     onChange={(e) => setItemType(e.target.value as GymAgendaItemType)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
                   >
                     <option value="atendimento">Atendimento</option>
                     <option value="revisao_treino">Revisão de treino</option>
@@ -431,13 +431,13 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Status
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as GymAgendaItemStatus)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
                   >
                     <option value="scheduled">Agendado</option>
                     <option value="completed">Concluído</option>
@@ -447,7 +447,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Título do compromisso *
                 </label>
                 <input
@@ -457,13 +457,13 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ex.: Revisão mensal da Ficha A e ajuste de cargas"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Data *
                   </label>
                   <input
@@ -471,25 +471,25 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                     required
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Horário (opcional)
                   </label>
                   <input
                     type="time"
                     value={scheduledTime}
                     onChange={(e) => setScheduledTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Aluno vinculado (opcional)
                   </label>
                   <select
@@ -498,7 +498,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                       setSelectedLinkId(e.target.value);
                       setSelectedPlanId('');
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
                   >
                     <option value="">Sem vínculo com aluno específico</option>
                     {activeLinks.map((l) => (
@@ -511,13 +511,13 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
 
                 {selectedLinkId && studentPlans.length > 0 && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                       Ficha relacionada (opcional)
                     </label>
                     <select
                       value={selectedPlanId}
                       onChange={(e) => setSelectedPlanId(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
                     >
                       <option value="">Nenhuma ficha específica</option>
                       {studentPlans.map((p) => (
@@ -531,7 +531,7 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Observações privadas
                 </label>
                 <textarea
@@ -539,17 +539,17 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                   maxLength={1000}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
 
               {selectedLinkId && (
-                <label className="flex items-center gap-2 text-xs text-[#143D30] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-[#0B3B5A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={notifyResident}
                     onChange={(e) => setNotifyResident(e.target.checked)}
-                    className="rounded border-[#143D30]/30 text-[#39775B]"
+                    className="rounded border-[#0B3B5A]/30 text-[#2F7D24]"
                   />
                   <span>
                     Enviar notificação ao aluno vinculado sobre este compromisso de acompanhamento.
@@ -557,18 +557,18 @@ export const PersonalTrainerAgendaTab: React.FC<PersonalTrainerAgendaTabProps> =
                 </label>
               )}
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#143D30]/10">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#0B3B5A]/10">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#143D30]/20 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-semibold"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73] disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

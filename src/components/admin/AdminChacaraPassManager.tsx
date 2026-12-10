@@ -762,9 +762,9 @@ export const AdminChacaraPassManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Cabeçalho e Sub-navegação */}
-      <div className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-xs font-medium text-[#C8AD77] flex items-center gap-1.5">
+          <div className="text-xs font-medium text-[#8BC34A] flex items-center gap-1.5">
             <Compass className="w-4 h-4" />
             <span>Chácara Pass Digital · Painel Exclusivo de Participação (Zero Financeiro)</span>
           </div>
@@ -777,7 +777,7 @@ export const AdminChacaraPassManager: React.FC = () => {
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="rounded-xl bg-[#0D2920] border border-[#C8AD77]/35 px-3 py-2 text-xs font-mono text-[#F5F2E9]"
+            className="rounded-xl bg-[#072B42] border border-[#8BC34A]/35 px-3 py-2 text-xs font-mono text-[#F1F6F6]"
           >
             <option value={2027}>Edição 2027</option>
             <option value={2026}>Edição 2026</option>
@@ -788,14 +788,14 @@ export const AdminChacaraPassManager: React.FC = () => {
             onClick={() => void loadAllPassAdminData()}
             className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#C8AD77] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#8BC34A] ${loading ? 'animate-spin' : ''}`} />
             <span>Sincronizar</span>
           </button>
         </div>
       </div>
 
       {/* Sub-abas */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white border border-[#143D30]/10 p-1.5 rounded-2xl">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white border border-[#0B3B5A]/10 p-1.5 rounded-2xl">
         {(
           [
             { id: 'metrics', label: 'Indicadores (8 KPIs)', icon: BarChart3 },
@@ -813,11 +813,11 @@ export const AdminChacaraPassManager: React.FC = () => {
               onClick={() => setSubTab(tab.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 subTab === tab.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'text-[#242424]/75 hover:bg-[#F5F2E9] hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'text-[#16232D]/75 hover:bg-[#F1F6F6] hover:text-[#0B3B5A]'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${subTab === tab.id ? 'text-[#C8AD77]' : 'text-[#39775B]'}`} />
+              <Icon className={`w-3.5 h-3.5 ${subTab === tab.id ? 'text-[#8BC34A]' : 'text-[#2F7D24]'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -828,12 +828,12 @@ export const AdminChacaraPassManager: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             feedback.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
           )}
@@ -847,107 +847,107 @@ export const AdminChacaraPassManager: React.FC = () => {
       {subTab === 'metrics' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Participantes Únicos</div>
-              <div className="font-mono text-2xl font-bold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Participantes Únicos</div>
+              <div className="font-mono text-2xl font-bold text-[#0B3B5A] tabular-nums">
                 {metrics.uniqueParticipants}
               </div>
-              <div className="text-[11px] text-[#39775B]">
+              <div className="text-[11px] text-[#2F7D24]">
                 Moradores com ao menos 1 check-in válido
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Passaportes Ativos</div>
-              <div className="font-mono text-2xl font-bold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Passaportes Ativos</div>
+              <div className="font-mono text-2xl font-bold text-[#0B3B5A] tabular-nums">
                 {metrics.activePassports}
               </div>
-              <div className="text-[11px] text-[#39775B]">
+              <div className="text-[11px] text-[#2F7D24]">
                 Edição {selectedYear} em andamento
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Carimbos Distribuídos</div>
-              <div className="font-mono text-2xl font-bold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Carimbos Distribuídos</div>
+              <div className="font-mono text-2xl font-bold text-[#0B3B5A] tabular-nums">
                 {metrics.totalStampsDistributed}
               </div>
-              <div className="text-[11px] text-[#39775B]">
+              <div className="text-[11px] text-[#2F7D24]">
                 Somente check-ins validados (sem RSVP)
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Participação Recorrente</div>
-              <div className="font-mono text-2xl font-bold text-[#39775B] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Participação Recorrente</div>
+              <div className="font-mono text-2xl font-bold text-[#2F7D24] tabular-nums">
                 {metrics.recurringParticipants}
               </div>
-              <div className="text-[11px] text-[#242424]/65">
+              <div className="text-[11px] text-[#16232D]/65">
                 Moradores em 2 ou mais eventos
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Todos os Eventos Oficiais</div>
-              <div className="font-mono text-2xl font-bold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Todos os Eventos Oficiais</div>
+              <div className="font-mono text-2xl font-bold text-[#0B3B5A] tabular-nums">
                 {metrics.allOfficialEventsParticipants}
               </div>
-              <div className="text-[11px] text-[#39775B] font-mono tabular-nums">
+              <div className="text-[11px] text-[#2F7D24] font-mono tabular-nums">
                 Meta atual: {metrics.officialEventsTotal} eventos oficiais
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Elegíveis (Coleção Completa)</div>
-              <div className="font-mono text-2xl font-bold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Elegíveis (Coleção Completa)</div>
+              <div className="font-mono text-2xl font-bold text-[#0B3B5A] tabular-nums">
                 {metrics.rewardsUnlockedCount}
               </div>
-              <div className="text-[11px] text-[#39775B]">
+              <div className="text-[11px] text-[#2F7D24]">
                 Completaram 100% dos eventos oficiais
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-1">
-              <div className="text-xs text-[#242424]/65">Recompensas Resgatadas</div>
-              <div className="font-mono text-2xl font-bold text-[#39775B] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Recompensas Resgatadas</div>
+              <div className="font-mono text-2xl font-bold text-[#2F7D24] tabular-nums">
                 {metrics.rewardsRedeemedCount}
               </div>
-              <div className="text-[11px] text-[#242424]/65">
+              <div className="text-[11px] text-[#16232D]/65">
                 Confirmadas pelo Gestor Geral
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#FAF8F2] border border-[#C8AD77]/60 p-5 space-y-1">
-              <div className="text-xs text-[#143D30] font-semibold">Escopo Operacional</div>
-              <div className="font-editorial text-lg font-semibold text-[#143D30]">
+            <div className="rounded-2xl bg-[#F8FBFB] border border-[#8BC34A]/60 p-5 space-y-1">
+              <div className="text-xs text-[#0B3B5A] font-semibold">Escopo Operacional</div>
+              <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                 100% Participação
               </div>
-              <div className="text-[11px] text-[#242424]/70">
+              <div className="text-[11px] text-[#16232D]/70">
                 Sem receitas, despesas ou dados financeiros
               </div>
             </div>
           </div>
 
           {/* 8º Indicador: Check-ins por Evento */}
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#143D30]/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#0B3B5A]/10 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                   Check-ins Validados por Evento · Edição {selectedYear}
                 </h3>
-                <p className="text-xs text-[#242424]/65">
+                <p className="text-xs text-[#16232D]/65">
                   Acompanhe a presença real registrada via QR Code em cada evento da comunidade
                 </p>
               </div>
             </div>
 
             {metrics.checkinsByEvent.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#242424]/65 space-y-3">
+              <div className="p-8 text-center text-xs text-[#16232D]/65 space-y-3">
                 <p>Nenhum evento cadastrado para a Edição {selectedYear} ainda.</p>
                 <button
                   type="button"
                   onClick={() => setSubTab('edition')}
-                  className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold cursor-pointer"
                 >
                   Ir para Edição 2027 & Gerar 6 Rascunhos
                 </button>
@@ -956,7 +956,7 @@ export const AdminChacaraPassManager: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#F5F2E9]/70 border-b border-[#143D30]/10 text-[#242424]/65">
+                    <tr className="bg-[#F1F6F6]/70 border-b border-[#0B3B5A]/10 text-[#16232D]/65">
                       <th className="py-3 px-5 font-semibold">Evento</th>
                       <th className="py-3 px-5 font-semibold">Elegibilidade</th>
                       <th className="py-3 px-5 font-semibold">Proporção</th>
@@ -964,34 +964,34 @@ export const AdminChacaraPassManager: React.FC = () => {
                       <th className="py-3 px-5 font-semibold text-right">Anulados</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#143D30]/10">
+                  <tbody className="divide-y divide-[#0B3B5A]/10">
                     {(() => {
                       const maxVal = Math.max(
                         1,
                         ...metrics.checkinsByEvent.map((row) => row.validCount),
                       );
                       return metrics.checkinsByEvent.map((row) => (
-                        <tr key={row.eventId} className="hover:bg-[#F5F2E9]/40">
-                          <td className="py-3.5 px-5 font-semibold text-[#143D30]">
+                        <tr key={row.eventId} className="hover:bg-[#F1F6F6]/40">
+                          <td className="py-3.5 px-5 font-semibold text-[#0B3B5A]">
                             {row.title}
                           </td>
-                          <td className="py-3.5 px-5 text-[#242424]/75">
+                          <td className="py-3.5 px-5 text-[#16232D]/75">
                             {row.countsForEdition ? 'Oficial (conta p/ meta)' : 'Evento extra'}
                           </td>
                           <td className="py-3.5 px-5 w-48">
-                            <div className="w-full h-2 rounded-full bg-[#ECE7DA] overflow-hidden">
+                            <div className="w-full h-2 rounded-full bg-[#E1ECEC] overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-[#39775B]"
+                                className="h-full rounded-full bg-[#2F7D24]"
                                 style={{
                                   width: `${Math.round((row.validCount / maxVal) * 100)}%`,
                                 }}
                               />
                             </div>
                           </td>
-                          <td className="py-3.5 px-5 text-right font-mono font-semibold text-[#143D30] tabular-nums">
+                          <td className="py-3.5 px-5 text-right font-mono font-semibold text-[#0B3B5A] tabular-nums">
                             {row.validCount}
                           </td>
-                          <td className="py-3.5 px-5 text-right font-mono text-[#242424]/60 tabular-nums">
+                          <td className="py-3.5 px-5 text-right font-mono text-[#16232D]/60 tabular-nums">
                             {row.revokedCount}
                           </td>
                         </tr>
@@ -1018,10 +1018,10 @@ export const AdminChacaraPassManager: React.FC = () => {
               return (
                 <div
                   key={evt.eventId}
-                  className="rounded-2xl bg-white border border-[#143D30]/12 p-4 flex flex-col justify-between gap-4"
+                  className="rounded-2xl bg-white border border-[#0B3B5A]/12 p-4 flex flex-col justify-between gap-4"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#C8AD77] shrink-0 bg-[#FAF8F2]">
+                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#8BC34A] shrink-0 bg-[#F8FBFB]">
                       {evt.passStampImageUrl ? (
                         <ResilientImage
                           src={evt.passStampImageUrl}
@@ -1030,18 +1030,18 @@ export const AdminChacaraPassManager: React.FC = () => {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <QrCode className="w-5 h-5 text-[#143D30]" />
+                          <QrCode className="w-5 h-5 text-[#0B3B5A]" />
                         </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="text-[11px] font-mono tabular-nums text-[#39775B]">
+                      <div className="text-[11px] font-mono tabular-nums text-[#2F7D24]">
                         {evt.startDate} · {EVENT_STATUS_LABELS[evt.status]}
                       </div>
-                      <div className="font-editorial text-base font-semibold text-[#143D30] truncate">
+                      <div className="font-editorial text-base font-semibold text-[#0B3B5A] truncate">
                         {evt.title}
                       </div>
-                      <div className="text-[11px] text-[#242424]/65 font-mono tabular-nums">
+                      <div className="text-[11px] text-[#16232D]/65 font-mono tabular-nums">
                         {validCount} check-ins ·{' '}
                         {evt.passCheckinEnabled ? 'Check-in ativo' : 'Check-in pausado'}
                       </div>
@@ -1050,9 +1050,9 @@ export const AdminChacaraPassManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setQrModalEvent(evt)}
-                    className="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <QrCode className="w-4 h-4 text-[#C8AD77]" />
+                    <QrCode className="w-4 h-4 text-[#8BC34A]" />
                     <span>QR Code, Exportar & Participantes</span>
                   </button>
                 </div>
@@ -1061,26 +1061,26 @@ export const AdminChacaraPassManager: React.FC = () => {
           </div>
 
           {/* Tabela Geral de Check-ins com Correção Auditada */}
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden space-y-4 p-5">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+              <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                 Registros de Check-in ({filteredCheckins.length})
               </h3>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#242424]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#16232D]/45 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={checkinSearch}
                     onChange={(e) => setCheckinSearch(e.target.value)}
                     placeholder="Buscar morador ou evento..."
-                    className="pl-8 pr-3 py-2 rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 text-[#242424]"
+                    className="pl-8 pr-3 py-2 rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 text-[#16232D]"
                   />
                 </div>
                 <select
                   value={checkinEventFilter}
                   onChange={(e) => setCheckinEventFilter(e.target.value)}
-                  className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 text-[#143D30]"
+                  className="rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 text-[#0B3B5A]"
                 >
                   <option value="all">Todos os eventos</option>
                   {editionEvents.map((evt) => (
@@ -1110,7 +1110,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                   value={correctionReason}
                   onChange={(e) => setCorrectionReason(e.target.value)}
                   placeholder="Informe a justificativa obrigatória para auditoria..."
-                  className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-[#242424]"
+                  className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-[#16232D]"
                 />
                 <div className="flex items-center gap-2">
                   <button
@@ -1137,7 +1137,7 @@ export const AdminChacaraPassManager: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#143D30]/10 text-[#242424]/65 bg-[#FAF8F2]">
+                  <tr className="border-b border-[#0B3B5A]/10 text-[#16232D]/65 bg-[#F8FBFB]">
                     <th className="py-2.5 px-3 font-semibold">Morador</th>
                     <th className="py-2.5 px-3 font-semibold">Evento</th>
                     <th className="py-2.5 px-3 font-semibold">Origem</th>
@@ -1146,28 +1146,28 @@ export const AdminChacaraPassManager: React.FC = () => {
                     <th className="py-2.5 px-3 font-semibold text-right">Ação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#143D30]/10">
+                <tbody className="divide-y divide-[#0B3B5A]/10">
                   {filteredCheckins.map((c) => (
-                    <tr key={c.checkinId} className="hover:bg-[#F5F2E9]/40">
+                    <tr key={c.checkinId} className="hover:bg-[#F1F6F6]/40">
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-[#143D30]">{c.residentDisplayName}</div>
+                        <div className="font-semibold text-[#0B3B5A]">{c.residentDisplayName}</div>
                         {c.manualAdjustmentReason && (
-                          <div className="text-[11px] text-[#242424]/65">
+                          <div className="text-[11px] text-[#16232D]/65">
                             Justificativa: {c.manualAdjustmentReason}
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-[#242424]/85">
+                      <td className="py-3 px-3 text-[#16232D]/85">
                         {eventTitleMap.get(c.eventId) || c.eventId}
                       </td>
-                      <td className="py-3 px-3 text-[#242424]/75">
+                      <td className="py-3 px-3 text-[#16232D]/75">
                         {PASS_CHECKIN_SOURCE_LABELS[c.source]}
                       </td>
-                      <td className="py-3 px-3 font-mono tabular-nums text-[#242424]/75">
+                      <td className="py-3 px-3 font-mono tabular-nums text-[#16232D]/75">
                         {formatDateTimeBr(c.checkedInAtIso)}
                       </td>
                       <td className="py-3 px-3 font-semibold">
-                        <span className={c.status === 'valid' ? 'text-[#39775B]' : 'text-red-700'}>
+                        <span className={c.status === 'valid' ? 'text-[#2F7D24]' : 'text-red-700'}>
                           {c.status === 'valid' ? 'Válido' : 'Anulado'}
                         </span>
                       </td>
@@ -1179,7 +1179,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                             setCorrectingCheckin(c);
                             setCorrectionReason('');
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] font-semibold inline-flex items-center gap-1 disabled:opacity-45 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] font-semibold inline-flex items-center gap-1 disabled:opacity-45 cursor-pointer"
                         >
                           {c.status === 'valid' ? (
                             <>
@@ -1188,7 +1188,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                             </>
                           ) : (
                             <>
-                              <RotateCcw className="w-3.5 h-3.5 text-[#39775B]" />
+                              <RotateCcw className="w-3.5 h-3.5 text-[#2F7D24]" />
                               <span>Restaurar</span>
                             </>
                           )}
@@ -1209,17 +1209,17 @@ export const AdminChacaraPassManager: React.FC = () => {
       {subTab === 'edition' && (
         <div className="space-y-6">
           {/* Card dos 6 Eventos Oficiais da Edição 2027 */}
-          <div className="rounded-3xl bg-[#FAF8F2] border border-[#C8AD77]/65 p-6 space-y-4">
+          <div className="rounded-3xl bg-[#F8FBFB] border border-[#8BC34A]/65 p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1 max-w-2xl">
-                <div className="text-xs font-semibold text-[#39775B] flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#C8AD77]" />
+                <div className="text-xs font-semibold text-[#2F7D24] flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#8BC34A]" />
                   <span>Inicialização Não Destrutiva · Edição 2027</span>
                 </div>
-                <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+                <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                   6 Grandes Eventos Oficiais (Rascunhos Prontos para Ativar)
                 </h3>
-                <p className="text-xs text-[#242424]/75 leading-relaxed">
+                <p className="text-xs text-[#16232D]/75 leading-relaxed">
                   Gera automaticamente os seis eventos oficiais de 2027 no módulo de Eventos como <strong>Rascunho</strong>, cada um com seu carimbo ilustrado personalizado e QR Code exclusivo. Eventos já existentes não são sobrescritos; você pode adicionar eventos extras a qualquer momento.
                 </p>
               </div>
@@ -1227,12 +1227,12 @@ export const AdminChacaraPassManager: React.FC = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => void handleInitialize2027Drafts()}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center gap-2 shrink-0 cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center gap-2 shrink-0 cursor-pointer"
               >
                 {busy ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#C8AD77]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#8BC34A]" />
                 ) : (
-                  <Plus className="w-4 h-4 text-[#C8AD77]" />
+                  <Plus className="w-4 h-4 text-[#8BC34A]" />
                 )}
                 <span>Gerar 6 Rascunhos Oficiais 2027</span>
               </button>
@@ -1244,22 +1244,22 @@ export const AdminChacaraPassManager: React.FC = () => {
                 return (
                   <div
                     key={tpl.eventId}
-                    className="rounded-2xl bg-white border border-[#143D30]/12 p-3 text-center space-y-2"
+                    className="rounded-2xl bg-white border border-[#0B3B5A]/12 p-3 text-center space-y-2"
                   >
                     <img
                       src={tpl.stampImageUrl}
                       alt={tpl.title}
-                      className="w-16 h-16 rounded-full object-cover mx-auto border-2 border-[#C8AD77]"
+                      className="w-16 h-16 rounded-full object-cover mx-auto border-2 border-[#8BC34A]"
                     />
-                    <div className="font-editorial text-xs font-semibold text-[#143D30] leading-snug">
+                    <div className="font-editorial text-xs font-semibold text-[#0B3B5A] leading-snug">
                       {tpl.title}
                     </div>
-                    <div className="text-[10px] font-mono tabular-nums text-[#242424]/60">
+                    <div className="text-[10px] font-mono tabular-nums text-[#16232D]/60">
                       {tpl.startDate}
                     </div>
                     <div
                       className={`text-[10px] font-semibold ${
-                        exists ? 'text-[#39775B]' : 'text-amber-700'
+                        exists ? 'text-[#2F7D24]' : 'text-amber-700'
                       }`}
                     >
                       {exists ? 'Criado' : 'Pronto p/ gerar'}
@@ -1273,15 +1273,15 @@ export const AdminChacaraPassManager: React.FC = () => {
           {/* Formulário da Capa e Regulamento da Edição */}
           <form
             onSubmit={handleSaveEdition}
-            className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4 text-xs"
+            className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4 text-xs"
           >
-            <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+            <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
               Capa, Benefício de Encerramento e Regulamento da Edição {selectedYear}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Título da Capa do Passaporte *
                 </label>
                 <input
@@ -1291,15 +1291,15 @@ export const AdminChacaraPassManager: React.FC = () => {
                   maxLength={120}
                   value={edTitle}
                   onChange={(e) => setEdTitle(e.target.value)}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">Status da Edição</label>
+                <label className="block font-semibold text-[#0B3B5A] mb-1">Status da Edição</label>
                 <select
                   value={edStatus}
                   onChange={(e) => setEdStatus(e.target.value as PassEditionStatus)}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 >
                   <option value="active">Ativa no App</option>
                   <option value="draft">Rascunho</option>
@@ -1309,7 +1309,7 @@ export const AdminChacaraPassManager: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#143D30] mb-1">
+              <label className="block font-semibold text-[#0B3B5A] mb-1">
                 Subtítulo da Capa
               </label>
               <input
@@ -1317,12 +1317,12 @@ export const AdminChacaraPassManager: React.FC = () => {
                 maxLength={200}
                 value={edSubtitle}
                 onChange={(e) => setEdSubtitle(e.target.value)}
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#143D30] mb-1">
+              <label className="block font-semibold text-[#0B3B5A] mb-1">
                 Destaque do Benefício no Último Evento
               </label>
               <input
@@ -1331,12 +1331,12 @@ export const AdminChacaraPassManager: React.FC = () => {
                 value={edFinalHighlight}
                 onChange={(e) => setEdFinalHighlight(e.target.value)}
                 placeholder="Descreva o benefício especial entregue no evento de encerramento..."
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#143D30] mb-1">
+              <label className="block font-semibold text-[#0B3B5A] mb-1">
                 Regulamento Oficial da Edição *
               </label>
               <textarea
@@ -1346,7 +1346,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                 maxLength={4000}
                 value={edRegulation}
                 onChange={(e) => setEdRegulation(e.target.value)}
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 p-3.5 text-[#242424] leading-relaxed"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 p-3.5 text-[#16232D] leading-relaxed"
               />
             </div>
 
@@ -1354,9 +1354,9 @@ export const AdminChacaraPassManager: React.FC = () => {
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center gap-2 cursor-pointer"
               >
-                <Save className="w-4 h-4 text-[#C8AD77]" />
+                <Save className="w-4 h-4 text-[#8BC34A]" />
                 <span>Salvar Configurações da Edição</span>
               </button>
             </div>
@@ -1365,17 +1365,17 @@ export const AdminChacaraPassManager: React.FC = () => {
           {/* Configuração Auditada dos Eventos Oficiais da Edição (C14.3) */}
           <form
             onSubmit={handleSaveOfficialEvents}
-            className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4 text-xs"
+            className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4 text-xs"
           >
             <div className="space-y-1">
-              <div className="text-[11px] font-semibold text-[#39775B] flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#C8AD77]" />
+              <div className="text-[11px] font-semibold text-[#2F7D24] flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#8BC34A]" />
                 <span>Regra Única da Coleção Completa · Alterações Auditadas</span>
               </div>
-              <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+              <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                 Eventos Oficiais Obrigatórios · Edição {selectedYear} ({selectedOfficialIds.length} selecionados)
               </h3>
-              <p className="text-[#242424]/75 leading-relaxed">
+              <p className="text-[#16232D]/75 leading-relaxed">
                 Somente os eventos marcados abaixo compõem a coleção oficial exigida para a recompensa final. Eventos desmarcados continuam com QR Code e carimbo comemorativo como <strong>Evento Extra</strong>, sem alterar a meta oficial.
               </p>
             </div>
@@ -1390,7 +1390,7 @@ export const AdminChacaraPassManager: React.FC = () => {
             )}
 
             {editionEvents.length === 0 ? (
-              <div className="rounded-2xl bg-[#F5F2E9] p-4 text-[#242424]/70">
+              <div className="rounded-2xl bg-[#F1F6F6] p-4 text-[#16232D]/70">
                 Nenhum evento cadastrado para a Edição {selectedYear}. Utilize o botão acima para gerar os 6 rascunhos oficiais de 2027 ou crie eventos no módulo Eventos.
               </div>
             ) : (
@@ -1402,8 +1402,8 @@ export const AdminChacaraPassManager: React.FC = () => {
                       key={evt.eventId}
                       className={`rounded-2xl p-3 border flex items-start gap-2.5 cursor-pointer transition-colors ${
                         checked
-                          ? 'bg-[#FAF8F2] border-[#C8AD77]'
-                          : 'bg-white border-[#143D30]/12 opacity-80'
+                          ? 'bg-[#F8FBFB] border-[#8BC34A]'
+                          : 'bg-white border-[#0B3B5A]/12 opacity-80'
                       }`}
                     >
                       <input
@@ -1416,11 +1416,11 @@ export const AdminChacaraPassManager: React.FC = () => {
                               : [...prev, evt.eventId],
                           )
                         }
-                        className="mt-0.5 accent-[#143D30]"
+                        className="mt-0.5 accent-[#0B3B5A]"
                       />
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#143D30] truncate">{evt.title}</div>
-                        <div className="text-[11px] font-mono text-[#242424]/60 tabular-nums">
+                        <div className="font-semibold text-[#0B3B5A] truncate">{evt.title}</div>
+                        <div className="text-[11px] font-mono text-[#16232D]/60 tabular-nums">
                           {evt.startDate} · {checked ? 'Oficial' : 'Extra'}
                         </div>
                       </div>
@@ -1431,7 +1431,7 @@ export const AdminChacaraPassManager: React.FC = () => {
             )}
 
             <div>
-              <label className="block font-semibold text-[#143D30] mb-1">
+              <label className="block font-semibold text-[#0B3B5A] mb-1">
                 Justificativa Obrigatória para Auditoria *
               </label>
               <input
@@ -1442,7 +1442,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                 value={officialChangeReason}
                 onChange={(e) => setOfficialChangeReason(e.target.value)}
                 placeholder="Ex: Definição oficial dos 6 eventos do calendário anual 2027..."
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
               />
             </div>
 
@@ -1450,9 +1450,9 @@ export const AdminChacaraPassManager: React.FC = () => {
               <button
                 type="submit"
                 disabled={busy || editionEvents.length === 0 || officialChangeReason.trim().length < 5}
-                className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center gap-2 cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-[#C8AD77]" />
+                <ShieldCheck className="w-4 h-4 text-[#8BC34A]" />
                 <span>Salvar Eventos Oficiais (Com Auditoria)</span>
               </button>
             </div>
@@ -1465,31 +1465,31 @@ export const AdminChacaraPassManager: React.FC = () => {
           ===================================================================== */}
       {subTab === 'rewards' && (
         <div className="space-y-6">
-          <div className="rounded-3xl bg-[#FAF8F2] border border-[#C8AD77]/65 p-5 text-xs space-y-2">
+          <div className="rounded-3xl bg-[#F8FBFB] border border-[#8BC34A]/65 p-5 text-xs space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+                <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                   Recompensa Final · Coleção Completa ({officialEvents.length} eventos oficiais)
                 </h3>
-                <p className="text-[#242424]/75 leading-relaxed">
+                <p className="text-[#16232D]/75 leading-relaxed">
                   Regra única do Chácara Pass: somente moradores que participarem de <strong>todos os eventos oficiais</strong> da edição são elegíveis à recompensa final. Sem metas parciais, sem pontos e sem ranking. Não é obrigatório cadastrar a recompensa para iniciar a edição.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openCreateRewardModal}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <Plus className="w-4 h-4 text-[#C8AD77]" />
+                <Plus className="w-4 h-4 text-[#8BC34A]" />
                 <span>Cadastrar Recompensa Final</span>
               </button>
             </div>
           </div>
 
           {editionRewards.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-6 text-center text-xs text-[#242424]/70 space-y-1.5">
-              <Gift className="w-7 h-7 text-[#C8AD77] mx-auto" />
-              <p className="font-semibold text-[#143D30]">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-6 text-center text-xs text-[#16232D]/70 space-y-1.5">
+              <Gift className="w-7 h-7 text-[#8BC34A] mx-auto" />
+              <p className="font-semibold text-[#0B3B5A]">
                 Nenhuma recompensa final cadastrada para a Edição {selectedYear} ainda.
               </p>
               <p>
@@ -1501,36 +1501,36 @@ export const AdminChacaraPassManager: React.FC = () => {
               {editionRewards.map((rw) => (
                 <div
                   key={rw.rewardId}
-                  className="rounded-2xl bg-white border border-[#C8AD77] p-5 flex flex-col justify-between gap-4 text-xs"
+                  className="rounded-2xl bg-white border border-[#8BC34A] p-5 flex flex-col justify-between gap-4 text-xs"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-[11px] font-semibold text-[#39775B]">
+                        <div className="text-[11px] font-semibold text-[#2F7D24]">
                           Recompensa Final · Coleção Completa ({officialEvents.length} eventos oficiais)
                           {rw.sponsorName ? ` · ${rw.sponsorName}` : ''}
                         </div>
-                        <h4 className="font-editorial text-lg font-semibold text-[#143D30]">
+                        <h4 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                           {rw.name}
                         </h4>
                       </div>
-                      <span className="font-mono text-[10px] uppercase font-semibold text-[#143D30]">
+                      <span className="font-mono text-[10px] uppercase font-semibold text-[#0B3B5A]">
                         {rw.status}
                       </span>
                     </div>
-                    <p className="text-[#242424]/75 leading-relaxed">{rw.description}</p>
-                    <div className="font-mono text-[11px] text-[#242424]/65 tabular-nums">
+                    <p className="text-[#16232D]/75 leading-relaxed">{rw.description}</p>
+                    <div className="font-mono text-[11px] text-[#16232D]/65 tabular-nums">
                       Entregas: {rw.redeemedCount} /{' '}
                       {rw.totalQuantity === 0 ? 'Ilimitado' : rw.totalQuantity}
                       {rw.validUntil ? ` · Validade: ${rw.validUntil}` : ''}
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#143D30]/10 flex items-center justify-end gap-2">
+                  <div className="pt-3 border-t border-[#0B3B5A]/10 flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => openEditRewardModal(rw)}
-                      className="px-3 py-1.5 rounded-xl bg-[#F5F2E9] text-[#143D30] font-semibold hover:bg-[#ECE7DA] inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] font-semibold hover:bg-[#E1ECEC] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Editar</span>
@@ -1552,15 +1552,15 @@ export const AdminChacaraPassManager: React.FC = () => {
           )}
 
           {/* Lista de Moradores Elegíveis (Completaram 100% dos Eventos Oficiais) + Entrega + CSV */}
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 p-5 space-y-4">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-[#39775B]" />
+                <Users className="w-5 h-5 text-[#2F7D24]" />
                 <div>
-                  <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                  <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                     Moradores Elegíveis — Coleção Completa ({eligibleResidents.length})
                   </h3>
-                  <p className="text-xs text-[#242424]/65">
+                  <p className="text-xs text-[#16232D]/65">
                     Moradores que concluíram todos os {officialEvents.length} eventos oficiais da Edição {selectedYear}. Entregas duplicadas são bloqueadas automaticamente.
                   </p>
                 </div>
@@ -1569,22 +1569,22 @@ export const AdminChacaraPassManager: React.FC = () => {
                 type="button"
                 onClick={handleExportEligibleCsv}
                 disabled={eligibleResidents.length === 0}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#F5F2E9] border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-[#ECE7DA] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold hover:bg-[#E1ECEC] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[#39775B]" />
+                <Download className="w-4 h-4 text-[#2F7D24]" />
                 <span>Exportar Elegíveis (CSV)</span>
               </button>
             </div>
 
             {eligibleResidents.length === 0 ? (
-              <div className="rounded-2xl bg-[#F5F2E9] p-6 text-center text-xs text-[#242424]/70">
+              <div className="rounded-2xl bg-[#F1F6F6] p-6 text-center text-xs text-[#16232D]/70">
                 Nenhum morador completou ainda todos os {officialEvents.length} eventos oficiais da Edição {selectedYear}.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#143D30]/10 text-[#242424]/65 bg-[#FAF8F2]">
+                    <tr className="border-b border-[#0B3B5A]/10 text-[#16232D]/65 bg-[#F8FBFB]">
                       <th className="py-2.5 px-3 font-semibold">Morador</th>
                       <th className="py-2.5 px-3 font-semibold">Coleção</th>
                       <th className="py-2.5 px-3 font-semibold">Concluído em</th>
@@ -1592,21 +1592,21 @@ export const AdminChacaraPassManager: React.FC = () => {
                       <th className="py-2.5 px-3 font-semibold text-right">Ação</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#143D30]/10">
+                  <tbody className="divide-y divide-[#0B3B5A]/10">
                     {eligibleResidents.map((elig) => (
-                      <tr key={elig.userId} className="hover:bg-[#F5F2E9]/40">
-                        <td className="py-3 px-3 font-semibold text-[#143D30]">
+                      <tr key={elig.userId} className="hover:bg-[#F1F6F6]/40">
+                        <td className="py-3 px-3 font-semibold text-[#0B3B5A]">
                           {elig.residentDisplayName}
                         </td>
-                        <td className="py-3 px-3 font-mono tabular-nums text-[#39775B] font-semibold">
+                        <td className="py-3 px-3 font-mono tabular-nums text-[#2F7D24] font-semibold">
                           {elig.earnedOfficialCount} / {elig.totalOfficialCount} oficiais
                         </td>
-                        <td className="py-3 px-3 font-mono tabular-nums text-[#242424]/75">
+                        <td className="py-3 px-3 font-mono tabular-nums text-[#16232D]/75">
                           {elig.completedAtIso ? formatDateTimeBr(elig.completedAtIso) : '—'}
                         </td>
                         <td className="py-3 px-3">
                           {elig.rewardDelivered ? (
-                            <span className="font-semibold text-[#39775B]">
+                            <span className="font-semibold text-[#2F7D24]">
                               Entregue {elig.redemptionCode ? `(${elig.redemptionCode})` : ''}
                             </span>
                           ) : (
@@ -1617,7 +1617,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                         </td>
                         <td className="py-3 px-3 text-right">
                           {elig.rewardDelivered ? (
-                            <span className="text-[11px] font-mono text-[#242424]/55">
+                            <span className="text-[11px] font-mono text-[#16232D]/55">
                               {elig.deliveredAtIso ? formatDateTimeBr(elig.deliveredAtIso) : 'Concluída'}
                             </span>
                           ) : (
@@ -1629,7 +1629,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                                 deliveringUserId === elig.userId
                               }
                               onClick={() => void handleDeliverFinalReward(elig)}
-                              className="px-3 py-1.5 rounded-lg bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-45 cursor-pointer"
                             >
                               {deliveringUserId === elig.userId
                                 ? 'Registrando...'
@@ -1646,35 +1646,35 @@ export const AdminChacaraPassManager: React.FC = () => {
           </div>
 
           {/* Validação de Códigos de Resgate */}
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 p-5 space-y-4">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#39775B]" />
-                <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                <Award className="w-5 h-5 text-[#2F7D24]" />
+                <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                   Validação de Resgates no Evento ({filteredRedemptions.length})
                 </h3>
               </div>
               <div className="relative text-xs">
-                <Search className="w-3.5 h-3.5 text-[#242424]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#16232D]/45 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={redemptionSearch}
                   onChange={(e) => setRedemptionSearch(e.target.value)}
                   placeholder="Buscar código CP27-... ou morador"
-                  className="pl-8 pr-3 py-2 rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60"
+                  className="pl-8 pr-3 py-2 rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60"
                 />
               </div>
             </div>
 
             {filteredRedemptions.length === 0 ? (
-              <div className="rounded-2xl bg-[#F5F2E9] p-6 text-center text-xs text-[#242424]/70">
+              <div className="rounded-2xl bg-[#F1F6F6] p-6 text-center text-xs text-[#16232D]/70">
                 Nenhum código de resgate solicitado pelos moradores até o momento.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#143D30]/10 text-[#242424]/65 bg-[#FAF8F2]">
+                    <tr className="border-b border-[#0B3B5A]/10 text-[#16232D]/65 bg-[#F8FBFB]">
                       <th className="py-2.5 px-3 font-semibold">Código</th>
                       <th className="py-2.5 px-3 font-semibold">Morador</th>
                       <th className="py-2.5 px-3 font-semibold">Benefício</th>
@@ -1682,21 +1682,21 @@ export const AdminChacaraPassManager: React.FC = () => {
                       <th className="py-2.5 px-3 font-semibold text-right">Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#143D30]/10">
+                  <tbody className="divide-y divide-[#0B3B5A]/10">
                     {filteredRedemptions.map((rd) => {
                       const rw = rewards.find((item) => item.rewardId === rd.rewardId);
                       return (
-                        <tr key={rd.redemptionId} className="hover:bg-[#F5F2E9]/40">
-                          <td className="py-3 px-3 font-mono font-bold text-[#143D30] tabular-nums">
+                        <tr key={rd.redemptionId} className="hover:bg-[#F1F6F6]/40">
+                          <td className="py-3 px-3 font-mono font-bold text-[#0B3B5A] tabular-nums">
                             {rd.redemptionCode}
                           </td>
-                          <td className="py-3 px-3 font-semibold text-[#143D30]">
+                          <td className="py-3 px-3 font-semibold text-[#0B3B5A]">
                             {rd.residentDisplayName}
                           </td>
-                          <td className="py-3 px-3 text-[#242424]/80">
+                          <td className="py-3 px-3 text-[#16232D]/80">
                             {rw?.name || rd.rewardId}
                           </td>
-                          <td className="py-3 px-3 font-semibold text-[#39775B]">
+                          <td className="py-3 px-3 font-semibold text-[#2F7D24]">
                             {PASS_REDEMPTION_STATUS_LABELS[rd.status]}
                           </td>
                           <td className="py-3 px-3 text-right">
@@ -1708,7 +1708,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                                   onClick={() =>
                                     void handleRedemptionStatusChange(rd, 'redeemed')
                                   }
-                                  className="px-3 py-1.5 rounded-lg bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] cursor-pointer"
+                                  className="px-3 py-1.5 rounded-lg bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] cursor-pointer"
                                 >
                                   Confirmar Entrega
                                 </button>
@@ -1740,15 +1740,15 @@ export const AdminChacaraPassManager: React.FC = () => {
           SUB-ABA 5: AUDITORIA IMUTÁVEL
           ===================================================================== */}
       {subTab === 'audit' && (
-        <div className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#143D30]/10 flex items-center justify-between">
+        <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#0B3B5A]/10 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#39775B]" />
+              <ShieldCheck className="w-5 h-5 text-[#2F7D24]" />
               <div>
-                <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                   Trilha de Auditoria Imutável (Somente Leitura)
                 </h3>
-                <p className="text-xs text-[#242424]/65">
+                <p className="text-xs text-[#16232D]/65">
                   Registra gerações, revogações/regenerações de QR Code, alterações de janela, correções manuais e confirmações de resgate.
                 </p>
               </div>
@@ -1756,24 +1756,24 @@ export const AdminChacaraPassManager: React.FC = () => {
           </div>
 
           {auditLogs.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#242424]/65">
+            <div className="p-8 text-center text-xs text-[#16232D]/65">
               Nenhum registro de auditoria persistido ainda nesta comunidade.
             </div>
           ) : (
-            <div className="divide-y divide-[#143D30]/10 text-xs">
+            <div className="divide-y divide-[#0B3B5A]/10 text-xs">
               {auditLogs.map((log) => (
                 <div key={log.logId} className="p-4 flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <div className="font-semibold text-[#143D30]">
+                    <div className="font-semibold text-[#0B3B5A]">
                       {PASS_AUDIT_ACTION_LABELS[log.action] || log.action}
                       {log.eventId ? ` · ${eventTitleMap.get(log.eventId) || log.eventId}` : ''}
                     </div>
-                    <p className="text-[#242424]/80">{log.reason}</p>
-                    <div className="text-[11px] text-[#242424]/60">
+                    <p className="text-[#16232D]/80">{log.reason}</p>
+                    <div className="text-[11px] text-[#16232D]/60">
                       Responsável: <strong>{log.actorDisplayName}</strong>
                     </div>
                   </div>
-                  <span className="font-mono text-[11px] text-[#242424]/60 tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-[#16232D]/60 tabular-nums shrink-0">
                     {formatDateTimeBr(log.createdAtIso)}
                   </span>
                 </div>
@@ -1790,8 +1790,8 @@ export const AdminChacaraPassManager: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#F5F2E9] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#143D30]/15">
-            <div className="sticky top-0 z-10 bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+          <div className="bg-[#F1F6F6] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#0B3B5A]/15">
+            <div className="sticky top-0 z-10 bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
               <h2 className="font-editorial text-xl font-semibold">
                 {editingRewardId ? 'Editar Recompensa' : 'Nova Recompensa do Chácara Pass'}
               </h2>
@@ -1807,7 +1807,7 @@ export const AdminChacaraPassManager: React.FC = () => {
             <form onSubmit={handleSaveReward} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Nome da Recompensa / Benefício *
                   </label>
                   <input
@@ -1818,12 +1818,12 @@ export const AdminChacaraPassManager: React.FC = () => {
                     value={rwName}
                     onChange={(e) => setRwName(e.target.value)}
                     placeholder="Ex: Benefício Especial do Evento de Encerramento"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">Descrição *</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Descrição *</label>
                   <textarea
                     rows={3}
                     required
@@ -1831,21 +1831,21 @@ export const AdminChacaraPassManager: React.FC = () => {
                     maxLength={800}
                     value={rwDescription}
                     onChange={(e) => setRwDescription(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white p-3"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white p-3"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Critério de Elegibilidade
                   </label>
-                  <div className="w-full rounded-xl border border-[#C8AD77] bg-[#FAF8F2] px-3 py-2 font-mono text-[#143D30] font-semibold">
+                  <div className="w-full rounded-xl border border-[#8BC34A] bg-[#F8FBFB] px-3 py-2 font-mono text-[#0B3B5A] font-semibold">
                     Coleção Completa: {Math.max(1, officialEvents.length)} de {Math.max(1, officialEvents.length)} eventos oficiais
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Quantidade Disponível (0 = Para todos os elegíveis)
                   </label>
                   <input
@@ -1855,18 +1855,18 @@ export const AdminChacaraPassManager: React.FC = () => {
                     max={5000}
                     value={rwTotalQuantity}
                     onChange={(e) => setRwTotalQuantity(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 font-mono"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Patrocinador Responsável (Opcional)
                   </label>
                   <select
                     value={rwSponsorId}
                     onChange={(e) => setRwSponsorId(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2"
                   >
                     <option value="">Organização / Comunidade (sem patrocinador específico)</option>
                     {sponsors.map((sp) => (
@@ -1878,21 +1878,21 @@ export const AdminChacaraPassManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">Validade</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Validade</label>
                   <input
                     type="date"
                     value={rwValidUntil}
                     onChange={(e) => setRwValidUntil(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 font-mono"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">Status</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Status</label>
                   <select
                     value={rwStatus}
                     onChange={(e) => setRwStatus(e.target.value as PassRewardStatus)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2"
                   >
                     <option value="active">Ativo</option>
                     <option value="paused">Pausado</option>
@@ -1901,12 +1901,12 @@ export const AdminChacaraPassManager: React.FC = () => {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Imagem da Recompensa (Opcional)
                   </label>
                   <div className="flex flex-wrap items-center gap-3">
-                    <label className="px-3.5 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                      <Upload className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    <label className="px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5 text-[#8BC34A]" />
                       <span>Enviar Imagem</span>
                       <input
                         type="file"
@@ -1919,7 +1919,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                       <img
                         src={rwImageUrl}
                         alt="Prévia da recompensa"
-                        className="w-12 h-12 rounded-xl object-cover border border-[#143D30]/15"
+                        className="w-12 h-12 rounded-xl object-cover border border-[#0B3B5A]/15"
                       />
                     )}
                   </div>
@@ -1927,7 +1927,7 @@ export const AdminChacaraPassManager: React.FC = () => {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Critérios de Entrega
                   </label>
                   <textarea
@@ -1935,25 +1935,25 @@ export const AdminChacaraPassManager: React.FC = () => {
                     maxLength={600}
                     value={rwCriteria}
                     onChange={(e) => setRwCriteria(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white p-3"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white p-3"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#143D30]/10">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#0B3B5A]/10">
                 <button
                   type="button"
                   onClick={() => setRewardModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#143D30]/15 font-semibold text-[#143D30] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 font-semibold text-[#0B3B5A] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-5 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-[#C8AD77]" />
+                  <Save className="w-4 h-4 text-[#8BC34A]" />
                   <span>Salvar Recompensa</span>
                 </button>
               </div>

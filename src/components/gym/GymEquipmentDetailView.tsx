@@ -116,7 +116,7 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="px-3.5 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-bold text-[#143D30] hover:bg-[#F5F2E9] transition inline-flex items-center gap-1.5"
+          className="px-3.5 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-bold text-[#0B3B5A] hover:bg-[#F1F6F6] transition inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
           {backLabel}
@@ -130,7 +130,7 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 border ${
                 isFavorite
                   ? 'bg-rose-50 border-rose-200 text-rose-700'
-                  : 'bg-white border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]'
+                  : 'bg-white border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]'
               }`}
             >
               <Heart className={`w-4 h-4 ${isFavorite ? 'fill-rose-600 text-rose-600' : ''}`} />
@@ -140,11 +140,11 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
           <button
             type="button"
             onClick={() => void handleShareLink()}
-            className="px-3.5 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-bold text-[#143D30] hover:bg-[#F5F2E9] transition inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-bold text-[#0B3B5A] hover:bg-[#F1F6F6] transition inline-flex items-center gap-1.5"
           >
             {copiedLink ? (
               <>
-                <Check className="w-4 h-4 text-[#39775B]" />
+                <Check className="w-4 h-4 text-[#2F7D24]" />
                 Link copiado
               </>
             ) : (
@@ -158,11 +158,11 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
       </div>
 
       {/* Cartão Principal: Galeria + Identificação */}
-      <div className="bg-white rounded-3xl border border-[#143D30]/12 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 overflow-hidden shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Galeria de fotos */}
-          <div className="lg:col-span-5 bg-[#F5F2E9] p-4 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#143D30]/10">
-            <div className="aspect-4/3 rounded-2xl overflow-hidden bg-white border border-[#143D30]/10 flex items-center justify-center">
+          <div className="lg:col-span-5 bg-[#F1F6F6] p-4 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#0B3B5A]/10">
+            <div className="aspect-4/3 rounded-2xl overflow-hidden bg-white border border-[#0B3B5A]/10 flex items-center justify-center">
               {activePhoto ? (
                 <ResilientImage
                   src={activePhoto}
@@ -170,7 +170,7 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="text-center p-6 text-[#143D30]/45">
+                <div className="text-center p-6 text-[#0B3B5A]/45">
                   <Dumbbell className="w-12 h-12 mx-auto mb-2" />
                   <p className="text-xs font-medium">Foto oficial ainda não cadastrada</p>
                 </div>
@@ -186,7 +186,7 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
                     onClick={() => setSelectedPhotoIdx(idx)}
                     className={`w-16 h-14 rounded-xl overflow-hidden shrink-0 border-2 transition ${
                       selectedPhotoIdx === idx
-                        ? 'border-[#143D30] ring-2 ring-[#C8AD77]/60'
+                        ? 'border-[#0B3B5A] ring-2 ring-[#8BC34A]/60'
                         : 'border-transparent opacity-75 hover:opacity-100'
                     }`}
                   >
@@ -205,33 +205,33 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
           <div className="lg:col-span-7 p-6 space-y-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-bold uppercase tracking-wider text-[#39775B]">
+                <span className="font-bold uppercase tracking-wider text-[#2F7D24]">
                   {equipment.categoryName}
                 </span>
                 {(equipment.manufacturer || equipment.model) && (
-                  <span className="text-[#143D30]/60">
+                  <span className="text-[#0B3B5A]/60">
                     · {[equipment.manufacturer, equipment.model].filter(Boolean).join(' · ')}
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl font-extrabold text-[#143D30] mt-1 leading-tight">
+              <h1 className="text-2xl font-extrabold text-[#0B3B5A] mt-1 leading-tight">
                 {equipment.name}
               </h1>
-              <p className="text-sm text-[#143D30]/80 mt-2 leading-relaxed">
+              <p className="text-sm text-[#0B3B5A]/80 mt-2 leading-relaxed">
                 {equipment.description}
               </p>
             </div>
 
             {/* Grupos musculares */}
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#143D30]/60 mb-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0B3B5A]/60 mb-1.5">
                 Grupos musculares trabalhados
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {equipment.muscleGroupNames.map((mg) => (
                   <span
                     key={mg}
-                    className="px-2.5 py-1 rounded-lg bg-[#143D30]/8 text-[#143D30] text-xs font-semibold"
+                    className="px-2.5 py-1 rounded-lg bg-[#0B3B5A]/8 text-[#0B3B5A] text-xs font-semibold"
                   >
                     {mg}
                   </span>
@@ -240,12 +240,12 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
             </div>
 
             {/* Quantidade informativa (explicitamente sem reserva ou tempo real) */}
-            <div className="rounded-xl bg-[#F5F2E9]/80 border border-[#143D30]/10 px-4 py-3 text-xs text-[#143D30] flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-[#F1F6F6]/80 border border-[#0B3B5A]/10 px-4 py-3 text-xs text-[#0B3B5A] flex items-center justify-between gap-3">
               <span>
                 <strong>Inventário informativo:</strong> {equipment.quantity}{' '}
                 {equipment.quantity === 1 ? 'unidade na academia' : 'unidades na academia'}
               </span>
-              <span className="text-[11px] text-[#143D30]/65">
+              <span className="text-[11px] text-[#0B3B5A]/65">
                 Sem reserva ou controle de fila
               </span>
             </div>
@@ -255,13 +255,13 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => setWorkoutNoteOpen((prev) => !prev)}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] transition inline-flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] transition inline-flex items-center justify-center gap-2"
               >
-                <ClipboardList className="w-4 h-4 text-[#C8AD77]" />
+                <ClipboardList className="w-4 h-4 text-[#8BC34A]" />
                 Usar equipamento em ficha de treino
               </button>
               {workoutNoteOpen && (
-                <div className="mt-3 rounded-xl bg-[#F5F2E9] border border-[#C8AD77]/50 p-3.5 text-xs text-[#143D30] leading-relaxed">
+                <div className="mt-3 rounded-xl bg-[#F1F6F6] border border-[#8BC34A]/50 p-3.5 text-xs text-[#0B3B5A] leading-relaxed">
                   <strong>Como incluir nas suas fichas:</strong> acesse a aba{' '}
                   <strong>Meus Treinos</strong> na Academia Conecta para selecionar{' '}
                   <strong>{equipment.name}</strong> diretamente do catálogo (com vínculo automático
@@ -275,14 +275,14 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
       </div>
 
       {/* Vídeo Demonstrativo Seguro (C22.4) */}
-      <div className="bg-white rounded-3xl border border-[#143D30]/12 p-6 space-y-4 shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-6 space-y-4 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-extrabold text-[#143D30] flex items-center gap-2">
-            <Video className="w-5 h-5 text-[#39775B]" />
+          <h2 className="text-base font-extrabold text-[#0B3B5A] flex items-center gap-2">
+            <Video className="w-5 h-5 text-[#2F7D24]" />
             Vídeo Demonstrativo
           </h2>
           {equipment.contentSource && (
-            <span className="text-[11px] text-[#143D30]/65">
+            <span className="text-[11px] text-[#0B3B5A]/65">
               Fonte: <strong>{equipment.contentSource}</strong>
             </span>
           )}
@@ -295,7 +295,7 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
         </div>
 
         {resolvedVideo.valid && resolvedVideo.embedUrl ? (
-          <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-[#143D30]/15">
+          <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-[#0B3B5A]/15">
             <iframe
               src={resolvedVideo.embedUrl}
               title={`Vídeo demonstrativo — ${equipment.name}`}
@@ -308,7 +308,7 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
             />
           </div>
         ) : resolvedVideo.valid && resolvedVideo.directVideoUrl ? (
-          <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-[#143D30]/15">
+          <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-[#0B3B5A]/15">
             <video
               src={resolvedVideo.directVideoUrl}
               controls
@@ -319,12 +319,12 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
             />
           </div>
         ) : (
-          <div className="rounded-2xl bg-[#F5F2E9]/70 border border-dashed border-[#143D30]/20 p-6 text-center">
-            <Video className="w-8 h-8 text-[#143D30]/35 mx-auto mb-2" />
-            <p className="text-xs font-bold text-[#143D30]">
+          <div className="rounded-2xl bg-[#F1F6F6]/70 border border-dashed border-[#0B3B5A]/20 p-6 text-center">
+            <Video className="w-8 h-8 text-[#0B3B5A]/35 mx-auto mb-2" />
+            <p className="text-xs font-bold text-[#0B3B5A]">
               Vídeo demonstrativo ainda não vinculado
             </p>
-            <p className="text-xs text-[#143D30]/70 mt-1 max-w-md mx-auto">
+            <p className="text-xs text-[#0B3B5A]/70 mt-1 max-w-md mx-auto">
               Para manter a qualidade técnica, somente vídeos verificados cadastrados pelo Gestor
               Master são exibidos neste espaço.
             </p>
@@ -334,42 +334,42 @@ export const GymEquipmentDetailView: React.FC<GymEquipmentDetailViewProps> = ({
 
       {/* Instruções de Utilização, Regulagem e Segurança */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 space-y-2">
-          <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[#39775B]" />
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 space-y-2">
+          <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-[#2F7D24]" />
             Como utilizar
           </h3>
-          <p className="text-xs text-[#143D30]/80 whitespace-pre-line leading-relaxed">
+          <p className="text-xs text-[#0B3B5A]/80 whitespace-pre-line leading-relaxed">
             {equipment.usageInstructions?.trim() ||
               'Instruções demonstrativas detalhadas aguardando cadastro pelo Gestor Master.'}
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 space-y-2">
-          <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-[#39775B]" />
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 space-y-2">
+          <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+            <Wrench className="w-4 h-4 text-[#2F7D24]" />
             Regulagens
           </h3>
-          <p className="text-xs text-[#143D30]/80 whitespace-pre-line leading-relaxed">
+          <p className="text-xs text-[#0B3B5A]/80 whitespace-pre-line leading-relaxed">
             {equipment.adjustmentInstructions?.trim() ||
               'Verifique altura do assento, encosto, pinos de carga e travas antes de iniciar o movimento.'}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-amber-200/80 p-5 space-y-2">
-          <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
+          <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-700" />
             Segurança
           </h3>
-          <p className="text-xs text-[#143D30]/80 whitespace-pre-line leading-relaxed">
+          <p className="text-xs text-[#0B3B5A]/80 whitespace-pre-line leading-relaxed">
             {equipment.safetyGuidelines?.trim() || gymSettings.safetyGuidelines}
           </p>
         </div>
       </div>
 
       {/* Nota institucional obrigatória */}
-      <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/12 p-4 text-xs text-[#143D30]/80 flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/12 p-4 text-xs text-[#0B3B5A]/80 flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
         <p>{gymSettings.institutionalNotice}</p>
       </div>
     </div>

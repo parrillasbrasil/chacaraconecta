@@ -260,13 +260,13 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-[#143D30] flex items-center gap-2">
-            <BookMarked className="w-5 h-5 text-[#39775B]" />
+          <h2 className="text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+            <BookMarked className="w-5 h-5 text-[#2F7D24]" />
             <span>Minha Biblioteca Privada de Modelos de Treino ({templates.length})</span>
           </h2>
-          <p className="text-xs text-[#143D30]/70 mt-1">
+          <p className="text-xs text-[#0B3B5A]/70 mt-1">
             Modelos privados exclusivos da sua conta profissional. Ao aplicar um modelo a um aluno,
             você revisa, personaliza e publica uma ficha independente (sem afetar outros alunos).
           </p>
@@ -274,13 +274,13 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative w-full sm:w-56">
-            <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Pesquisar modelo..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm"
             />
           </div>
 
@@ -288,7 +288,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filtrar categoria de modelo"
-            className="px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+            className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
           >
             <option value="all">Todas as categorias</option>
             {categories.map((cat) => (
@@ -301,7 +301,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
           <button
             type="button"
             onClick={openNewTemplateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-semibold hover:bg-[#1e5241]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-semibold hover:bg-[#134E73]"
           >
             <Plus className="w-4 h-4" />
             <span>Novo Modelo Privado</span>
@@ -311,22 +311,22 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
 
       {loading ? (
         <div className="py-12 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
         </div>
       ) : filteredTemplates.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-10 text-center space-y-3">
-          <BookMarked className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-          <p className="text-sm font-bold text-[#143D30]">
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-10 text-center space-y-3">
+          <BookMarked className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+          <p className="text-sm font-bold text-[#0B3B5A]">
             Sua biblioteca privada de modelos ainda está vazia
           </p>
-          <p className="text-xs text-[#143D30]/65 max-w-md mx-auto">
+          <p className="text-xs text-[#0B3B5A]/65 max-w-md mx-auto">
             Crie um modelo do zero ou clique em &ldquo;Salvar como Modelo&rdquo; em qualquer ficha
             prescrita na aba Fichas de Treino.
           </p>
           <button
             type="button"
             onClick={openNewTemplateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86]"
           >
             <Plus className="w-4 h-4" />
             <span>Criar Primeiro Modelo</span>
@@ -337,27 +337,27 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
           {filteredTemplates.map((tpl) => (
             <article
               key={tpl.templateId}
-              className="bg-white rounded-2xl border border-[#143D30]/12 p-5 space-y-4 flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 space-y-4 flex flex-col justify-between"
             >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded bg-[#143D30] text-[#C8AD77] text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-[#0B3B5A] text-[#8BC34A] text-[11px] font-bold">
                         {GYM_WORKOUT_DIVISION_LABELS[tpl.division]}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#F5F2E9] text-[#143D30] text-[11px] font-semibold border border-[#143D30]/15">
+                      <span className="px-2 py-0.5 rounded bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-semibold border border-[#0B3B5A]/15">
                         {tpl.category}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-[#143D30] mt-1.5">{tpl.title}</h3>
+                    <h3 className="text-base font-bold text-[#0B3B5A] mt-1.5">{tpl.title}</h3>
                   </div>
 
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => openEditTemplateModal(tpl)}
-                      className="p-1.5 rounded-lg border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]"
+                      className="p-1.5 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                       title="Editar modelo"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -366,7 +366,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                       type="button"
                       disabled={busyTemplateId === tpl.templateId}
                       onClick={() => void handleDuplicate(tpl)}
-                      className="p-1.5 rounded-lg border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]"
+                      className="p-1.5 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                       title="Duplicar modelo"
                     >
                       <Copy className="w-3.5 h-3.5" />
@@ -384,14 +384,14 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                 </div>
 
                 {tpl.objective && (
-                  <p className="text-xs text-[#143D30]/75">
+                  <p className="text-xs text-[#0B3B5A]/75">
                     <span className="font-semibold">Objetivo:</span> {tpl.objective}
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-1.5 text-[11px] text-[#143D30]/70">
+                <div className="flex flex-wrap gap-1.5 text-[11px] text-[#0B3B5A]/70">
                   {tpl.weekdays.map((w) => (
-                    <span key={w} className="px-2 py-0.5 rounded bg-[#F5F2E9]">
+                    <span key={w} className="px-2 py-0.5 rounded bg-[#F1F6F6]">
                       {GYM_WEEKDAY_LABELS[w].slice(0, 3)}
                     </span>
                   ))}
@@ -400,20 +400,20 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                   </span>
                 </div>
 
-                <ul className="text-xs text-[#143D30]/80 space-y-1 border-t border-[#143D30]/10 pt-2.5">
+                <ul className="text-xs text-[#0B3B5A]/80 space-y-1 border-t border-[#0B3B5A]/10 pt-2.5">
                   {tpl.exercises.slice(0, 4).map((ex, i) => (
                     <li key={ex.exerciseId || i} className="flex items-center justify-between gap-2">
                       <span className="truncate">
                         {i + 1}. {ex.name}{' '}
                         {ex.equipmentName ? `(${ex.equipmentName})` : '(Livre)'}
                       </span>
-                      <span className="font-mono text-[11px] text-[#143D30]/65 shrink-0">
+                      <span className="font-mono text-[11px] text-[#0B3B5A]/65 shrink-0">
                         {ex.sets}×{ex.reps}
                       </span>
                     </li>
                   ))}
                   {tpl.exercises.length > 4 && (
-                    <li className="text-[11px] text-[#143D30]/55">
+                    <li className="text-[11px] text-[#0B3B5A]/55">
                       + {tpl.exercises.length - 4} exercício(s)...
                     </li>
                   )}
@@ -421,7 +421,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
               </div>
 
               {/* Aplicar modelo a um aluno com personalização prévia */}
-              <div className="pt-3 border-t border-[#143D30]/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="pt-3 border-t border-[#0B3B5A]/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <select
                   value={targetLinkByTemplateId[tpl.templateId] || activeLinks[0]?.linkId || ''}
                   onChange={(e) =>
@@ -431,7 +431,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                     }))
                   }
                   disabled={activeLinks.length === 0}
-                  className="flex-1 px-3 py-1.5 rounded-xl border border-[#143D30]/20 text-xs bg-white"
+                  className="flex-1 px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-xs bg-white"
                 >
                   {activeLinks.length === 0 ? (
                     <option value="">Sem alunos ativos</option>
@@ -453,7 +453,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                       targetLinkByTemplateId[tpl.templateId] || activeLinks[0]?.linkId,
                     )
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149] disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86] disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Personalizar e Aplicar</span>
@@ -472,19 +472,19 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
           aria-modal="true"
         >
           <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 space-y-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-3">
               <div>
-                <h3 className="text-lg font-bold text-[#143D30]">
+                <h3 className="text-lg font-bold text-[#0B3B5A]">
                   {editingTemplate ? 'Editar Modelo Privado' : 'Novo Modelo de Treino Privado'}
                 </h3>
-                <p className="text-xs text-[#143D30]/70">
+                <p className="text-xs text-[#0B3B5A]/70">
                   Acessível exclusivamente por você no Portal do Personal Trainer.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditorOpen(false)}
-                className="p-1 text-[#143D30]/60 hover:text-[#143D30]"
+                className="p-1 text-[#0B3B5A]/60 hover:text-[#0B3B5A]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -493,7 +493,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
             <form onSubmit={handleSaveTemplate} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Nome do modelo *
                   </label>
                   <input
@@ -503,11 +503,11 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ex.: Adaptação Full Body — Iniciante"
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Categoria *
                   </label>
                   <input
@@ -517,20 +517,20 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     placeholder="Ex.: Hipertrofia / Funcional"
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Divisão sugerida
                   </label>
                   <select
                     value={division}
                     onChange={(e) => setDivision(e.target.value as GymWorkoutDivision)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm bg-white"
                   >
                     <option value="A">Treino A</option>
                     <option value="B">Treino B</option>
@@ -540,7 +540,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Objetivo padrão
                   </label>
                   <input
@@ -549,13 +549,13 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                     value={objective}
                     onChange={(e) => setObjective(e.target.value)}
                     placeholder="Ex.: Condicionamento geral e fortalecimento"
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Dias sugeridos *
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -568,8 +568,8 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                         onClick={() => toggleWeekday(day)}
                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                           active
-                            ? 'bg-[#143D30] text-white border-[#143D30]'
-                            : 'bg-white text-[#143D30] border-[#143D30]/20'
+                            ? 'bg-[#0B3B5A] text-white border-[#0B3B5A]'
+                            : 'bg-white text-[#0B3B5A] border-[#0B3B5A]/20'
                         }`}
                       >
                         {GYM_WEEKDAY_LABELS[day].slice(0, 3)}
@@ -580,7 +580,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Orientações gerais do modelo
                 </label>
                 <textarea
@@ -588,13 +588,13 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                   maxLength={1200}
                   value={generalNotes}
                   onChange={(e) => setGeneralNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
 
-              <div className="space-y-3 border-t border-[#143D30]/10 pt-3">
+              <div className="space-y-3 border-t border-[#0B3B5A]/10 pt-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#143D30]">
+                  <span className="text-xs font-bold text-[#0B3B5A]">
                     Exercícios do Modelo ({exercises.length})
                   </span>
                   <button
@@ -605,7 +605,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                         createEmptyTemplateExercise(prev.length + 1),
                       ])
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#39775B] text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2F7D24] text-white text-xs font-semibold"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Adicionar Exercício</span>
@@ -615,10 +615,10 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                 {exercises.map((ex, idx) => (
                   <div
                     key={ex.exerciseId || idx}
-                    className="rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/50 p-3.5 space-y-2.5"
+                    className="rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/50 p-3.5 space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#143D30]">#{idx + 1}</span>
+                      <span className="text-xs font-bold text-[#0B3B5A]">#{idx + 1}</span>
                       {exercises.length > 1 && (
                         <button
                           type="button"
@@ -635,7 +635,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                       <select
                         value={ex.equipmentId || ''}
                         onChange={(e) => handleSelectEquipment(idx, e.target.value)}
-                        className="px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                       >
                         <option value="">Sem equipamento / Livre</option>
                         {gymEquipment.map((eq) => (
@@ -652,7 +652,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                         onChange={(e) =>
                           handleExerciseChange(idx, { name: e.target.value })
                         }
-                        className="px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                       />
                     </div>
                     <div className="grid grid-cols-4 gap-2">
@@ -665,7 +665,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                           handleExerciseChange(idx, { sets: Number(e.target.value) || 3 })
                         }
                         placeholder="Séries"
-                        className="px-2 py-1 rounded border border-[#143D30]/20 text-xs bg-white"
+                        className="px-2 py-1 rounded border border-[#0B3B5A]/20 text-xs bg-white"
                       />
                       <input
                         type="text"
@@ -674,7 +674,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                           handleExerciseChange(idx, { reps: e.target.value })
                         }
                         placeholder="Reps"
-                        className="px-2 py-1 rounded border border-[#143D30]/20 text-xs bg-white"
+                        className="px-2 py-1 rounded border border-[#0B3B5A]/20 text-xs bg-white"
                       />
                       <input
                         type="text"
@@ -683,7 +683,7 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                           handleExerciseChange(idx, { load: e.target.value })
                         }
                         placeholder="Carga"
-                        className="px-2 py-1 rounded border border-[#143D30]/20 text-xs bg-white"
+                        className="px-2 py-1 rounded border border-[#0B3B5A]/20 text-xs bg-white"
                       />
                       <input
                         type="number"
@@ -696,25 +696,25 @@ export const PersonalTrainerTemplatesTab: React.FC<PersonalTrainerTemplatesTabPr
                           })
                         }
                         placeholder="Descanso(s)"
-                        className="px-2 py-1 rounded border border-[#143D30]/20 text-xs bg-white"
+                        className="px-2 py-1 rounded border border-[#0B3B5A]/20 text-xs bg-white"
                       />
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#143D30]/10">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#0B3B5A]/10">
                 <button
                   type="button"
                   onClick={() => setIsEditorOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#143D30]/20 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-semibold"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73] disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

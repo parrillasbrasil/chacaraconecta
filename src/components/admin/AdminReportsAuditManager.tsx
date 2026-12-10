@@ -255,12 +255,12 @@ export const AdminReportsAuditManager: React.FC = () => {
 
   if (!canView) {
     return (
-      <div className="rounded-3xl bg-white border border-[#143D30]/10 p-8 text-center space-y-3">
-        <Lock className="w-8 h-8 text-[#C8AD77] mx-auto" />
-        <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
+      <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-8 text-center space-y-3">
+        <Lock className="w-8 h-8 text-[#8BC34A] mx-auto" />
+        <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
           Relatórios restritos ao Gestor Geral
         </h2>
-        <p className="text-xs text-[#242424]/70 max-w-md mx-auto">
+        <p className="text-xs text-[#16232D]/70 max-w-md mx-auto">
           Indicadores operacionais e trilhas de auditoria imutáveis são acessíveis apenas ao Gestor Geral.
         </p>
       </div>
@@ -269,15 +269,15 @@ export const AdminReportsAuditManager: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-semibold text-[#39775B]">
+          <div className="text-xs font-semibold text-[#2F7D24]">
             Governança Operacional, Segurança & LGPD
           </div>
-          <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+          <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
             Indicadores Operacionais, Auditoria & Segurança
           </h2>
-          <p className="text-xs text-[#242424]/70 mt-1">
+          <p className="text-xs text-[#16232D]/70 mt-1">
             Acompanhamento exclusivamente de participação comunitária, operação de eventos, auditoria imutável e postura de segurança.
           </p>
         </div>
@@ -286,7 +286,7 @@ export const AdminReportsAuditManager: React.FC = () => {
             type="button"
             onClick={() => void loadOperationalData()}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
@@ -294,15 +294,15 @@ export const AdminReportsAuditManager: React.FC = () => {
           <button
             type="button"
             onClick={tab === 'audit' ? handleExportAuditCsv : handleExportOperationalCsv}
-            className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#C8AD77]" />
+            <Download className="w-3.5 h-3.5 text-[#8BC34A]" />
             <span>{tab === 'audit' ? 'Exportar Auditoria CSV' : 'Exportar Relatório CSV'}</span>
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3.5 py-2 rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-semibold hover:bg-[#d4bc89] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold hover:bg-[#9DD05E] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Imprimir</span>
@@ -329,11 +329,11 @@ export const AdminReportsAuditManager: React.FC = () => {
               onClick={() => setTab(item.id)}
               className={`px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer ${
                 tab === item.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'bg-white border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'bg-white border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]'
               }`}
             >
-              <Icon className="w-4 h-4 text-[#C8AD77]" />
+              <Icon className="w-4 h-4 text-[#8BC34A]" />
               <span>{item.label}</span>
             </button>
           );
@@ -401,37 +401,37 @@ export const AdminReportsAuditManager: React.FC = () => {
               return (
                 <div
                   key={kpi.label}
-                  className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-2"
+                  className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-2"
                 >
-                  <div className="flex items-center justify-between text-xs text-[#39775B] font-semibold">
+                  <div className="flex items-center justify-between text-xs text-[#2F7D24] font-semibold">
                     <span>{kpi.label}</span>
-                    <Icon className="w-4 h-4 text-[#C8AD77]" />
+                    <Icon className="w-4 h-4 text-[#8BC34A]" />
                   </div>
-                  <div className="font-mono text-3xl font-bold text-[#143D30] tabular-nums">
+                  <div className="font-mono text-3xl font-bold text-[#0B3B5A] tabular-nums">
                     {kpi.value}
                   </div>
-                  <div className="text-[11px] text-[#242424]/65">{kpi.sub}</div>
+                  <div className="text-[11px] text-[#16232D]/65">{kpi.sub}</div>
                 </div>
               );
             })}
           </div>
 
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#143D30]/10 pb-3">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#0B3B5A]/10 pb-3">
               <div className="flex items-center gap-2">
-                <FileSpreadsheet className="w-5 h-5 text-[#39775B]" />
-                <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                <FileSpreadsheet className="w-5 h-5 text-[#2F7D24]" />
+                <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                   Resumo Operacional por Evento
                 </h3>
               </div>
-              <span className="text-[11px] text-[#242424]/60">
+              <span className="text-[11px] text-[#16232D]/60">
                 Exclusivamente métricas de presença e engajamento
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-left text-[#242424]/60 border-b border-[#143D30]/10">
+                  <tr className="text-left text-[#16232D]/60 border-b border-[#0B3B5A]/10">
                     <th className="py-2.5 pr-4">Evento</th>
                     <th className="py-2.5 px-3">Data</th>
                     <th className="py-2.5 px-3">Status</th>
@@ -440,7 +440,7 @@ export const AdminReportsAuditManager: React.FC = () => {
                     <th className="py-2.5 pl-3 text-right">Chácara Pass</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#143D30]/10">
+                <tbody className="divide-y divide-[#0B3B5A]/10">
                   {events.map((ev) => {
                     const rsvpPeople =
                       ev.confirmedAdults + ev.confirmedChildren + ev.confirmedGuests;
@@ -449,16 +449,16 @@ export const AdminReportsAuditManager: React.FC = () => {
                     ).length;
                     return (
                       <tr key={ev.eventId}>
-                        <td className="py-3 pr-4 font-semibold text-[#143D30]">{ev.title}</td>
-                        <td className="py-3 px-3 font-mono text-[#242424]/70">{ev.startDate}</td>
-                        <td className="py-3 px-3 text-[#39775B] font-medium">{ev.status}</td>
+                        <td className="py-3 pr-4 font-semibold text-[#0B3B5A]">{ev.title}</td>
+                        <td className="py-3 px-3 font-mono text-[#16232D]/70">{ev.startDate}</td>
+                        <td className="py-3 px-3 text-[#2F7D24] font-medium">{ev.status}</td>
                         <td className="py-3 px-3 text-right font-mono tabular-nums">
                           {ev.estimatedAudience}
                         </td>
                         <td className="py-3 px-3 text-right font-mono tabular-nums">
                           {rsvpPeople}
                         </td>
-                        <td className="py-3 pl-3 text-right font-mono font-semibold text-[#143D30] tabular-nums">
+                        <td className="py-3 pl-3 text-right font-mono font-semibold text-[#0B3B5A] tabular-nums">
                           {passCount}
                         </td>
                       </tr>
@@ -473,13 +473,13 @@ export const AdminReportsAuditManager: React.FC = () => {
 
       {/* ABA 2: AUDITORIA IMUTÁVEL */}
       {tab === 'audit' && (
-        <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#143D30]/10 pb-3">
+        <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B3B5A]/10 pb-3">
             <div>
-              <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+              <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                 Trilha de Auditoria Imutável (Append-Only)
               </h3>
-              <p className="text-xs text-[#242424]/65">
+              <p className="text-xs text-[#16232D]/65">
                 Registros protegidos contra alteração (<code className="font-mono">allow update, delete: if false</code>) para transparência operacional.
               </p>
             </div>
@@ -497,8 +497,8 @@ export const AdminReportsAuditManager: React.FC = () => {
                   onClick={() => setAuditFilter(f.id)}
                   className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer ${
                     auditFilter === f.id
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'bg-[#F5F2E9] text-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'bg-[#F1F6F6] text-[#0B3B5A]'
                   }`}
                 >
                   {f.label}
@@ -508,26 +508,26 @@ export const AdminReportsAuditManager: React.FC = () => {
           </div>
 
           {unifiedAudit.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#242424]/60">
+            <div className="py-10 text-center text-xs text-[#16232D]/60">
               Nenhum registro de auditoria gravado ainda para esta comunidade. Ações administrativas de QR Code, sorteios, enquetes e ajustes manuais aparecem automaticamente aqui.
             </div>
           ) : (
-            <div className="divide-y divide-[#143D30]/10">
+            <div className="divide-y divide-[#0B3B5A]/10">
               {unifiedAudit.map((entry) => (
                 <div key={entry.id} className="py-3.5 flex flex-wrap items-start justify-between gap-3 text-xs">
                   <div className="space-y-1 max-w-2xl">
-                    <div className="flex items-center gap-2 font-semibold text-[#143D30]">
-                      <span className="font-mono text-[10px] px-2 py-0.5 rounded-lg bg-[#143D30]/10 text-[#143D30]">
+                    <div className="flex items-center gap-2 font-semibold text-[#0B3B5A]">
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded-lg bg-[#0B3B5A]/10 text-[#0B3B5A]">
                         {entry.module}
                       </span>
                       <span>{entry.action}</span>
                     </div>
-                    <p className="text-[#242424]/80 leading-relaxed">{entry.summary}</p>
-                    <div className="text-[11px] text-[#242424]/55">
+                    <p className="text-[#16232D]/80 leading-relaxed">{entry.summary}</p>
+                    <div className="text-[11px] text-[#16232D]/55">
                       Responsável: <strong>{entry.actor}</strong>
                     </div>
                   </div>
-                  <div className="font-mono text-[11px] text-[#242424]/60 shrink-0">
+                  <div className="font-mono text-[11px] text-[#16232D]/60 shrink-0">
                     {entry.timestampIso
                       ? new Date(entry.timestampIso).toLocaleString('pt-BR')
                       : 'Agora'}
@@ -542,14 +542,14 @@ export const AdminReportsAuditManager: React.FC = () => {
       {/* ABA 3: SEGURANÇA, RBAC E LGPD */}
       {tab === 'security' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
-            <div className="flex items-center gap-2 text-[#143D30]">
-              <ShieldCheck className="w-5 h-5 text-[#39775B]" />
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4">
+            <div className="flex items-center gap-2 text-[#0B3B5A]">
+              <ShieldCheck className="w-5 h-5 text-[#2F7D24]" />
               <h3 className="font-editorial text-lg font-semibold">
                 Segurança do Sistema
               </h3>
             </div>
-            <ul className="space-y-2.5 text-[#242424]/80">
+            <ul className="space-y-2.5 text-[#16232D]/80">
               {[
                 'Dados de cada comunidade separados e isolados das demais.',
                 'Isolamento LGPD de PII: dados cadastrais privados em residentsPrivate acessíveis apenas ao titular e ao Gestor Geral.',
@@ -560,16 +560,16 @@ export const AdminReportsAuditManager: React.FC = () => {
                 'Exclusão definitiva de funcionalidades financeiras confirmada em todo o código e roadmap.',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
-            <div className="flex items-center gap-2 text-[#143D30]">
-              <Activity className="w-5 h-5 text-[#C8AD77]" />
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4">
+            <div className="flex items-center gap-2 text-[#0B3B5A]">
+              <Activity className="w-5 h-5 text-[#8BC34A]" />
               <h3 className="font-editorial text-lg font-semibold">
                 Distribuição de Perfis de Acesso ({activeTenant.name})
               </h3>
@@ -583,21 +583,21 @@ export const AdminReportsAuditManager: React.FC = () => {
                     : 0;
                 return (
                   <div key={role} className="space-y-1">
-                    <div className="flex items-center justify-between font-medium text-[#143D30]">
+                    <div className="flex items-center justify-between font-medium text-[#0B3B5A]">
                       <span>{ROLE_LABELS[role]}</span>
                       <span className="font-mono">
                         {count} ({pct}%)
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#ECE7DA] overflow-hidden">
-                      <div className="h-full bg-[#143D30]" style={{ width: `${pct}%` }} />
+                    <div className="w-full h-2 rounded-full bg-[#E1ECEC] overflow-hidden">
+                      <div className="h-full bg-[#0B3B5A]" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
               })}
             </div>
-            <div className="rounded-2xl bg-[#F5F2E9] p-4 text-[11px] text-[#242424]/75 leading-relaxed">
-              Comunidade ativa: <strong className="font-mono text-[#143D30]">{activeTenant.tenantId}</strong>.
+            <div className="rounded-2xl bg-[#F1F6F6] p-4 text-[11px] text-[#16232D]/75 leading-relaxed">
+              Comunidade ativa: <strong className="font-mono text-[#0B3B5A]">{activeTenant.tenantId}</strong>.
               Todas as operações sensíveis exigem login com e-mail verificado.
             </div>
           </div>

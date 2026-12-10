@@ -64,13 +64,13 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
               width: 560,
               margin: 2,
               errorCorrectionLevel: 'H',
-              color: { dark: '#143D30', light: '#FFFFFF' },
+              color: { dark: '#0B3B5A', light: '#FFFFFF' },
             }),
             QRCode.toString(url, {
               type: 'svg',
               margin: 2,
               errorCorrectionLevel: 'H',
-              color: { dark: '#143D30', light: '#FFFFFF' },
+              color: { dark: '#0B3B5A', light: '#FFFFFF' },
             }),
           ]);
           generated.push({ equipment: eq, url, qrDataUrl, qrSvgBody });
@@ -110,17 +110,17 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
     if (!ctx) return;
 
     // Fundo creme suave + borda floresta
-    ctx.fillStyle = '#F5F2E9';
+    ctx.fillStyle = '#F1F6F6';
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#143D30';
+    ctx.strokeStyle = '#0B3B5A';
     ctx.lineWidth = 18;
     ctx.strokeRect(24, 24, W - 48, H - 48);
 
     // Cabeçalho institucional Chácara Conecta
-    ctx.fillStyle = '#143D30';
+    ctx.fillStyle = '#0B3B5A';
     ctx.fillRect(33, 33, W - 66, 175);
 
-    ctx.fillStyle = '#C8AD77';
+    ctx.fillStyle = '#8BC34A';
     ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('ACADEMIA CONECTA · CHÁCARA CONECTA', W / 2, 98);
@@ -130,19 +130,19 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
     ctx.fillText(tenantName.toUpperCase(), W / 2, 148);
 
     // Nome do equipamento
-    ctx.fillStyle = '#143D30';
+    ctx.fillStyle = '#0B3B5A';
     ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
     const eqName = item.equipment.name.slice(0, 36);
     ctx.fillText(eqName, W / 2, 285);
 
-    ctx.fillStyle = '#39775B';
+    ctx.fillStyle = '#2F7D24';
     ctx.font = '600 24px system-ui, -apple-system, sans-serif';
     ctx.fillText(item.equipment.categoryName.toUpperCase(), W / 2, 330);
 
     // Moldura branca do QR Code
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(160, 370, 580, 580);
-    ctx.strokeStyle = '#C8AD77';
+    ctx.strokeStyle = '#8BC34A';
     ctx.lineWidth = 6;
     ctx.strokeRect(160, 370, 580, 580);
 
@@ -157,12 +157,12 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
     });
 
     // Chamada obrigatória
-    ctx.fillStyle = '#143D30';
+    ctx.fillStyle = '#0B3B5A';
     ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
     ctx.fillText('Escaneie e conheça este equipamento', W / 2, 1025);
 
     // Rodapé identificador (sem PII)
-    ctx.fillStyle = '#5C6F65';
+    ctx.fillStyle = '#5B6F7A';
     ctx.font = '500 20px system-ui, -apple-system, sans-serif';
     ctx.fillText(
       `ID: ${item.equipment.equipmentId}  ·  Desenvolvido por MODTRAX`,
@@ -197,17 +197,17 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
 
     const fullSvg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="780" viewBox="0 0 600 780">
-  <rect x="0" y="0" width="600" height="780" fill="#F5F2E9" />
-  <rect x="16" y="16" width="568" height="748" fill="none" stroke="#143D30" stroke-width="10" rx="16" />
-  <rect x="22" y="22" width="556" height="112" fill="#143D30" rx="10" />
-  <text x="300" y="66" text-anchor="middle" fill="#C8AD77" font-family="system-ui, sans-serif" font-size="18" font-weight="700">ACADEMIA CONECTA · CHÁCARA CONECTA</text>
+  <rect x="0" y="0" width="600" height="780" fill="#F1F6F6" />
+  <rect x="16" y="16" width="568" height="748" fill="none" stroke="#0B3B5A" stroke-width="10" rx="16" />
+  <rect x="22" y="22" width="556" height="112" fill="#0B3B5A" rx="10" />
+  <text x="300" y="66" text-anchor="middle" fill="#8BC34A" font-family="system-ui, sans-serif" font-size="18" font-weight="700">ACADEMIA CONECTA · CHÁCARA CONECTA</text>
   <text x="300" y="102" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="600">${tenantName.toUpperCase()}</text>
-  <text x="300" y="186" text-anchor="middle" fill="#143D30" font-family="system-ui, sans-serif" font-size="26" font-weight="700">${safeName}</text>
-  <text x="300" y="216" text-anchor="middle" fill="#39775B" font-family="system-ui, sans-serif" font-size="15" font-weight="600">${safeCat.toUpperCase()}</text>
-  <rect x="110" y="242" width="380" height="380" fill="#FFFFFF" stroke="#C8AD77" stroke-width="4" rx="12" />
+  <text x="300" y="186" text-anchor="middle" fill="#0B3B5A" font-family="system-ui, sans-serif" font-size="26" font-weight="700">${safeName}</text>
+  <text x="300" y="216" text-anchor="middle" fill="#2F7D24" font-family="system-ui, sans-serif" font-size="15" font-weight="600">${safeCat.toUpperCase()}</text>
+  <rect x="110" y="242" width="380" height="380" fill="#FFFFFF" stroke="#8BC34A" stroke-width="4" rx="12" />
   <svg x="130" y="262" width="340" height="340" viewBox="${qrViewBox}">${innerQr}</svg>
-  <text x="300" y="676" text-anchor="middle" fill="#143D30" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Escaneie e conheça este equipamento</text>
-  <text x="300" y="724" text-anchor="middle" fill="#5C6F65" font-family="system-ui, sans-serif" font-size="13">ID: ${item.equipment.equipmentId} · Desenvolvido por MODTRAX</text>
+  <text x="300" y="676" text-anchor="middle" fill="#0B3B5A" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Escaneie e conheça este equipamento</text>
+  <text x="300" y="724" text-anchor="middle" fill="#5B6F7A" font-family="system-ui, sans-serif" font-size="13">ID: ${item.equipment.equipmentId} · Desenvolvido por MODTRAX</text>
 </svg>`;
 
     const blob = new Blob([fullSvg], { type: 'image/svg+xml;charset=utf-8' });
@@ -226,11 +226,11 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0">
-      <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#143D30]/15 print:max-w-none print:max-h-none print:shadow-none print:border-0">
+      <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#0B3B5A]/15 print:max-w-none print:max-h-none print:shadow-none print:border-0">
         {/* Cabeçalho do modal (oculto na impressão) */}
-        <div className="px-6 py-4 bg-[#143D30] text-white flex items-center justify-between gap-4 print:hidden">
+        <div className="px-6 py-4 bg-[#0B3B5A] text-white flex items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C8AD77]/20 border border-[#C8AD77]/40 flex items-center justify-center text-[#C8AD77]">
+            <div className="w-10 h-10 rounded-xl bg-[#8BC34A]/20 border border-[#8BC34A]/40 flex items-center justify-center text-[#8BC34A]">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
@@ -248,7 +248,7 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="px-3.5 py-2 rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-bold hover:brightness-105 transition flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-bold hover:brightness-105 transition flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
               {isBatch ? 'Imprimir folha' : 'Imprimir etiqueta'}
@@ -265,10 +265,10 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
         </div>
 
         {/* Corpo rolável */}
-        <div className="p-6 overflow-y-auto space-y-5 bg-[#F5F2E9]/50 print:bg-white print:p-0">
+        <div className="p-6 overflow-y-auto space-y-5 bg-[#F1F6F6]/50 print:bg-white print:p-0">
           {/* Aviso sobre autorização física em áreas comuns */}
-          <div className="rounded-xl border border-[#C8AD77]/50 bg-[#F5F2E9] p-3.5 text-xs text-[#143D30] flex items-start gap-2.5 print:hidden">
-            <Info className="w-4 h-4 text-[#8C6E36] shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-[#8BC34A]/50 bg-[#F1F6F6] p-3.5 text-xs text-[#0B3B5A] flex items-start gap-2.5 print:hidden">
+            <Info className="w-4 h-4 text-[#1B7F8C] shrink-0 mt-0.5" />
             <div>
               <strong className="font-semibold">Orientação de aplicação física:</strong> o QR Code
               gerado é único e persistente por equipamento, não contém dados pessoais e
@@ -278,13 +278,13 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
           </div>
 
           {feedback && (
-            <div className="rounded-xl bg-[#39775B]/15 border border-[#39775B]/30 px-4 py-2.5 text-xs font-semibold text-[#143D30] print:hidden">
+            <div className="rounded-xl bg-[#2F7D24]/15 border border-[#2F7D24]/30 px-4 py-2.5 text-xs font-semibold text-[#0B3B5A] print:hidden">
               {feedback}
             </div>
           )}
 
           {loading ? (
-            <div className="py-12 text-center text-sm text-[#143D30]/70">
+            <div className="py-12 text-center text-sm text-[#0B3B5A]/70">
               Gerando QR Codes em alta resolução...
             </div>
           ) : (
@@ -296,11 +296,11 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
               {items.map((item) => (
                 <div
                   key={item.equipment.equipmentId}
-                  className="bg-[#F5F2E9] rounded-2xl border-4 border-[#143D30] overflow-hidden shadow-md break-inside-avoid print:shadow-none"
+                  className="bg-[#F1F6F6] rounded-2xl border-4 border-[#0B3B5A] overflow-hidden shadow-md break-inside-avoid print:shadow-none"
                 >
                   {/* Topo visual Chácara Conecta */}
-                  <div className="bg-[#143D30] px-4 py-3 text-center">
-                    <p className="text-[11px] font-bold tracking-widest uppercase text-[#C8AD77]">
+                  <div className="bg-[#0B3B5A] px-4 py-3 text-center">
+                    <p className="text-[11px] font-bold tracking-widest uppercase text-[#8BC34A]">
                       Academia Conecta · Chácara Conecta
                     </p>
                     <p className="text-[10px] text-white/80 uppercase tracking-wider mt-0.5">
@@ -310,14 +310,14 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
 
                   {/* Conteúdo da etiqueta */}
                   <div className="p-5 flex flex-col items-center text-center">
-                    <h4 className="text-lg font-extrabold text-[#143D30] leading-tight">
+                    <h4 className="text-lg font-extrabold text-[#0B3B5A] leading-tight">
                       {item.equipment.name}
                     </h4>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#39775B] mt-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#2F7D24] mt-1">
                       {item.equipment.categoryName}
                     </p>
 
-                    <div className="my-4 p-3 bg-white rounded-2xl border-2 border-[#C8AD77] shadow-xs">
+                    <div className="my-4 p-3 bg-white rounded-2xl border-2 border-[#8BC34A] shadow-xs">
                       <img
                         src={item.qrDataUrl}
                         alt={`QR Code do equipamento ${item.equipment.name}`}
@@ -325,19 +325,19 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
                       />
                     </div>
 
-                    <p className="text-sm font-bold text-[#143D30]">
+                    <p className="text-sm font-bold text-[#0B3B5A]">
                       Escaneie e conheça este equipamento
                     </p>
-                    <p className="text-[10px] text-[#143D30]/60 mt-1 font-mono">
+                    <p className="text-[10px] text-[#0B3B5A]/60 mt-1 font-mono">
                       ID: {item.equipment.equipmentId} · Desenvolvido por MODTRAX
                     </p>
 
                     {/* Controles de exportação (ocultos na impressão) */}
-                    <div className="mt-4 pt-3 border-t border-[#143D30]/10 w-full flex flex-wrap items-center justify-center gap-2 print:hidden">
+                    <div className="mt-4 pt-3 border-t border-[#0B3B5A]/10 w-full flex flex-wrap items-center justify-center gap-2 print:hidden">
                       <button
                         type="button"
                         onClick={() => void handleDownloadPngLabel(item)}
-                        className="px-3 py-1.5 rounded-lg bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1E5241] transition flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-lg bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73] transition flex items-center gap-1.5"
                       >
                         <Download className="w-3.5 h-3.5" />
                         PNG
@@ -345,7 +345,7 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDownloadSvgLabel(item)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-[#143D30]/5 transition flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-lg bg-white border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold hover:bg-[#0B3B5A]/5 transition flex items-center gap-1.5"
                       >
                         <FileCode2 className="w-3.5 h-3.5" />
                         SVG
@@ -353,10 +353,10 @@ export const GymEquipmentQrModal: React.FC<GymEquipmentQrModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleCopyUrl(item)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-[#143D30]/5 transition flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-lg bg-white border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold hover:bg-[#0B3B5A]/5 transition flex items-center gap-1.5"
                       >
                         {copiedId === item.equipment.equipmentId ? (
-                          <Check className="w-3.5 h-3.5 text-[#39775B]" />
+                          <Check className="w-3.5 h-3.5 text-[#2F7D24]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}

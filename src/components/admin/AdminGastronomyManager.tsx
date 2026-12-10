@@ -409,14 +409,14 @@ export const AdminGastronomyManager: React.FC = () => {
     <div className="space-y-6">
       {/* Seletor Principal: Calendário de Food Trucks vs Catálogo de Food Trucks & Cardápios */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1.5 bg-white border border-[#143D30]/10 p-1.5 rounded-2xl">
+        <div className="inline-flex items-center gap-1.5 bg-white border border-[#0B3B5A]/10 p-1.5 rounded-2xl">
           <button
             type="button"
             onClick={() => setViewMode('calendar')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
               viewMode === 'calendar'
-                ? 'bg-[#143D30] text-[#F5F2E9]'
-                : 'text-[#242424]/75 hover:text-[#143D30]'
+                ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
             }`}
           >
             <Calendar className="w-4 h-4" />
@@ -427,8 +427,8 @@ export const AdminGastronomyManager: React.FC = () => {
             onClick={() => setViewMode('partners')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
               viewMode === 'partners'
-                ? 'bg-[#143D30] text-[#F5F2E9]'
-                : 'text-[#242424]/75 hover:text-[#143D30]'
+                ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
             }`}
           >
             <Truck className="w-4 h-4" />
@@ -446,42 +446,42 @@ export const AdminGastronomyManager: React.FC = () => {
         <>
       {/* KPIs de Gastronomia */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Food Trucks Ativos</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Food Trucks Ativos</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {activeCount} / {adminFoodPartners.length}
           </div>
-          <div className="text-[11px] text-[#39775B]">
+          <div className="text-[11px] text-[#2F7D24]">
             Coleção /foodPartners ({activeTenant.tenantId})
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Atendendo Hoje no Bairro</div>
-          <div className="font-mono text-2xl font-semibold text-[#39775B] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Atendendo Hoje no Bairro</div>
+          <div className="font-mono text-2xl font-semibold text-[#2F7D24] tabular-nums">
             {servingTodayCount} operando
           </div>
-          <div className="text-[11px] text-[#242424]/60">
+          <div className="text-[11px] text-[#16232D]/60">
             Destaque imediato no App dos Moradores
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Opções Vegetarianas / Veganas</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Opções Vegetarianas / Veganas</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {vegOptionsCount} parceiros
           </div>
-          <div className="text-[11px] text-[#242424]/60">
+          <div className="text-[11px] text-[#16232D]/60">
             Informações declarativas
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Itens de Cardápio</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Itens de Cardápio</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {totalMenuItemsCount} itens
           </div>
-          <div className="text-[11px] text-[#39775B]">
+          <div className="text-[11px] text-[#2F7D24]">
             Subcoleção escalável /menuItems
           </div>
         </div>
@@ -501,9 +501,9 @@ export const AdminGastronomyManager: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-4 text-xs text-[#143D30] flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[#0B3B5A]/5 border border-[#0B3B5A]/15 p-4 text-xs text-[#0B3B5A] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 max-w-2xl">
-            <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
             <span>
               <strong>Segurança Alimentar:</strong> Todos os avisos de glúten, lactose e alergênicos são estritamente declarativos pelo estabelecimento. O Chácara Conecta nunca infere nem garante ausência de contaminação cruzada.
             </span>
@@ -512,7 +512,7 @@ export const AdminGastronomyManager: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleSync()}
-              className="px-3 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sincronizar</span>
@@ -520,9 +520,9 @@ export const AdminGastronomyManager: React.FC = () => {
             <button
               type="button"
               onClick={openCreatePartner}
-              className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-[#C8AD77]" />
+              <Plus className="w-4 h-4 text-[#8BC34A]" />
               <span>Novo Estabelecimento</span>
             </button>
           </div>
@@ -533,12 +533,12 @@ export const AdminGastronomyManager: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             banner.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {banner.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
           )}
@@ -547,7 +547,7 @@ export const AdminGastronomyManager: React.FC = () => {
       )}
 
       {/* Barra de Filtros */}
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -565,8 +565,8 @@ export const AdminGastronomyManager: React.FC = () => {
               onClick={() => setStatusFilter(st.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === st.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'bg-[#F5F2E9] text-[#242424]/75 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'bg-[#F1F6F6] text-[#16232D]/75 hover:text-[#0B3B5A]'
               }`}
             >
               {st.label}
@@ -578,7 +578,7 @@ export const AdminGastronomyManager: React.FC = () => {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as 'all' | FoodPartnerCategory)}
-            className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3 py-1.5 text-xs text-[#143D30] font-medium"
+            className="rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3 py-1.5 text-xs text-[#0B3B5A] font-medium"
           >
             <option value="all">Todas as categorias</option>
             {CATEGORY_OPTIONS.map((cat) => (
@@ -593,8 +593,8 @@ export const AdminGastronomyManager: React.FC = () => {
             onClick={() => setOnlyServingToday((v) => !v)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
               onlyServingToday
-                ? 'bg-[#39775B] border-[#39775B] text-white'
-                : 'bg-white border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]'
+                ? 'bg-[#2F7D24] border-[#2F7D24] text-white'
+                : 'bg-white border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
@@ -605,12 +605,12 @@ export const AdminGastronomyManager: React.FC = () => {
 
       {/* Lista de Estabelecimentos */}
       {filteredPartners.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center space-y-3">
-          <Utensils className="w-9 h-9 text-[#39775B] mx-auto" />
-          <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+        <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center space-y-3">
+          <Utensils className="w-9 h-9 text-[#2F7D24] mx-auto" />
+          <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
             Nenhum estabelecimento encontrado com os filtros atuais
           </h3>
-          <p className="text-xs text-[#242424]/70">
+          <p className="text-xs text-[#16232D]/70">
             Ajuste os filtros acima ou cadastre um novo estabelecimento gastronômico para o bairro.
           </p>
         </div>
@@ -623,26 +623,26 @@ export const AdminGastronomyManager: React.FC = () => {
             return (
               <div
                 key={partner.partnerId}
-                className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden flex flex-col justify-between"
+                className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative h-44 bg-[#143D30]/10 overflow-hidden">
+                  <div className="relative h-44 bg-[#0B3B5A]/10 overflow-hidden">
                     <img
                       src={partner.coverImage}
                       alt={partner.name}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#143D30]/85 via-[#143D30]/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B3B5A]/85 via-[#0B3B5A]/20 to-transparent" />
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#143D30]/90 text-[#F5F2E9]">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#F1F6F6]">
                         {partner.categoryLabel}
                       </span>
                       <span
                         className={`px-2.5 py-1 rounded-lg ${
                           partner.status === 'active'
                             ? partner.servingToday
-                              ? 'bg-[#39775B] text-white'
-                              : 'bg-[#F5F2E9] text-[#143D30]'
+                              ? 'bg-[#2F7D24] text-white'
+                              : 'bg-[#F1F6F6] text-[#0B3B5A]'
                             : 'bg-red-700 text-white'
                         }`}
                       >
@@ -657,7 +657,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       <div className="font-editorial text-lg font-semibold leading-tight">
                         {partner.name}
                       </div>
-                      <div className="text-[11px] text-[#F5F2E9]/85 mt-0.5 flex items-center gap-2">
+                      <div className="text-[11px] text-[#F1F6F6]/85 mt-0.5 flex items-center gap-2">
                         <span>{partner.hours}</span>
                         <span>·</span>
                         <span className="font-mono">
@@ -668,34 +668,34 @@ export const AdminGastronomyManager: React.FC = () => {
                   </div>
 
                   <div className="p-5 space-y-3 text-xs">
-                    <p className="text-[#242424]/80 leading-relaxed">{partner.description}</p>
+                    <p className="text-[#16232D]/80 leading-relaxed">{partner.description}</p>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#242424]/70">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#16232D]/70">
                       <span className="inline-flex items-center gap-1">
-                        <Store className="w-3.5 h-3.5 text-[#39775B]" />
+                        <Store className="w-3.5 h-3.5 text-[#2F7D24]" />
                         {partner.scheduleSummary}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#39775B]" />
+                        <Calendar className="w-3.5 h-3.5 text-[#2F7D24]" />
                         {partner.eventIds.length} evento(s) vinculado(s)
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#143D30] font-medium">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#0B3B5A] font-medium">
                       {partner.whatsapp && (
                         <span className="inline-flex items-center gap-1 font-mono">
-                          <Phone className="w-3.5 h-3.5 text-[#39775B]" />
+                          <Phone className="w-3.5 h-3.5 text-[#2F7D24]" />
                           {partner.whatsapp}
                         </span>
                       )}
                       {partner.instagram && (
                         <span className="inline-flex items-center gap-1">
-                          <Instagram className="w-3.5 h-3.5 text-[#39775B]" />
+                          <Instagram className="w-3.5 h-3.5 text-[#2F7D24]" />
                           {partner.instagram}
                         </span>
                       )}
                       {(partner.dietaryFlags.hasVegetarian || partner.dietaryFlags.hasVegan) && (
-                        <span className="inline-flex items-center gap-1 text-[#39775B]">
+                        <span className="inline-flex items-center gap-1 text-[#2F7D24]">
                           <Leaf className="w-3.5 h-3.5" />
                           {[
                             partner.dietaryFlags.hasVegetarian ? 'Vegetariano' : null,
@@ -718,14 +718,14 @@ export const AdminGastronomyManager: React.FC = () => {
                 </div>
 
                 {/* Rodapé de Ações */}
-                <div className="px-5 py-3.5 border-t border-[#143D30]/10 bg-[#F5F2E9]/50 flex flex-wrap items-center justify-between gap-2">
+                <div className="px-5 py-3.5 border-t border-[#0B3B5A]/10 bg-[#F1F6F6]/50 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openMenuModal(partner)}
-                      className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-[#C8AD77]" />
+                      <BookOpen className="w-3.5 h-3.5 text-[#8BC34A]" />
                       <span>Cardápio ({itemsCount})</span>
                     </button>
 
@@ -739,7 +739,7 @@ export const AdminGastronomyManager: React.FC = () => {
                               servingToday: !partner.servingToday,
                             })
                           }
-                          className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] disabled:opacity-50 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] disabled:opacity-50 cursor-pointer"
                         >
                           {partner.servingToday ? 'Pausar Hoje' : 'Marcar Hoje'}
                         </button>
@@ -751,7 +751,7 @@ export const AdminGastronomyManager: React.FC = () => {
                               status: partner.status === 'active' ? 'inactive' : 'active',
                             })
                           }
-                          className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#242424]/80 hover:text-[#143D30] disabled:opacity-50 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#16232D]/80 hover:text-[#0B3B5A] disabled:opacity-50 cursor-pointer"
                         >
                           {partner.status === 'active' ? 'Inativar' : 'Ativar'}
                         </button>
@@ -764,7 +764,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEditPartner(partner)}
-                        className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Editar</span>
@@ -785,7 +785,7 @@ export const AdminGastronomyManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] cursor-pointer"
+                            className="px-2 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] cursor-pointer"
                           >
                             Cancelar
                           </button>
@@ -815,27 +815,27 @@ export const AdminGastronomyManager: React.FC = () => {
           ===================================================================== */}
       {partnerModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B3B5A]/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleSubmitPartner}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#0B3B5A]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Gastronomia · {activeTenant.name}
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   {editingExisting ? 'Editar Estabelecimento' : 'Novo Estabelecimento Gastronômico'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPartnerModalOpen(false)}
-                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+                className="p-2 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] hover:bg-[#E1ECEC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -843,7 +843,7 @@ export const AdminGastronomyManager: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Nome do Estabelecimento *
                 </label>
                 <input
@@ -854,12 +854,12 @@ export const AdminGastronomyManager: React.FC = () => {
                   value={partnerForm.name}
                   onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
                   placeholder="Ex.: Brasa & Mata Parrilla Artesanal"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">Categoria *</label>
+                <label className="block font-semibold text-[#0B3B5A] mb-1">Categoria *</label>
                 <select
                   value={partnerForm.category}
                   onChange={(e) =>
@@ -868,7 +868,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       category: e.target.value as FoodPartnerCategory,
                     })
                   }
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#143D30]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#0B3B5A]"
                 >
                   {CATEGORY_OPTIONS.map((cat) => (
                     <option key={cat} value={cat}>
@@ -879,7 +879,7 @@ export const AdminGastronomyManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">Status</label>
+                <label className="block font-semibold text-[#0B3B5A] mb-1">Status</label>
                 <select
                   value={partnerForm.status}
                   onChange={(e) =>
@@ -888,7 +888,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       status: e.target.value as 'active' | 'inactive',
                     })
                   }
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#143D30]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#0B3B5A]"
                 >
                   <option value="active">Ativo (Visível no App dos Moradores)</option>
                   <option value="inactive">Inativo (Oculto para Moradores)</option>
@@ -896,7 +896,7 @@ export const AdminGastronomyManager: React.FC = () => {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Descrição Curta *
                 </label>
                 <textarea
@@ -909,12 +909,12 @@ export const AdminGastronomyManager: React.FC = () => {
                     setPartnerForm({ ...partnerForm, description: e.target.value })
                   }
                   placeholder="Descreva especialidades, preparo artesanal e diferenciais..."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Agenda de Atendimento no Bairro
                 </label>
                 <input
@@ -925,12 +925,12 @@ export const AdminGastronomyManager: React.FC = () => {
                     setPartnerForm({ ...partnerForm, scheduleSummary: e.target.value })
                   }
                   placeholder="Ex.: Sextas e Sábados na Praça do Coreto"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Horário de Funcionamento
                 </label>
                 <input
@@ -939,12 +939,12 @@ export const AdminGastronomyManager: React.FC = () => {
                   value={partnerForm.hours}
                   onChange={(e) => setPartnerForm({ ...partnerForm, hours: e.target.value })}
                   placeholder="Ex.: Hoje · 18h00 às 22h30"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   WhatsApp (Somente números ou DDD)
                 </label>
                 <input
@@ -953,24 +953,24 @@ export const AdminGastronomyManager: React.FC = () => {
                   value={partnerForm.whatsapp}
                   onChange={(e) => setPartnerForm({ ...partnerForm, whatsapp: e.target.value })}
                   placeholder="5551999990000"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">Instagram</label>
+                <label className="block font-semibold text-[#0B3B5A] mb-1">Instagram</label>
                 <input
                   type="text"
                   maxLength={80}
                   value={partnerForm.instagram}
                   onChange={(e) => setPartnerForm({ ...partnerForm, instagram: e.target.value })}
                   placeholder="@estabelecimento"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div className="sm:col-span-2 space-y-2">
-                <label className="block font-semibold text-[#143D30]">
+                <label className="block font-semibold text-[#0B3B5A]">
                   Fotografia de Capa (Banco Local ou URL)
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -981,8 +981,8 @@ export const AdminGastronomyManager: React.FC = () => {
                       onClick={() => setPartnerForm({ ...partnerForm, coverImage: preset.url })}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border cursor-pointer ${
                         partnerForm.coverImage === preset.url
-                          ? 'bg-[#143D30] text-[#F5F2E9] border-[#143D30]'
-                          : 'bg-[#F5F2E9] text-[#143D30] border-[#143D30]/15'
+                          ? 'bg-[#0B3B5A] text-[#F1F6F6] border-[#0B3B5A]'
+                          : 'bg-[#F1F6F6] text-[#0B3B5A] border-[#0B3B5A]/15'
                       }`}
                     >
                       {preset.label}
@@ -994,14 +994,14 @@ export const AdminGastronomyManager: React.FC = () => {
                   maxLength={500}
                   value={partnerForm.coverImage}
                   onChange={(e) => setPartnerForm({ ...partnerForm, coverImage: e.target.value })}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2 text-[11px] font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2 text-[11px] font-mono text-[#16232D]"
                 />
                 <ImageUploadSpecBadge specKey="gastronomyCover" />
               </div>
 
               {/* Opções Alimentares e Status de Hoje */}
-              <div className="sm:col-span-2 rounded-2xl bg-[#F5F2E9]/80 p-4 space-y-3">
-                <div className="font-semibold text-[#143D30]">
+              <div className="sm:col-span-2 rounded-2xl bg-[#F1F6F6]/80 p-4 space-y-3">
+                <div className="font-semibold text-[#0B3B5A]">
                   Operação & Declarações Alimentares
                 </div>
                 <div className="flex flex-wrap gap-4">
@@ -1012,9 +1012,9 @@ export const AdminGastronomyManager: React.FC = () => {
                       onChange={(e) =>
                         setPartnerForm({ ...partnerForm, servingToday: e.target.checked })
                       }
-                      className="rounded accent-[#143D30]"
+                      className="rounded accent-[#0B3B5A]"
                     />
-                    <span className="font-medium text-[#143D30]">Atendendo Hoje no Bairro</span>
+                    <span className="font-medium text-[#0B3B5A]">Atendendo Hoje no Bairro</span>
                   </label>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input
@@ -1023,7 +1023,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       onChange={(e) =>
                         setPartnerForm({ ...partnerForm, hasVegetarian: e.target.checked })
                       }
-                      className="rounded accent-[#39775B]"
+                      className="rounded accent-[#2F7D24]"
                     />
                     <span>Possui opções Vegetarianas</span>
                   </label>
@@ -1034,7 +1034,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       onChange={(e) =>
                         setPartnerForm({ ...partnerForm, hasVegan: e.target.checked })
                       }
-                      className="rounded accent-[#39775B]"
+                      className="rounded accent-[#2F7D24]"
                     />
                     <span>Possui opções Veganas</span>
                   </label>
@@ -1042,7 +1042,7 @@ export const AdminGastronomyManager: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#143D30] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#0B3B5A] mb-1">
                       Informação Declarada sobre Glúten
                     </label>
                     <input
@@ -1052,11 +1052,11 @@ export const AdminGastronomyManager: React.FC = () => {
                       onChange={(e) =>
                         setPartnerForm({ ...partnerForm, glutenInfo: e.target.value })
                       }
-                      className="w-full rounded-xl border border-[#143D30]/15 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/15 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#143D30] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#0B3B5A] mb-1">
                       Informação Declarada sobre Lactose
                     </label>
                     <input
@@ -1066,7 +1066,7 @@ export const AdminGastronomyManager: React.FC = () => {
                       onChange={(e) =>
                         setPartnerForm({ ...partnerForm, lactoseInfo: e.target.value })
                       }
-                      className="w-full rounded-xl border border-[#143D30]/15 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/15 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
                 </div>
@@ -1084,20 +1084,20 @@ export const AdminGastronomyManager: React.FC = () => {
                     onChange={(e) =>
                       setPartnerForm({ ...partnerForm, allergenDisclaimer: e.target.value })
                     }
-                    className="w-full rounded-xl border border-amber-300 bg-amber-50/70 px-3 py-2 text-[#242424]"
+                    className="w-full rounded-xl border border-amber-300 bg-amber-50/70 px-3 py-2 text-[#16232D]"
                   />
                 </div>
               </div>
 
               {/* Cardápio oficial em PDF (layout do próprio food truck) */}
-              <div className="sm:col-span-2 rounded-2xl border border-[#143D30]/15 p-4 space-y-2">
-                <div className="font-semibold text-[#143D30]">Cardápio em PDF</div>
-                <p className="text-[11px] text-[#242424]/65">
+              <div className="sm:col-span-2 rounded-2xl border border-[#0B3B5A]/15 p-4 space-y-2">
+                <div className="font-semibold text-[#0B3B5A]">Cardápio em PDF</div>
+                <p className="text-[11px] text-[#16232D]/65">
                   Envie o cardápio do próprio estabelecimento (PDF de até 10 MB). Ele aparece para os
                   moradores com o layout original. Salve o cadastro depois do envio.
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="min-h-[40px] px-3.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold inline-flex items-center cursor-pointer">
+                  <label className="min-h-[40px] px-3.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold inline-flex items-center cursor-pointer">
                     {uploadingMenuPdf
                       ? 'Enviando…'
                       : partnerForm.menuPdfUrl
@@ -1117,7 +1117,7 @@ export const AdminGastronomyManager: React.FC = () => {
                         href={partnerForm.menuPdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-[#39775B] underline"
+                        className="text-xs font-semibold text-[#2F7D24] underline"
                       >
                         Ver PDF atual
                       </a>
@@ -1135,8 +1135,8 @@ export const AdminGastronomyManager: React.FC = () => {
               </div>
 
               {/* Vínculo com Eventos Comunitários */}
-              <div className="sm:col-span-2 rounded-2xl border border-[#143D30]/15 p-4 space-y-2">
-                <div className="font-semibold text-[#143D30]">
+              <div className="sm:col-span-2 rounded-2xl border border-[#0B3B5A]/15 p-4 space-y-2">
+                <div className="font-semibold text-[#0B3B5A]">
                   Vínculo com Eventos Comunitários (máx. 20)
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1147,15 +1147,15 @@ export const AdminGastronomyManager: React.FC = () => {
                         key={evt.eventId}
                         className={`flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer transition-colors ${
                           checked
-                            ? 'bg-[#143D30]/5 border-[#143D30]/35 text-[#143D30]'
-                            : 'bg-white border-[#143D30]/10 text-[#242424]/75'
+                            ? 'bg-[#0B3B5A]/5 border-[#0B3B5A]/35 text-[#0B3B5A]'
+                            : 'bg-white border-[#0B3B5A]/10 text-[#16232D]/75'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleEventLink(evt.eventId)}
-                          className="rounded accent-[#143D30]"
+                          className="rounded accent-[#0B3B5A]"
                         />
                         <div className="truncate">
                           <div className="font-semibold truncate">{evt.title}</div>
@@ -1168,20 +1168,20 @@ export const AdminGastronomyManager: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#143D30]/10">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#0B3B5A]/10">
               <button
                 type="button"
                 onClick={() => setPartnerModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingPartner}
-                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
               >
-                <Save className="w-4 h-4 text-[#C8AD77]" />
+                <Save className="w-4 h-4 text-[#8BC34A]" />
                 <span>{savingPartner ? 'Salvando...' : 'Salvar Estabelecimento'}</span>
               </button>
             </div>
@@ -1194,24 +1194,24 @@ export const AdminGastronomyManager: React.FC = () => {
           ===================================================================== */}
       {menuPartner && (
         <div
-          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B3B5A]/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#0B3B5A]/15 p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Cardápio do estabelecimento
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   Cardápio · {menuPartner.name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setMenuPartner(null)}
-                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+                className="p-2 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] hover:bg-[#E1ECEC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1221,12 +1221,12 @@ export const AdminGastronomyManager: React.FC = () => {
               <div
                 className={`rounded-2xl p-3.5 text-xs flex items-start gap-2 border ${
                   menuFeedback.type === 'success'
-                    ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+                    ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
                     : 'bg-red-50 border-red-200 text-red-900'
                 }`}
               >
                 {menuFeedback.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
                 )}
@@ -1238,10 +1238,10 @@ export const AdminGastronomyManager: React.FC = () => {
             {canManage && (
               <form
                 onSubmit={handleSaveMenuItem}
-                className="rounded-2xl bg-[#F5F2E9] p-5 space-y-4 text-xs"
+                className="rounded-2xl bg-[#F1F6F6] p-5 space-y-4 text-xs"
               >
                 <div className="flex items-center justify-between">
-                  <div className="font-semibold text-sm text-[#143D30]">
+                  <div className="font-semibold text-sm text-[#0B3B5A]">
                     {editingItemId ? 'Editar Item do Cardápio' : 'Adicionar Item ao Cardápio'}
                   </div>
                   {editingItemId && (
@@ -1251,7 +1251,7 @@ export const AdminGastronomyManager: React.FC = () => {
                         setEditingItemId(null);
                         setMenuItemForm(buildEmptyMenuItemForm());
                       }}
-                      className="text-[11px] font-semibold text-[#39775B] hover:text-[#143D30] cursor-pointer"
+                      className="text-[11px] font-semibold text-[#2F7D24] hover:text-[#0B3B5A] cursor-pointer"
                     >
                       Cancelar edição
                     </button>
@@ -1260,7 +1260,7 @@ export const AdminGastronomyManager: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Nome do Prato ou Bebida *
                     </label>
                     <input
@@ -1271,11 +1271,11 @@ export const AdminGastronomyManager: React.FC = () => {
                       value={menuItemForm.name}
                       onChange={(e) => setMenuItemForm({ ...menuItemForm, name: e.target.value })}
                       placeholder="Ex.: Ancho na Lenha com Chimichurri"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-[#143D30] mb-1">Preço *</label>
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">Preço *</label>
                     <input
                       type="text"
                       required
@@ -1285,12 +1285,12 @@ export const AdminGastronomyManager: React.FC = () => {
                         setMenuItemForm({ ...menuItemForm, priceLabel: e.target.value })
                       }
                       placeholder="R$ 54,00"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 font-mono text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 font-mono text-[#16232D]"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#143D30] mb-1">Categoria *</label>
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">Categoria *</label>
                     <input
                       type="text"
                       required
@@ -1300,12 +1300,12 @@ export const AdminGastronomyManager: React.FC = () => {
                         setMenuItemForm({ ...menuItemForm, category: e.target.value })
                       }
                       placeholder="Prato Principal, Bebida, Sobremesa..."
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Nota de Alergênicos do Item (Opcional · Declarativa)
                     </label>
                     <input
@@ -1316,12 +1316,12 @@ export const AdminGastronomyManager: React.FC = () => {
                         setMenuItemForm({ ...menuItemForm, allergenNote: e.target.value })
                       }
                       placeholder="Ex.: Contém glúten e derivados de leite"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
 
                   <div className="sm:col-span-3">
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Descrição do Item *
                     </label>
                     <textarea
@@ -1334,7 +1334,7 @@ export const AdminGastronomyManager: React.FC = () => {
                         setMenuItemForm({ ...menuItemForm, description: e.target.value })
                       }
                       placeholder="Ingredientes principais, porção e acompanhamentos..."
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
                 </div>
@@ -1348,7 +1348,7 @@ export const AdminGastronomyManager: React.FC = () => {
                         onChange={(e) =>
                           setMenuItemForm({ ...menuItemForm, isVegetarian: e.target.checked })
                         }
-                        className="accent-[#39775B]"
+                        className="accent-[#2F7D24]"
                       />
                       <span>Vegetariano</span>
                     </label>
@@ -1359,7 +1359,7 @@ export const AdminGastronomyManager: React.FC = () => {
                         onChange={(e) =>
                           setMenuItemForm({ ...menuItemForm, isVegan: e.target.checked })
                         }
-                        className="accent-[#39775B]"
+                        className="accent-[#2F7D24]"
                       />
                       <span>Vegano</span>
                     </label>
@@ -1370,18 +1370,18 @@ export const AdminGastronomyManager: React.FC = () => {
                         onChange={(e) =>
                           setMenuItemForm({ ...menuItemForm, available: e.target.checked })
                         }
-                        className="accent-[#143D30]"
+                        className="accent-[#0B3B5A]"
                       />
-                      <span className="font-semibold text-[#143D30]">Disponível hoje</span>
+                      <span className="font-semibold text-[#0B3B5A]">Disponível hoje</span>
                     </label>
                   </div>
 
                   <button
                     type="submit"
                     disabled={savingMenuItem}
-                    className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Save className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    <Save className="w-3.5 h-3.5 text-[#8BC34A]" />
                     <span>
                       {savingMenuItem
                         ? 'Salvando...'
@@ -1396,11 +1396,11 @@ export const AdminGastronomyManager: React.FC = () => {
 
             {/* Lista de Itens do Cardápio */}
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#143D30]">
+              <div className="text-xs font-semibold text-[#0B3B5A]">
                 Itens Cadastrados ({activeMenuItems.length})
               </div>
               {activeMenuItems.length === 0 ? (
-                <div className="rounded-2xl border border-[#143D30]/10 p-6 text-center text-xs text-[#242424]/65">
+                <div className="rounded-2xl border border-[#0B3B5A]/10 p-6 text-center text-xs text-[#16232D]/65">
                   Nenhum item cadastrado na subcoleção <code className="font-mono">/menuItems</code>{' '}
                   para este estabelecimento.
                 </div>
@@ -1411,32 +1411,32 @@ export const AdminGastronomyManager: React.FC = () => {
                       key={item.itemId}
                       className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 text-xs ${
                         item.available
-                          ? 'bg-white border-[#143D30]/12'
-                          : 'bg-[#F5F2E9]/60 border-[#143D30]/10 opacity-75'
+                          ? 'bg-white border-[#0B3B5A]/12'
+                          : 'bg-[#F1F6F6]/60 border-[#0B3B5A]/10 opacity-75'
                       }`}
                     >
                       <div className="space-y-1 max-w-lg">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-sm text-[#143D30]">{item.name}</span>
-                          <span className="font-mono font-semibold text-[#39775B]">
+                          <span className="font-semibold text-sm text-[#0B3B5A]">{item.name}</span>
+                          <span className="font-mono font-semibold text-[#2F7D24]">
                             {item.priceLabel}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60">· {item.category}</span>
+                          <span className="text-[11px] text-[#16232D]/60">· {item.category}</span>
                           {!item.available && (
                             <span className="text-[11px] font-semibold text-amber-800">
                               (Indisponível / Pausado)
                             </span>
                           )}
                         </div>
-                        <p className="text-[#242424]/75 leading-relaxed">{item.description}</p>
+                        <p className="text-[#16232D]/75 leading-relaxed">{item.description}</p>
                         <div className="flex flex-wrap items-center gap-3 text-[11px]">
                           {item.isVegetarian && (
-                            <span className="text-[#39775B] font-semibold inline-flex items-center gap-1">
+                            <span className="text-[#2F7D24] font-semibold inline-flex items-center gap-1">
                               <Leaf className="w-3 h-3" /> Vegetariano
                             </span>
                           )}
                           {item.isVegan && (
-                            <span className="text-[#143D30] font-semibold inline-flex items-center gap-1">
+                            <span className="text-[#0B3B5A] font-semibold inline-flex items-center gap-1">
                               <Leaf className="w-3 h-3" /> Vegano
                             </span>
                           )}
@@ -1453,14 +1453,14 @@ export const AdminGastronomyManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleToggleItemAvailability(menuPartner, item)}
-                            className="px-2.5 py-1.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-[11px] font-semibold hover:bg-[#ECE7DA] cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-semibold hover:bg-[#E1ECEC] cursor-pointer"
                           >
                             {item.available ? 'Pausar' : 'Disponibilizar'}
                           </button>
                           <button
                             type="button"
                             onClick={() => startEditMenuItem(item)}
-                            className="p-1.5 rounded-xl border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer"
+                            className="p-1.5 rounded-xl border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6] cursor-pointer"
                             title="Editar item"
                           >
                             <Edit3 className="w-3.5 h-3.5" />

@@ -225,17 +225,17 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
       aria-modal="true"
       aria-label="Escanear QR Code do Chácara Pass"
     >
-      <div className="bg-[#FAF8F2] rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#143D30]/20">
-        <div className="bg-[#143D30] text-[#F5F2E9] px-5 py-4 flex items-center justify-between gap-3">
+      <div className="bg-[#F8FBFB] rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#0B3B5A]/20">
+        <div className="bg-[#0B3B5A] text-[#F1F6F6] px-5 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#C8AD77]/20 text-[#C8AD77] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#8BC34A]/20 text-[#8BC34A] flex items-center justify-center shrink-0">
               <QrCode className="w-4 h-4" />
             </div>
             <div>
               <h2 className="font-editorial text-lg font-semibold leading-tight">
                 Escanear QR Code do Evento
               </h2>
-              <p className="text-[11px] text-[#C8AD77]">
+              <p className="text-[11px] text-[#8BC34A]">
                 Chácara Pass Digital · Validação Oficial Online
               </p>
             </div>
@@ -264,7 +264,7 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
           )}
 
           {/* Visor da Câmera */}
-          <div className="relative rounded-2xl overflow-hidden bg-[#0D2920] aspect-square max-h-[340px] w-full flex items-center justify-center border-2 border-[#143D30]/20">
+          <div className="relative rounded-2xl overflow-hidden bg-[#072B42] aspect-square max-h-[340px] w-full flex items-center justify-center border-2 border-[#0B3B5A]/20">
             <video
               ref={videoRef}
               muted
@@ -275,47 +275,47 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
 
             {cameraStatus === 'active' && (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6">
-                <div className="w-52 h-52 rounded-2xl border-2 border-[#C8AD77] shadow-[0_0_0_9999px_rgba(13,41,32,0.45)]" />
-                <span className="mt-4 px-3 py-1 rounded-lg bg-[#143D30]/90 text-[#F5F2E9] text-[11px] font-medium">
+                <div className="w-52 h-52 rounded-2xl border-2 border-[#8BC34A] shadow-[0_0_0_9999px_rgba(7,43,66,0.45)]" />
+                <span className="mt-4 px-3 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#F1F6F6] text-[11px] font-medium">
                   Centralize o QR Code oficial do evento
                 </span>
               </div>
             )}
 
             {cameraStatus === 'starting' && (
-              <div className="text-center text-[#F5F2E9] p-6 space-y-2">
-                <Loader2 className="w-7 h-7 animate-spin text-[#C8AD77] mx-auto" />
+              <div className="text-center text-[#F1F6F6] p-6 space-y-2">
+                <Loader2 className="w-7 h-7 animate-spin text-[#8BC34A] mx-auto" />
                 <p className="font-medium">Iniciando câmera...</p>
-                <p className="text-[11px] text-[#F5F2E9]/70">
+                <p className="text-[11px] text-[#F1F6F6]/70">
                   Autorize o acesso à câmera quando solicitado pelo celular.
                 </p>
               </div>
             )}
 
             {(cameraStatus === 'denied' || cameraStatus === 'unavailable') && (
-              <div className="text-center text-[#F5F2E9] p-6 space-y-3 max-w-sm">
-                <CameraOff className="w-9 h-9 text-[#C8AD77] mx-auto" />
+              <div className="text-center text-[#F1F6F6] p-6 space-y-3 max-w-sm">
+                <CameraOff className="w-9 h-9 text-[#8BC34A] mx-auto" />
                 <p className="font-editorial text-base font-semibold">
                   {cameraStatus === 'denied'
                     ? 'Permissão de câmera bloqueada'
                     : 'Câmera indisponível neste navegador'}
                 </p>
-                <p className="text-[11px] text-[#F5F2E9]/80 leading-relaxed">
+                <p className="text-[11px] text-[#F1F6F6]/80 leading-relaxed">
                   {cameraError}
                 </p>
               </div>
             )}
 
             {busy && (
-              <div className="absolute inset-0 bg-[#143D30]/85 flex flex-col items-center justify-center text-[#F5F2E9] gap-2.5">
-                <Loader2 className="w-7 h-7 animate-spin text-[#C8AD77]" />
+              <div className="absolute inset-0 bg-[#0B3B5A]/85 flex flex-col items-center justify-center text-[#F1F6F6] gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#8BC34A]" />
                 <span className="font-semibold">Validando check-in no servidor...</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#242424]/70">
-            <Camera className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+          <div className="flex items-center gap-2 text-[11px] text-[#16232D]/70">
+            <Camera className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
             <span>
               Dica: você também pode apontar a <strong>câmera nativa do seu celular</strong> para o QR Code no evento — ela abrirá o check-in diretamente no Chácara Conecta.
             </span>
@@ -324,10 +324,10 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
           {/* Entrada manual de link oficial (útil em desktop ou quando câmera não disponível) */}
           <form
             onSubmit={handleManualSubmit}
-            className="rounded-2xl bg-white border border-[#143D30]/12 p-4 space-y-2.5"
+            className="rounded-2xl bg-white border border-[#0B3B5A]/12 p-4 space-y-2.5"
           >
-            <label className="flex items-center gap-1.5 font-semibold text-[#143D30]">
-              <Link2 className="w-3.5 h-3.5 text-[#39775B]" />
+            <label className="flex items-center gap-1.5 font-semibold text-[#0B3B5A]">
+              <Link2 className="w-3.5 h-3.5 text-[#2F7D24]" />
               <span>Alternativa: colar link oficial de check-in</span>
             </label>
             <div className="flex items-center gap-2">
@@ -339,12 +339,12 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
                   setManualError('');
                 }}
                 placeholder="https://.../checkin?t=...&e=...&k=..."
-                className="flex-1 min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 font-mono text-[11px] text-[#242424]"
+                className="flex-1 min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 font-mono text-[11px] text-[#16232D]"
               />
               <button
                 type="submit"
                 disabled={busy || isOffline || !manualInput.trim()}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-45 cursor-pointer shrink-0"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-45 cursor-pointer shrink-0"
               >
                 Validar
               </button>

@@ -12,7 +12,7 @@ WORKDIR /app
 
 # Variáveis públicas de compilação (Buildtime — injetadas automaticamente pelo Coolify)
 ARG VITE_APP_ENV=production
-ARG VITE_APP_VERSION=1.5.1
+ARG VITE_APP_VERSION=1.6.0
 ARG VITE_APP_CYCLE=C25
 ARG VITE_DEFAULT_TENANT_ID=chacara-das-nascentes
 ARG VITE_ENABLE_DEMO_DATA=false

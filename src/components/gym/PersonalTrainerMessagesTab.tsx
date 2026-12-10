@@ -181,13 +181,13 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
         <p className="leading-relaxed font-medium">{GYM_COMMUNICATION_NON_MEDICAL_DISCLAIMER}</p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-[#143D30] flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-[#39775B]" />
+          <h2 className="text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-[#2F7D24]" />
             <span>Comunicação Privada Vinculada às Fichas ({messages.length})</span>
           </h2>
-          <p className="text-xs text-[#143D30]/70 mt-1">
+          <p className="text-xs text-[#0B3B5A]/70 mt-1">
             Acompanhe dúvidas sobre exercícios, observações de execução, solicitações de revisão ou
             substituição enviadas pelos seus alunos vinculados.
           </p>
@@ -197,7 +197,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | 'open' | 'resolved')}
           aria-label="Filtrar mensagens por status"
-          className="px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white"
+          className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white"
         >
           <option value="all">Todas as mensagens</option>
           <option value="open">Pendentes / Em aberto</option>
@@ -207,15 +207,15 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
 
       {loading ? (
         <div className="py-12 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
         </div>
       ) : groupedByPlan.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-10 text-center space-y-2">
-          <MessageSquare className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-          <p className="text-sm font-bold text-[#143D30]">
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-10 text-center space-y-2">
+          <MessageSquare className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+          <p className="text-sm font-bold text-[#0B3B5A]">
             Nenhuma mensagem vinculada às fichas no momento
           </p>
-          <p className="text-xs text-[#143D30]/65 max-w-md mx-auto">
+          <p className="text-xs text-[#0B3B5A]/65 max-w-md mx-auto">
             Quando um aluno vinculado registrar uma dúvida ou solicitar revisão em uma ficha
             prescrita, a conversa privada aparecerá aqui.
           </p>
@@ -227,17 +227,17 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
             return (
               <section
                 key={group.planId}
-                className="bg-white rounded-2xl border border-[#143D30]/12 p-5 space-y-4"
+                className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#143D30]/10 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#0B3B5A]/10 pb-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base font-bold text-[#143D30]">{group.planTitle}</h3>
-                      <span className="px-2 py-0.5 rounded bg-[#F5F2E9] text-xs font-mono font-bold text-[#143D30]">
+                      <h3 className="text-base font-bold text-[#0B3B5A]">{group.planTitle}</h3>
+                      <span className="px-2 py-0.5 rounded bg-[#F1F6F6] text-xs font-mono font-bold text-[#0B3B5A]">
                         v{group.planVersion}
                       </span>
                     </div>
-                    <p className="text-xs text-[#143D30]/75 mt-0.5">
+                    <p className="text-xs text-[#0B3B5A]/75 mt-0.5">
                       Aluno: <strong>{group.residentName}</strong> · Conversa privada bilateral
                     </p>
                   </div>
@@ -246,7 +246,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
                     <button
                       type="button"
                       onClick={() => onJumpToUpdatePlan(matchedPlan)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73]"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Atualizar Prescrição da Ficha</span>
@@ -266,18 +266,18 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
                           key={msg.messageId}
                           className={`rounded-xl p-3.5 text-xs space-y-1.5 border ${
                             isProf
-                              ? 'bg-[#143D30]/5 border-[#143D30]/15 ml-4 sm:ml-10'
-                              : 'bg-[#F5F2E9] border-[#143D30]/15 mr-4 sm:mr-10'
+                              ? 'bg-[#0B3B5A]/5 border-[#0B3B5A]/15 ml-4 sm:ml-10'
+                              : 'bg-[#F1F6F6] border-[#0B3B5A]/15 mr-4 sm:mr-10'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-[#143D30]">{msg.senderName}</span>
-                              <span className="px-2 py-0.5 rounded bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#39775B]">
+                              <span className="font-bold text-[#0B3B5A]">{msg.senderName}</span>
+                              <span className="px-2 py-0.5 rounded bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#2F7D24]">
                                 {GYM_WORKOUT_MESSAGE_CATEGORY_LABELS[msg.category]}
                               </span>
                               {msg.exerciseName && (
-                                <span className="text-[11px] text-[#143D30]/75 font-semibold">
+                                <span className="text-[11px] text-[#0B3B5A]/75 font-semibold">
                                   · Exercício: {msg.exerciseName}
                                 </span>
                               )}
@@ -285,7 +285,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
 
                             <div className="flex items-center gap-2">
                               {msg.createdAtIso && (
-                                <span className="text-[11px] text-[#143D30]/55 tabular-nums">
+                                <span className="text-[11px] text-[#0B3B5A]/55 tabular-nums">
                                   {new Date(msg.createdAtIso).toLocaleString('pt-BR')}
                                 </span>
                               )}
@@ -309,7 +309,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
                             </div>
                           </div>
 
-                          <p className="text-xs text-[#143D30] leading-relaxed">
+                          <p className="text-xs text-[#0B3B5A] leading-relaxed">
                             {msg.messageText}
                           </p>
                         </div>
@@ -318,7 +318,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
                 </div>
 
                 {/* Formulário de resposta do profissional */}
-                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#143D30]/10">
+                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#0B3B5A]/10">
                   <input
                     type="text"
                     maxLength={1200}
@@ -330,7 +330,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
                       }))
                     }
                     placeholder={`Responder de forma privada para ${group.residentName}...`}
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm"
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm"
                   />
                   <button
                     type="button"
@@ -339,7 +339,7 @@ export const PersonalTrainerMessagesTab: React.FC<PersonalTrainerMessagesTabProp
                       !(replyTextByPlanId[group.planId] || '').trim()
                     }
                     onClick={() => void handleSendReply(group)}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149] disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86] disabled:opacity-50"
                   >
                     {sendingPlanId === group.planId ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

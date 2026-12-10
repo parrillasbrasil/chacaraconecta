@@ -1,32 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Identidade Chácara Conecta: Nunito (arredondada, como o nome no logo) */
+  --font-display: 'Nunito', ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Nunito', ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  --color-forest: #143D30;
-  --color-forest-dark: #0D2920;
-  --color-sage: #39775B;
-  --color-gold: #C8AD77;
-  --color-gold-light: #DFC99B;
-  --color-canvas: #F5F2E9;
-  --color-canvas-subtle: #ECE7DA;
-  --color-graphite: #242424;
+  --color-forest: #0B3B5A;
+  --color-forest-dark: #072B42;
+  --color-sage: #2F7D24;
+  --color-gold: #8BC34A;
+  --color-gold-light: #B6DC86;
+  /* Turquesa do anel do logo: foco e detalhes */
+  --color-turquoise: #1B9AAA;
+  --color-canvas: #F1F6F6;
+  --color-canvas-subtle: #E1ECEC;
+  --color-graphite: #16232D;
 }
 
 :root {
-  --tenant-primary: #143D30;
-  --tenant-secondary: #39775B;
-  --tenant-accent: #C8AD77;
-  --tenant-bg: #F5F2E9;
-  --tenant-text: #242424;
+  --tenant-primary: #0B3B5A;
+  --tenant-secondary: #2F7D24;
+  --tenant-accent: #8BC34A;
+  --tenant-bg: #F1F6F6;
+  --tenant-text: #16232D;
 }
 
 html,
 body {
-  background-color: #F5F2E9;
-  color: #242424;
+  background-color: #F1F6F6;
+  color: #16232D;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -47,7 +50,22 @@ h2,
 h3,
 .font-editorial {
   font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.012em;
   text-wrap: balance;
+}
+
+/* Foco de teclado visível em todo o app (turquesa do logo) */
+:focus-visible {
+  outline: 2px solid #1B9AAA;
+  outline-offset: 2px;
+}
+
+/* Logo: nunca distorcer nem recortar */
+.brand-logo {
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .tabular-nums {

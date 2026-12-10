@@ -189,14 +189,14 @@ export const AdminParticipationManager: React.FC = () => {
     <div className="space-y-6">
       {/* Seletor de Sub-aba */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1.5 bg-white border border-[#143D30]/10 p-1.5 rounded-2xl">
+        <div className="inline-flex items-center gap-1.5 bg-white border border-[#0B3B5A]/10 p-1.5 rounded-2xl">
           <button
             type="button"
             onClick={() => setSubTab('rsvp')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
               subTab === 'rsvp'
-                ? 'bg-[#143D30] text-[#F5F2E9]'
-                : 'text-[#242424]/75 hover:text-[#143D30]'
+                ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -207,8 +207,8 @@ export const AdminParticipationManager: React.FC = () => {
             onClick={() => setSubTab('suggestions')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
               subTab === 'suggestions'
-                ? 'bg-[#143D30] text-[#F5F2E9]'
-                : 'text-[#242424]/75 hover:text-[#143D30]'
+                ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
@@ -219,7 +219,7 @@ export const AdminParticipationManager: React.FC = () => {
         <button
           type="button"
           onClick={() => void handleSync()}
-          className="px-3.5 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
           <span>Sincronizar</span>
@@ -235,8 +235,8 @@ export const AdminParticipationManager: React.FC = () => {
         </div>
       )}
 
-      <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-3.5 text-xs text-[#143D30] flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-[#0B3B5A]/5 border border-[#0B3B5A]/15 p-3.5 text-xs text-[#0B3B5A] flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
         <span>
           <strong>Governança Comunitária & LGPD:</strong> As confirmações servem exclusivamente para dimensionamento de público e estrutura dos eventos. Nenhum ranking público de moradores ou dado sensível (telefone/e-mail/endereço) é exportado.
         </span>
@@ -246,12 +246,12 @@ export const AdminParticipationManager: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             banner.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {banner.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
           )}
@@ -264,13 +264,13 @@ export const AdminParticipationManager: React.FC = () => {
           ===================================================================== */}
       {subTab === 'rsvp' && (
         <div className="space-y-5">
-          <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <label className="text-xs font-semibold text-[#143D30]">Evento:</label>
+              <label className="text-xs font-semibold text-[#0B3B5A]">Evento:</label>
               <select
                 value={selectedEvent?.eventId || ''}
                 onChange={(e) => setSelectedEventId(e.target.value)}
-                className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2 text-xs font-medium text-[#143D30]"
+                className="rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2 text-xs font-medium text-[#0B3B5A]"
               >
                 {events.map((evt) => (
                   <option key={evt.eventId} value={evt.eventId}>
@@ -284,86 +284,86 @@ export const AdminParticipationManager: React.FC = () => {
               type="button"
               onClick={handleExportCsv}
               disabled={!selectedEvent}
-              className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[#C8AD77]" />
+              <Download className="w-4 h-4 text-[#8BC34A]" />
               <span>Exportar CSV</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Total Confirmado</div>
-              <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Total Confirmado</div>
+              <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
                 {summary.totalPeople} pessoas
               </div>
-              <div className="text-[11px] text-[#39775B]">
+              <div className="text-[11px] text-[#2F7D24]">
                 Soma de adultos, crianças e convidados
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Composição do Público</div>
-              <div className="font-mono text-lg font-semibold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Composição do Público</div>
+              <div className="font-mono text-lg font-semibold text-[#0B3B5A] tabular-nums">
                 {summary.adultsTotal} ad · {summary.childrenTotal} cr · {summary.guestsTotal} conv
               </div>
-              <div className="text-[11px] text-[#242424]/60">
+              <div className="text-[11px] text-[#16232D]/60">
                 Apoio para espaço kids e alimentação
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Ocupação vs Estimativa</div>
-              <div className="font-mono text-2xl font-semibold text-[#39775B] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Ocupação vs Estimativa</div>
+              <div className="font-mono text-2xl font-semibold text-[#2F7D24] tabular-nums">
                 {summary.occupancyPercent}%
               </div>
-              <div className="text-[11px] text-[#242424]/60">
+              <div className="text-[11px] text-[#16232D]/60">
                 Meta estimada: {summary.estimatedAudience} pessoas
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Registros RSVP</div>
-              <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Registros RSVP</div>
+              <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
                 {summary.confirmedRecordsCount} / {summary.cancelledRecordsCount}
               </div>
-              <div className="text-[11px] text-[#242424]/60">Confirmados / Cancelados</div>
+              <div className="text-[11px] text-[#16232D]/60">Confirmados / Cancelados</div>
             </div>
           </div>
 
           {/* Barra de Ocupação */}
-          <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#143D30]">
+          <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#0B3B5A]">
               <span>Progresso de Público Confirmado</span>
               <span className="font-mono tabular-nums">
                 {summary.totalPeople} / {summary.estimatedAudience || '—'}
               </span>
             </div>
-            <div className="w-full h-3 rounded-full bg-[#F5F2E9] overflow-hidden">
+            <div className="w-full h-3 rounded-full bg-[#F1F6F6] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#39775B] transition-all"
+                className="h-full rounded-full bg-[#2F7D24] transition-all"
                 style={{ width: `${Math.min(100, summary.occupancyPercent)}%` }}
               />
             </div>
           </div>
 
           {/* Tabela Operacional Zero-PII */}
-          <div className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#143D30]/10 flex items-center justify-between">
-              <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+          <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#0B3B5A]/10 flex items-center justify-between">
+              <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                 Lista Operacional de Confirmações ({confirmations.length})
               </h3>
-              <span className="text-[11px] font-mono text-[#39775B]">Sem dados pessoais · Sem ranking</span>
+              <span className="text-[11px] font-mono text-[#2F7D24]">Sem dados pessoais · Sem ranking</span>
             </div>
 
             {confirmations.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#242424]/70">
+              <div className="p-8 text-center text-xs text-[#16232D]/70">
                 Ainda não há confirmações registradas para este evento.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F5F2E9] text-[#143D30] font-semibold">
+                  <thead className="bg-[#F1F6F6] text-[#0B3B5A] font-semibold">
                     <tr>
                       <th className="px-4 py-3">Participante</th>
                       <th className="px-4 py-3 text-center">Adultos</th>
@@ -375,15 +375,15 @@ export const AdminParticipationManager: React.FC = () => {
                       <th className="px-4 py-3">Data</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#143D30]/10">
+                  <tbody className="divide-y divide-[#0B3B5A]/10">
                     {confirmations.map((c) => {
                       const rowTotal =
                         c.status === 'confirmed'
                           ? c.adultsCount + c.childrenCount + c.guestsCount
                           : 0;
                       return (
-                        <tr key={c.confirmationId} className="hover:bg-[#F5F2E9]/40">
-                          <td className="px-4 py-3 font-medium text-[#143D30]">
+                        <tr key={c.confirmationId} className="hover:bg-[#F1F6F6]/40">
+                          <td className="px-4 py-3 font-medium text-[#0B3B5A]">
                             {c.displayName || 'Morador Confirmado'}
                           </td>
                           <td className="px-4 py-3 text-center font-mono tabular-nums">
@@ -395,24 +395,24 @@ export const AdminParticipationManager: React.FC = () => {
                           <td className="px-4 py-3 text-center font-mono tabular-nums">
                             {c.guestsCount}
                           </td>
-                          <td className="px-4 py-3 text-center font-mono font-semibold text-[#143D30] tabular-nums">
+                          <td className="px-4 py-3 text-center font-mono font-semibold text-[#0B3B5A] tabular-nums">
                             {rowTotal}
                           </td>
                           <td className="px-4 py-3">
                             <span
                               className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                                 c.status === 'confirmed'
-                                  ? 'bg-[#39775B]/15 text-[#143D30]'
+                                  ? 'bg-[#2F7D24]/15 text-[#0B3B5A]'
                                   : 'bg-red-50 text-red-700'
                               }`}
                             >
                               {c.status === 'confirmed' ? 'Confirmado' : 'Cancelado'}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-[#242424]/75 max-w-xs">
+                          <td className="px-4 py-3 text-[#16232D]/75 max-w-xs">
                             {c.notes || '—'}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[11px] text-[#242424]/65">
+                          <td className="px-4 py-3 font-mono text-[11px] text-[#16232D]/65">
                             {c.confirmedAt}
                           </td>
                         </tr>
@@ -432,27 +432,27 @@ export const AdminParticipationManager: React.FC = () => {
       {subTab === 'suggestions' && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Total de Sugestões</div>
-              <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Total de Sugestões</div>
+              <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
                 {adminSuggestions.length}
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Aguardando Resposta</div>
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Aguardando Resposta</div>
               <div className="font-mono text-2xl font-semibold text-amber-700 tabular-nums">
                 {pendingSuggestionsCount}
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Respondidas</div>
-              <div className="font-mono text-2xl font-semibold text-[#39775B] tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Respondidas</div>
+              <div className="font-mono text-2xl font-semibold text-[#2F7D24] tabular-nums">
                 {answeredSuggestionsCount}
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-              <div className="text-xs text-[#242424]/65">Arquivadas</div>
-              <div className="font-mono text-2xl font-semibold text-[#242424]/70 tabular-nums">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+              <div className="text-xs text-[#16232D]/65">Arquivadas</div>
+              <div className="font-mono text-2xl font-semibold text-[#16232D]/70 tabular-nums">
                 {archivedSuggestionsCount}
               </div>
             </div>
@@ -474,8 +474,8 @@ export const AdminParticipationManager: React.FC = () => {
                 onClick={() => setStatusFilter(st.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
                   statusFilter === st.id
-                    ? 'bg-[#143D30] text-[#F5F2E9]'
-                    : 'bg-white border border-[#143D30]/10 text-[#242424]/75'
+                    ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                    : 'bg-white border border-[#0B3B5A]/10 text-[#16232D]/75'
                 }`}
               >
                 {st.label}
@@ -484,7 +484,7 @@ export const AdminParticipationManager: React.FC = () => {
           </div>
 
           {filteredSuggestions.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center text-xs text-[#242424]/70">
+            <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center text-xs text-[#16232D]/70">
               Nenhuma sugestão encontrada para o filtro selecionado.
             </div>
           ) : (
@@ -500,29 +500,29 @@ export const AdminParticipationManager: React.FC = () => {
                 return (
                   <div
                     key={s.suggestionId}
-                    className="rounded-3xl bg-white border border-[#143D30]/10 p-5 space-y-4"
+                    className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="px-2.5 py-0.5 rounded-lg bg-[#143D30]/10 text-[#143D30] font-semibold">
+                          <span className="px-2.5 py-0.5 rounded-lg bg-[#0B3B5A]/10 text-[#0B3B5A] font-semibold">
                             {s.category}
                           </span>
-                          <span className="font-semibold text-[#143D30]">
+                          <span className="font-semibold text-[#0B3B5A]">
                             {s.authorDisplayName || 'Morador'}
                           </span>
-                          <span className="text-[#242424]/55 font-mono text-[11px]">
+                          <span className="text-[#16232D]/55 font-mono text-[11px]">
                             · {s.createdAtLabel}
                           </span>
                         </div>
-                        <p className="text-sm text-[#242424] leading-relaxed">{s.message}</p>
+                        <p className="text-sm text-[#16232D] leading-relaxed">{s.message}</p>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
                             s.status === 'answered'
-                              ? 'bg-[#39775B] text-white'
+                              ? 'bg-[#2F7D24] text-white'
                               : s.status === 'archived'
                                 ? 'bg-zinc-200 text-zinc-700'
                                 : 'bg-amber-100 text-amber-900'
@@ -547,7 +547,7 @@ export const AdminParticipationManager: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1 rounded-lg bg-[#F5F2E9] cursor-pointer"
+                                className="px-2 py-1 rounded-lg bg-[#F1F6F6] cursor-pointer"
                               >
                                 Cancelar
                               </button>
@@ -566,16 +566,16 @@ export const AdminParticipationManager: React.FC = () => {
                     </div>
 
                     {s.adminReply && (
-                      <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/10 p-3.5 text-xs space-y-1">
-                        <div className="font-semibold text-[#143D30]">
+                      <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-3.5 text-xs space-y-1">
+                        <div className="font-semibold text-[#0B3B5A]">
                           Resposta Oficial ({s.repliedByName || 'Gestor geral'}):
                         </div>
-                        <p className="text-[#242424]/85">{s.adminReply}</p>
+                        <p className="text-[#16232D]/85">{s.adminReply}</p>
                       </div>
                     )}
 
                     {canManage && !isArchived && (
-                      <div className="pt-2 border-t border-[#143D30]/10 space-y-2.5 text-xs">
+                      <div className="pt-2 border-t border-[#0B3B5A]/10 space-y-2.5 text-xs">
                         <textarea
                           rows={2}
                           maxLength={1000}
@@ -587,7 +587,7 @@ export const AdminParticipationManager: React.FC = () => {
                             }))
                           }
                           placeholder="Escreva a resposta oficial para o morador..."
-                          className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2 text-[#242424]"
+                          className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2 text-[#16232D]"
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <select
@@ -598,7 +598,7 @@ export const AdminParticipationManager: React.FC = () => {
                                 [s.suggestionId]: e.target.value as SuggestionStatus,
                               }))
                             }
-                            className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3 py-1.5 text-xs text-[#143D30]"
+                            className="rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3 py-1.5 text-xs text-[#0B3B5A]"
                           >
                             <option value="in_review">Marcar Em análise</option>
                             <option value="answered">Marcar Respondida</option>
@@ -608,9 +608,9 @@ export const AdminParticipationManager: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleReplySubmit(s.suggestionId, s.isDemoData)}
-                            className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                            className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
                           >
-                            <Send className="w-3.5 h-3.5 text-[#C8AD77]" />
+                            <Send className="w-3.5 h-3.5 text-[#8BC34A]" />
                             <span>{isBusy ? 'Salvando...' : 'Salvar Resposta'}</span>
                           </button>
                         </div>

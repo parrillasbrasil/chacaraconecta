@@ -196,12 +196,12 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
 
   if (!gymSettings.enabled) {
     return (
-      <div className="bg-white rounded-3xl border border-[#143D30]/12 p-8 text-center space-y-3">
-        <Dumbbell className="w-10 h-10 text-[#143D30]/40 mx-auto" />
-        <h2 className="text-lg font-extrabold text-[#143D30]">
+      <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-8 text-center space-y-3">
+        <Dumbbell className="w-10 h-10 text-[#0B3B5A]/40 mx-auto" />
+        <h2 className="text-lg font-extrabold text-[#0B3B5A]">
           Academia Conecta temporariamente pausada
         </h2>
-        <p className="text-sm text-[#143D30]/75 max-w-md mx-auto">
+        <p className="text-sm text-[#0B3B5A]/75 max-w-md mx-auto">
           O módulo está em manutenção de conteúdo pelo Gestor Master da comunidade. Assim que
           reativado, todos os equipamentos e vídeos demonstrativos voltarão a aparecer aqui.
         </p>
@@ -225,17 +225,17 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
   return (
     <div className="space-y-6">
       {/* Cabeçalho Institucional da Academia Conecta */}
-      <section className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-6 sm:p-7 shadow-md relative overflow-hidden">
+      <section className="rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] p-6 sm:p-7 shadow-md relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#C8AD77]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#8BC34A]">
               <Dumbbell className="w-4 h-4" />
               <span>Academia Conecta</span>
             </div>
             <h1 className="font-editorial text-2xl sm:text-3xl font-bold leading-tight">
               Guia de equipamentos e treinos da comunidade
             </h1>
-            <p className="text-xs sm:text-sm text-[#F5F2E9]/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#F1F6F6]/85 leading-relaxed">
               Conheça os aparelhos disponíveis na academia do bairro, consulte regulagens, vídeos
               demonstrativos verificados e salve seus equipamentos favoritos.
             </p>
@@ -246,7 +246,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('catalog')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'catalog'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -257,7 +257,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('workouts')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'workouts'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -268,7 +268,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('execution')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'execution'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -279,7 +279,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('professionals')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'professionals'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -290,7 +290,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('accompaniment')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'accompaniment'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -301,7 +301,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('evolution')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'evolution'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -313,7 +313,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               onClick={() => setView('safety')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 view === 'safety'
-                  ? 'bg-[#C8AD77] text-[#143D30]'
+                  ? 'bg-[#8BC34A] text-[#0B3B5A]'
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -322,7 +322,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
             {isVerifiedPersonal && (
               <Link
                 to="/academia/personal"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#143D30] text-xs font-extrabold hover:bg-[#F5F2E9] transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#0B3B5A] text-xs font-extrabold hover:bg-[#F1F6F6] transition"
               >
                 <span>Portal Personal</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -333,8 +333,8 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
       </section>
 
       {/* Aviso de independência institucional (obrigatório) */}
-      <div className="rounded-2xl bg-[#F5F2E9] border border-[#C8AD77]/50 px-4 py-3 text-xs text-[#143D30] flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-[#8C6E36] shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-[#F1F6F6] border border-[#8BC34A]/50 px-4 py-3 text-xs text-[#0B3B5A] flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-[#1B7F8C] shrink-0 mt-0.5" />
         <p>{gymSettings.institutionalNotice}</p>
       </div>
 
@@ -348,13 +348,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'catalog'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <Dumbbell className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Equipamentos da academia</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">
+          <Dumbbell className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Equipamentos da academia</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">
             {gymEquipment.length} publicados · Vídeos & QR
           </p>
         </button>
@@ -367,13 +367,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'safety'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <ShieldCheck className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Orientações e segurança</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">Boas práticas e aviso demonstrativo</p>
+          <ShieldCheck className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Orientações e segurança</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">Boas práticas e aviso demonstrativo</p>
         </button>
 
         <button
@@ -384,13 +384,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'workouts'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <ClipboardList className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Meus treinos</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">
+          <ClipboardList className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Meus treinos</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">
             {workoutPlans.filter((p) => p.status === 'active').length} ficha(s) vigente(s)
           </p>
         </button>
@@ -403,13 +403,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'execution'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <Play className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Iniciar treino</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">
+          <Play className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Iniciar treino</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">
             Execução guiada & descanso
           </p>
         </button>
@@ -422,13 +422,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'professionals'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <Users className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Personal trainers</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">
+          <Users className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Personal trainers</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">
             {gymProfessionals.length} verificados · Portal CREF
           </p>
         </button>
@@ -441,13 +441,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'accompaniment'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <UserCheck className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Meu acompanhamento</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">
+          <UserCheck className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Meu acompanhamento</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">
             {activeLinksCount > 0
               ? `${activeLinksCount} vínculo ativo`
               : pendingInvitesCount > 0
@@ -464,13 +464,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
           }}
           className={`text-left p-4 rounded-2xl border transition ${
             view === 'evolution'
-              ? 'bg-white border-[#143D30] shadow-xs'
-              : 'bg-white border-[#143D30]/12 hover:border-[#39775B]'
+              ? 'bg-white border-[#0B3B5A] shadow-xs'
+              : 'bg-white border-[#0B3B5A]/12 hover:border-[#2F7D24]'
           }`}
         >
-          <TrendingUp className="w-5 h-5 text-[#39775B] mb-2" />
-          <p className="text-xs font-extrabold text-[#143D30]">Minha evolução</p>
-          <p className="text-[11px] text-[#143D30]/65 mt-0.5">
+          <TrendingUp className="w-5 h-5 text-[#2F7D24] mb-2" />
+          <p className="text-xs font-extrabold text-[#0B3B5A]">Minha evolução</p>
+          <p className="text-[11px] text-[#0B3B5A]/65 mt-0.5">
             {workoutSessions.filter((s) => s.status === 'completed' || s.status === 'interrupted').length}{' '}
             sessão(ões) ·{' '}
             {unreadGymNotificationsCount > 0
@@ -481,15 +481,15 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
       </section>
 
       {roadmapHint && (
-        <div className="rounded-xl bg-white border border-[#39775B]/30 px-4 py-3 text-xs text-[#143D30] flex items-center justify-between gap-3">
+        <div className="rounded-xl bg-white border border-[#2F7D24]/30 px-4 py-3 text-xs text-[#0B3B5A] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#39775B] shrink-0" />
+            <Activity className="w-4 h-4 text-[#2F7D24] shrink-0" />
             {roadmapHint}
           </span>
           <button
             type="button"
             onClick={() => setRoadmapHint(null)}
-            className="text-[11px] font-bold text-[#39775B] hover:underline shrink-0"
+            className="text-[11px] font-bold text-[#2F7D24] hover:underline shrink-0"
           >
             Entendi
           </button>
@@ -498,13 +498,13 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
 
       {/* VIEW: ORIENTAÇÕES E SEGURANÇA */}
       {view === 'safety' && (
-        <section className="bg-white rounded-3xl border border-[#143D30]/12 p-6 space-y-5 shadow-xs">
+        <section className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-6 space-y-5 shadow-xs">
           <div>
-            <h2 className="text-lg font-extrabold text-[#143D30] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#39775B]" />
+            <h2 className="text-lg font-extrabold text-[#0B3B5A] flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#2F7D24]" />
               Orientações de Uso e Segurança
             </h2>
-            <p className="text-xs text-[#143D30]/70 mt-1">
+            <p className="text-xs text-[#0B3B5A]/70 mt-1">
               Leia com atenção antes de utilizar os equipamentos e conteúdos demonstrativos.
             </p>
           </div>
@@ -517,12 +517,12 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#F5F2E9]/70 border border-[#143D30]/10 p-5 text-sm text-[#143D30]/85 whitespace-pre-line leading-relaxed">
+          <div className="rounded-2xl bg-[#F1F6F6]/70 border border-[#0B3B5A]/10 p-5 text-sm text-[#0B3B5A]/85 whitespace-pre-line leading-relaxed">
             {gymSettings.safetyGuidelines}
           </div>
 
-          <div className="rounded-2xl border border-[#143D30]/12 p-4 text-xs text-[#143D30]/80 space-y-1.5">
-            <p className="font-bold text-[#143D30]">Independência institucional</p>
+          <div className="rounded-2xl border border-[#0B3B5A]/12 p-4 text-xs text-[#0B3B5A]/80 space-y-1.5">
+            <p className="font-bold text-[#0B3B5A]">Independência institucional</p>
             <p>{gymSettings.institutionalNotice}</p>
           </div>
         </section>
@@ -617,16 +617,16 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
       {view === 'catalog' && (
         <section className="space-y-4">
           {/* Filtros mobile-first */}
-          <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4 space-y-3 shadow-xs">
+          <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4 space-y-3 shadow-xs">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
               <div className="relative md:col-span-5">
-                <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar equipamento por nome ou músculo..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#143D30]/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]/30"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]/30"
                 />
               </div>
 
@@ -634,7 +634,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                 value={selectedCategoryId}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
                 aria-label="Filtrar por categoria"
-                className="md:col-span-3 px-3 py-2.5 rounded-xl border border-[#143D30]/15 text-sm bg-white text-[#143D30]"
+                className="md:col-span-3 px-3 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm bg-white text-[#0B3B5A]"
               >
                 <option value="all">Todas as categorias</option>
                 {gymCategories
@@ -650,7 +650,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                 value={selectedMuscleGroupId}
                 onChange={(e) => setSelectedMuscleGroupId(e.target.value)}
                 aria-label="Filtrar por grupo muscular"
-                className="md:col-span-3 px-3 py-2.5 rounded-xl border border-[#143D30]/15 text-sm bg-white text-[#143D30]"
+                className="md:col-span-3 px-3 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm bg-white text-[#0B3B5A]"
               >
                 <option value="all">Todos os grupos musculares</option>
                 {gymMuscleGroups
@@ -669,7 +669,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                   className={`md:col-span-1 px-3 py-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                     onlyFavorites
                       ? 'bg-rose-50 border-rose-300 text-rose-700'
-                      : 'bg-white border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]'
+                      : 'bg-white border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]'
                   }`}
                   title="Mostrar apenas meus favoritos"
                 >
@@ -685,19 +685,19 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-64 rounded-2xl bg-white border border-[#143D30]/10 animate-pulse"
+                  className="h-64 rounded-2xl bg-white border border-[#0B3B5A]/10 animate-pulse"
                 />
               ))}
             </div>
           ) : filteredEquipment.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-dashed border-[#143D30]/20 p-10 text-center space-y-2">
-              <Dumbbell className="w-10 h-10 text-[#143D30]/35 mx-auto" />
-              <h3 className="text-base font-extrabold text-[#143D30]">
+            <div className="bg-white rounded-3xl border border-dashed border-[#0B3B5A]/20 p-10 text-center space-y-2">
+              <Dumbbell className="w-10 h-10 text-[#0B3B5A]/35 mx-auto" />
+              <h3 className="text-base font-extrabold text-[#0B3B5A]">
                 {gymEquipment.length === 0
                   ? 'Catálogo de equipamentos em preparação'
                   : 'Nenhum equipamento encontrado para este filtro'}
               </h3>
-              <p className="text-xs text-[#143D30]/70 max-w-md mx-auto">
+              <p className="text-xs text-[#0B3B5A]/70 max-w-md mx-auto">
                 {gymEquipment.length === 0
                   ? 'Assim que o Gestor Master cadastrar os equipamentos reais da academia do bairro com fotos e vídeos demonstrativos verificados, eles aparecerão aqui.'
                   : 'Tente limpar a busca ou selecionar outra categoria ou grupo muscular.'}
@@ -714,7 +714,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                     setSelectedMuscleGroupId('all');
                     setOnlyFavorites(false);
                   }}
-                  className="mt-2 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold"
+                  className="mt-2 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold"
                 >
                   Limpar filtros
                 </button>
@@ -728,11 +728,11 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                 return (
                   <article
                     key={eq.equipmentId}
-                    className="bg-white rounded-2xl border border-[#143D30]/12 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
+                    className="bg-white rounded-2xl border border-[#0B3B5A]/12 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
                   >
                     <div
                       onClick={() => setSelectedEquipmentId(eq.equipmentId)}
-                      className="relative aspect-16/10 bg-[#F5F2E9] cursor-pointer overflow-hidden flex items-center justify-center"
+                      className="relative aspect-16/10 bg-[#F1F6F6] cursor-pointer overflow-hidden flex items-center justify-center"
                     >
                       {eq.primaryPhotoUrl ? (
                         <ResilientImage
@@ -741,12 +741,12 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Dumbbell className="w-10 h-10 text-[#143D30]/25" />
+                        <Dumbbell className="w-10 h-10 text-[#0B3B5A]/25" />
                       )}
 
                       {hasVideo && (
-                        <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#143D30]/90 text-[#F5F2E9] text-[11px] font-bold flex items-center gap-1">
-                          <Video className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#F1F6F6] text-[11px] font-bold flex items-center gap-1">
+                          <Video className="w-3.5 h-3.5 text-[#8BC34A]" />
                           Vídeo demonstrativo
                         </span>
                       )}
@@ -759,11 +759,11 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                             void toggleFavoriteGymEquipment(eq.equipmentId);
                           }}
                           aria-label={isFav ? 'Remover dos favoritos' : 'Favoritar equipamento'}
-                          className="absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-white/90 hover:bg-white shadow-xs flex items-center justify-center text-[#143D30]"
+                          className="absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-white/90 hover:bg-white shadow-xs flex items-center justify-center text-[#0B3B5A]"
                         >
                           <Heart
                             className={`w-4 h-4 ${
-                              isFav ? 'fill-rose-600 text-rose-600' : 'text-[#143D30]/70'
+                              isFav ? 'fill-rose-600 text-rose-600' : 'text-[#0B3B5A]/70'
                             }`}
                           />
                         </button>
@@ -773,23 +773,23 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                     <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                       <div>
                         <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-bold uppercase tracking-wider text-[#39775B]">
+                          <span className="font-bold uppercase tracking-wider text-[#2F7D24]">
                             {eq.categoryName}
                           </span>
-                          <span className="text-[#143D30]/55">
+                          <span className="text-[#0B3B5A]/55">
                             {eq.quantity} {eq.quantity === 1 ? 'un.' : 'uns.'}
                           </span>
                         </div>
                         <h3
                           onClick={() => setSelectedEquipmentId(eq.equipmentId)}
-                          className="font-extrabold text-base text-[#143D30] mt-0.5 cursor-pointer hover:text-[#39775B] transition"
+                          className="font-extrabold text-base text-[#0B3B5A] mt-0.5 cursor-pointer hover:text-[#2F7D24] transition"
                         >
                           {eq.name}
                         </h3>
-                        <p className="text-xs text-[#143D30]/75 mt-1 line-clamp-2">
+                        <p className="text-xs text-[#0B3B5A]/75 mt-1 line-clamp-2">
                           {eq.description}
                         </p>
-                        <p className="text-[11px] text-[#143D30]/60 mt-2">
+                        <p className="text-[11px] text-[#0B3B5A]/60 mt-2">
                           <strong>Músculos:</strong> {eq.muscleGroupNames.slice(0, 3).join(', ')}
                           {eq.muscleGroupNames.length > 3
                             ? ` +${eq.muscleGroupNames.length - 3}`
@@ -800,7 +800,7 @@ export const ResidentGymHub: React.FC<ResidentGymHubProps> = ({ initialEquipment
                       <button
                         type="button"
                         onClick={() => setSelectedEquipmentId(eq.equipmentId)}
-                        className="w-full py-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#143D30] text-[#143D30] hover:text-white text-xs font-bold transition"
+                        className="w-full py-2.5 rounded-xl bg-[#F1F6F6] hover:bg-[#0B3B5A] text-[#0B3B5A] hover:text-white text-xs font-bold transition"
                       >
                         Ver instruções e vídeo
                       </button>

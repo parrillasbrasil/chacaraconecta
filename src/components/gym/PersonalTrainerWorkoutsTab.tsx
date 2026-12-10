@@ -521,13 +521,13 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
   return (
     <div className="space-y-6">
       {/* Barra superior: filtro por aluno ativo, status e criação */}
-      <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-[#143D30] flex items-center gap-2">
-            <ClipboardList className="w-5 h-5 text-[#39775B]" />
+          <h2 className="text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-[#2F7D24]" />
             <span>Prescrições e Fichas de Treino Individualizadas</span>
           </h2>
-          <p className="text-xs text-[#143D30]/70 mt-1">
+          <p className="text-xs text-[#0B3B5A]/70 mt-1">
             Crie, atualize, versione, programe ou arquive fichas para alunos com vínculo ativo.
             Toda alteração gera nova versão preservando o histórico original de execução.
           </p>
@@ -538,7 +538,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
             value={selectedLinkId}
             onChange={(e) => setSelectedLinkId(e.target.value)}
             aria-label="Filtrar por aluno ativo"
-            className="px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white text-[#143D30]"
+            className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white text-[#0B3B5A]"
           >
             <option value="">Todos os alunos vinculados ({activeLinks.length})</option>
             {activeLinks.map((l) => (
@@ -552,7 +552,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | GymWorkoutPlanStatus)}
             aria-label="Filtrar por status da ficha"
-            className="px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm bg-white text-[#143D30]"
+            className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm bg-white text-[#0B3B5A]"
           >
             <option value="all">Todos os status</option>
             <option value="active">Vigentes</option>
@@ -564,7 +564,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
             type="button"
             disabled={activeLinks.length === 0}
             onClick={() => openNewPlanModal(selectedLinkId)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-semibold hover:bg-[#1e5241] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-semibold hover:bg-[#134E73] disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
             <span>Nova Ficha de Treino</span>
@@ -573,29 +573,29 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
       </div>
 
       {activeLinks.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-8 text-center space-y-2">
-          <p className="text-sm font-bold text-[#143D30]">
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-8 text-center space-y-2">
+          <p className="text-sm font-bold text-[#0B3B5A]">
             Nenhum aluno com vínculo bilateral ativo no momento
           </p>
-          <p className="text-xs text-[#143D30]/65 max-w-md mx-auto">
+          <p className="text-xs text-[#0B3B5A]/65 max-w-md mx-auto">
             Por segurança e privacidade, prescrições profissionais exigem vínculo
             ativo autorizado pelo morador e pelo profissional.
           </p>
         </div>
       ) : loading ? (
         <div className="py-12 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
         </div>
       ) : filteredPlans.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#143D30]/12 p-10 text-center space-y-3">
-          <ClipboardList className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-          <p className="text-sm font-bold text-[#143D30]">
+        <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-10 text-center space-y-3">
+          <ClipboardList className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+          <p className="text-sm font-bold text-[#0B3B5A]">
             Nenhuma ficha prescrita encontrada para o filtro selecionado
           </p>
           <button
             type="button"
             onClick={() => openNewPlanModal(selectedLinkId)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86]"
           >
             <Plus className="w-4 h-4" />
             <span>Criar primeira ficha para este aluno</span>
@@ -612,19 +612,19 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
             return (
               <article
                 key={plan.planId}
-                className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4"
+                className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4"
               >
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#143D30] text-[#C8AD77] text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#0B3B5A] text-[#8BC34A] text-xs font-bold">
                         {GYM_WORKOUT_DIVISION_LABELS[plan.division]}
                         {plan.division === 'custom' && plan.customDivisionLabel
                           ? ` · ${plan.customDivisionLabel}`
                           : ''}
                       </span>
-                      <h3 className="text-base font-bold text-[#143D30]">{plan.title}</h3>
-                      <span className="px-2 py-0.5 rounded bg-[#F5F2E9] border border-[#143D30]/15 text-xs font-mono font-bold text-[#143D30]">
+                      <h3 className="text-base font-bold text-[#0B3B5A]">{plan.title}</h3>
+                      <span className="px-2 py-0.5 rounded bg-[#F1F6F6] border border-[#0B3B5A]/15 text-xs font-mono font-bold text-[#0B3B5A]">
                         Versão v{plan.versionNumber}
                       </span>
                       <span
@@ -645,7 +645,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                       )}
                     </div>
 
-                    <p className="text-xs text-[#143D30]/80">
+                    <p className="text-xs text-[#0B3B5A]/80">
                       <span className="font-semibold">Aluno:</span> {plan.residentName}{' '}
                       {plan.residentUnitLabel ? `(${plan.residentUnitLabel})` : ''} ·{' '}
                       <span className="font-semibold">Objetivo:</span>{' '}
@@ -653,7 +653,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     </p>
 
                     {/* Identificação obrigatória da prescrição profissional (Complemento §10) */}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#143D30]/70 pt-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#0B3B5A]/70 pt-1">
                       <span className="inline-flex items-center gap-1 font-semibold text-emerald-800">
                         <BadgeCheck className="w-3.5 h-3.5" />
                         Prescrito por {plan.professionalName || professionalName} · CREF{' '}
@@ -678,7 +678,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     <button
                       type="button"
                       onClick={() => openEditPlanModal(plan)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73]"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Atualizar / Nova Versão</span>
@@ -686,7 +686,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     <button
                       type="button"
                       onClick={() => void handleOpenHistory(plan)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-[#F5F2E9]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold hover:bg-[#F1F6F6]"
                     >
                       <History className="w-3.5 h-3.5" />
                       <span>Versões (v{plan.versionNumber})</span>
@@ -695,7 +695,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                       type="button"
                       disabled={savingTemplatePlanId === plan.planId}
                       onClick={() => void handleSavePlanAsTemplate(plan)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#39775B]/30 text-[#39775B] text-xs font-semibold hover:bg-[#39775B]/10 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#2F7D24]/30 text-[#2F7D24] text-xs font-semibold hover:bg-[#2F7D24]/10 disabled:opacity-50"
                     >
                       <BookmarkPlus className="w-3.5 h-3.5" />
                       <span>Salvar como Modelo</span>
@@ -703,7 +703,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     <button
                       type="button"
                       onClick={() => void handleToggleArchive(plan)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#143D30]/20 text-[#143D30]/80 text-xs font-semibold hover:bg-[#F5F2E9]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A]/80 text-xs font-semibold hover:bg-[#F1F6F6]"
                     >
                       <Archive className="w-3.5 h-3.5" />
                       <span>{plan.status === 'archived' ? 'Reativar' : 'Arquivar'}</span>
@@ -713,14 +713,14 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
                 {/* Dias da semana e orientações gerais */}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-semibold text-[#143D30]/75 flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#39775B]" />
+                  <span className="font-semibold text-[#0B3B5A]/75 flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-[#2F7D24]" />
                     Dias:
                   </span>
                   {plan.weekdays.map((w) => (
                     <span
                       key={w}
-                      className="px-2 py-0.5 rounded bg-[#F5F2E9] text-[#143D30] font-semibold"
+                      className="px-2 py-0.5 rounded bg-[#F1F6F6] text-[#0B3B5A] font-semibold"
                     >
                       {GYM_WEEKDAY_LABELS[w]}
                     </span>
@@ -728,17 +728,17 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                 </div>
 
                 {plan.generalNotes && (
-                  <div className="rounded-xl bg-[#F5F2E9] p-3 text-xs text-[#143D30]/85">
+                  <div className="rounded-xl bg-[#F1F6F6] p-3 text-xs text-[#0B3B5A]/85">
                     <span className="font-semibold">Orientações profissionais da ficha:</span>{' '}
                     {plan.generalNotes}
                   </div>
                 )}
 
                 {/* Tabela de exercícios prescritos */}
-                <div className="overflow-x-auto border border-[#143D30]/10 rounded-xl">
+                <div className="overflow-x-auto border border-[#0B3B5A]/10 rounded-xl">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F5F2E9] text-[#143D30]/75 border-b border-[#143D30]/10">
+                      <tr className="bg-[#F1F6F6] text-[#0B3B5A]/75 border-b border-[#0B3B5A]/10">
                         <th className="py-2 px-3 font-semibold">#</th>
                         <th className="py-2 px-3 font-semibold">Exercício</th>
                         <th className="py-2 px-3 font-semibold">Equipamento do Catálogo</th>
@@ -748,20 +748,20 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                         <th className="py-2 px-3 font-semibold">Observações</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#143D30]/10">
+                    <tbody className="divide-y divide-[#0B3B5A]/10">
                       {plan.exercises.map((ex, idx) => (
                         <tr key={ex.exerciseId || idx}>
-                          <td className="py-2.5 px-3 font-mono font-bold text-[#143D30]/70">
+                          <td className="py-2.5 px-3 font-mono font-bold text-[#0B3B5A]/70">
                             {ex.order || idx + 1}
                           </td>
-                          <td className="py-2.5 px-3 font-semibold text-[#143D30]">{ex.name}</td>
-                          <td className="py-2.5 px-3 text-[#143D30]/80">
+                          <td className="py-2.5 px-3 font-semibold text-[#0B3B5A]">{ex.name}</td>
+                          <td className="py-2.5 px-3 text-[#0B3B5A]/80">
                             {ex.equipmentName ? (
                               <span className="inline-flex items-center gap-1">
                                 <span>{ex.equipmentName}</span>
                                 {ex.equipmentVideoUrl && (
                                   <span
-                                    className="inline-flex items-center gap-0.5 text-[11px] text-[#39775B] font-semibold"
+                                    className="inline-flex items-center gap-0.5 text-[11px] text-[#2F7D24] font-semibold"
                                     title="Vídeo demonstrativo vinculado automaticamente do catálogo"
                                   >
                                     <Video className="w-3.5 h-3.5" />
@@ -770,7 +770,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                                 )}
                               </span>
                             ) : (
-                              <span className="text-[#143D30]/50">Sem equipamento / Livre</span>
+                              <span className="text-[#0B3B5A]/50">Sem equipamento / Livre</span>
                             )}
                           </td>
                           <td className="py-2.5 px-3 font-mono tabular-nums">
@@ -783,7 +783,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                             {ex.restSeconds}s
                             {ex.durationMinutes ? ` · ${ex.durationMinutes}min` : ''}
                           </td>
-                          <td className="py-2.5 px-3 text-[#143D30]/75">{ex.notes || '—'}</td>
+                          <td className="py-2.5 px-3 text-[#0B3B5A]/75">{ex.notes || '—'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -803,14 +803,14 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
           aria-modal="true"
         >
           <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 space-y-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <h3 className="text-lg font-bold text-[#143D30]">
+                <h3 className="text-lg font-bold text-[#0B3B5A]">
                   {editingPlan
                     ? `Atualizar Prescrição (Publicar Versão v${editingPlan.versionNumber + 1})`
                     : 'Nova Prescrição de Treino Individualizada'}
                 </h3>
-                <p className="text-xs text-[#143D30]/70 mt-0.5">
+                <p className="text-xs text-[#0B3B5A]/70 mt-0.5">
                   Profissional responsável: <strong>{professionalName}</strong> · CREF{' '}
                   <strong>{professionalCrefNumber}</strong> ({professionalCrefRegion}) · Zero IA
                   prescritiva.
@@ -819,7 +819,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
               <button
                 type="button"
                 onClick={() => setIsEditorOpen(false)}
-                className="p-1.5 rounded-lg text-[#143D30]/60 hover:text-[#143D30]"
+                className="p-1.5 rounded-lg text-[#0B3B5A]/60 hover:text-[#0B3B5A]"
                 aria-label="Fechar editor"
               >
                 <X className="w-5 h-5" />
@@ -830,7 +830,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
               {/* Aluno e cabeçalho da ficha */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Aluno vinculado *
                   </label>
                   <select
@@ -838,7 +838,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     disabled={Boolean(editingPlan)}
                     value={formLinkId}
                     onChange={(e) => setFormLinkId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm bg-white disabled:bg-stone-100"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm bg-white disabled:bg-stone-100"
                   >
                     <option value="">Selecione o aluno...</option>
                     {activeLinks.map((l) => (
@@ -850,7 +850,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Nome do treino *
                   </label>
                   <input
@@ -860,20 +860,20 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ex.: Treino A — Membros Superiores e Core"
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Divisão *
                   </label>
                   <select
                     value={division}
                     onChange={(e) => setDivision(e.target.value as GymWorkoutDivision)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm bg-white"
                   >
                     <option value="A">Treino A</option>
                     <option value="B">Treino B</option>
@@ -885,7 +885,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
                 {division === 'custom' && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                       Rótulo personalizado
                     </label>
                     <input
@@ -894,13 +894,13 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                       value={customDivisionLabel}
                       onChange={(e) => setCustomDivisionLabel(e.target.value)}
                       placeholder="Ex.: Funcional / Mobilidade"
-                      className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Data de início *
                   </label>
                   <input
@@ -908,30 +908,30 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     required
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Data prevista para revisão
                   </label>
                   <input
                     type="date"
                     value={reviewDate}
                     onChange={(e) => setReviewDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Vigência / Programação
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as GymWorkoutPlanStatus)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm bg-white"
                   >
                     <option value="active">Vigente imediatamente</option>
                     <option value="scheduled">Programar entrada em vigor</option>
@@ -941,7 +941,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
                 {status === 'scheduled' && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                       Entra em vigor em
                     </label>
                     <input
@@ -949,7 +949,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                       required
                       value={effectiveFrom}
                       onChange={(e) => setEffectiveFrom(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                     />
                   </div>
                 )}
@@ -957,7 +957,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Objetivo informado pelo profissional
                   </label>
                   <input
@@ -966,11 +966,11 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                     value={objective}
                     onChange={(e) => setObjective(e.target.value)}
                     placeholder="Ex.: Fortalecimento articular e hipertrofia progressiva"
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Dias da semana *
                   </label>
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -983,8 +983,8 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                           onClick={() => toggleWeekday(day)}
                           className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                             active
-                              ? 'bg-[#143D30] text-white border-[#143D30]'
-                              : 'bg-white text-[#143D30] border-[#143D30]/20'
+                              ? 'bg-[#0B3B5A] text-white border-[#0B3B5A]'
+                              : 'bg-white text-[#0B3B5A] border-[#0B3B5A]/20'
                           }`}
                         >
                           {GYM_WEEKDAY_LABELS[day].slice(0, 3)}
@@ -996,7 +996,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Orientações gerais individuais da ficha
                 </label>
                 <textarea
@@ -1005,17 +1005,17 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                   value={generalNotes}
                   onChange={(e) => setGeneralNotes(e.target.value)}
                   placeholder="Ex.: Realizar 8 minutos de aquecimento articular antes do primeiro exercício..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
 
               {!editingPlan && (
-                <label className="flex items-center gap-2 text-xs text-[#143D30] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-[#0B3B5A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={replaceExistingActive}
                     onChange={(e) => setReplaceExistingActive(e.target.checked)}
-                    className="rounded border-[#143D30]/30 text-[#39775B]"
+                    className="rounded border-[#0B3B5A]/30 text-[#2F7D24]"
                   />
                   <span>
                     Substituir integralmente fichas anteriores ativas desta mesma divisão (arquiva a
@@ -1025,13 +1025,13 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
               )}
 
               {/* Lista de exercícios */}
-              <div className="space-y-3 border-t border-[#143D30]/10 pt-4">
+              <div className="space-y-3 border-t border-[#0B3B5A]/10 pt-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-sm font-bold text-[#143D30]">
+                    <h4 className="text-sm font-bold text-[#0B3B5A]">
                       Exercícios da Ficha ({exercises.length})
                     </h4>
-                    <p className="text-[11px] text-[#143D30]/65">
+                    <p className="text-[11px] text-[#0B3B5A]/65">
                       Selecione um equipamento do catálogo da academia (vincula automaticamente o
                       vídeo demonstrativo) ou cadastre exercício sem equipamento.
                     </p>
@@ -1039,7 +1039,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                   <button
                     type="button"
                     onClick={handleAddExercise}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Adicionar Exercício</span>
@@ -1050,10 +1050,10 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                   {exercises.map((ex, idx) => (
                     <div
                       key={ex.exerciseId || idx}
-                      className="rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/55 p-4 space-y-3"
+                      className="rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/55 p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#143D30]">
+                        <span className="text-xs font-bold text-[#0B3B5A]">
                           Exercício #{idx + 1}
                         </span>
                         <div className="flex items-center gap-1">
@@ -1061,7 +1061,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                             type="button"
                             disabled={idx === 0}
                             onClick={() => handleMoveExercise(idx, 'up')}
-                            className="p-1 rounded border border-[#143D30]/15 text-[#143D30] disabled:opacity-35"
+                            className="p-1 rounded border border-[#0B3B5A]/15 text-[#0B3B5A] disabled:opacity-35"
                             title="Mover para cima"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
@@ -1070,7 +1070,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                             type="button"
                             disabled={idx === exercises.length - 1}
                             onClick={() => handleMoveExercise(idx, 'down')}
-                            className="p-1 rounded border border-[#143D30]/15 text-[#143D30] disabled:opacity-35"
+                            className="p-1 rounded border border-[#0B3B5A]/15 text-[#0B3B5A] disabled:opacity-35"
                             title="Mover para baixo"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
@@ -1089,7 +1089,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Equipamento do catálogo (opcional)
                           </label>
                           <select
@@ -1097,7 +1097,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                             onChange={(e) =>
                               handleSelectEquipmentForExercise(idx, e.target.value)
                             }
-                            className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs bg-white"
                           >
                             <option value="">Sem equipamento / Exercício livre</option>
                             {gymEquipment.map((eq) => (
@@ -1110,7 +1110,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Nome do exercício *
                           </label>
                           <input
@@ -1122,7 +1122,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                               handleExerciseFieldChange(idx, { name: e.target.value })
                             }
                             placeholder="Ex.: Supino Reto / Flexão de Braços"
-                            className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs bg-white"
                           />
                         </div>
                       </div>
@@ -1139,7 +1139,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Séries *
                           </label>
                           <input
@@ -1153,11 +1153,11 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                                 sets: Math.max(1, Math.min(30, Number(e.target.value) || 1)),
                               })
                             }
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Repetições *
                           </label>
                           <input
@@ -1169,11 +1169,11 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                               handleExerciseFieldChange(idx, { reps: e.target.value })
                             }
                             placeholder="10 a 12"
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Carga
                           </label>
                           <input
@@ -1184,11 +1184,11 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                               handleExerciseFieldChange(idx, { load: e.target.value })
                             }
                             placeholder="Ex.: 20 kg"
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Intervalo (seg)
                           </label>
                           <input
@@ -1201,11 +1201,11 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                                 restSeconds: Math.max(0, Number(e.target.value) || 0),
                               })
                             }
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                             Duração (min)
                           </label>
                           <input
@@ -1218,13 +1218,13 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                                 durationMinutes: Math.max(0, Number(e.target.value) || 0),
                               })
                             }
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#143D30]/75 mb-1">
+                        <label className="block text-[11px] font-semibold text-[#0B3B5A]/75 mb-1">
                           Observações por exercício / Cadência / Ajuste do aparelho
                         </label>
                         <input
@@ -1235,7 +1235,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                             handleExerciseFieldChange(idx, { notes: e.target.value })
                           }
                           placeholder="Ex.: Banco na posição 3, escápulas retraídas, cadência controlada..."
-                          className="w-full px-3 py-1.5 rounded-lg border border-[#143D30]/20 text-xs bg-white"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs bg-white"
                         />
                       </div>
                     </div>
@@ -1245,7 +1245,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
               {/* Resumo da versão */}
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Resumo desta versão (registrado no histórico imutável) *
                 </label>
                 <input
@@ -1259,22 +1259,22 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                       ? 'Ex.: Ajuste de cargas e substituição do exercício 2 por solicitação do aluno.'
                       : 'Ex.: Prescrição inicial de adaptação.'
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-2 border-t border-[#143D30]/10">
+              <div className="flex justify-end gap-2.5 pt-2 border-t border-[#0B3B5A]/10">
                 <button
                   type="button"
                   onClick={() => setIsEditorOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#143D30]/20 text-xs font-semibold text-[#143D30]"
+                  className="px-4 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-semibold text-[#0B3B5A]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-semibold hover:bg-[#1e5241] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-semibold hover:bg-[#134E73] disabled:opacity-60"
                 >
                   {submitting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1301,12 +1301,12 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
           aria-modal="true"
         >
           <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#143D30]/10 pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#0B3B5A]/10 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#143D30]">
+                <h3 className="text-base font-bold text-[#0B3B5A]">
                   Histórico Imutável de Versões · {historyModalPlan.title}
                 </h3>
-                <p className="text-xs text-[#143D30]/70">
+                <p className="text-xs text-[#0B3B5A]/70">
                   Versão vigente atual: <strong>v{historyModalPlan.versionNumber}</strong>. Os
                   registros de execução anteriores permanecem associados à versão utilizada naquela
                   sessão.
@@ -1315,7 +1315,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
               <button
                 type="button"
                 onClick={() => setHistoryModalPlan(null)}
-                className="p-1 text-[#143D30]/60 hover:text-[#143D30]"
+                className="p-1 text-[#0B3B5A]/60 hover:text-[#0B3B5A]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1323,10 +1323,10 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
 
             {loadingVersions ? (
               <div className="py-10 flex justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+                <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
               </div>
             ) : versionsList.length === 0 ? (
-              <p className="text-xs text-[#143D30]/65 py-4">
+              <p className="text-xs text-[#0B3B5A]/65 py-4">
                 Nenhuma versão histórica encontrada.
               </p>
             ) : (
@@ -1336,14 +1336,14 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                   return (
                     <div
                       key={ver.versionId}
-                      className="rounded-xl border border-[#143D30]/15 p-4 space-y-2"
+                      className="rounded-xl border border-[#0B3B5A]/15 p-4 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-[#143D30] text-[#C8AD77] text-xs font-mono font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#0B3B5A] text-[#8BC34A] text-xs font-mono font-bold">
                             v{ver.versionNumber}
                           </span>
-                          <span className="text-xs font-bold text-[#143D30]">{ver.title}</span>
+                          <span className="text-xs font-bold text-[#0B3B5A]">{ver.title}</span>
                           {isCurrent && (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
                               <CheckCircle2 className="w-3 h-3" />
@@ -1356,7 +1356,7 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                             type="button"
                             disabled={restoringVersionId === ver.versionId}
                             onClick={() => void handleRestoreVersion(ver)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#39775B] text-[#39775B] text-xs font-semibold hover:bg-[#39775B]/10 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#2F7D24] text-[#2F7D24] text-xs font-semibold hover:bg-[#2F7D24]/10 disabled:opacity-50"
                           >
                             {restoringVersionId === ver.versionId ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1369,8 +1369,8 @@ export const PersonalTrainerWorkoutsTab: React.FC<PersonalTrainerWorkoutsTabProp
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-[#143D30]/80">{ver.changeSummary}</p>
-                      <p className="text-[11px] text-[#143D30]/60">
+                      <p className="text-xs text-[#0B3B5A]/80">{ver.changeSummary}</p>
+                      <p className="text-[11px] text-[#0B3B5A]/60">
                         {ver.exercises.length} exercício(s) · Publicado por {ver.createdByName}{' '}
                         {ver.createdAtIso
                           ? `em ${new Date(ver.createdAtIso).toLocaleString('pt-BR')}`

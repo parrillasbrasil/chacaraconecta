@@ -183,8 +183,8 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-[#F5F2E9] border border-[#C8AD77]/50 p-3.5 text-xs text-[#143D30] flex items-start gap-2.5">
-        <Lock className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-[#F1F6F6] border border-[#8BC34A]/50 p-3.5 text-xs text-[#0B3B5A] flex items-start gap-2.5">
+        <Lock className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
         <p>
           <strong>Acesso estritamente autorizado:</strong> você visualiza exclusivamente os
           registros reais de execução de alunos com vínculo bilateral ativo e consentimento válido.{' '}
@@ -193,20 +193,20 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
       </div>
 
       {/* Seletor de Aluno Autorizado + Período */}
-      <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-[240px] flex-1">
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#143D30]/60 mb-1">
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0B3B5A]/60 mb-1">
             Aluno com vínculo bilateral ativo
           </label>
           {authorizedLinks.length === 0 ? (
-            <p className="text-xs text-[#143D30]/70">
+            <p className="text-xs text-[#0B3B5A]/70">
               Nenhum aluno com vínculo bilateral ativo no momento.
             </p>
           ) : (
             <select
               value={selectedResidentId}
               onChange={(e) => setSelectedResidentId(e.target.value)}
-              className="w-full max-w-md px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-xs font-bold text-[#143D30] bg-[#F5F2E9]/50"
+              className="w-full max-w-md px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-bold text-[#0B3B5A] bg-[#F1F6F6]/50"
             >
               {authorizedLinks.map((link) => (
                 <option key={link.linkId} value={link.residentUserId}>
@@ -232,8 +232,8 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
               onClick={() => setPreset(opt.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
                 preset === opt.id
-                  ? 'bg-[#143D30] text-white'
-                  : 'bg-[#F5F2E9] text-[#143D30] hover:bg-[#EAE5D6]'
+                  ? 'bg-[#0B3B5A] text-white'
+                  : 'bg-[#F1F6F6] text-[#0B3B5A] hover:bg-[#E1ECEC]'
               }`}
             >
               {opt.label}
@@ -246,50 +246,50 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
         <>
           {/* KPIs do aluno autorizado */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-              <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+              <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" />
                 Sessões registradas
               </p>
-              <p className="text-2xl font-extrabold text-[#143D30] mt-1">
+              <p className="text-2xl font-extrabold text-[#0B3B5A] mt-1">
                 {evolution.totalSessions}
               </p>
-              <p className="text-[11px] text-[#143D30]/65">
+              <p className="text-[11px] text-[#0B3B5A]/65">
                 {evolution.completedSessions} concluída(s) · {evolution.interruptedSessions}{' '}
                 interrompida(s)
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-              <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+              <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
                 Frequência semanal
               </p>
-              <p className="text-2xl font-extrabold text-[#143D30] mt-1">
+              <p className="text-2xl font-extrabold text-[#0B3B5A] mt-1">
                 {evolution.weeklyFrequency}x
               </p>
-              <p className="text-[11px] text-[#143D30]/65">
+              <p className="text-[11px] text-[#0B3B5A]/65">
                 {evolution.distinctActiveDays} dia(s) com treino
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-              <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+              <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" />
                 Tempo acumulado
               </p>
-              <p className="text-2xl font-extrabold text-[#143D30] mt-1">
+              <p className="text-2xl font-extrabold text-[#0B3B5A] mt-1">
                 {evolution.totalDurationMinutes} min
               </p>
-              <p className="text-[11px] text-[#143D30]/65">
+              <p className="text-[11px] text-[#0B3B5A]/65">
                 Média {evolution.averageDurationMinutes} min/sessão
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-              <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+              <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" />
                 Fichas vinculadas
               </p>
-              <p className="text-2xl font-extrabold text-[#143D30] mt-1">{studentPlans.length}</p>
-              <p className="text-[11px] text-[#143D30]/65">
+              <p className="text-2xl font-extrabold text-[#0B3B5A] mt-1">{studentPlans.length}</p>
+              <p className="text-[11px] text-[#0B3B5A]/65">
                 {studentPlans.filter((p) => p.status === 'active').length} ativa(s)
               </p>
             </div>
@@ -297,13 +297,13 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
 
           {/* Frequência semanal + Cargas por exercício */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-5 bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
-              <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-[#39775B]" />
+            <div className="lg:col-span-5 bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#2F7D24]" />
                 Frequência semanal do aluno
               </h3>
               {evolution.weeklyBuckets.length === 0 ? (
-                <p className="text-xs text-[#143D30]/65 py-6 text-center bg-[#F5F2E9]/60 rounded-2xl">
+                <p className="text-xs text-[#0B3B5A]/65 py-6 text-center bg-[#F1F6F6]/60 rounded-2xl">
                   Nenhuma execução registrada no período.
                 </p>
               ) : (
@@ -313,35 +313,35 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
                       key={b.weekKey}
                       className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
                     >
-                      <span className="text-[11px] font-extrabold text-[#143D30]">
+                      <span className="text-[11px] font-extrabold text-[#0B3B5A]">
                         {b.sessionsCount}
                       </span>
-                      <div className="w-full max-w-[36px] bg-[#F5F2E9] rounded-lg h-24 flex items-end overflow-hidden border border-[#143D30]/10">
+                      <div className="w-full max-w-[36px] bg-[#F1F6F6] rounded-lg h-24 flex items-end overflow-hidden border border-[#0B3B5A]/10">
                         <div
-                          className="w-full bg-[#39775B] rounded-t-md"
+                          className="w-full bg-[#2F7D24] rounded-t-md"
                           style={{
                             height: `${Math.max(15, Math.round((b.sessionsCount / maxWeekly) * 100))}%`,
                           }}
                         />
                       </div>
-                      <span className="text-[10px] text-[#143D30]/70">{b.label}</span>
+                      <span className="text-[10px] text-[#0B3B5A]/70">{b.label}</span>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-                  <Dumbbell className="w-4 h-4 text-[#39775B]" />
+                <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+                  <Dumbbell className="w-4 h-4 text-[#2F7D24]" />
                   Histórico de cargas por exercício
                 </h3>
                 {evolution.distinctExercises.length > 0 && (
                   <select
                     value={selectedExercise}
                     onChange={(e) => setSelectedExercise(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl border border-[#143D30]/20 text-xs font-bold text-[#143D30] bg-[#F5F2E9]/60"
+                    className="px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-xs font-bold text-[#0B3B5A] bg-[#F1F6F6]/60"
                   >
                     {evolution.distinctExercises.map((ex) => (
                       <option key={ex} value={ex}>
@@ -353,14 +353,14 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
               </div>
 
               {progression.length === 0 ? (
-                <p className="text-xs text-[#143D30]/65 py-6 text-center bg-[#F5F2E9]/60 rounded-2xl">
+                <p className="text-xs text-[#0B3B5A]/65 py-6 text-center bg-[#F1F6F6]/60 rounded-2xl">
                   Sem execuções registradas para o exercício selecionado.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#143D30]/10 text-[11px] uppercase text-[#143D30]/60">
+                      <tr className="border-b border-[#0B3B5A]/10 text-[11px] uppercase text-[#0B3B5A]/60">
                         <th className="py-1.5 pr-3">Data</th>
                         <th className="py-1.5 pr-3">Séries</th>
                         <th className="py-1.5 pr-3">Reps</th>
@@ -368,16 +368,16 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
                         <th className="py-1.5">Obs. aluno</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#143D30]/8">
+                    <tbody className="divide-y divide-[#0B3B5A]/8">
                       {[...progression].reverse().slice(0, 12).map((p, i) => (
-                        <tr key={`${p.sessionId}-${i}`} className="text-[#143D30]">
+                        <tr key={`${p.sessionId}-${i}`} className="text-[#0B3B5A]">
                           <td className="py-1.5 pr-3 font-semibold">{formatDatePtBr(p.dateKey)}</td>
                           <td className="py-1.5 pr-3">{p.completedSets}</td>
                           <td className="py-1.5 pr-3">{p.repsRecorded || '—'}</td>
-                          <td className="py-1.5 pr-3 font-bold text-[#39775B]">
+                          <td className="py-1.5 pr-3 font-bold text-[#2F7D24]">
                             {p.rawLoad || '—'}
                           </td>
-                          <td className="py-1.5 text-[#143D30]/75">{p.notes || '—'}</td>
+                          <td className="py-1.5 text-[#0B3B5A]/75">{p.notes || '—'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -388,13 +388,13 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
           </div>
 
           {/* Últimas sessões e observações do aluno */}
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#39775B]" />
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#2F7D24]" />
               Últimas execuções e observações do aluno
             </h3>
             {evolution.filteredSessions.length === 0 ? (
-              <p className="text-xs text-[#143D30]/65">
+              <p className="text-xs text-[#0B3B5A]/65">
                 Nenhuma sessão registrada pelo aluno no período selecionado.
               </p>
             ) : (
@@ -402,20 +402,20 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
                 {evolution.filteredSessions.slice(0, 8).map((s) => (
                   <div
                     key={s.sessionId}
-                    className="rounded-xl bg-[#F5F2E9]/50 border border-[#143D30]/10 p-3 text-xs text-[#143D30]"
+                    className="rounded-xl bg-[#F1F6F6]/50 border border-[#0B3B5A]/10 p-3 text-xs text-[#0B3B5A]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold">
                         {s.planTitle} (v{s.planVersion}) —{' '}
                         {GYM_WORKOUT_SESSION_STATUS_LABELS[s.status]}
                       </span>
-                      <span className="text-[11px] text-[#143D30]/65">
+                      <span className="text-[11px] text-[#0B3B5A]/65">
                         {formatDatePtBr(s.endedAtIso || s.startedAtIso)} ·{' '}
                         {Math.round((s.durationSeconds || 0) / 60)} min
                       </span>
                     </div>
                     {s.residentNotes && (
-                      <p className="text-[11px] text-[#143D30]/80 mt-1 italic">
+                      <p className="text-[11px] text-[#0B3B5A]/80 mt-1 italic">
                         Nota do aluno: &ldquo;{s.residentNotes}&rdquo;
                       </p>
                     )}
@@ -425,15 +425,15 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
             )}
 
             {studentPlans.length > 0 && (
-              <div className="pt-2 border-t border-[#143D30]/10">
-                <p className="text-[11px] font-bold uppercase text-[#143D30]/60 mb-1.5">
+              <div className="pt-2 border-t border-[#0B3B5A]/10">
+                <p className="text-[11px] font-bold uppercase text-[#0B3B5A]/60 mb-1.5">
                   Fichas prescritas ao aluno
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {studentPlans.map((pl) => (
                     <span
                       key={pl.planId}
-                      className="px-2.5 py-1 rounded-lg bg-[#F5F2E9] text-[11px] font-bold text-[#143D30]"
+                      className="px-2.5 py-1 rounded-lg bg-[#F1F6F6] text-[11px] font-bold text-[#0B3B5A]"
                     >
                       {pl.title} · v{pl.versionNumber} ({GYM_WORKOUT_PLAN_STATUS_LABELS[pl.status]})
                     </span>
@@ -446,27 +446,27 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
       )}
 
       {/* Central de Notificações do Personal Trainer (C25.3) */}
-      <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
+      <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-            <Bell className="w-4 h-4 text-[#39775B]" />
+          <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+            <Bell className="w-4 h-4 text-[#2F7D24]" />
             Notificações do Portal Profissional ({notifications.length})
           </h3>
           {unreadCount > 0 && (
             <button
               type="button"
               onClick={() => void handleMarkAllRead()}
-              className="px-3 py-1.5 rounded-lg bg-[#F5F2E9] text-[11px] font-bold text-[#143D30] inline-flex items-center gap-1"
+              className="px-3 py-1.5 rounded-lg bg-[#F1F6F6] text-[11px] font-bold text-[#0B3B5A] inline-flex items-center gap-1"
             >
-              <CheckCheck className="w-3.5 h-3.5 text-[#39775B]" />
+              <CheckCheck className="w-3.5 h-3.5 text-[#2F7D24]" />
               Marcar todas como lidas
             </button>
           )}
         </div>
 
         {notifications.length === 0 ? (
-          <p className="text-xs text-[#143D30]/65 flex items-center gap-2">
-            <Info className="w-4 h-4 text-[#39775B]" />
+          <p className="text-xs text-[#0B3B5A]/65 flex items-center gap-2">
+            <Info className="w-4 h-4 text-[#2F7D24]" />
             Nenhuma notificação pendente para sua conta profissional.
           </p>
         ) : (
@@ -475,22 +475,22 @@ export const PersonalTrainerEvolutionTab: React.FC<PersonalTrainerEvolutionTabPr
               <div
                 key={n.notificationId}
                 className={`rounded-xl border p-3 text-xs flex items-start justify-between gap-2 ${
-                  n.read ? 'bg-white border-[#143D30]/10' : 'bg-emerald-50/50 border-[#39775B]/30'
+                  n.read ? 'bg-white border-[#0B3B5A]/10' : 'bg-emerald-50/50 border-[#2F7D24]/30'
                 }`}
               >
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-[#39775B]">
+                  <span className="text-[10px] font-bold uppercase text-[#2F7D24]">
                     {GYM_NOTIFICATION_EVENT_LABELS[n.eventType]}
                   </span>
-                  <p className="font-bold text-[#143D30]">{n.title}</p>
-                  <p className="text-[#143D30]/75 mt-0.5">{n.body}</p>
+                  <p className="font-bold text-[#0B3B5A]">{n.title}</p>
+                  <p className="text-[#0B3B5A]/75 mt-0.5">{n.body}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {!n.read && (
                     <button
                       type="button"
                       onClick={() => void handleMarkRead(n.notificationId)}
-                      className="p-1.5 rounded-lg bg-white border border-[#143D30]/15 text-[#39775B]"
+                      className="p-1.5 rounded-lg bg-white border border-[#0B3B5A]/15 text-[#2F7D24]"
                       title="Marcar como lida"
                     >
                       <Check className="w-3.5 h-3.5" />

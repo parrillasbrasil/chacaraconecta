@@ -231,8 +231,8 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
       margin: 2,
       errorCorrectionLevel: 'H',
       color: {
-        dark: '#143D30',
-        light: '#FAF8F2',
+        dark: '#0B3B5A',
+        light: '#F8FBFB',
       },
     })
       .then((url) => {
@@ -253,7 +253,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
         width: 1400,
         margin: 2,
         errorCorrectionLevel: 'H',
-        color: { dark: '#143D30', light: '#FFFFFF' },
+        color: { dark: '#0B3B5A', light: '#FFFFFF' },
       });
       const canvas = document.createElement('canvas');
       canvas.width = 1800;
@@ -262,17 +262,17 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
       if (!ctx) return;
 
       // Fundo editorial de cartaz pronto para impressão
-      ctx.fillStyle = '#F5F2E9';
+      ctx.fillStyle = '#F1F6F6';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Moldura verde floresta + filete dourado
-      ctx.fillStyle = '#143D30';
+      ctx.fillStyle = '#0B3B5A';
       ctx.fillRect(0, 0, canvas.width, 380);
-      ctx.fillStyle = '#C8AD77';
+      ctx.fillStyle = '#8BC34A';
       ctx.fillRect(0, 380, canvas.width, 14);
 
       // Cabeçalho
-      ctx.fillStyle = '#C8AD77';
+      ctx.fillStyle = '#8BC34A';
       ctx.font = '600 42px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
@@ -280,17 +280,17 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
         canvas.width / 2,
         130,
       );
-      ctx.fillStyle = '#F5F2E9';
+      ctx.fillStyle = '#F1F6F6';
       ctx.font = '700 68px Georgia, serif';
       ctx.fillText(event.title.slice(0, 36), canvas.width / 2, 240);
-      ctx.fillStyle = '#F5F2E9';
+      ctx.fillStyle = '#F1F6F6';
       ctx.font = '500 36px sans-serif';
       ctx.fillText(`${event.startDate} · ${event.timeRange}`, canvas.width / 2, 320);
 
       // Caixa branca do QR Code
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(200, 480, 1400, 1400);
-      ctx.strokeStyle = '#143D30';
+      ctx.strokeStyle = '#0B3B5A';
       ctx.lineWidth = 6;
       ctx.strokeRect(200, 480, 1400, 1400);
 
@@ -299,18 +299,18 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
         ctx.drawImage(qrImg, 250, 530, 1300, 1300);
 
         // Instruções de check-in
-        ctx.fillStyle = '#143D30';
+        ctx.fillStyle = '#0B3B5A';
         ctx.font = '700 54px Georgia, serif';
         ctx.fillText('Escaneie para garantir seu carimbo!', canvas.width / 2, 2005);
 
-        ctx.fillStyle = '#242424';
+        ctx.fillStyle = '#16232D';
         ctx.font = '400 34px sans-serif';
         ctx.fillText(
           'Aponte a câmera do celular ou use o scanner no Chácara Conecta.',
           canvas.width / 2,
           2080,
         );
-        ctx.fillStyle = '#39775B';
+        ctx.fillStyle = '#2F7D24';
         ctx.font = '600 30px monospace';
         ctx.fillText(
           `Versão QR v${config.tokenVersion} · Uso exclusivo no local do evento · Sem dados pessoais`,
@@ -344,7 +344,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
         type: 'svg',
         margin: 2,
         errorCorrectionLevel: 'H',
-        color: { dark: '#143D30', light: '#FFFFFF' },
+        color: { dark: '#0B3B5A', light: '#FFFFFF' },
       });
       const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
       const blobUrl = URL.createObjectURL(blob);
@@ -583,11 +583,11 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
       aria-modal="true"
       aria-label={`QR Code e Check-in — ${event.title}`}
     >
-      <div className="bg-[#F5F2E9] rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#143D30]/15">
+      <div className="bg-[#F1F6F6] rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#0B3B5A]/15">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between gap-4 print:hidden">
+        <div className="sticky top-0 z-10 bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between gap-4 print:hidden">
           <div className="min-w-0">
-            <div className="text-[11px] font-medium text-[#C8AD77]">
+            <div className="text-[11px] font-medium text-[#8BC34A]">
               Chácara Pass {event.passEditionYear || 2027} · QR Code Exclusivo do Evento
             </div>
             <h2 className="font-editorial text-xl font-semibold truncate">{event.title}</h2>
@@ -603,18 +603,18 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
         </div>
 
         {/* Sub-navegação */}
-        <div className="px-6 pt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#143D30]/10 pb-3 print:hidden">
-          <div className="inline-flex items-center gap-1 bg-white border border-[#143D30]/10 p-1 rounded-xl">
+        <div className="px-6 pt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#0B3B5A]/10 pb-3 print:hidden">
+          <div className="inline-flex items-center gap-1 bg-white border border-[#0B3B5A]/10 p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setActivePanel('qr')}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 activePanel === 'qr'
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'text-[#242424]/75 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
               }`}
             >
-              <QrCode className="w-3.5 h-3.5 text-[#C8AD77]" />
+              <QrCode className="w-3.5 h-3.5 text-[#8BC34A]" />
               <span>QR Code, Janela & Segurança</span>
             </button>
             <button
@@ -622,18 +622,18 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
               onClick={() => setActivePanel('participants')}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 activePanel === 'participants'
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'text-[#242424]/75 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
               }`}
             >
-              <UserCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
+              <UserCheck className="w-3.5 h-3.5 text-[#8BC34A]" />
               <span>
                 Check-ins Validados ({validCheckinsCount})
               </span>
             </button>
           </div>
 
-          <div className="text-[11px] font-mono tabular-nums text-[#242424]/70">
+          <div className="text-[11px] font-mono tabular-nums text-[#16232D]/70">
             {event.passCountsForEdition === false
               ? 'Evento extra (não contabiliza na meta anual)'
               : `Contabiliza para Edição ${event.passEditionYear || 2027}`}
@@ -663,12 +663,12 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
             <div
               className={`rounded-2xl p-3.5 flex items-start gap-2.5 border print:hidden ${
                 feedback.type === 'success'
-                  ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+                  ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
                   : 'bg-red-50 border-red-200 text-red-900'
               }`}
             >
               {feedback.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
               ) : (
                 <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
               )}
@@ -677,28 +677,28 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
           )}
 
           {loading || !config ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#143D30]">
-              <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#0B3B5A]">
+              <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
               <span>Carregando QR Code exclusivo do evento...</span>
             </div>
           ) : activePanel === 'qr' ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Coluna Esquerda: Visualização & Impressão do QR Code */}
-              <div className="lg:col-span-5 rounded-3xl bg-white border border-[#143D30]/15 p-5 space-y-4 text-center">
+              <div className="lg:col-span-5 rounded-3xl bg-white border border-[#0B3B5A]/15 p-5 space-y-4 text-center">
                 <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-[#39775B] uppercase tracking-wider">
+                  <div className="text-[11px] font-semibold text-[#2F7D24] uppercase tracking-wider">
                     {activeTenant.name} · Chácara Pass {event.passEditionYear || 2027}
                   </div>
-                  <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                  <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                     {event.title}
                   </h3>
-                  <p className="text-[11px] font-mono tabular-nums text-[#242424]/70">
+                  <p className="text-[11px] font-mono tabular-nums text-[#16232D]/70">
                     {event.startDate} · {event.timeRange}
                   </p>
                 </div>
 
                 {/* Carimbo + QR */}
-                <div className="relative mx-auto w-56 h-56 rounded-2xl border-2 border-[#143D30]/20 bg-[#FAF8F2] p-2.5 flex items-center justify-center">
+                <div className="relative mx-auto w-56 h-56 rounded-2xl border-2 border-[#0B3B5A]/20 bg-[#F8FBFB] p-2.5 flex items-center justify-center">
                   {qrPreviewDataUrl ? (
                     <img
                       src={qrPreviewDataUrl}
@@ -706,7 +706,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                       className={`w-full h-full object-contain ${config.revoked ? 'opacity-25 grayscale' : ''}`}
                     />
                   ) : (
-                    <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+                    <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
                   )}
                   {config.revoked && (
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -717,7 +717,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center justify-center gap-3 text-[11px] font-mono tabular-nums text-[#242424]/75">
+                <div className="flex items-center justify-center gap-3 text-[11px] font-mono tabular-nums text-[#16232D]/75">
                   <span>Versão v{config.tokenVersion}</span>
                   <span>·</span>
                   <span
@@ -725,7 +725,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                       config.revoked
                         ? 'text-red-700 font-semibold'
                         : config.checkinEnabled
-                          ? 'text-[#39775B] font-semibold'
+                          ? 'text-[#2F7D24] font-semibold'
                           : 'text-amber-700 font-semibold'
                     }
                   >
@@ -738,8 +738,8 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                 </div>
 
                 {event.passStampImageUrl && (
-                  <div className="pt-2 border-t border-[#143D30]/10 flex items-center justify-center gap-3 text-left">
-                    <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#C8AD77] shrink-0 bg-[#FAF8F2]">
+                  <div className="pt-2 border-t border-[#0B3B5A]/10 flex items-center justify-center gap-3 text-left">
+                    <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#8BC34A] shrink-0 bg-[#F8FBFB]">
                       <ResilientImage
                         src={event.passStampImageUrl}
                         alt={`Carimbo ${event.title}`}
@@ -747,10 +747,10 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                       />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-semibold text-[#143D30] text-xs">
+                      <div className="font-semibold text-[#0B3B5A] text-xs">
                         Carimbo Digital Associado
                       </div>
-                      <div className="text-[11px] text-[#242424]/65 truncate">
+                      <div className="text-[11px] text-[#16232D]/65 truncate">
                         {event.passStampSubtitle || event.title}
                       </div>
                     </div>
@@ -762,52 +762,52 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleDownloadHighResPng()}
-                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    <Download className="w-3.5 h-3.5 text-[#8BC34A]" />
                     <span>PNG Alta Res.</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleDownloadSvg()}
-                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] font-semibold hover:bg-[#ECE7DA] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] font-semibold hover:bg-[#E1ECEC] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <FileCode2 className="w-3.5 h-3.5 text-[#39775B]" />
+                    <FileCode2 className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>SVG Impressão</span>
                   </button>
                   <button
                     type="button"
                     onClick={handlePrint}
-                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] font-semibold hover:bg-[#ECE7DA] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] font-semibold hover:bg-[#E1ECEC] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5 text-[#39775B]" />
+                    <Printer className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>Imprimir</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleShareOrCopy()}
-                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] font-semibold hover:bg-[#ECE7DA] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] font-semibold hover:bg-[#E1ECEC] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Share2 className="w-3.5 h-3.5 text-[#39775B]" />
+                    <Share2 className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>Compartilhar</span>
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-[#143D30]/10 text-[10px] text-[#242424]/60 text-left space-y-1 print:hidden">
+                <div className="pt-2 border-t border-[#0B3B5A]/10 text-[10px] text-[#16232D]/60 text-left space-y-1 print:hidden">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#143D30]">
+                    <span className="font-semibold text-[#0B3B5A]">
                       Link de Check-in (sem dados pessoais)
                     </span>
                     <button
                       type="button"
                       onClick={() => void handleShareOrCopy()}
-                      className="text-[#39775B] hover:text-[#143D30] inline-flex items-center gap-1 cursor-pointer"
+                      className="text-[#2F7D24] hover:text-[#0B3B5A] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copiar</span>
                     </button>
                   </div>
-                  <div className="font-mono break-all bg-[#F5F2E9] p-2 rounded-lg text-[10px] text-[#242424]/75">
+                  <div className="font-mono break-all bg-[#F1F6F6] p-2 rounded-lg text-[10px] text-[#16232D]/75">
                     {qrUrl}
                   </div>
                 </div>
@@ -816,12 +816,12 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
               {/* Coluna Direita: Controles de Ativação, Janela e Antifraude */}
               <div className="lg:col-span-7 space-y-4 print:hidden">
                 {/* Ativação rápida do check-in */}
-                <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#143D30] text-sm">
+                    <div className="font-semibold text-[#0B3B5A] text-sm">
                       Status do Check-in no Local
                     </div>
-                    <p className="text-[11px] text-[#242424]/70 mt-0.5">
+                    <p className="text-[11px] text-[#16232D]/70 mt-0.5">
                       O mesmo QR Code atende todos os moradores durante a janela ativa. Cada morador recebe no máximo 1 carimbo.
                     </p>
                   </div>
@@ -839,8 +839,8 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                     }
                     className={`min-h-[40px] px-4 py-2 rounded-xl font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-45 ${
                       config.checkinEnabled && !config.revoked
-                        ? 'bg-[#39775B] text-white hover:bg-[#2d6149]'
-                        : 'bg-[#F5F2E9] border border-[#143D30]/20 text-[#143D30] hover:bg-[#ECE7DA]'
+                        ? 'bg-[#2F7D24] text-white hover:bg-[#1A5F86]'
+                        : 'bg-[#F1F6F6] border border-[#0B3B5A]/20 text-[#0B3B5A] hover:bg-[#E1ECEC]'
                     }`}
                   >
                     {config.checkinEnabled && !config.revoked ? (
@@ -858,15 +858,15 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                 </div>
 
                 {/* Janela Temporal Oficial (Servidor) + Modo QR */}
-                <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-4">
-                  <div className="flex items-center gap-2 font-semibold text-[#143D30] text-sm">
-                    <Clock className="w-4 h-4 text-[#39775B]" />
+                <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-4">
+                  <div className="flex items-center gap-2 font-semibold text-[#0B3B5A] text-sm">
+                    <Clock className="w-4 h-4 text-[#2F7D24]" />
                     <span>Janela de Validação Oficial (Relógio do Servidor)</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold text-[#143D30] mb-1">
+                      <label className="block font-semibold text-[#0B3B5A] mb-1">
                         Início da Validação *
                       </label>
                       <input
@@ -874,11 +874,11 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                         disabled={!canManage || saving}
                         value={windowStartInput}
                         onChange={(e) => setWindowStartInput(e.target.value)}
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 font-mono text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 font-mono text-[#16232D]"
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-[#143D30] mb-1">
+                      <label className="block font-semibold text-[#0B3B5A] mb-1">
                         Término da Validação *
                       </label>
                       <input
@@ -886,22 +886,22 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                         disabled={!canManage || saving}
                         value={windowEndInput}
                         onChange={(e) => setWindowEndInput(e.target.value)}
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 font-mono text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 font-mono text-[#16232D]"
                       />
                     </div>
                   </div>
 
                   {/* Preparação opcional para QR Dinâmico */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#143D30]/10">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#0B3B5A]/10">
                     <div>
-                      <label className="block font-semibold text-[#143D30] mb-1">
+                      <label className="block font-semibold text-[#0B3B5A] mb-1">
                         Modo de Emissão do QR Code
                       </label>
                       <select
                         disabled={!canManage || saving}
                         value={qrMode}
                         onChange={(e) => setQrMode(e.target.value as PassQrMode)}
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 text-[#16232D]"
                       >
                         <option value="static">QR Estático Impresso (Padrão)</option>
                         <option value="dynamic_totp">
@@ -911,7 +911,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                     </div>
                     {qrMode === 'dynamic_totp' && (
                       <div>
-                        <label className="block font-semibold text-[#143D30] mb-1">
+                        <label className="block font-semibold text-[#0B3B5A] mb-1">
                           Intervalo de Rotação (seg.)
                         </label>
                         <input
@@ -921,7 +921,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                           disabled={!canManage || saving}
                           value={rotationSeconds}
                           onChange={(e) => setRotationSeconds(Number(e.target.value))}
-                          className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 font-mono text-[#242424]"
+                          className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 font-mono text-[#16232D]"
                         />
                       </div>
                     )}
@@ -937,21 +937,21 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                           auditReason: `Janela atualizada (${formatDateTimeBr(localDateTimeInputToIso(windowStartInput))} a ${formatDateTimeBr(localDateTimeInputToIso(windowEndInput))}).`,
                         })
                       }
-                      className="min-h-[40px] px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <ShieldCheck className="w-4 h-4 text-[#C8AD77]" />
+                      <ShieldCheck className="w-4 h-4 text-[#8BC34A]" />
                       <span>{saving ? 'Salvando...' : 'Salvar Janela & Modo'}</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Segurança & Antifraude: Revogar ou Regenerar Token */}
-                <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-3">
-                  <div className="flex items-center gap-2 font-semibold text-[#143D30] text-sm">
+                <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-3">
+                  <div className="flex items-center gap-2 font-semibold text-[#0B3B5A] text-sm">
                     <ShieldAlert className="w-4 h-4 text-amber-700" />
                     <span>Prevenção de Fraudes · Revogação & Regeneração</span>
                   </div>
-                  <p className="text-[11px] text-[#242424]/70 leading-relaxed">
+                  <p className="text-[11px] text-[#16232D]/70 leading-relaxed">
                     Em caso de fotografia e compartilhamento indevido do QR Code impresso fora do evento, regenere o código instantaneamente ou revogue o check-in. Esta primeira versão não exige geolocalização obrigatória; todas as alterações ficam registradas na auditoria.
                   </p>
 
@@ -997,9 +997,9 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                               auditReason: `QR Code reativado com novo token v${config.tokenVersion + 1}.`,
                             })
                           }
-                          className="px-3.5 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
+                          className="px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
                         >
-                          <RotateCcw className="w-3.5 h-3.5 text-[#C8AD77]" />
+                          <RotateCcw className="w-3.5 h-3.5 text-[#8BC34A]" />
                           <span>Emitir Novo QR & Reativar</span>
                         </button>
                       )}
@@ -1014,7 +1014,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                         value={regenerateReason}
                         onChange={(e) => setRegenerateReason(e.target.value)}
                         placeholder="Motivo para auditoria (ex: QR compartilhado em grupo externo)"
-                        className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-[#242424]"
+                        className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-[#16232D]"
                       />
                       <div className="flex items-center gap-2">
                         <button
@@ -1055,10 +1055,10 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
               {canManage && (
                 <form
                   onSubmit={handleAddManualCheckin}
-                  className="rounded-2xl bg-white border border-[#143D30]/15 p-4 space-y-3"
+                  className="rounded-2xl bg-white border border-[#0B3B5A]/15 p-4 space-y-3"
                 >
-                  <div className="flex items-center gap-2 font-semibold text-[#143D30] text-sm">
-                    <UserPlus className="w-4 h-4 text-[#39775B]" />
+                  <div className="flex items-center gap-2 font-semibold text-[#0B3B5A] text-sm">
+                    <UserPlus className="w-4 h-4 text-[#2F7D24]" />
                     <span>Registrar Check-in Manual (com Justificativa e Auditoria)</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -1067,7 +1067,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                         required
                         value={manualUserId}
                         onChange={(e) => setManualUserId(e.target.value)}
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 text-[#16232D]"
                       >
                         <option value="">Selecione um morador aprovado...</option>
                         {approvedResidents.map((r) => (
@@ -1086,14 +1086,14 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                         value={manualReason}
                         onChange={(e) => setManualReason(e.target.value)}
                         placeholder="Justificativa obrigatória (ex: celular sem bateria no local)"
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 text-[#16232D]"
                       />
                     </div>
                     <div className="sm:col-span-2">
                       <button
                         type="submit"
                         disabled={saving || !manualUserId || manualReason.trim().length < 5}
-                        className="w-full min-h-[38px] px-3 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-45 cursor-pointer"
+                        className="w-full min-h-[38px] px-3 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-45 cursor-pointer"
                       >
                         Registrar
                       </button>
@@ -1121,7 +1121,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                     value={adjustReason}
                     onChange={(e) => setAdjustReason(e.target.value)}
                     placeholder="Informe a justificativa obrigatória para a auditoria..."
-                    className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-[#242424]"
+                    className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-[#16232D]"
                   />
                   <div className="flex items-center gap-2">
                     <button
@@ -1146,16 +1146,16 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
               )}
 
               {/* Lista de Participações */}
-              <div className="rounded-2xl bg-white border border-[#143D30]/10 overflow-hidden">
-                <div className="px-4 py-3 bg-[#F5F2E9]/70 border-b border-[#143D30]/10 flex items-center justify-between">
-                  <span className="font-semibold text-[#143D30]">
+              <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 overflow-hidden">
+                <div className="px-4 py-3 bg-[#F1F6F6]/70 border-b border-[#0B3B5A]/10 flex items-center justify-between">
+                  <span className="font-semibold text-[#0B3B5A]">
                     Moradores com Check-in neste Evento ({checkins.length} registros ·{' '}
                     {validCheckinsCount} válidos)
                   </span>
                   <button
                     type="button"
                     onClick={() => void loadModalData()}
-                    className="text-[#39775B] hover:text-[#143D30] inline-flex items-center gap-1 font-semibold cursor-pointer"
+                    className="text-[#2F7D24] hover:text-[#0B3B5A] inline-flex items-center gap-1 font-semibold cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Atualizar</span>
@@ -1163,14 +1163,14 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                 </div>
 
                 {checkins.length === 0 ? (
-                  <div className="p-8 text-center text-[#242424]/65">
+                  <div className="p-8 text-center text-[#16232D]/65">
                     Nenhum morador realizou check-in neste evento até o momento.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#143D30]/10 text-[#242424]/65 bg-[#FAF8F2]">
+                        <tr className="border-b border-[#0B3B5A]/10 text-[#16232D]/65 bg-[#F8FBFB]">
                           <th className="py-2.5 px-4 font-semibold">Morador</th>
                           <th className="py-2.5 px-4 font-semibold">Origem</th>
                           <th className="py-2.5 px-4 font-semibold">Data / Hora</th>
@@ -1180,30 +1180,30 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                           )}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#143D30]/10">
+                      <tbody className="divide-y divide-[#0B3B5A]/10">
                         {checkins.map((c) => (
-                          <tr key={c.checkinId} className="hover:bg-[#F5F2E9]/40">
+                          <tr key={c.checkinId} className="hover:bg-[#F1F6F6]/40">
                             <td className="py-3 px-4">
-                              <div className="font-semibold text-[#143D30]">
+                              <div className="font-semibold text-[#0B3B5A]">
                                 {c.residentDisplayName}
                               </div>
                               {c.manualAdjustmentReason && (
-                                <div className="text-[11px] text-[#242424]/65 mt-0.5">
+                                <div className="text-[11px] text-[#16232D]/65 mt-0.5">
                                   Justificativa: {c.manualAdjustmentReason}
                                 </div>
                               )}
                             </td>
-                            <td className="py-3 px-4 text-[#242424]/80">
+                            <td className="py-3 px-4 text-[#16232D]/80">
                               {PASS_CHECKIN_SOURCE_LABELS[c.source]}
                             </td>
-                            <td className="py-3 px-4 font-mono tabular-nums text-[#242424]/80">
+                            <td className="py-3 px-4 font-mono tabular-nums text-[#16232D]/80">
                               {formatDateTimeBr(c.checkedInAtIso)}
                             </td>
                             <td className="py-3 px-4">
                               <span
                                 className={
                                   c.status === 'valid'
-                                    ? 'font-semibold text-[#39775B]'
+                                    ? 'font-semibold text-[#2F7D24]'
                                     : 'font-semibold text-red-700'
                                 }
                               >
@@ -1218,7 +1218,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                                     setAdjustingCheckin(c);
                                     setAdjustReason('');
                                   }}
-                                  className="px-2.5 py-1.5 rounded-lg bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] hover:bg-[#ECE7DA] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#E1ECEC] font-semibold inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   {c.status === 'valid' ? (
                                     <>
@@ -1227,7 +1227,7 @@ export const EventQrCodeModal: React.FC<EventQrCodeModalProps> = ({
                                     </>
                                   ) : (
                                     <>
-                                      <RotateCcw className="w-3.5 h-3.5 text-[#39775B]" />
+                                      <RotateCcw className="w-3.5 h-3.5 text-[#2F7D24]" />
                                       <span>Restaurar</span>
                                     </>
                                   )}

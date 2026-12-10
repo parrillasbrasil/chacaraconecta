@@ -170,12 +170,12 @@ export const ResidentGymAccompaniment: React.FC<{
 
       {/* Convites pendentes enviados por Personal Trainers (destaque prioritário) */}
       {incomingInvites.length > 0 && (
-        <section className="bg-white rounded-2xl border-2 border-[#39775B] p-5 space-y-4">
+        <section className="bg-white rounded-2xl border-2 border-[#2F7D24] p-5 space-y-4">
           <div>
-            <h2 className="text-base font-extrabold text-[#143D30]">
+            <h2 className="text-base font-extrabold text-[#0B3B5A]">
               Convites de acompanhamento recebidos ({incomingInvites.length})
             </h2>
-            <p className="text-xs text-[#143D30]/75 mt-0.5">
+            <p className="text-xs text-[#0B3B5A]/75 mt-0.5">
               Nenhum profissional tem acesso aos seus dados sem sua autorização expressa.
             </p>
           </div>
@@ -183,19 +183,19 @@ export const ResidentGymAccompaniment: React.FC<{
             {incomingInvites.map((inv) => (
               <div
                 key={inv.linkId}
-                className="rounded-xl bg-[#F5F2E9] border border-[#143D30]/12 p-4 space-y-3"
+                className="rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/12 p-4 space-y-3"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#143D30]">{inv.professionalName}</p>
-                  <p className="text-xs font-mono text-[#143D30]/70">{inv.professionalCref}</p>
+                  <p className="text-sm font-bold text-[#0B3B5A]">{inv.professionalName}</p>
+                  <p className="text-xs font-mono text-[#0B3B5A]/70">{inv.professionalCref}</p>
                   {inv.requestMessage && (
-                    <p className="mt-2 text-xs text-[#143D30]/85 bg-white rounded-lg p-2.5 border border-[#143D30]/10">
+                    <p className="mt-2 text-xs text-[#0B3B5A]/85 bg-white rounded-lg p-2.5 border border-[#0B3B5A]/10">
                       “{inv.requestMessage}”
                     </p>
                   )}
                 </div>
 
-                <label className="flex items-start gap-2 text-xs text-[#143D30] cursor-pointer">
+                <label className="flex items-start gap-2 text-xs text-[#0B3B5A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(consentByInviteId[inv.linkId])}
@@ -205,7 +205,7 @@ export const ResidentGymAccompaniment: React.FC<{
                         [inv.linkId]: e.target.checked,
                       }))
                     }
-                    className="mt-0.5 rounded border-[#143D30]/30 text-[#39775B]"
+                    className="mt-0.5 rounded border-[#0B3B5A]/30 text-[#2F7D24]"
                   />
                   <span>
                     Autorizo o compartilhamento das minhas informações de treino na Academia
@@ -219,7 +219,7 @@ export const ResidentGymAccompaniment: React.FC<{
                     type="button"
                     disabled={busyLinkId === inv.linkId || !consentByInviteId[inv.linkId]}
                     onClick={() => void handleLinkDecision(inv, 'accept')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1e5241] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] disabled:opacity-50"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Aceitar e autorizar acompanhamento</span>
@@ -243,14 +243,14 @@ export const ResidentGymAccompaniment: React.FC<{
       {/* Seleção da Modalidade de Acompanhamento (C23.4 — A, B, C) */}
       <form
         onSubmit={handleSaveModality}
-        className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-5"
+        className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-5"
       >
         <div>
-          <h2 className="text-base sm:text-lg font-extrabold text-[#143D30] flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-[#39775B]" />
+          <h2 className="text-base sm:text-lg font-extrabold text-[#0B3B5A] flex items-center gap-2">
+            <UserCheck className="w-5 h-5 text-[#2F7D24]" />
             <span>Minha Modalidade de Acompanhamento</span>
           </h2>
-          <p className="text-xs text-[#143D30]/70 mt-1">
+          <p className="text-xs text-[#0B3B5A]/70 mt-1">
             Informe como você prefere treinar na academia do bairro. Esta configuração é estritamente
             privada da sua conta.
           </p>
@@ -287,15 +287,15 @@ export const ResidentGymAccompaniment: React.FC<{
                 onClick={() => setModality(opt.id)}
                 className={`text-left p-4 rounded-2xl border transition ${
                   selected
-                    ? 'bg-[#F5F2E9] border-[#143D30] shadow-xs'
-                    : 'bg-white border-[#143D30]/15 hover:border-[#39775B]'
+                    ? 'bg-[#F1F6F6] border-[#0B3B5A] shadow-xs'
+                    : 'bg-white border-[#0B3B5A]/15 hover:border-[#2F7D24]'
                 }`}
               >
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#39775B]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#2F7D24]">
                   {opt.badge}
                 </p>
-                <p className="text-sm font-extrabold text-[#143D30] mt-1">{opt.title}</p>
-                <p className="text-xs text-[#143D30]/70 mt-1 leading-relaxed">{opt.desc}</p>
+                <p className="text-sm font-extrabold text-[#0B3B5A] mt-1">{opt.title}</p>
+                <p className="text-xs text-[#0B3B5A]/70 mt-1 leading-relaxed">{opt.desc}</p>
               </button>
             );
           })}
@@ -303,20 +303,20 @@ export const ResidentGymAccompaniment: React.FC<{
 
         {/* Detalhes da Modalidade A */}
         {modality === 'self_guided' && (
-          <div className="rounded-2xl bg-[#F5F2E9] border border-[#C8AD77]/50 p-4 space-y-3">
-            <div className="flex items-start gap-2 text-xs text-[#143D30]">
-              <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+          <div className="rounded-2xl bg-[#F1F6F6] border border-[#8BC34A]/50 p-4 space-y-3">
+            <div className="flex items-start gap-2 text-xs text-[#0B3B5A]">
+              <ShieldCheck className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold">Termo de Ciência e Responsabilidade (Modalidade A)</p>
-                <p className="leading-relaxed text-[#143D30]/85">{GYM_SELF_GUIDED_TERM_TEXT}</p>
+                <p className="leading-relaxed text-[#0B3B5A]/85">{GYM_SELF_GUIDED_TERM_TEXT}</p>
               </div>
             </div>
-            <label className="flex items-start gap-2.5 text-xs font-semibold text-[#143D30] cursor-pointer pt-1">
+            <label className="flex items-start gap-2.5 text-xs font-semibold text-[#0B3B5A] cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={selfGuidedAccepted}
                 onChange={(e) => setSelfGuidedAccepted(e.target.checked)}
-                className="mt-0.5 rounded border-[#143D30]/30 text-[#39775B]"
+                className="mt-0.5 rounded border-[#0B3B5A]/30 text-[#2F7D24]"
               />
               <span>
                 Li e aceito integralmente o Termo de Ciência e Responsabilidade para treinar por
@@ -336,7 +336,7 @@ export const ResidentGymAccompaniment: React.FC<{
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Nome do profissional externo *
                 </label>
                 <input
@@ -345,11 +345,11 @@ export const ResidentGymAccompaniment: React.FC<{
                   value={externalName}
                   onChange={(e) => setExternalName(e.target.value)}
                   placeholder="Nome completo do profissional"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   CREF informado (opcional)
                 </label>
                 <input
@@ -357,11 +357,11 @@ export const ResidentGymAccompaniment: React.FC<{
                   value={externalCref}
                   onChange={(e) => setExternalCref(e.target.value)}
                   placeholder="Ex.: 000000-G/SP"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Conselho Regional (opcional)
                 </label>
                 <input
@@ -369,16 +369,16 @@ export const ResidentGymAccompaniment: React.FC<{
                   value={externalCouncil}
                   onChange={(e) => setExternalCouncil(e.target.value)}
                   placeholder="Ex.: CREF4/SP"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">UF</label>
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">UF</label>
                   <select
                     value={externalUf}
                     onChange={(e) => setExternalUf(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm bg-white"
                   >
                     {BRAZILIAN_UFS.map((uf) => (
                       <option key={uf} value={uf}>
@@ -388,14 +388,14 @@ export const ResidentGymAccompaniment: React.FC<{
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Início
                   </label>
                   <input
                     type="date"
                     value={externalStartDate}
                     onChange={(e) => setExternalStartDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                   />
                 </div>
               </div>
@@ -403,7 +403,7 @@ export const ResidentGymAccompaniment: React.FC<{
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Contato (opcional)
                 </label>
                 <input
@@ -411,11 +411,11 @@ export const ResidentGymAccompaniment: React.FC<{
                   value={externalContact}
                   onChange={(e) => setExternalContact(e.target.value)}
                   placeholder="Telefone, WhatsApp ou e-mail"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                   Observações pessoais (opcional)
                 </label>
                 <input
@@ -424,7 +424,7 @@ export const ResidentGymAccompaniment: React.FC<{
                   value={externalNotes}
                   onChange={(e) => setExternalNotes(e.target.value)}
                   placeholder="Frequência ou notas próprias"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
             </div>
@@ -433,8 +433,8 @@ export const ResidentGymAccompaniment: React.FC<{
 
         {/* Detalhes da Modalidade C */}
         {modality === 'community_professional' && (
-          <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/12 p-4 space-y-3">
-            <p className="text-xs text-[#143D30]/85 leading-relaxed">
+          <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/12 p-4 space-y-3">
+            <p className="text-xs text-[#0B3B5A]/85 leading-relaxed">
               Na Modalidade C, você escolhe um Personal Trainer morador com CREF verificado no Guia
               da Academia Conecta. O acompanhamento só fica ativo quando ambas as partes aceitam.
             </p>
@@ -442,7 +442,7 @@ export const ResidentGymAccompaniment: React.FC<{
               <button
                 type="button"
                 onClick={onOpenProfessionalsGuide}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1e5241]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73]"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Explorar Guia de Personal Trainers</span>
@@ -455,7 +455,7 @@ export const ResidentGymAccompaniment: React.FC<{
           <button
             type="submit"
             disabled={saving || (modality === 'self_guided' && !selfGuidedAccepted)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-bold hover:bg-[#1e5241] disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-bold hover:bg-[#134E73] disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>Salvar modalidade</span>
@@ -464,19 +464,19 @@ export const ResidentGymAccompaniment: React.FC<{
       </form>
 
       {/* Vínculos bilaterais ativos e solicitações enviadas (C23.5) */}
-      <section className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
+      <section className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-base font-extrabold text-[#143D30]">
+          <h2 className="text-base font-extrabold text-[#0B3B5A]">
             Meus Vínculos Profissionais no Chácara Conecta
           </h2>
-          <p className="text-xs text-[#143D30]/70 mt-0.5">
+          <p className="text-xs text-[#0B3B5A]/70 mt-0.5">
             Você tem controle total para revogar o compartilhamento de dados imediatamente, a
             qualquer momento, preservando seu histórico.
           </p>
         </div>
 
         {activeLinks.length === 0 && outgoingRequests.length === 0 ? (
-          <p className="text-xs text-[#143D30]/65 py-2">
+          <p className="text-xs text-[#0B3B5A]/65 py-2">
             Você ainda não possui vínculos ativos ou solicitações pendentes com personal trainers da
             comunidade.
           </p>
@@ -489,13 +489,13 @@ export const ResidentGymAccompaniment: React.FC<{
               >
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-extrabold text-[#143D30]">{link.professionalName}</p>
+                    <p className="text-sm font-extrabold text-[#0B3B5A]">{link.professionalName}</p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
                       <BadgeCheck className="w-3.5 h-3.5" />
                       Vínculo ativo
                     </span>
                   </div>
-                  <p className="text-xs font-mono text-[#143D30]/70 mt-0.5">
+                  <p className="text-xs font-mono text-[#0B3B5A]/70 mt-0.5">
                     {link.professionalCref}
                   </p>
                 </div>
@@ -516,11 +516,11 @@ export const ResidentGymAccompaniment: React.FC<{
             {outgoingRequests.map((req) => (
               <div
                 key={req.linkId}
-                className="rounded-xl border border-[#143D30]/12 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-xl border border-[#0B3B5A]/12 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#143D30]">{req.professionalName}</p>
-                  <p className="text-xs text-[#143D30]/65">
+                  <p className="text-sm font-bold text-[#0B3B5A]">{req.professionalName}</p>
+                  <p className="text-xs text-[#0B3B5A]/65">
                     Solicitação enviada · Aguardando aceite do profissional
                   </p>
                 </div>
@@ -538,24 +538,24 @@ export const ResidentGymAccompaniment: React.FC<{
         )}
 
         {historicalLinks.length > 0 && (
-          <div className="pt-3 border-t border-[#143D30]/10 space-y-2">
-            <p className="text-xs font-bold text-[#143D30]/75 flex items-center gap-1.5">
+          <div className="pt-3 border-t border-[#0B3B5A]/10 space-y-2">
+            <p className="text-xs font-bold text-[#0B3B5A]/75 flex items-center gap-1.5">
               <History className="w-3.5 h-3.5" />
               <span>Histórico preservado ({historicalLinks.length})</span>
             </p>
-            <div className="divide-y divide-[#143D30]/10">
+            <div className="divide-y divide-[#0B3B5A]/10">
               {historicalLinks.map((item) => (
                 <div
                   key={item.linkId}
                   className="py-2 flex items-center justify-between gap-2 text-xs"
                 >
                   <div>
-                    <span className="font-semibold text-[#143D30]">{item.professionalName}</span>
+                    <span className="font-semibold text-[#0B3B5A]">{item.professionalName}</span>
                     {item.endedReason && (
-                      <span className="text-[#143D30]/60"> · {item.endedReason}</span>
+                      <span className="text-[#0B3B5A]/60"> · {item.endedReason}</span>
                     )}
                   </div>
-                  <span className="font-semibold text-[#143D30]/70">
+                  <span className="font-semibold text-[#0B3B5A]/70">
                     {GYM_PROFESSIONAL_LINK_STATUS_LABELS[item.status]}
                   </span>
                 </div>
@@ -573,15 +573,15 @@ export const ResidentGymAccompaniment: React.FC<{
           aria-modal="true"
         >
           <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h3 className="text-base font-extrabold text-[#143D30]">
+            <h3 className="text-base font-extrabold text-[#0B3B5A]">
               Revogar acompanhamento com {revokingLink.professionalName}?
             </h3>
-            <p className="text-xs text-[#143D30]/75 leading-relaxed">
+            <p className="text-xs text-[#0B3B5A]/75 leading-relaxed">
               O acesso do profissional aos seus dados será revogado imediatamente. Seus registros
               históricos continuarão preservados.
             </p>
             <div>
-              <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                 Motivo (opcional)
               </label>
               <textarea
@@ -589,14 +589,14 @@ export const ResidentGymAccompaniment: React.FC<{
                 maxLength={400}
                 value={revokeReason}
                 onChange={(e) => setRevokeReason(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRevokingLink(null)}
-                className="px-4 py-2 rounded-xl border border-[#143D30]/20 text-xs font-bold text-[#143D30]"
+                className="px-4 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-bold text-[#0B3B5A]"
               >
                 Cancelar
               </button>

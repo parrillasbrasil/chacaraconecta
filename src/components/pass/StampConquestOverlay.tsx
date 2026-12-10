@@ -53,27 +53,27 @@ export const StampConquestOverlay: React.FC<StampConquestOverlayProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0D2920]/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#072B42]/80 backdrop-blur-xs flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Carimbo conquistado no Chácara Pass"
     >
-      <div className="relative bg-[#FAF8F2] rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-[#C8AD77] space-y-5 overflow-hidden">
+      <div className="relative bg-[#F8FBFB] rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-[#8BC34A] space-y-5 overflow-hidden">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 min-w-[40px] min-h-[40px] rounded-full bg-[#143D30]/10 text-[#143D30] flex items-center justify-center hover:bg-[#143D30]/20 cursor-pointer"
+          className="absolute top-4 right-4 min-w-[40px] min-h-[40px] rounded-full bg-[#0B3B5A]/10 text-[#0B3B5A] flex items-center justify-center hover:bg-[#0B3B5A]/20 cursor-pointer"
           aria-label="Fechar conquista"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Faixa de carimbo oficial */}
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#39775B]">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F7D24]">
           {editionCompleted ? (
-            <Trophy className="w-4 h-4 text-[#C8AD77]" />
+            <Trophy className="w-4 h-4 text-[#8BC34A]" />
           ) : (
-            <Sparkles className="w-4 h-4 text-[#C8AD77]" />
+            <Sparkles className="w-4 h-4 text-[#8BC34A]" />
           )}
           <span>
             {editionCompleted
@@ -87,18 +87,18 @@ export const StampConquestOverlay: React.FC<StampConquestOverlayProps> = ({
           {/* Halo de tinta ao carimbar */}
           <div
             aria-hidden="true"
-            className={`absolute inset-1 rounded-full border-2 border-dashed border-[#143D30]/25 transition-all duration-700 ease-out motion-reduce:transition-none ${
+            className={`absolute inset-1 rounded-full border-2 border-dashed border-[#0B3B5A]/25 transition-all duration-700 ease-out motion-reduce:transition-none ${
               stamped ? 'scale-100 opacity-80 -rotate-6' : 'scale-75 opacity-0 rotate-12'
             }`}
           />
           <div
-            className={`w-40 h-40 rounded-full border-[3px] border-dashed border-[#C8AD77] p-1.5 bg-[#F5F2E9] shadow-lg transition-all duration-500 ease-out motion-reduce:transition-none ${
+            className={`w-40 h-40 rounded-full border-[3px] border-dashed border-[#8BC34A] p-1.5 bg-[#F1F6F6] shadow-lg transition-all duration-500 ease-out motion-reduce:transition-none ${
               stamped
                 ? 'scale-100 opacity-100 -rotate-3'
                 : 'scale-[1.38] opacity-0 rotate-8'
             }`}
           >
-            <div className="w-full h-full rounded-full overflow-hidden border-2 border-[#143D30]/35 bg-white flex items-center justify-center ring-1 ring-inset ring-[#C8AD77]/50">
+            <div className="w-full h-full rounded-full overflow-hidden border-2 border-[#0B3B5A]/35 bg-white flex items-center justify-center ring-1 ring-inset ring-[#8BC34A]/50">
               {stampImageUrl ? (
                 <ResilientImage
                   src={stampImageUrl}
@@ -106,27 +106,27 @@ export const StampConquestOverlay: React.FC<StampConquestOverlayProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <Award className="w-16 h-16 text-[#143D30]" />
+                <Award className="w-16 h-16 text-[#0B3B5A]" />
               )}
             </div>
           </div>
-          <div className="absolute bottom-1 right-3 w-10 h-10 rounded-full bg-[#143D30] text-[#C8AD77] border-2 border-[#FAF8F2] flex items-center justify-center shadow-md">
+          <div className="absolute bottom-1 right-3 w-10 h-10 rounded-full bg-[#0B3B5A] text-[#8BC34A] border-2 border-[#F8FBFB] flex items-center justify-center shadow-md">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
         <div className="space-y-2">
-          <h2 className="font-editorial text-2xl font-semibold text-[#143D30] leading-snug">
+          <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A] leading-snug">
             {editionCompleted && completionMessage ? completionMessage : message}
           </h2>
-          <p className="text-sm font-semibold text-[#39775B]">{eventTitle}</p>
+          <p className="text-sm font-semibold text-[#2F7D24]">{eventTitle}</p>
           {editionCompleted && (
-            <div className="rounded-2xl bg-[#143D30] text-[#F5F2E9] p-3 text-xs leading-relaxed">
+            <div className="rounded-2xl bg-[#0B3B5A] text-[#F1F6F6] p-3 text-xs leading-relaxed">
               Você está elegível à recompensa final da edição. Acompanhe a aba Recompensa Final no seu passaporte.
             </div>
           )}
           {formattedDate && (
-            <p className="text-xs font-mono tabular-nums text-[#242424]/65">
+            <p className="text-xs font-mono tabular-nums text-[#16232D]/65">
               Carimbado em {formattedDate} · Registro validado no servidor
             </p>
           )}
@@ -136,7 +136,7 @@ export const StampConquestOverlay: React.FC<StampConquestOverlayProps> = ({
           <button
             type="button"
             onClick={onPrimaryAction || onClose}
-            className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#143D30] text-[#F5F2E9] text-sm font-semibold hover:bg-[#1C5240] transition-colors cursor-pointer"
+            className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-sm font-semibold hover:bg-[#134E73] transition-colors cursor-pointer"
           >
             {primaryActionLabel}
           </button>

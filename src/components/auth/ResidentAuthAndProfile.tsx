@@ -211,10 +211,10 @@ export const ResidentAuthAndProfile: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
-        <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#143D30]">
+        <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0B3B5A]">
           Minha Conta e Cadastro
         </h1>
-        <p className="text-sm text-[#242424]/75 mt-1">
+        <p className="text-sm text-[#16232D]/75 mt-1">
           Seus dados de acesso e cadastro na comunidade <strong>{activeTenant.name}</strong>.
         </p>
       </div>
@@ -222,28 +222,28 @@ export const ResidentAuthAndProfile: React.FC = () => {
       {/* =====================================================================
           BLOCO 1: AUTENTICAÇÃO FIREBASE (E-mail/Senha, Recuperação e Google)
           ===================================================================== */}
-      <section className="rounded-3xl bg-white border border-[#143D30]/10 p-6 sm:p-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#143D30]/10 pb-5">
+      <section className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 sm:p-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0B3B5A]/10 pb-5">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center font-editorial text-xl font-semibold">
+            <div className="w-14 h-14 rounded-2xl bg-[#0B3B5A] text-[#8BC34A] flex items-center justify-center font-editorial text-xl font-semibold">
               {firebaseUser?.displayName
                 ? firebaseUser.displayName.charAt(0).toUpperCase()
                 : 'M'}
             </div>
             <div>
-              <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
+              <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                 {firebaseUser
                   ? firebaseUser.displayName || firebaseUser.email
                   : 'Acesse ou Cadastre sua Conta de Morador'}
               </h2>
-              <p className="text-xs text-[#242424]/70">
+              <p className="text-xs text-[#16232D]/70">
                 {firebaseUser
                   ? `UID: ${firebaseUser.uid} · E-mail verificado: ${
                       firebaseUser.emailVerified ? 'Sim' : 'Pendente'
                     }`
                   : 'Suporte a E-mail e Senha, Recuperação de Senha e Login Google'}
               </p>
-              <p className="text-xs text-[#39775B] font-medium mt-0.5">
+              <p className="text-xs text-[#2F7D24] font-medium mt-0.5">
                 Perfil de acesso: {ROLE_LABELS[activeRole]} · Estado cadastral:{' '}
                 <strong>{APPROVAL_STATUS_LABELS[approvalStatus]}</strong>
               </p>
@@ -294,7 +294,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-4">
               {/* Abas de Modo de Autenticação */}
-              <div className="flex items-center gap-1.5 bg-[#F5F2E9] p-1 rounded-xl w-fit">
+              <div className="flex items-center gap-1.5 bg-[#F1F6F6] p-1 rounded-xl w-fit">
                 <button
                   type="button"
                   onClick={() => {
@@ -303,8 +303,8 @@ export const ResidentAuthAndProfile: React.FC = () => {
                   }}
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     authMode === 'login'
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'text-[#242424]/75 hover:text-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
                   }`}
                 >
                   Login com E-mail
@@ -317,8 +317,8 @@ export const ResidentAuthAndProfile: React.FC = () => {
                   }}
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     authMode === 'register'
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'text-[#242424]/75 hover:text-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
                   }`}
                 >
                   Novo Cadastro
@@ -331,8 +331,8 @@ export const ResidentAuthAndProfile: React.FC = () => {
                   }}
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     authMode === 'reset'
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'text-[#242424]/75 hover:text-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
                   }`}
                 >
                   Recuperar Senha
@@ -342,7 +342,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
               <form onSubmit={handleAuthSubmit} className="space-y-3">
                 {authMode === 'register' && (
                   <div>
-                    <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                    <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                       Nome completo
                     </label>
                     <input
@@ -351,13 +351,13 @@ export const ResidentAuthAndProfile: React.FC = () => {
                       value={authFullName}
                       onChange={(e) => setAuthFullName(e.target.value)}
                       placeholder="Ex: Ana Paula Silveira"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                  <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                     E-mail
                   </label>
                   <input
@@ -366,13 +366,13 @@ export const ResidentAuthAndProfile: React.FC = () => {
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
                     placeholder="seu.email@exemplo.com.br"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
 
                 {authMode !== 'reset' && (
                   <div>
-                    <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                    <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                       Senha (mínimo 6 caracteres)
                     </label>
                     <input
@@ -382,7 +382,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                     />
                   </div>
                 )}
@@ -390,23 +390,23 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="w-full min-h-[44px] rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {authMode === 'login' && (
                     <>
-                      <LogIn className="w-4 h-4 text-[#C8AD77]" />
+                      <LogIn className="w-4 h-4 text-[#8BC34A]" />
                       <span>Entrar com E-mail e Senha</span>
                     </>
                   )}
                   {authMode === 'register' && (
                     <>
-                      <UserPlus className="w-4 h-4 text-[#C8AD77]" />
+                      <UserPlus className="w-4 h-4 text-[#8BC34A]" />
                       <span>Criar Conta e Enviar Verificação</span>
                     </>
                   )}
                   {authMode === 'reset' && (
                     <>
-                      <KeyRound className="w-4 h-4 text-[#C8AD77]" />
+                      <KeyRound className="w-4 h-4 text-[#8BC34A]" />
                       <span>Enviar Link de Recuperação de Senha</span>
                     </>
                   )}
@@ -414,20 +414,20 @@ export const ResidentAuthAndProfile: React.FC = () => {
               </form>
             </div>
 
-            <div className="lg:col-span-5 rounded-2xl bg-[#F5F2E9] p-5 border border-[#143D30]/10 space-y-4">
-              <div className="text-xs font-semibold text-[#143D30]">
+            <div className="lg:col-span-5 rounded-2xl bg-[#F1F6F6] p-5 border border-[#0B3B5A]/10 space-y-4">
+              <div className="text-xs font-semibold text-[#0B3B5A]">
                 Entrar com Google
               </div>
-              <p className="text-xs text-[#242424]/75 leading-relaxed">
+              <p className="text-xs text-[#16232D]/75 leading-relaxed">
                 Use sua conta Google para entrar rapidamente, sem precisar confirmar o e-mail.
               </p>
               <button
                 type="button"
                 disabled={authLoading}
                 onClick={() => void handleGoogleLogin()}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-[#143D30] hover:text-[#F5F2E9] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold hover:bg-[#0B3B5A] hover:text-[#F1F6F6] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogIn className="w-4 h-4 text-[#39775B]" />
+                <LogIn className="w-4 h-4 text-[#2F7D24]" />
                 <span>Continuar com Google</span>
               </button>
             </div>
@@ -439,7 +439,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
           <div
             className={`rounded-2xl p-4 text-xs space-y-2 ${
               authFeedback.type === 'success'
-                ? 'bg-emerald-900/10 text-[#143D30] border border-[#39775B]/30'
+                ? 'bg-emerald-900/10 text-[#0B3B5A] border border-[#2F7D24]/30'
                 : authFeedback.type === 'provider_guide'
                   ? 'bg-amber-50 text-amber-950 border border-amber-300'
                   : 'bg-red-50 text-red-900 border border-red-200'
@@ -456,13 +456,13 @@ export const ResidentAuthAndProfile: React.FC = () => {
       {/* =====================================================================
           BLOCO 2: FORMULÁRIO CADASTRAL DO MORADOR (Seção 8 — Isolado por LGPD)
           ===================================================================== */}
-      <section className="rounded-3xl bg-white border border-[#143D30]/10 p-6 sm:p-8 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+      <section className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 sm:p-8 space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
           <div>
-            <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
+            <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
               Ficha Cadastral do Morador ({activeTenant.name})
             </h2>
-            <p className="text-xs text-[#242424]/70 mt-0.5">
+            <p className="text-xs text-[#16232D]/70 mt-0.5">
               Dados gravados na coleção isolada{' '}
               <code className="font-mono">
                 /tenants/{activeTenant.tenantId}/residentsPrivate/&#123;userId&#125;
@@ -470,7 +470,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#39775B]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F7D24]">
             <ShieldCheck className="w-4 h-4" />
             <span>Minimização LGPD: Sem coleta de CPF</span>
           </div>
@@ -479,7 +479,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
         <form onSubmit={handleSaveResidentForm} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+              <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                 Nome *
               </label>
               <input
@@ -490,12 +490,12 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Seu nome completo"
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+              <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                 Lote *
               </label>
               <input
@@ -516,12 +516,12 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 placeholder="Ex: G7"
                 className={`w-full rounded-xl border px-3.5 py-2.5 text-xs ${
                   lotLocked
-                    ? 'border-[#143D30]/15 bg-[#ECE7DA]/70 text-[#242424]/75 cursor-not-allowed'
-                    : 'border-[#143D30]/20 bg-[#F5F2E9] text-[#242424]'
+                    ? 'border-[#0B3B5A]/15 bg-[#E1ECEC]/70 text-[#16232D]/75 cursor-not-allowed'
+                    : 'border-[#0B3B5A]/20 bg-[#F1F6F6] text-[#16232D]'
                 }`}
               />
               {lotLocked && (
-                <p className="mt-1 text-[11px] text-[#242424]/65 inline-flex items-center gap-1">
+                <p className="mt-1 text-[11px] text-[#16232D]/65 inline-flex items-center gap-1">
                   <Lock className="w-3 h-3" />
                   O lote não pode ser alterado após o cadastro. Para corrigir, fale com a
                   administração.
@@ -530,7 +530,7 @@ export const ResidentAuthAndProfile: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+              <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                 Celular *
               </label>
               <input
@@ -541,12 +541,12 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="(51) 99999-0000"
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+              <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                 E-mail *
               </label>
               <input
@@ -555,21 +555,21 @@ export const ResidentAuthAndProfile: React.FC = () => {
                 value={firebaseUser?.email || email}
                 onChange={(e) => setEmail(e.target.value)}
                 readOnly={Boolean(firebaseUser?.email)}
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
               />
             </div>
           </div>
 
           {/* Bloqueio de Autoalteração de Autorização (Seção 8) */}
-          <div className="rounded-2xl bg-[#ECE7DA] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-[#143D30]">
-              <Lock className="w-4 h-4 text-[#39775B] shrink-0" />
+          <div className="rounded-2xl bg-[#E1ECEC] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-[#0B3B5A]">
+              <Lock className="w-4 h-4 text-[#2F7D24] shrink-0" />
               <span>
                 <strong>Segurança:</strong> Vínculo (<code className="font-mono">{activeTenant.tenantId}</code>), perfil (<code className="font-mono">{activeRole}</code>) e status (<code className="font-mono">{approvalStatus}</code>) são protegidos por <code className="font-mono">firestore.rules</code> contra autoalteração pelo morador.
               </span>
             </div>
             {residentMembership && (
-              <span className="font-mono text-[11px] text-[#39775B] font-semibold">
+              <span className="font-mono text-[11px] text-[#2F7D24] font-semibold">
                 Cadastro salvo
               </span>
             )}
@@ -579,11 +579,11 @@ export const ResidentAuthAndProfile: React.FC = () => {
             <div
               className={`rounded-xl p-3.5 text-xs font-medium flex items-start gap-2 ${
                 profileFeedback.ok
-                  ? 'bg-emerald-900/10 text-[#143D30]'
+                  ? 'bg-emerald-900/10 text-[#0B3B5A]'
                   : 'bg-red-50 text-red-800 border border-red-200'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
               <span>{profileFeedback.message}</span>
             </div>
           )}
@@ -592,9 +592,9 @@ export const ResidentAuthAndProfile: React.FC = () => {
             <button
               type="submit"
               disabled={savingProfile}
-              className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              <Save className="w-4 h-4 text-[#C8AD77]" />
+              <Save className="w-4 h-4 text-[#8BC34A]" />
               <span>
                 {savingProfile
                   ? 'Salvando...'

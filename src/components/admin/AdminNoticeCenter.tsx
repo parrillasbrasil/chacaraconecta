@@ -133,7 +133,7 @@ export const AdminNoticeCenter: React.FC = () => {
 
   if (!isMaster) {
     return (
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-6 text-sm">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-6 text-sm">
         Somente o Master (Gestor geral) pode criar e disparar avisos.
       </div>
     );
@@ -226,13 +226,13 @@ export const AdminNoticeCenter: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="text-xs font-semibold text-[#39775B] inline-flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-[#2F7D24] inline-flex items-center gap-1.5">
             <Megaphone className="w-3.5 h-3.5" /> Central de Avisos
           </div>
-          <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">Avisos e notificações</h2>
-          <p className="text-xs text-[#242424]/70 mt-1 max-w-xl">
+          <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">Avisos e notificações</h2>
+          <p className="text-xs text-[#16232D]/70 mt-1 max-w-xl">
             Notificação interna no app e Web Push. Horários no fuso de Brasília (America/Sao_Paulo).
           </p>
         </div>
@@ -243,7 +243,7 @@ export const AdminNoticeCenter: React.FC = () => {
             setBanner(null);
             setEditor(emptyEditor());
           }}
-          className="min-h-[44px] px-4 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="min-h-[44px] px-4 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           <Plus className="w-4 h-4" /> Novo aviso
         </button>
@@ -277,7 +277,7 @@ export const AdminNoticeCenter: React.FC = () => {
         </div>
       )}
 
-      <div className="inline-flex rounded-xl bg-[#F5F2E9] p-1 border border-[#143D30]/10">
+      <div className="inline-flex rounded-xl bg-[#F1F6F6] p-1 border border-[#0B3B5A]/10">
         {(
           [
             { id: 'notices', label: 'Avisos', icon: Bell },
@@ -289,7 +289,7 @@ export const AdminNoticeCenter: React.FC = () => {
             type="button"
             onClick={() => setTab(t.id)}
             className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-              tab === t.id ? 'bg-[#143D30] text-[#F5F2E9]' : 'text-[#143D30]/75'
+              tab === t.id ? 'bg-[#0B3B5A] text-[#F1F6F6]' : 'text-[#0B3B5A]/75'
             }`}
           >
             <t.icon className="w-3.5 h-3.5" /> {t.label}
@@ -308,18 +308,18 @@ export const AdminNoticeCenter: React.FC = () => {
                 type="button"
                 onClick={() => setStatusFilter(statusFilter === st ? 'all' : st)}
                 className={`rounded-2xl border p-3 text-left cursor-pointer ${
-                  statusFilter === st ? 'border-[#143D30] bg-white' : 'border-[#143D30]/10 bg-white/70'
+                  statusFilter === st ? 'border-[#0B3B5A] bg-white' : 'border-[#0B3B5A]/10 bg-white/70'
                 }`}
               >
-                <div className="text-[11px] text-[#242424]/65">{NOTICE_STATUS_LABELS[st]}</div>
-                <div className="font-mono text-xl font-semibold text-[#143D30] tabular-nums">
+                <div className="text-[11px] text-[#16232D]/65">{NOTICE_STATUS_LABELS[st]}</div>
+                <div className="font-mono text-xl font-semibold text-[#0B3B5A] tabular-nums">
                   {(counts[st] || 0) + (st === 'scheduled' ? counts.processing || 0 : 0)}
                 </div>
               </button>
             ))}
           </div>
 
-          <p className="text-[11px] text-[#242424]/60 flex gap-1.5">
+          <p className="text-[11px] text-[#16232D]/60 flex gap-1.5">
             <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               “Push aceitos” significa que o serviço de push do navegador aceitou a mensagem; isso não
@@ -329,21 +329,21 @@ export const AdminNoticeCenter: React.FC = () => {
           </p>
 
           {visible.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-8 text-center text-xs text-[#242424]/65">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-8 text-center text-xs text-[#16232D]/65">
               Nenhum aviso {statusFilter !== 'all' ? `com status "${NOTICE_STATUS_LABELS[statusFilter]}"` : 'criado ainda'}.
             </div>
           ) : (
             <div className="space-y-2.5">
               {visible.map((n) => (
-                <article key={n.noticeId} className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-2">
+                <article key={n.noticeId} className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${STATUS_STYLE[n.status]}`}>
                       {NOTICE_STATUS_LABELS[n.status]}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-[#F5F2E9] text-[10px] font-semibold text-[#143D30]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F1F6F6] text-[10px] font-semibold text-[#0B3B5A]">
                       {n.categoryLabel}
                     </span>
-                    <span className="text-[11px] text-[#242424]/60">
+                    <span className="text-[11px] text-[#16232D]/60">
                       {n.audience.type === 'all'
                         ? 'Todos os moradores'
                         : n.audience.type === 'event'
@@ -352,10 +352,10 @@ export const AdminNoticeCenter: React.FC = () => {
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-[#143D30]">{n.title}</h3>
-                    <p className="text-xs text-[#242424]/75 line-clamp-2">{n.body}</p>
+                    <h3 className="text-sm font-semibold text-[#0B3B5A]">{n.title}</h3>
+                    <p className="text-xs text-[#16232D]/75 line-clamp-2">{n.body}</p>
                   </div>
-                  <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-[11px] text-[#242424]/70">
+                  <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-[11px] text-[#16232D]/70">
                     <div>
                       <dt className="inline">{n.status === 'sent' ? 'Disparo: ' : n.status === 'scheduled' ? 'Programado: ' : 'Criado: '}</dt>
                       <dd className="inline font-mono">
@@ -485,14 +485,14 @@ export const AdminNoticeCenter: React.FC = () => {
       {confirm && (
         <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 space-y-4 shadow-2xl">
-            <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+            <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
               {confirm.mode === 'now' ? 'Confirmar envio imediato' : 'Confirmar envio programado'}
             </h3>
-            <div className="rounded-2xl bg-[#F5F2E9] p-4 space-y-1.5">
-              <div className="text-sm font-semibold text-[#143D30]">{confirm.title}</div>
-              <p className="text-xs text-[#242424]/80 whitespace-pre-line">{confirm.body}</p>
+            <div className="rounded-2xl bg-[#F1F6F6] p-4 space-y-1.5">
+              <div className="text-sm font-semibold text-[#0B3B5A]">{confirm.title}</div>
+              <p className="text-xs text-[#16232D]/80 whitespace-pre-line">{confirm.body}</p>
             </div>
-            <ul className="text-xs text-[#242424]/80 space-y-1">
+            <ul className="text-xs text-[#16232D]/80 space-y-1">
               <li>
                 Destinatários estimados: <strong className="font-mono">{confirm.recipients}</strong> morador(es) aprovado(s)
               </li>
@@ -509,14 +509,14 @@ export const AdminNoticeCenter: React.FC = () => {
               <p className="text-xs text-red-700">Nenhum destinatário elegível. Revise o público.</p>
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setConfirm(null)} className="flex-1 min-h-[44px] rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer">
+              <button type="button" onClick={() => setConfirm(null)} className="flex-1 min-h-[44px] rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold cursor-pointer">
                 Voltar
               </button>
               <button
                 type="button"
                 disabled={busy || confirm.recipients === 0}
                 onClick={() => void doSend()}
-                className="flex-1 min-h-[44px] rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {busy ? 'Enviando…' : confirm.mode === 'now' ? 'Enviar agora' : 'Programar'}
               </button>
@@ -538,7 +538,7 @@ const ActionBtn: React.FC<{
     type="button"
     onClick={onClick}
     className={`min-h-[36px] px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
-      danger ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-[#F5F2E9] text-[#143D30]'
+      danger ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-[#F1F6F6] text-[#0B3B5A]'
     }`}
   >
     <Icon className="w-3.5 h-3.5" /> {label}
@@ -585,13 +585,13 @@ const NoticeEditor: React.FC<{
     setS({ ...s, audience: { type: 'selected', userIds: [...next] } });
   };
 
-  const inputCls = 'w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-sm sm:text-xs';
-  const labelCls = 'block text-xs font-semibold text-[#143D30] mb-1';
+  const inputCls = 'w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-sm sm:text-xs';
+  const labelCls = 'block text-xs font-semibold text-[#0B3B5A] mb-1';
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
       <div className="w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
           <h3 className="font-editorial text-lg font-semibold">{s.noticeId ? 'Editar rascunho' : 'Novo aviso'}</h3>
           <button type="button" onClick={onClose} aria-label="Fechar" className="p-1.5 rounded-xl bg-white/10 cursor-pointer">
             <X className="w-4 h-4" />
@@ -601,11 +601,11 @@ const NoticeEditor: React.FC<{
         <div className="p-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
           <div className="lg:col-span-3 space-y-4">
             <div>
-              <label className={labelCls}>Título * <span className="font-normal text-[#242424]/50">({s.title.length}/80)</span></label>
+              <label className={labelCls}>Título * <span className="font-normal text-[#16232D]/50">({s.title.length}/80)</span></label>
               <input maxLength={80} value={s.title} onChange={(e) => setS({ ...s, title: e.target.value })} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Mensagem * <span className="font-normal text-[#242424]/50">({s.body.length}/500)</span></label>
+              <label className={labelCls}>Mensagem * <span className="font-normal text-[#16232D]/50">({s.body.length}/500)</span></label>
               <textarea rows={4} maxLength={500} value={s.body} onChange={(e) => setS({ ...s, body: e.target.value })} className={inputCls} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -630,7 +630,7 @@ const NoticeEditor: React.FC<{
             <div className="space-y-2">
               <label className={labelCls}>Imagem (opcional)</label>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="min-h-[40px] px-3.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <label className="min-h-[40px] px-3.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                   <ImageIcon className="w-4 h-4" /> {uploading ? 'Enviando…' : s.imageUrl ? 'Trocar imagem' : 'Enviar imagem'}
                   <input
                     type="file"
@@ -660,7 +660,7 @@ const NoticeEditor: React.FC<{
                   </button>
                 )}
               </div>
-              <p className="text-[11px] text-[#242424]/55">PNG, JPG ou WebP até 2 MB. Recomendado 1200×600 px (2:1).</p>
+              <p className="text-[11px] text-[#16232D]/55">PNG, JPG ou WebP até 2 MB. Recomendado 1200×600 px (2:1).</p>
               {imgError && <p className="text-xs text-red-700">{imgError}</p>}
             </div>
 
@@ -674,7 +674,7 @@ const NoticeEditor: React.FC<{
                     { id: 'selected', label: 'Selecionar moradores' },
                   ] as const
                 ).map((o) => (
-                  <label key={o.id} className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 cursor-pointer ${s.audience.type === o.id ? 'border-[#143D30] bg-[#143D30] text-[#F5F2E9]' : 'border-[#143D30]/15 text-[#143D30]'}`}>
+                  <label key={o.id} className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 cursor-pointer ${s.audience.type === o.id ? 'border-[#0B3B5A] bg-[#0B3B5A] text-[#F1F6F6]' : 'border-[#0B3B5A]/15 text-[#0B3B5A]'}`}>
                     <input type="radio" name="audience" className="sr-only" checked={s.audience.type === o.id} onChange={() => setAudience(o.id)} />
                     {o.label}
                   </label>
@@ -694,21 +694,21 @@ const NoticeEditor: React.FC<{
                 </select>
               )}
               {s.audience.type === 'selected' && (
-                <div className="rounded-2xl border border-[#143D30]/15 p-3 space-y-2">
+                <div className="rounded-2xl border border-[#0B3B5A]/15 p-3 space-y-2">
                   <div className="relative">
-                    <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input value={residentQuery} onChange={(e) => setResidentQuery(e.target.value)} placeholder="Buscar morador por nome ou endereço" className={`${inputCls} pl-9`} />
                   </div>
-                  <div className="text-[11px] text-[#242424]/60">{selected.size} selecionado(s)</div>
-                  <div className="max-h-48 overflow-y-auto divide-y divide-[#143D30]/8">
+                  <div className="text-[11px] text-[#16232D]/60">{selected.size} selecionado(s)</div>
+                  <div className="max-h-48 overflow-y-auto divide-y divide-[#0B3B5A]/8">
                     {filteredResidents.map((r) => (
                       <label key={r.id} className="flex items-center gap-2 py-2 text-xs cursor-pointer">
-                        <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleResident(r.id)} className="accent-[#143D30] w-4 h-4" />
-                        <span className="font-medium text-[#143D30]">{r.name}</span>
-                        {r.detail && <span className="text-[#242424]/55">{r.detail}</span>}
+                        <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleResident(r.id)} className="accent-[#0B3B5A] w-4 h-4" />
+                        <span className="font-medium text-[#0B3B5A]">{r.name}</span>
+                        {r.detail && <span className="text-[#16232D]/55">{r.detail}</span>}
                       </label>
                     ))}
-                    {filteredResidents.length === 0 && <p className="py-3 text-xs text-[#242424]/60">Nenhum morador aprovado encontrado.</p>}
+                    {filteredResidents.length === 0 && <p className="py-3 text-xs text-[#16232D]/60">Nenhum morador aprovado encontrado.</p>}
                   </div>
                 </div>
               )}
@@ -717,8 +717,8 @@ const NoticeEditor: React.FC<{
 
           {/* Prévia */}
           <div className="lg:col-span-2 space-y-3">
-            <div className="text-xs font-semibold text-[#143D30]">Prévia</div>
-            <div className="rounded-2xl bg-[#1f1f1f] text-white p-3 space-y-1 shadow">
+            <div className="text-xs font-semibold text-[#0B3B5A]">Prévia</div>
+            <div className="rounded-2xl bg-[#16232D] text-white p-3 space-y-1 shadow">
               <div className="flex items-center gap-2 text-[10px] text-white/60">
                 <img src="/pwa-192x192.png" alt="" className="w-4 h-4 rounded" /> {NOTICE_SENDER_LABEL} · agora
               </div>
@@ -726,15 +726,15 @@ const NoticeEditor: React.FC<{
               <div className="text-xs text-white/80 line-clamp-3">{s.body || 'Mensagem do aviso'}</div>
               {s.imageUrl && <img src={s.imageUrl} alt="" className="w-full max-h-32 object-cover rounded-lg mt-1" />}
             </div>
-            <p className="text-[10px] text-[#242424]/55">Notificação Push (aparência varia por aparelho e navegador).</p>
-            <div className="rounded-2xl bg-white border border-[#39775B] p-3.5 space-y-1.5">
-              <div className="text-[11px] text-[#39775B] font-medium">{category?.label || 'Categoria'} · agora</div>
-              <div className="text-xs font-semibold text-[#143D30]">{s.title || 'Título do aviso'}</div>
+            <p className="text-[10px] text-[#16232D]/55">Notificação Push (aparência varia por aparelho e navegador).</p>
+            <div className="rounded-2xl bg-white border border-[#2F7D24] p-3.5 space-y-1.5">
+              <div className="text-[11px] text-[#2F7D24] font-medium">{category?.label || 'Categoria'} · agora</div>
+              <div className="text-xs font-semibold text-[#0B3B5A]">{s.title || 'Título do aviso'}</div>
               {s.imageUrl && <img src={s.imageUrl} alt="" className="w-full max-h-32 object-cover rounded-xl" />}
-              <p className="text-xs text-[#242424]/80 whitespace-pre-line">{s.body || 'Mensagem do aviso'}</p>
-              <div className="text-[10px] text-[#242424]/50">Enviado por {NOTICE_SENDER_LABEL}</div>
+              <p className="text-xs text-[#16232D]/80 whitespace-pre-line">{s.body || 'Mensagem do aviso'}</p>
+              <div className="text-[10px] text-[#16232D]/50">Enviado por {NOTICE_SENDER_LABEL}</div>
             </div>
-            <p className="text-[10px] text-[#242424]/55 leading-snug">{NOTICE_INSTITUTIONAL_DISCLAIMER}</p>
+            <p className="text-[10px] text-[#16232D]/55 leading-snug">{NOTICE_INSTITUTIONAL_DISCLAIMER}</p>
           </div>
         </div>
 
@@ -745,19 +745,19 @@ const NoticeEditor: React.FC<{
             </ul>
           )}
           <div className="flex flex-col lg:flex-row gap-2 lg:items-end">
-            <button type="button" disabled={busy || errors.length > 0} onClick={() => onSaveDraft(s)} className="min-h-[44px] px-4 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={busy || errors.length > 0} onClick={() => onSaveDraft(s)} className="min-h-[44px] px-4 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold cursor-pointer disabled:opacity-50">
               Salvar rascunho
             </button>
             <div className="flex-1" />
             <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
               <div>
-                <label className="block text-[11px] font-semibold text-[#143D30] mb-1">Programar (horário de Brasília)</label>
+                <label className="block text-[11px] font-semibold text-[#0B3B5A] mb-1">Programar (horário de Brasília)</label>
                 <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className={inputCls} />
               </div>
-              <button type="button" disabled={busy || errors.length > 0} onClick={() => onSend(s, 'schedule', when)} className="min-h-[44px] px-4 rounded-xl bg-white border border-[#143D30]/20 text-[#143D30] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={busy || errors.length > 0} onClick={() => onSend(s, 'schedule', when)} className="min-h-[44px] px-4 rounded-xl bg-white border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
                 <CalendarClock className="w-4 h-4" /> Programar envio
               </button>
-              <button type="button" disabled={busy || errors.length > 0} onClick={() => onSend(s, 'now')} className="min-h-[44px] px-4 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={busy || errors.length > 0} onClick={() => onSend(s, 'now')} className="min-h-[44px] px-4 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
                 <Send className="w-4 h-4" /> Enviar agora
               </button>
             </div>
@@ -814,7 +814,7 @@ const CategoryManager: React.FC<{ tenantId: string; categories: NoticeCategory[]
       {msg && (
         <div className={`rounded-xl px-4 py-3 text-xs border ${msg.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>{msg.text}</div>
       )}
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 divide-y divide-[#143D30]/8">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 divide-y divide-[#0B3B5A]/8">
         {categories.map((c) => {
           const d = draft[c.categoryId] || c;
           const dirty = Boolean(draft[c.categoryId]);
@@ -824,18 +824,18 @@ const CategoryManager: React.FC<{ tenantId: string; categories: NoticeCategory[]
                 value={d.label}
                 maxLength={40}
                 onChange={(e) => setDraft({ ...draft, [c.categoryId]: { ...d, label: e.target.value } })}
-                className="flex-1 min-w-[160px] rounded-xl border border-[#143D30]/15 px-3 py-2 text-xs"
+                className="flex-1 min-w-[160px] rounded-xl border border-[#0B3B5A]/15 px-3 py-2 text-xs"
                 aria-label={`Nome da categoria ${c.label}`}
               />
               <label className="text-xs inline-flex items-center gap-1.5 min-h-[36px]">
-                <input type="checkbox" checked={d.active} onChange={(e) => setDraft({ ...draft, [c.categoryId]: { ...d, active: e.target.checked } })} className="accent-[#143D30]" />
+                <input type="checkbox" checked={d.active} onChange={(e) => setDraft({ ...draft, [c.categoryId]: { ...d, active: e.target.checked } })} className="accent-[#0B3B5A]" />
                 Ativa
               </label>
               <label className="text-xs inline-flex items-center gap-1.5 min-h-[36px]" title="Moradores não podem silenciar categorias essenciais">
-                <input type="checkbox" checked={Boolean(d.essential)} onChange={(e) => setDraft({ ...draft, [c.categoryId]: { ...d, essential: e.target.checked } })} className="accent-[#143D30]" />
+                <input type="checkbox" checked={Boolean(d.essential)} onChange={(e) => setDraft({ ...draft, [c.categoryId]: { ...d, essential: e.target.checked } })} className="accent-[#0B3B5A]" />
                 Essencial
               </label>
-              <button type="button" disabled={!dirty} onClick={() => void save(d)} className="min-h-[36px] px-3 rounded-lg bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold cursor-pointer disabled:opacity-40">
+              <button type="button" disabled={!dirty} onClick={() => void save(d)} className="min-h-[36px] px-3 rounded-lg bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold cursor-pointer disabled:opacity-40">
                 Salvar
               </button>
             </div>
@@ -843,10 +843,10 @@ const CategoryManager: React.FC<{ tenantId: string; categories: NoticeCategory[]
         })}
       </div>
       <div className="flex gap-2">
-        <input value={newLabel} maxLength={40} onChange={(e) => setNewLabel(e.target.value)} placeholder="Nova categoria" className="flex-1 rounded-xl border border-[#143D30]/15 px-3 py-2 text-xs" />
-        <button type="button" onClick={add} className="min-h-[40px] px-4 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold cursor-pointer">Adicionar</button>
+        <input value={newLabel} maxLength={40} onChange={(e) => setNewLabel(e.target.value)} placeholder="Nova categoria" className="flex-1 rounded-xl border border-[#0B3B5A]/15 px-3 py-2 text-xs" />
+        <button type="button" onClick={add} className="min-h-[40px] px-4 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold cursor-pointer">Adicionar</button>
       </div>
-      <p className="text-[11px] text-[#242424]/60">
+      <p className="text-[11px] text-[#16232D]/60">
         Categorias não são excluídas para preservar o histórico; desative as que não forem mais usadas.
       </p>
     </div>

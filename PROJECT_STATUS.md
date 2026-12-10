@@ -1,6 +1,6 @@
 # Status do Projeto — CHÁCARA CONECTA (MODTRAX)
 
-**Versão Atual:** `1.5.1` | **Ciclo Atual:** `C25` (**Academia Conecta — Minha Evolução, Histórico & Exportação LGPD, Notificações Discretas, Indicadores Agregados k-Anônimos, Auditoria e Testes de Segurança**)
+**Versão Atual:** `1.6.0` | **Ciclo Atual:** `C25` (**Academia Conecta — Minha Evolução, Histórico & Exportação LGPD, Notificações Discretas, Indicadores Agregados k-Anônimos, Auditoria e Testes de Segurança**)
 
 ---
 

@@ -252,16 +252,16 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
   return (
     <div className="space-y-6">
       {/* Cabeçalho Pet do Chácara */}
-      <div className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs text-[#C8AD77] font-semibold">
+          <div className="inline-flex items-center gap-2 text-xs text-[#8BC34A] font-semibold">
             <PawPrint className="w-4 h-4" />
             <span>Comunidade Pet Friendly · {activeTenant.name}</span>
           </div>
           <h2 className="font-editorial text-xl sm:text-2xl font-semibold">
             Pet do Chácara
           </h2>
-          <p className="text-xs text-[#F5F2E9]/80 max-w-2xl">
+          <p className="text-xs text-[#F1F6F6]/80 max-w-2xl">
             Cadastre seus pets com foto, nome, telefone e endereço no bairro. Assim, todos os vizinhos se conhecem e podem ajudar rapidamente caso algum bichinho escape.
           </p>
         </div>
@@ -271,7 +271,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
             <button
               type="button"
               onClick={() => void handleSync()}
-              className="min-h-[42px] px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-semibold text-[#F5F2E9] hover:bg-white/20 inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[42px] px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-semibold text-[#F1F6F6] hover:bg-white/20 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sincronizar</span>
@@ -280,7 +280,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
           <button
             type="button"
             onClick={openCreateModal}
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-semibold hover:bg-[#d8be89] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold hover:bg-[#9DD05E] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Cadastrar Pet</span>
@@ -290,56 +290,56 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Pets Cadastrados</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Pets Cadastrados</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {pets.length}
           </div>
-          <div className="text-[11px] text-[#39775B]">Visível apenas para moradores</div>
+          <div className="text-[11px] text-[#2F7D24]">Visível apenas para moradores</div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Cachorros</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Cachorros</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {dogsCount}
           </div>
-          <div className="text-[11px] text-[#242424]/60">Companheiros de passeio</div>
+          <div className="text-[11px] text-[#16232D]/60">Companheiros de passeio</div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Gatos & Outros</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Gatos & Outros</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {catsAndOthersCount}
           </div>
-          <div className="text-[11px] text-[#242424]/60">Felinos e pets da vizinhança</div>
+          <div className="text-[11px] text-[#16232D]/60">Felinos e pets da vizinhança</div>
         </div>
 
         <div
           className={`rounded-2xl border p-4 space-y-1 ${
             lostCount > 0
               ? 'bg-red-50 border-red-200'
-              : 'bg-white border-[#143D30]/10'
+              : 'bg-white border-[#0B3B5A]/10'
           }`}
         >
-          <div className={`text-xs ${lostCount > 0 ? 'text-red-800 font-semibold' : 'text-[#242424]/65'}`}>
+          <div className={`text-xs ${lostCount > 0 ? 'text-red-800 font-semibold' : 'text-[#16232D]/65'}`}>
             Alerta de Pet Perdido
           </div>
           <div
             className={`font-mono text-2xl font-semibold tabular-nums ${
-              lostCount > 0 ? 'text-red-700' : 'text-[#39775B]'
+              lostCount > 0 ? 'text-red-700' : 'text-[#2F7D24]'
             }`}
           >
             {lostCount}
           </div>
-          <div className="text-[11px] text-[#242424]/65">
+          <div className="text-[11px] text-[#16232D]/65">
             {lostCount > 0 ? 'Atenção redobrada no bairro' : 'Todos os pets em casa'}
           </div>
         </div>
       </div>
 
       {/* Aviso de Privacidade */}
-      <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-3.5 text-xs text-[#143D30] flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-[#0B3B5A]/5 border border-[#0B3B5A]/15 p-3.5 text-xs text-[#0B3B5A] flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
         <span>
           <strong>Acesso Restrito ao Bairro:</strong> As informações de telefone e endereço do Pet do Chácara são protegidas e exibidas exclusivamente para membros aprovados do <strong>{activeTenant.name}</strong>.
         </span>
@@ -349,12 +349,12 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             banner.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {banner.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
           )}
@@ -363,15 +363,15 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
       )}
 
       {/* Filtros e Busca */}
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="w-4 h-4 text-[#242424]/50 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#16232D]/50 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por nome do pet, tutor, raça ou endereço..."
-            className="w-full rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/70 pl-9 pr-3 py-2 text-xs text-[#242424]"
+            className="w-full rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/70 pl-9 pr-3 py-2 text-xs text-[#16232D]"
           />
         </div>
 
@@ -390,8 +390,8 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
               onClick={() => setSpeciesFilter(item.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 speciesFilter === item.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'bg-[#F5F2E9] text-[#242424]/75 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'bg-[#F1F6F6] text-[#16232D]/75 hover:text-[#0B3B5A]'
               }`}
             >
               {item.label}
@@ -417,12 +417,12 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
 
       {/* Grid de Cards dos Pets */}
       {filteredPets.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center space-y-3">
-          <PawPrint className="w-9 h-9 text-[#39775B] mx-auto" />
-          <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+        <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center space-y-3">
+          <PawPrint className="w-9 h-9 text-[#2F7D24] mx-auto" />
+          <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
             Nenhum pet encontrado
           </h3>
-          <p className="text-xs text-[#242424]/70">
+          <p className="text-xs text-[#16232D]/70">
             Ajuste os filtros ou clique em <strong>Cadastrar Pet</strong> para incluir seu companheiro no Pet do Chácara.
           </p>
         </div>
@@ -445,26 +445,26 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                 className={`rounded-3xl bg-white border overflow-hidden flex flex-col justify-between ${
                   pet.status === 'lost'
                     ? 'border-red-300 ring-2 ring-red-200'
-                    : 'border-[#143D30]/10'
+                    : 'border-[#0B3B5A]/10'
                 }`}
               >
                 <div>
-                  <div className="relative aspect-[4/3] bg-[#F5F2E9] overflow-hidden">
+                  <div className="relative aspect-[4/3] bg-[#F1F6F6] overflow-hidden">
                     <img
                       src={photoSrc}
                       alt={pet.petName}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#143D30]/80 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B3B5A]/80 via-transparent to-transparent" />
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#143D30]/85 text-[#F5F2E9]">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0B3B5A]/85 text-[#F1F6F6]">
                         {PET_SPECIES_LABELS[pet.species]}
                       </span>
                       <span
                         className={`px-2.5 py-1 rounded-lg inline-flex items-center gap-1 ${
                           pet.status === 'lost'
                             ? 'bg-red-700 text-white'
-                            : 'bg-[#39775B] text-white'
+                            : 'bg-[#2F7D24] text-white'
                         }`}
                       >
                         {pet.status === 'lost' ? (
@@ -480,43 +480,43 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                         {pet.petName}
                       </h3>
                       {pet.breed && (
-                        <div className="text-xs text-[#F5F2E9]/90">{pet.breed}</div>
+                        <div className="text-xs text-[#F1F6F6]/90">{pet.breed}</div>
                       )}
                     </div>
                   </div>
 
                   <div className="p-4 space-y-2.5 text-xs">
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-[#143D30] font-semibold">
-                        <User className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+                      <div className="flex items-center gap-2 text-[#0B3B5A] font-semibold">
+                        <User className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
                         <span>Tutor: {pet.ownerName}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-[#242424]/85 font-mono">
-                        <Phone className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+                      <div className="flex items-center gap-2 text-[#16232D]/85 font-mono">
+                        <Phone className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
                         <span>{pet.ownerPhone}</span>
                       </div>
-                      <div className="flex items-start gap-2 text-[#242424]/85">
-                        <MapPin className="w-3.5 h-3.5 text-[#39775B] shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2 text-[#16232D]/85">
+                        <MapPin className="w-3.5 h-3.5 text-[#2F7D24] shrink-0 mt-0.5" />
                         <span>{pet.address}</span>
                       </div>
                     </div>
 
                     {pet.notes && (
-                      <p className="rounded-xl bg-[#F5F2E9] p-2.5 text-[11px] text-[#242424]/80 leading-relaxed">
+                      <p className="rounded-xl bg-[#F1F6F6] p-2.5 text-[11px] text-[#16232D]/80 leading-relaxed">
                         {pet.notes}
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="px-4 py-3 border-t border-[#143D30]/10 bg-[#F5F2E9]/50 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="px-4 py-3 border-t border-[#0B3B5A]/10 bg-[#F1F6F6]/50 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <a
                     href={`https://wa.me/${whatsappPhone}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold inline-flex items-center gap-1.5 hover:bg-[#1C5240]"
+                    className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold inline-flex items-center gap-1.5 hover:bg-[#134E73]"
                   >
-                    <Phone className="w-3 h-3 text-[#C8AD77]" />
+                    <Phone className="w-3 h-3 text-[#8BC34A]" />
                     <span>Chamar Tutor</span>
                   </a>
 
@@ -536,7 +536,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                       <button
                         type="button"
                         onClick={() => openEditModal(pet)}
-                        className="p-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer"
+                        className="p-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6] cursor-pointer"
                         title="Editar pet"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -553,7 +553,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1.5 rounded-xl bg-white border border-[#143D30]/15 cursor-pointer"
+                            className="px-2 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 cursor-pointer"
                           >
                             Não
                           </button>
@@ -580,44 +580,44 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
       {/* Modal Cadastrar / Editar Pet */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B3B5A]/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleSave}
-            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-7 space-y-5 shadow-2xl"
+            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#0B3B5A]/15 p-6 sm:p-7 space-y-5 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-3">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Pet do Chácara · {activeTenant.name}
                 </div>
-                <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                   {editingPetId ? 'Editar Cadastro do Pet' : 'Cadastrar Novo Pet'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+                className="p-2 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] hover:bg-[#E1ECEC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Foto do Pet */}
-            <div className="rounded-2xl bg-[#F5F2E9]/80 p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div className="rounded-2xl bg-[#F1F6F6]/80 p-4 flex flex-col sm:flex-row items-center gap-4">
               <img
                 src={form.photoUrl || VISUAL_ASSETS.petGolden}
                 alt="Prévia do pet"
-                className="w-28 h-24 rounded-2xl object-cover border border-[#143D30]/15 shrink-0"
+                className="w-28 h-24 rounded-2xl object-cover border border-[#0B3B5A]/15 shrink-0"
               />
               <div className="space-y-2 text-xs flex-1 w-full">
-                <div className="font-semibold text-[#143D30]">Foto do Pet</div>
+                <div className="font-semibold text-[#0B3B5A]">Foto do Pet</div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="px-3 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold inline-flex items-center gap-1.5 hover:bg-[#1C5240] cursor-pointer">
-                    <Camera className="w-3.5 h-3.5 text-[#C8AD77]" />
+                  <label className="px-3 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold inline-flex items-center gap-1.5 hover:bg-[#134E73] cursor-pointer">
+                    <Camera className="w-3.5 h-3.5 text-[#8BC34A]" />
                     <span>{uploadingPhoto ? 'Processando...' : 'Enviar Foto do Celular/PC'}</span>
                     <input
                       type="file"
@@ -631,14 +631,14 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                       key={preset.label}
                       type="button"
                       onClick={() => setForm({ ...form, photoUrl: preset.url })}
-                      className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-medium text-[#143D30] cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-medium text-[#0B3B5A] cursor-pointer"
                     >
                       {preset.label}
                     </button>
                   ))}
                 </div>
                 <ImageUploadSpecBadge specKey="petPhoto" />
-                <p className="text-[11px] text-[#242424]/65">
+                <p className="text-[11px] text-[#16232D]/65">
                   A imagem é redimensionada automaticamente no seu navegador antes de salvar.
                 </p>
               </div>
@@ -646,7 +646,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Nome do Pet *
                 </label>
                 <input
@@ -657,16 +657,16 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                   value={form.petName}
                   onChange={(e) => setForm({ ...form, petName: e.target.value })}
                   placeholder="Ex.: Bento"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">Espécie *</label>
+                <label className="block font-semibold text-[#0B3B5A] mb-1">Espécie *</label>
                 <select
                   value={form.species}
                   onChange={(e) => setForm({ ...form, species: e.target.value as PetSpecies })}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#143D30]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#0B3B5A]"
                 >
                   <option value="dog">Cachorro</option>
                   <option value="cat">Gato</option>
@@ -675,7 +675,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Raça / Pelagem (opcional)
                 </label>
                 <input
@@ -684,16 +684,16 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                   value={form.breed}
                   onChange={(e) => setForm({ ...form, breed: e.target.value })}
                   placeholder="Ex.: Golden Retriever, SRD..."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">Situação *</label>
+                <label className="block font-semibold text-[#0B3B5A] mb-1">Situação *</label>
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value as PetStatus })}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#143D30]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#0B3B5A]"
                 >
                   <option value="active">Em Casa</option>
                   <option value="lost">Procurando (Pet Perdido)</option>
@@ -701,7 +701,7 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Nome do Tutor *
                 </label>
                 <input
@@ -712,12 +712,12 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                   value={form.ownerName}
                   onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
                   placeholder="Ex.: Fernanda Lemos"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Telefone / WhatsApp *
                 </label>
                 <input
@@ -728,12 +728,12 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                   value={form.ownerPhone}
                   onChange={(e) => setForm({ ...form, ownerPhone: e.target.value })}
                   placeholder="(51) 99999-0000"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Endereço no Bairro (Rua e Número/Lote) *
                 </label>
                 <input
@@ -744,12 +744,12 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
                   placeholder="Ex.: Alameda das Nascentes, Casa 142"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Observações (coleira, temperamento, cuidados)
                 </label>
                 <textarea
@@ -758,25 +758,25 @@ export const PetChacaraBoard: React.FC<PetChacaraBoardProps> = ({ isAdminView = 
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   placeholder="Ex.: Usa coleira verde com medalha, muito dócil com crianças."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/70 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/70 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#143D30]/10">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#0B3B5A]/10">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={saving || uploadingPhoto}
-                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
               >
-                <Save className="w-4 h-4 text-[#C8AD77]" />
+                <Save className="w-4 h-4 text-[#8BC34A]" />
                 <span>{saving ? 'Salvando...' : 'Salvar Pet'}</span>
               </button>
             </div>

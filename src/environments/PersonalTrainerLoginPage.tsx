@@ -8,6 +8,7 @@
  * a capacidade profissional, o status do cadastro de morador e o CREF verificado.
  */
 
+import { BrandSymbol } from '../components/ui/DesignSystem';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -147,16 +148,14 @@ export const PersonalTrainerLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2E9] text-[#143D30] flex flex-col">
+    <div className="min-h-screen bg-[#F1F6F6] text-[#0B3B5A] flex flex-col">
       {/* Barra superior limpa */}
-      <header className="bg-[#143D30] text-white border-b border-[#39775B]/40">
+      <header className="bg-[#0B3B5A] text-white border-b border-[#2F7D24]/40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#C8AD77] text-[#143D30] flex items-center justify-center shrink-0">
-              <Dumbbell className="w-5 h-5" />
-            </div>
+            <BrandSymbol size={36} onDark />
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-[0.14em] text-[#C8AD77] font-semibold truncate">
+              <p className="text-xs text-[#8BC34A] font-semibold truncate">
                 Academia Conecta · {activeTenant.name}
               </p>
               <h1 className="text-sm sm:text-base font-semibold truncate">
@@ -167,7 +166,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#F5F2E9] hover:text-[#C8AD77] transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#F1F6F6] hover:text-[#8BC34A] transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Área do Morador</span>
@@ -178,58 +177,58 @@ export const PersonalTrainerLoginPage: React.FC = () => {
       <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Coluna institucional e critérios de acesso */}
-          <section className="lg:col-span-5 bg-[#143D30] text-[#F5F2E9] rounded-2xl p-6 sm:p-7 space-y-5 shadow-sm">
+          <section className="lg:col-span-5 bg-[#0B3B5A] text-[#F1F6F6] rounded-2xl p-6 sm:p-7 space-y-5 shadow-sm">
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-[#C8AD77] font-semibold">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#8BC34A] font-semibold">
                 Acesso Profissional Individual
               </p>
               <h2 className="mt-2 text-2xl font-bold leading-tight">
                 Ambiente exclusivo para Personal Trainers moradores
               </h2>
-              <p className="mt-2.5 text-sm text-[#F5F2E9]/80 leading-relaxed">
+              <p className="mt-2.5 text-sm text-[#F1F6F6]/80 leading-relaxed">
                 Utilize sua mesma conta individual do Chácara Conecta. Após o login, você poderá
                 alternar livremente entre a Área do Morador e o Portal do Personal Trainer.
               </p>
             </div>
 
             <div className="border-t border-white/15 pt-4 space-y-3 text-sm">
-              <p className="font-semibold text-[#C8AD77] text-xs uppercase tracking-wider">
+              <p className="font-semibold text-[#8BC34A] text-xs uppercase tracking-wider">
                 Requisitos validados no servidor
               </p>
-              <ul className="space-y-2.5 text-[#F5F2E9]/90 text-xs sm:text-sm">
+              <ul className="space-y-2.5 text-[#F1F6F6]/90 text-xs sm:text-sm">
                 <li className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-[#C8AD77] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-[#8BC34A] shrink-0 mt-0.5" />
                   <span>Conta individual com e-mail verificado (credenciais intransferíveis)</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <BadgeCheck className="w-4 h-4 text-[#C8AD77] shrink-0 mt-0.5" />
+                  <BadgeCheck className="w-4 h-4 text-[#8BC34A] shrink-0 mt-0.5" />
                   <span>Cadastro de morador aprovado e CREF verificado manualmente pelo Master</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#C8AD77] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#8BC34A] shrink-0 mt-0.5" />
                   <span>Permissão profissional ativa e vínculos autorizados bilateralmente</span>
                 </li>
               </ul>
             </div>
 
-            <div className="bg-white/10 rounded-xl p-3.5 text-xs text-[#F5F2E9]/85 leading-relaxed">
+            <div className="bg-white/10 rounded-xl p-3.5 text-xs text-[#F1F6F6]/85 leading-relaxed">
               {GYM_PORTAL_INDEPENDENCE_NOTICE}
             </div>
           </section>
 
           {/* Coluna de autenticação / diagnóstico backend */}
-          <section className="lg:col-span-7 bg-white rounded-2xl border border-[#143D30]/12 p-6 sm:p-8 shadow-sm">
+          <section className="lg:col-span-7 bg-white rounded-2xl border border-[#0B3B5A]/12 p-6 sm:p-8 shadow-sm">
             {!authReady ? (
               <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
-                <Loader2 className="w-7 h-7 animate-spin text-[#39775B]" />
-                <p className="text-sm text-[#143D30]/75">Verificando sessão atual...</p>
+                <Loader2 className="w-7 h-7 animate-spin text-[#2F7D24]" />
+                <p className="text-sm text-[#0B3B5A]/75">Verificando sessão atual...</p>
               </div>
             ) : !firebaseUser ? (
               <div>
-                <h3 className="text-xl font-bold text-[#143D30]">
+                <h3 className="text-xl font-bold text-[#0B3B5A]">
                   {resetMode ? 'Recuperar senha profissional' : 'Entrar no Portal Profissional'}
                 </h3>
-                <p className="mt-1 text-sm text-[#143D30]/70">
+                <p className="mt-1 text-sm text-[#0B3B5A]/70">
                   {resetMode
                     ? 'Enviaremos um link seguro de redefinição para o e-mail da sua conta Chácara Conecta.'
                     : 'Entre com seu e-mail e senha individuais do Chácara Conecta.'}
@@ -254,12 +253,12 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                     <div>
                       <label
                         htmlFor="personal-email"
-                        className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/80 mb-1.5"
+                        className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/80 mb-1.5"
                       >
                         E-mail individual
                       </label>
                       <div className="relative">
-                        <Mail className="w-4 h-4 text-[#143D30]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Mail className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                           id="personal-email"
                           type="email"
@@ -268,7 +267,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="seu.email@exemplo.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                         />
                       </div>
                     </div>
@@ -276,12 +275,12 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                     <div>
                       <label
                         htmlFor="personal-password"
-                        className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/80 mb-1.5"
+                        className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/80 mb-1.5"
                       >
                         Senha
                       </label>
                       <div className="relative">
-                        <KeyRound className="w-4 h-4 text-[#143D30]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <KeyRound className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                           id="personal-password"
                           type="password"
@@ -290,7 +289,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Digite sua senha"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                         />
                       </div>
                     </div>
@@ -302,11 +301,11 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                           setResetMode(true);
                           setFeedback(null);
                         }}
-                        className="text-xs font-medium text-[#39775B] hover:underline"
+                        className="text-xs font-medium text-[#2F7D24] hover:underline"
                       >
                         Esqueci minha senha
                       </button>
-                      <Link to="/" className="text-xs font-medium text-[#143D30]/70 hover:underline">
+                      <Link to="/" className="text-xs font-medium text-[#0B3B5A]/70 hover:underline">
                         Criar conta de morador
                       </Link>
                     </div>
@@ -314,7 +313,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-3 px-4 rounded-xl bg-[#143D30] text-white font-semibold text-sm hover:bg-[#1e5241] disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3 px-4 rounded-xl bg-[#0B3B5A] text-white font-semibold text-sm hover:bg-[#134E73] disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
                     >
                       {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                       <span>Autenticar e validar CREF</span>
@@ -325,7 +324,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                     <div>
                       <label
                         htmlFor="reset-email"
-                        className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/80 mb-1.5"
+                        className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/80 mb-1.5"
                       >
                         E-mail cadastrado
                       </label>
@@ -336,14 +335,14 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="seu.email@exemplo.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                       />
                     </div>
                     <div className="flex items-center gap-3">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#143D30] text-white font-semibold text-sm hover:bg-[#1e5241] disabled:opacity-60"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B3B5A] text-white font-semibold text-sm hover:bg-[#134E73] disabled:opacity-60"
                       >
                         Enviar link de recuperação
                       </button>
@@ -353,7 +352,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                           setResetMode(false);
                           setFeedback(null);
                         }}
-                        className="py-2.5 px-4 rounded-xl border border-[#143D30]/20 text-sm font-medium text-[#143D30] hover:bg-[#F5F2E9]"
+                        className="py-2.5 px-4 rounded-xl border border-[#0B3B5A]/20 text-sm font-medium text-[#0B3B5A] hover:bg-[#F1F6F6]"
                       >
                         Voltar
                       </button>
@@ -363,20 +362,20 @@ export const PersonalTrainerLoginPage: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-5">
-                <div className="flex items-start justify-between gap-3 border-b border-[#143D30]/10 pb-4">
+                <div className="flex items-start justify-between gap-3 border-b border-[#0B3B5A]/10 pb-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#39775B]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#2F7D24]">
                       Conta autenticada
                     </p>
-                    <p className="text-base font-bold text-[#143D30] mt-0.5">
+                    <p className="text-base font-bold text-[#0B3B5A] mt-0.5">
                       {firebaseUser.displayName || firebaseUser.email}
                     </p>
-                    <p className="text-xs text-[#143D30]/65">{firebaseUser.email}</p>
+                    <p className="text-xs text-[#0B3B5A]/65">{firebaseUser.email}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void logout()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#143D30]/20 text-xs font-medium text-[#143D30] hover:bg-[#F5F2E9]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs font-medium text-[#0B3B5A] hover:bg-[#F1F6F6]"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Encerrar sessão</span>
@@ -385,8 +384,8 @@ export const PersonalTrainerLoginPage: React.FC = () => {
 
                 {verifying ? (
                   <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-                    <Loader2 className="w-7 h-7 animate-spin text-[#39775B]" />
-                    <p className="text-sm font-medium text-[#143D30]">
+                    <Loader2 className="w-7 h-7 animate-spin text-[#2F7D24]" />
+                    <p className="text-sm font-medium text-[#0B3B5A]">
                       Validando capacidade profissional e status do CREF no servidor...
                     </p>
                   </div>
@@ -400,7 +399,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('/academia/personal')}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#143D30] text-white text-sm font-semibold hover:bg-[#1e5241]"
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#0B3B5A] text-white text-sm font-semibold hover:bg-[#134E73]"
                     >
                       Abrir Portal do Personal Trainer
                     </button>
@@ -439,7 +438,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void handleResendEmail()}
-                          className="px-4 py-2 rounded-xl bg-[#39775B] text-white text-xs sm:text-sm font-semibold hover:bg-[#2c6049]"
+                          className="px-4 py-2 rounded-xl bg-[#2F7D24] text-white text-xs sm:text-sm font-semibold hover:bg-[#1A5F86]"
                         >
                           Reenviar e-mail de verificação
                         </button>
@@ -447,21 +446,21 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleRefreshAndRecheck()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#143D30]/20 text-xs sm:text-sm font-semibold text-[#143D30] hover:bg-[#F5F2E9]"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs sm:text-sm font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6]"
                       >
                         <RefreshCw className="w-4 h-4" />
                         <span>Verificar acesso novamente</span>
                       </button>
                       <Link
                         to="/"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-semibold hover:bg-[#1e5241]"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-semibold hover:bg-[#134E73]"
                       >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Ir para Área do Morador</span>
                       </Link>
                     </div>
 
-                    <p className="text-xs text-[#143D30]/65 leading-relaxed">
+                    <p className="text-xs text-[#0B3B5A]/65 leading-relaxed">
                       Ainda não enviou seu cadastro de Personal Trainer morador? Acesse a{' '}
                       <strong>Área do Morador &gt; Academia Conecta &gt; Personal Trainers</strong>{' '}
                       para solicitar seu cadastro gratuito. A aprovação e verificação manual do CREF
@@ -470,7 +469,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
                   </div>
                 )}
 
-                <p className="text-[11px] text-[#143D30]/55 border-t border-[#143D30]/10 pt-3">
+                <p className="text-[11px] text-[#0B3B5A]/55 border-t border-[#0B3B5A]/10 pt-3">
                   {GYM_CREF_BADGE_DISCLAIMER}
                 </p>
               </div>
@@ -479,7 +478,7 @@ export const PersonalTrainerLoginPage: React.FC = () => {
         </div>
       </main>
 
-      <footer className="py-4 px-4 text-center text-xs text-[#143D30]/60 border-t border-[#143D30]/10">
+      <footer className="py-4 px-4 text-center text-xs text-[#0B3B5A]/60 border-t border-[#0B3B5A]/10">
         Chácara Conecta v{APP_VERSION} · Desenvolvido por MODTRAX
       </footer>
     </div>

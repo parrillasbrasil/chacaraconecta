@@ -157,9 +157,9 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
   return (
     <div className="space-y-5">
       {/* Banner obrigatório de privacidade LGPD */}
-      <div className="rounded-2xl bg-[#143D30] text-white p-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="rounded-2xl bg-[#0B3B5A] text-white p-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3 max-w-3xl">
-          <Lock className="w-5 h-5 text-[#C8AD77] shrink-0 mt-0.5" />
+          <Lock className="w-5 h-5 text-[#8BC34A] shrink-0 mt-0.5" />
           <div className="text-xs leading-relaxed">
             <p className="font-extrabold text-sm">
               Painel Master com Privacidade por Padrão (LGPD · k-anonimato ≥ {GYM_K_ANONYMITY_THRESHOLD})
@@ -190,22 +190,22 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
       )}
 
       {loading ? (
-        <div className="bg-white rounded-3xl border border-[#143D30]/12 p-10 text-center text-xs text-[#143D30]/70 flex items-center justify-center gap-2">
+        <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-10 text-center text-xs text-[#0B3B5A]/70 flex items-center justify-center gap-2">
           <Loader2 className="w-4 h-4 animate-spin" />
           Carregando indicadores agregados e auditoria...
         </div>
       ) : (
         <>
           {/* Bloco 1: Equipamentos */}
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-              <Dumbbell className="w-4 h-4 text-[#39775B]" />
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+              <Dumbbell className="w-4 h-4 text-[#2F7D24]" />
               Resumo de Equipamentos
             </h3>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-2xl bg-[#F5F2E9]/70 p-3.5">
-                <p className="text-[11px] font-bold uppercase text-[#143D30]/60">Total cadastrados</p>
-                <p className="text-2xl font-extrabold text-[#143D30] mt-0.5">
+              <div className="rounded-2xl bg-[#F1F6F6]/70 p-3.5">
+                <p className="text-[11px] font-bold uppercase text-[#0B3B5A]/60">Total cadastrados</p>
+                <p className="text-2xl font-extrabold text-[#0B3B5A] mt-0.5">
                   {equipmentStats.total}
                 </p>
               </div>
@@ -231,15 +231,15 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
           </div>
 
           {/* Bloco 2: Profissionais */}
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#39775B]" />
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#2F7D24]" />
               Resumo de Personal Trainers (CREF)
             </h3>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-              <div className="rounded-2xl bg-[#F5F2E9]/70 p-3.5">
-                <p className="text-[11px] font-bold uppercase text-[#143D30]/60">Total</p>
-                <p className="text-2xl font-extrabold text-[#143D30] mt-0.5">
+              <div className="rounded-2xl bg-[#F1F6F6]/70 p-3.5">
+                <p className="text-[11px] font-bold uppercase text-[#0B3B5A]/60">Total</p>
+                <p className="text-2xl font-extrabold text-[#0B3B5A] mt-0.5">
                   {professionalStats.total}
                 </p>
               </div>
@@ -271,63 +271,63 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
           </div>
 
           {/* Bloco 3: Indicadores Gerais Agregados (Zero exposição individual) */}
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-4">
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-[#39775B]" />
+              <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#2F7D24]" />
                 Indicadores Gerais Agregados (Sem Exposição Individual)
               </h3>
-              <span className="text-[11px] text-[#143D30]/60">
+              <span className="text-[11px] text-[#0B3B5A]/60">
                 Valores entre 1 e {GYM_K_ANONYMITY_THRESHOLD - 1} são suprimidos por privacidade.
               </span>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+              <div className="rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5" />
                   Treinos concluídos (agregado)
                 </p>
-                <p className="text-xl font-extrabold text-[#143D30] mt-1">
+                <p className="text-xl font-extrabold text-[#0B3B5A] mt-1">
                   {safeSessions.displayValue}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+              <div className="rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Vínculos profissionais ativados
                 </p>
-                <p className="text-xl font-extrabold text-[#143D30] mt-1">
+                <p className="text-xl font-extrabold text-[#0B3B5A] mt-1">
                   {safeLinks.displayValue}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+              <div className="rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                   <Eye className="w-3.5 h-3.5" />
                   Consultas a equipamentos
                 </p>
-                <p className="text-xl font-extrabold text-[#143D30] mt-1">
+                <p className="text-xl font-extrabold text-[#0B3B5A] mt-1">
                   {safeEquipmentViews.displayValue}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-bold uppercase text-[#39775B] flex items-center gap-1.5">
+              <div className="rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-bold uppercase text-[#2F7D24] flex items-center gap-1.5">
                   <Video className="w-3.5 h-3.5" />
                   Visualizações de vídeos
                 </p>
-                <p className="text-xl font-extrabold text-[#143D30] mt-1">
+                <p className="text-xl font-extrabold text-[#0B3B5A] mt-1">
                   {safeVideoViews.displayValue}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-              <div className="rounded-2xl bg-[#F5F2E9]/60 border border-[#143D30]/10 p-4 space-y-2">
-                <p className="text-xs font-extrabold text-[#143D30]">
+              <div className="rounded-2xl bg-[#F1F6F6]/60 border border-[#0B3B5A]/10 p-4 space-y-2">
+                <p className="text-xs font-extrabold text-[#0B3B5A]">
                   Equipamentos mais consultados (agregado)
                 </p>
                 {topViewedEquipment.length === 0 ? (
-                  <p className="text-[11px] text-[#143D30]/65">
+                  <p className="text-[11px] text-[#0B3B5A]/65">
                     Ainda não há consultas registradas aos equipamentos.
                   </p>
                 ) : (
@@ -337,12 +337,12 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
                       return (
                         <li
                           key={item.metricId}
-                          className="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-[#143D30]/8"
+                          className="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-[#0B3B5A]/8"
                         >
-                          <span className="font-semibold text-[#143D30] truncate">
+                          <span className="font-semibold text-[#0B3B5A] truncate">
                             {item.equipmentName}
                           </span>
-                          <span className="font-extrabold text-[#39775B] whitespace-nowrap">
+                          <span className="font-extrabold text-[#2F7D24] whitespace-nowrap">
                             {safe.displayValue}
                           </span>
                         </li>
@@ -352,12 +352,12 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#F5F2E9]/60 border border-[#143D30]/10 p-4 space-y-2">
-                <p className="text-xs font-extrabold text-[#143D30]">
+              <div className="rounded-2xl bg-[#F1F6F6]/60 border border-[#0B3B5A]/10 p-4 space-y-2">
+                <p className="text-xs font-extrabold text-[#0B3B5A]">
                   Vídeos demonstrativos mais visualizados (agregado)
                 </p>
                 {topViewedVideos.length === 0 ? (
-                  <p className="text-[11px] text-[#143D30]/65">
+                  <p className="text-[11px] text-[#0B3B5A]/65">
                     Ainda não há visualizações registradas nos vídeos demonstrativos.
                   </p>
                 ) : (
@@ -367,12 +367,12 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
                       return (
                         <li
                           key={item.metricId}
-                          className="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-[#143D30]/8"
+                          className="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-[#0B3B5A]/8"
                         >
-                          <span className="font-semibold text-[#143D30] truncate">
+                          <span className="font-semibold text-[#0B3B5A] truncate">
                             {item.equipmentName}
                           </span>
-                          <span className="font-extrabold text-[#39775B] whitespace-nowrap">
+                          <span className="font-extrabold text-[#2F7D24] whitespace-nowrap">
                             {safe.displayValue}
                           </span>
                         </li>
@@ -385,41 +385,41 @@ export const AdminGymAnalyticsAuditTab: React.FC<AdminGymAnalyticsAuditTabProps>
           </div>
 
           {/* Bloco 4: Trilha de Auditoria Imutável (module == 'gym') */}
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-5 space-y-3">
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-[#39775B]" />
+              <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+                <ClipboardList className="w-4 h-4 text-[#2F7D24]" />
                 Trilha de Auditoria da Academia Conecta ({auditLogs.length})
               </h3>
-              <span className="text-[11px] font-semibold text-[#39775B] inline-flex items-center gap-1">
+              <span className="text-[11px] font-semibold text-[#2F7D24] inline-flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Registros imutáveis (append-only)
               </span>
             </div>
 
             {auditLogs.length === 0 ? (
-              <div className="rounded-2xl bg-[#F5F2E9]/70 p-6 text-center text-xs text-[#143D30]/70">
-                <ShieldAlert className="w-6 h-6 text-[#143D30]/35 mx-auto mb-1.5" />
+              <div className="rounded-2xl bg-[#F1F6F6]/70 p-6 text-center text-xs text-[#0B3B5A]/70">
+                <ShieldAlert className="w-6 h-6 text-[#0B3B5A]/35 mx-auto mb-1.5" />
                 Nenhum evento de auditoria registrado no módulo Academia Conecta até o momento.
               </div>
             ) : (
               <div className="overflow-x-auto max-h-96 overflow-y-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-white border-b border-[#143D30]/10">
-                    <tr className="text-[11px] uppercase text-[#143D30]/60">
+                  <thead className="sticky top-0 bg-white border-b border-[#0B3B5A]/10">
+                    <tr className="text-[11px] uppercase text-[#0B3B5A]/60">
                       <th className="py-2 pr-3">Data / Hora</th>
                       <th className="py-2 pr-3">Ação</th>
                       <th className="py-2 pr-3">Resumo</th>
                       <th className="py-2">Ator</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#143D30]/8">
+                  <tbody className="divide-y divide-[#0B3B5A]/8">
                     {auditLogs.map((log) => (
-                      <tr key={log.logId} className="text-[#143D30]">
-                        <td className="py-2 pr-3 whitespace-nowrap text-[11px] text-[#143D30]/70">
+                      <tr key={log.logId} className="text-[#0B3B5A]">
+                        <td className="py-2 pr-3 whitespace-nowrap text-[11px] text-[#0B3B5A]/70">
                           {formatIsoPtBr(log.createdAtIso)}
                         </td>
-                        <td className="py-2 pr-3 font-mono text-[11px] font-bold text-[#39775B]">
+                        <td className="py-2 pr-3 font-mono text-[11px] font-bold text-[#2F7D24]">
                           {log.action}
                         </td>
                         <td className="py-2 pr-3">{log.summary}</td>

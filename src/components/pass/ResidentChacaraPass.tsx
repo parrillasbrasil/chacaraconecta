@@ -3,8 +3,8 @@
  * Desenvolvido por MODTRAX | Versão 0.2.0
  *
  * Interface inspirada em um passaporte clássico ilustrado de viagem:
- * - Capa verde floresta (#143D30) com brasão dourado (#C8AD77), seletor de edições anuais e identificação do morador
- * - Páginas internas em papel pergaminho (#FAF8F2 / #F5F2E9) com carimbos em escala de cinza (Pendente)
+ * - Capa verde floresta (#0B3B5A) com brasão dourado (#8BC34A), seletor de edições anuais e identificação do morador
+ * - Páginas internas em papel pergaminho (#F8FBFB / #F1F6F6) com carimbos em escala de cinza (Pendente)
  *   e carimbo colorido com estética de tinta carimbada após check-in validado no servidor
  * - Regra única de elegibilidade C14.3: coleção completa de TODOS os eventos oficiais da edição
  *   (sem premiações intermediárias, pontos, rankings ou níveis)
@@ -387,22 +387,22 @@ export const ResidentChacaraPass: React.FC = () => {
           ===================================================================== */}
       <section
         aria-label="Capa do Passaporte Digital Chácara Pass"
-        className="rounded-3xl overflow-hidden shadow-md border border-[#143D30]/20 grid grid-cols-1 lg:grid-cols-12"
+        className="rounded-3xl overflow-hidden shadow-md border border-[#0B3B5A]/20 grid grid-cols-1 lg:grid-cols-12"
       >
         {/* PÁGINA ESQUERDA: CAPA VERDE FLORESTA COSTURADA COM BRASÃO DOURADO */}
-        <div className="lg:col-span-5 bg-[#143D30] text-[#F5F2E9] p-6 sm:p-8 flex flex-col justify-between relative">
+        <div className="lg:col-span-5 bg-[#0B3B5A] text-[#F1F6F6] p-6 sm:p-8 flex flex-col justify-between relative">
           {/* Moldura costurada de passaporte clássico */}
-          <div className="pointer-events-none absolute inset-3 rounded-2xl border border-dashed border-[#C8AD77]/45" />
+          <div className="pointer-events-none absolute inset-3 rounded-2xl border border-dashed border-[#8BC34A]/45" />
 
           <div className="relative space-y-5">
-            <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-widest text-[#C8AD77]">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-widest text-[#8BC34A]">
               <span>Passaporte Comunitário</span>
               {availableEditionYears.length > 1 ? (
                 <select
                   aria-label="Selecionar edição anual do Chácara Pass"
                   value={editionYear}
                   onChange={(e) => setSelectedEditionYear(Number(e.target.value))}
-                  className="rounded-lg bg-[#0D2920] border border-[#C8AD77]/45 px-2 py-0.5 text-[11px] font-mono text-[#C8AD77] cursor-pointer"
+                  className="rounded-lg bg-[#072B42] border border-[#8BC34A]/45 px-2 py-0.5 text-[11px] font-mono text-[#8BC34A] cursor-pointer"
                 >
                   {availableEditionYears.map((yr) => (
                     <option key={yr} value={yr}>
@@ -417,18 +417,18 @@ export const ResidentChacaraPass: React.FC = () => {
 
             {/* Brasão dourado */}
             <div className="py-3 flex flex-col items-center text-center space-y-3">
-              <div className="w-20 h-20 rounded-full border-2 border-[#C8AD77] bg-[#0D2920]/70 flex items-center justify-center shadow-inner">
-                <Compass className="w-10 h-10 text-[#C8AD77]" />
+              <div className="w-20 h-20 rounded-full border-2 border-[#8BC34A] bg-[#072B42]/70 flex items-center justify-center shadow-inner">
+                <Compass className="w-10 h-10 text-[#8BC34A]" />
               </div>
               <div className="space-y-1">
-                <div className="text-[11px] tracking-[0.22em] uppercase text-[#C8AD77]/90 font-medium">
+                <div className="text-[11px] tracking-[0.22em] uppercase text-[#8BC34A]/90 font-medium">
                   {activeTenant.name}
                 </div>
-                <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#F5F2E9] leading-tight">
+                <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#F1F6F6] leading-tight">
                   {edition.title}
                 </h1>
                 {edition.coverSubtitle && (
-                  <p className="text-xs text-[#F5F2E9]/75 max-w-xs mx-auto leading-relaxed">
+                  <p className="text-xs text-[#F1F6F6]/75 max-w-xs mx-auto leading-relaxed">
                     {edition.coverSubtitle}
                   </p>
                 )}
@@ -436,20 +436,20 @@ export const ResidentChacaraPass: React.FC = () => {
             </div>
 
             {/* Identificação do Morador */}
-            <div className="rounded-2xl bg-[#0D2920]/75 border border-[#C8AD77]/25 p-4 space-y-2 text-xs">
+            <div className="rounded-2xl bg-[#072B42]/75 border border-[#8BC34A]/25 p-4 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] uppercase tracking-wider text-[#C8AD77]">
+                <span className="text-[10px] uppercase tracking-wider text-[#8BC34A]">
                   Titular do Passaporte
                 </span>
-                <span className="text-[10px] font-mono text-[#F5F2E9]/75">
+                <span className="text-[10px] font-mono text-[#F1F6F6]/75">
                   {isLiveSession ? 'Conta Verificada' : 'Prévia'}
                 </span>
               </div>
               <div className="font-editorial text-lg font-semibold text-white">
                 {residentName}
               </div>
-              <div className="text-[11px] text-[#F5F2E9]/75 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77] shrink-0" />
+              <div className="text-[11px] text-[#F1F6F6]/75 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#8BC34A] shrink-0" />
                 <span>Carimbos validados apenas via check-in presencial (RSVP não carimba)</span>
               </div>
             </div>
@@ -463,33 +463,33 @@ export const ResidentChacaraPass: React.FC = () => {
                 setStatusFeedback(null);
                 setScannerOpen(true);
               }}
-              className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#C8AD77] text-[#143D30] text-sm font-semibold hover:bg-[#d4bc89] transition-colors inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+              className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-sm font-semibold hover:bg-[#9DD05E] transition-colors inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
               <QrCode className="w-5 h-5" />
               <span>Escanear QR Code no Evento</span>
             </button>
-            <p className="text-[11px] text-center text-[#F5F2E9]/70">
+            <p className="text-[11px] text-center text-[#F1F6F6]/70">
               Ou aponte a câmera nativa do celular diretamente para o QR Code no local
             </p>
           </div>
         </div>
 
         {/* PÁGINA DIREITA: PERGAMINHO COM PROGRESSO OFICIAL & REGRA DA COLEÇÃO COMPLETA */}
-        <div className="lg:col-span-7 bg-[#FAF8F2] p-6 sm:p-8 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-[#143D30]/10">
+        <div className="lg:col-span-7 bg-[#F8FBFB] p-6 sm:p-8 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-[#0B3B5A]/10">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Progresso Oficial · Edição {editionYear}
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   Sua Jornada nos Eventos do Bairro
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => void loadPassportData()}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 <span>Atualizar</span>
@@ -497,27 +497,27 @@ export const ResidentChacaraPass: React.FC = () => {
             </div>
 
             {/* Barra de Progresso Visual (0 de 6 ... 6 de 6 eventos) */}
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-3">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-3">
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <div className="text-xs text-[#242424]/70">Coleção oficial da edição</div>
-                  <div className="font-mono text-2xl font-bold text-[#143D30] tabular-nums">
+                  <div className="text-xs text-[#16232D]/70">Coleção oficial da edição</div>
+                  <div className="font-mono text-2xl font-bold text-[#0B3B5A] tabular-nums">
                     {earnedOfficialCount} de {totalOfficialCount} eventos
                   </div>
                 </div>
-                <div className="font-mono text-lg font-bold text-[#39775B] tabular-nums">
+                <div className="font-mono text-lg font-bold text-[#2F7D24] tabular-nums">
                   {progressPercent}%
                 </div>
               </div>
               <div
-                className="w-full h-3 rounded-full bg-[#ECE7DA] overflow-hidden"
+                className="w-full h-3 rounded-full bg-[#E1ECEC] overflow-hidden"
                 role="progressbar"
                 aria-valuenow={progressPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#143D30] via-[#39775B] to-[#C8AD77] transition-all duration-500 motion-reduce:transition-none"
+                  className="h-full rounded-full bg-gradient-to-r from-[#0B3B5A] via-[#2F7D24] to-[#8BC34A] transition-all duration-500 motion-reduce:transition-none"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -533,8 +533,8 @@ export const ResidentChacaraPass: React.FC = () => {
                         title={evt.title}
                         className={`rounded-lg px-2 py-1 text-center text-[10px] font-mono tabular-nums border ${
                           done
-                            ? 'bg-[#143D30] text-[#F5F2E9] border-[#143D30]'
-                            : 'bg-[#F5F2E9] text-[#242424]/60 border-[#143D30]/10'
+                            ? 'bg-[#0B3B5A] text-[#F1F6F6] border-[#0B3B5A]'
+                            : 'bg-[#F1F6F6] text-[#16232D]/60 border-[#0B3B5A]/10'
                         }`}
                       >
                         {done ? `✓ ${index + 1}/${totalOfficialCount}` : `${index + 1}/${totalOfficialCount}`}
@@ -544,7 +544,7 @@ export const ResidentChacaraPass: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#242424]/65 font-mono tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#16232D]/65 font-mono tabular-nums">
                 <span>Conquistados: {earnedOfficialCount}</span>
                 <span>Pendentes: {Math.max(0, totalOfficialCount - earnedOfficialCount)}</span>
                 <span>
@@ -557,32 +557,32 @@ export const ResidentChacaraPass: React.FC = () => {
 
             {/* Banner Oficial de Conclusão (C14.3 — Mensagem Exata) */}
             {isCollectionComplete ? (
-              <div className="rounded-2xl bg-[#143D30] text-[#F5F2E9] border-2 border-[#C8AD77] p-5 flex items-start gap-3.5 shadow-sm">
-                <div className="w-11 h-11 rounded-2xl bg-[#C8AD77] text-[#143D30] flex items-center justify-center shrink-0">
+              <div className="rounded-2xl bg-[#0B3B5A] text-[#F1F6F6] border-2 border-[#8BC34A] p-5 flex items-start gap-3.5 shadow-sm">
+                <div className="w-11 h-11 rounded-2xl bg-[#8BC34A] text-[#0B3B5A] flex items-center justify-center shrink-0">
                   <Trophy className="w-6 h-6" />
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#C8AD77]">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#8BC34A]">
                     Elegível à Recompensa Final · Edição {editionYear}
                   </div>
                   <p className="font-editorial text-lg font-semibold leading-snug text-white">
                     {buildPassCompletionMessage(editionYear)}
                   </p>
-                  <p className="text-xs text-[#F5F2E9]/80 leading-relaxed">
+                  <p className="text-xs text-[#F1F6F6]/80 leading-relaxed">
                     Consulte a aba <strong>Recompensa Final</strong> para acompanhar os detalhes e a entrega oficial pela organização.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl bg-[#F5F2E9] border border-[#C8AD77]/70 p-4 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center shrink-0">
+              <div className="rounded-2xl bg-[#F1F6F6] border border-[#8BC34A]/70 p-4 flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#0B3B5A] text-[#8BC34A] flex items-center justify-center shrink-0">
                   <Gift className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-[#143D30]">
+                  <div className="text-xs font-semibold text-[#0B3B5A]">
                     Recompensa Final por Coleção Completa
                   </div>
-                  <p className="text-xs text-[#242424]/80 leading-relaxed">
+                  <p className="text-xs text-[#16232D]/80 leading-relaxed">
                     {edition.finalRewardHighlight ||
                       `Participe de todos os ${totalOfficialCount} eventos oficiais da Edição ${editionYear} para completar seu passaporte e garantir elegibilidade à recompensa final definida pela organização.`}
                   </p>
@@ -592,7 +592,7 @@ export const ResidentChacaraPass: React.FC = () => {
           </div>
 
           {/* Navegação das Páginas Internas do Passaporte */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#143D30]/10">
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#0B3B5A]/10">
             {(
               [
                 { id: 'stamps', label: `Páginas de Carimbos (${passportEvents.length})`, icon: Stamp },
@@ -608,11 +608,11 @@ export const ResidentChacaraPass: React.FC = () => {
                   onClick={() => setActiveSubTab(tab.id)}
                   className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     activeSubTab === tab.id
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'bg-white border border-[#143D30]/12 text-[#143D30] hover:bg-[#F5F2E9]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'bg-white border border-[#0B3B5A]/12 text-[#0B3B5A] hover:bg-[#F1F6F6]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${activeSubTab === tab.id ? 'text-[#C8AD77]' : 'text-[#39775B]'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${activeSubTab === tab.id ? 'text-[#8BC34A]' : 'text-[#2F7D24]'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -626,12 +626,12 @@ export const ResidentChacaraPass: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             statusFeedback.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {statusFeedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
           )}
@@ -644,24 +644,24 @@ export const ResidentChacaraPass: React.FC = () => {
           ===================================================================== */}
       {activeSubTab === 'stamps' && (
         <section className="space-y-6">
-          <div className="rounded-3xl bg-[#FAF8F2] border border-[#143D30]/15 p-5 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#143D30]/10 pb-4">
+          <div className="rounded-3xl bg-[#F8FBFB] border border-[#0B3B5A]/15 p-5 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Página Oficial de Carimbos · Edição {editionYear}
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   Eventos Oficiais da Comunidade
                 </h2>
               </div>
-              <span className="text-xs text-[#242424]/65 font-mono tabular-nums">
+              <span className="text-xs text-[#16232D]/65 font-mono tabular-nums">
                 {earnedOfficialCount} de {totalOfficialCount} conquistados ·{' '}
                 {Math.max(0, totalOfficialCount - earnedOfficialCount)} pendentes
               </span>
             </div>
 
             {officialCountingEvents.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-[#143D30]/10 p-6 text-center text-xs text-[#242424]/70">
+              <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-6 text-center text-xs text-[#16232D]/70">
                 Nenhum evento oficial registrado para a Edição {editionYear}.
               </div>
             ) : (
@@ -676,16 +676,16 @@ export const ResidentChacaraPass: React.FC = () => {
                       key={evt.eventId}
                       className={`rounded-2xl p-5 flex flex-col items-center text-center justify-between gap-4 border transition-colors ${
                         earned
-                          ? 'bg-white border-[#C8AD77] shadow-xs'
-                          : 'bg-[#F5F2E9]/70 border-dashed border-[#143D30]/25'
+                          ? 'bg-white border-[#8BC34A] shadow-xs'
+                          : 'bg-[#F1F6F6]/70 border-dashed border-[#0B3B5A]/25'
                       }`}
                     >
-                      <div className="w-full flex items-center justify-between text-[11px] font-mono tabular-nums text-[#242424]/65">
+                      <div className="w-full flex items-center justify-between text-[11px] font-mono tabular-nums text-[#16232D]/65">
                         <span>{evt.startDate}</span>
                         <span
                           className={
                             earned
-                              ? 'font-semibold text-[#39775B]'
+                              ? 'font-semibold text-[#2F7D24]'
                               : 'font-semibold text-amber-800'
                           }
                         >
@@ -697,15 +697,15 @@ export const ResidentChacaraPass: React.FC = () => {
                       <div
                         className={`relative w-36 h-36 rounded-full p-2 flex items-center justify-center ${
                           earned
-                            ? `border-2 border-dashed border-[#143D30]/45 bg-[#FAF8F2] shadow-sm ${tiltClass}`
-                            : 'border-2 border-dashed border-[#143D30]/20 bg-[#ECE7DA]/60'
+                            ? `border-2 border-dashed border-[#0B3B5A]/45 bg-[#F8FBFB] shadow-sm ${tiltClass}`
+                            : 'border-2 border-dashed border-[#0B3B5A]/20 bg-[#E1ECEC]/60'
                         }`}
                       >
                         <div
                           className={`w-full h-full rounded-full p-1 flex items-center justify-center ${
                             earned
-                              ? 'border-2 border-[#C8AD77] bg-white'
-                              : 'border border-[#143D30]/15 bg-[#F5F2E9]'
+                              ? 'border-2 border-[#8BC34A] bg-white'
+                              : 'border border-[#0B3B5A]/15 bg-[#F1F6F6]'
                           }`}
                         >
                           {evt.passStampImageUrl ? (
@@ -721,32 +721,32 @@ export const ResidentChacaraPass: React.FC = () => {
                           ) : (
                             <Stamp
                               className={`w-10 h-10 ${
-                                earned ? 'text-[#143D30]' : 'text-[#143D30]/25'
+                                earned ? 'text-[#0B3B5A]' : 'text-[#0B3B5A]/25'
                               }`}
                             />
                           )}
                         </div>
 
                         {earned && (
-                          <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#143D30] text-[#C8AD77] border-2 border-white flex items-center justify-center shadow-xs">
+                          <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#0B3B5A] text-[#8BC34A] border-2 border-white flex items-center justify-center shadow-xs">
                             <CheckCircle2 className="w-4 h-4" />
                           </div>
                         )}
                       </div>
 
                       <div className="space-y-1">
-                        <h3 className="font-editorial text-lg font-semibold text-[#143D30] leading-tight">
+                        <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] leading-tight">
                           {evt.title}
                         </h3>
-                        <p className="text-[11px] text-[#242424]/70">
+                        <p className="text-[11px] text-[#16232D]/70">
                           {evt.passStampSubtitle || evt.location}
                         </p>
                         {earned ? (
-                          <p className="text-[11px] font-mono tabular-nums text-[#39775B] pt-1">
+                          <p className="text-[11px] font-mono tabular-nums text-[#2F7D24] pt-1">
                             Validado em {formatCheckinDate(earned.checkedInAtIso)}
                           </p>
                         ) : (
-                          <p className="text-[11px] text-[#242424]/55 pt-1">
+                          <p className="text-[11px] text-[#16232D]/55 pt-1">
                             {evt.status === EventStatus.DRAFT
                               ? 'Evento oficial em preparação · Pendente'
                               : 'Escaneie o QR Code no local do evento'}
@@ -761,12 +761,12 @@ export const ResidentChacaraPass: React.FC = () => {
 
             {/* Eventos Extras do Ano (QR ativo, mas não alteram requisitos da coleção oficial) */}
             {extraNonCountingEvents.length > 0 && (
-              <div className="pt-6 border-t border-[#143D30]/10 space-y-4">
+              <div className="pt-6 border-t border-[#0B3B5A]/10 space-y-4">
                 <div>
-                  <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                  <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                     Eventos Extras & Especiais ({extraNonCountingEvents.length})
                   </h3>
-                  <p className="text-xs text-[#242424]/65">
+                  <p className="text-xs text-[#16232D]/65">
                     Registre sua participação com carimbo comemorativo — eventos extras possuem QR Code próprio e não alteram os requisitos da coleção oficial.
                   </p>
                 </div>
@@ -776,9 +776,9 @@ export const ResidentChacaraPass: React.FC = () => {
                     return (
                       <div
                         key={evt.eventId}
-                        className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex items-center gap-3.5"
+                        className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex items-center gap-3.5"
                       >
-                        <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-dashed border-[#143D30]/25 shrink-0 bg-[#FAF8F2] flex items-center justify-center p-0.5">
+                        <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-dashed border-[#0B3B5A]/25 shrink-0 bg-[#F8FBFB] flex items-center justify-center p-0.5">
                           {evt.passStampImageUrl ? (
                             <ResilientImage
                               src={evt.passStampImageUrl}
@@ -786,17 +786,17 @@ export const ResidentChacaraPass: React.FC = () => {
                               className={`w-full h-full rounded-full object-cover ${earned ? '' : 'grayscale opacity-35'}`}
                             />
                           ) : (
-                            <Sparkles className="w-6 h-6 text-[#39775B]" />
+                            <Sparkles className="w-6 h-6 text-[#2F7D24]" />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[11px] text-[#39775B] font-medium">
+                          <div className="text-[11px] text-[#2F7D24] font-medium">
                             Evento Extra · {evt.startDate}
                           </div>
-                          <div className="font-editorial text-base font-semibold text-[#143D30] truncate">
+                          <div className="font-editorial text-base font-semibold text-[#0B3B5A] truncate">
                             {evt.title}
                           </div>
-                          <div className="text-[11px] text-[#242424]/65">
+                          <div className="text-[11px] text-[#16232D]/65">
                             {earned ? 'Carimbo conquistado' : 'Pendente'}
                           </div>
                         </div>
@@ -817,26 +817,26 @@ export const ResidentChacaraPass: React.FC = () => {
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+              <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                 Recompensa Final · Chácara Pass {editionYear}
               </h2>
-              <p className="text-xs text-[#242424]/70">
+              <p className="text-xs text-[#16232D]/70">
                 Regra única da edição: a elegibilidade é liberada exclusivamente ao completar todos os {totalOfficialCount} eventos oficiais.
               </p>
             </div>
           </div>
 
           {activeFinalRewards.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-[#C8AD77]/65 p-8 text-center text-xs text-[#242424]/75 space-y-3">
-              <Gift className="w-9 h-9 text-[#C8AD77] mx-auto" />
-              <p className="font-editorial text-xl font-semibold text-[#143D30]">
+            <div className="rounded-3xl bg-white border border-[#8BC34A]/65 p-8 text-center text-xs text-[#16232D]/75 space-y-3">
+              <Gift className="w-9 h-9 text-[#8BC34A] mx-auto" />
+              <p className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                 Recompensa final será definida pela organização
               </p>
               <p className="max-w-lg mx-auto leading-relaxed">
                 A Edição {editionYear} já está em andamento. Assim que a organização cadastrar a recompensa final no painel oficial, ela aparecerá aqui automaticamente para todos os moradores que completarem a coleção ({earnedOfficialCount} de {totalOfficialCount} eventos oficiais).
               </p>
               {isCollectionComplete && (
-                <div className="inline-block rounded-2xl bg-[#143D30] text-[#F5F2E9] px-4 py-2.5 font-semibold">
+                <div className="inline-block rounded-2xl bg-[#0B3B5A] text-[#F1F6F6] px-4 py-2.5 font-semibold">
                   {buildPassCompletionMessage(editionYear)}
                 </div>
               )}
@@ -852,11 +852,11 @@ export const ResidentChacaraPass: React.FC = () => {
                 return (
                   <article
                     key={reward.rewardId}
-                    className="rounded-3xl bg-white border border-[#C8AD77] shadow-sm overflow-hidden flex flex-col justify-between"
+                    className="rounded-3xl bg-white border border-[#8BC34A] shadow-sm overflow-hidden flex flex-col justify-between"
                   >
                     <div className="p-5 sm:p-6 space-y-4">
                       <div className="flex items-start gap-4">
-                        <div className="w-20 h-20 rounded-2xl overflow-hidden border border-[#143D30]/15 bg-[#FAF8F2] shrink-0 flex items-center justify-center">
+                        <div className="w-20 h-20 rounded-2xl overflow-hidden border border-[#0B3B5A]/15 bg-[#F8FBFB] shrink-0 flex items-center justify-center">
                           {reward.imageUrl ? (
                             <ResilientImage
                               src={reward.imageUrl}
@@ -864,30 +864,30 @@ export const ResidentChacaraPass: React.FC = () => {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <Gift className="w-8 h-8 text-[#39775B]" />
+                            <Gift className="w-8 h-8 text-[#2F7D24]" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
-                          <div className="text-[11px] font-semibold text-[#39775B]">
+                          <div className="text-[11px] font-semibold text-[#2F7D24]">
                             Recompensa Final · Coleção Completa
                             {reward.sponsorName ? ` · ${reward.sponsorName}` : ''}
                           </div>
-                          <h3 className="font-editorial text-xl font-semibold text-[#143D30] leading-snug">
+                          <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A] leading-snug">
                             {reward.name}
                           </h3>
-                          <p className="text-xs text-[#242424]/75 leading-relaxed">
+                          <p className="text-xs text-[#16232D]/75 leading-relaxed">
                             {reward.description}
                           </p>
                         </div>
                       </div>
 
                       {/* Elegibilidade: Coleção Completa */}
-                      <div className="rounded-xl bg-[#F5F2E9] p-3.5 space-y-2 text-xs">
+                      <div className="rounded-xl bg-[#F1F6F6] p-3.5 space-y-2 text-xs">
                         <div className="flex items-center justify-between font-mono tabular-nums">
-                          <span className="text-[#143D30] font-semibold">
+                          <span className="text-[#0B3B5A] font-semibold">
                             Progresso: {earnedOfficialCount} de {totalOfficialCount} eventos
                           </span>
-                          <span className={isCollectionComplete ? 'text-[#39775B] font-semibold' : 'text-[#242424]/65'}>
+                          <span className={isCollectionComplete ? 'text-[#2F7D24] font-semibold' : 'text-[#16232D]/65'}>
                             {isCollectionComplete
                               ? 'Elegível'
                               : `Faltam ${remaining} ${remaining === 1 ? 'evento' : 'eventos'}`}
@@ -895,11 +895,11 @@ export const ResidentChacaraPass: React.FC = () => {
                         </div>
                         <div className="w-full h-2 rounded-full bg-white overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#143D30]"
+                            className="h-full rounded-full bg-[#0B3B5A]"
                             style={{ width: `${progressPercent}%` }}
                           />
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#242424]/65">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#16232D]/65">
                           <span>
                             Disponibilidade:{' '}
                             {reward.totalQuantity === 0
@@ -911,25 +911,25 @@ export const ResidentChacaraPass: React.FC = () => {
                       </div>
 
                       {reward.redemptionCriteria && (
-                        <p className="text-[11px] text-[#242424]/70 leading-relaxed">
-                          <strong className="text-[#143D30]">Critérios de entrega:</strong>{' '}
+                        <p className="text-[11px] text-[#16232D]/70 leading-relaxed">
+                          <strong className="text-[#0B3B5A]">Critérios de entrega:</strong>{' '}
                           {reward.redemptionCriteria}
                         </p>
                       )}
                     </div>
 
-                    <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-[#143D30]/10">
+                    <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-[#0B3B5A]/10">
                       {myRedemption ? (
-                        <div className="rounded-2xl bg-[#143D30] text-[#F5F2E9] p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div className="rounded-2xl bg-[#0B3B5A] text-[#F1F6F6] p-3.5 flex flex-wrap items-center justify-between gap-3">
                           <div>
-                            <div className="text-[10px] uppercase tracking-wider text-[#C8AD77]">
+                            <div className="text-[10px] uppercase tracking-wider text-[#8BC34A]">
                               Código Digital de Resgate
                             </div>
                             <div className="font-mono text-lg font-bold tracking-wider tabular-nums">
                               {myRedemption.redemptionCode}
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-[#C8AD77]">
+                          <span className="text-xs font-semibold text-[#8BC34A]">
                             {PASS_REDEMPTION_STATUS_LABELS[myRedemption.status]}
                           </span>
                         </div>
@@ -940,9 +940,9 @@ export const ResidentChacaraPass: React.FC = () => {
                             !isCollectionComplete || outOfStock || requestingRewardId === reward.rewardId
                           }
                           onClick={() => void handleRequestRedemption(reward)}
-                          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center justify-center gap-2 cursor-pointer"
+                          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <Award className="w-4 h-4 text-[#C8AD77]" />
+                          <Award className="w-4 h-4 text-[#8BC34A]" />
                           <span>
                             {outOfStock
                               ? 'Quantidade esgotada'
@@ -969,30 +969,30 @@ export const ResidentChacaraPass: React.FC = () => {
       {activeSubTab === 'history' && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Histórico */}
-          <div className="lg:col-span-7 rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-4">
+          <div className="lg:col-span-7 rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <History className="w-5 h-5 text-[#39775B]" />
-                <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
+                <History className="w-5 h-5 text-[#2F7D24]" />
+                <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                   Histórico de Carimbos Validados
                 </h2>
               </div>
-              <span className="text-xs font-mono text-[#242424]/60 tabular-nums">
+              <span className="text-xs font-mono text-[#16232D]/60 tabular-nums">
                 {validCheckinsChronological.length} total
               </span>
             </div>
 
             {validCheckinsChronological.length === 0 ? (
-              <div className="rounded-2xl bg-[#F5F2E9] p-6 text-center text-xs text-[#242424]/70">
+              <div className="rounded-2xl bg-[#F1F6F6] p-6 text-center text-xs text-[#16232D]/70">
                 Você ainda não possui check-ins validados. Escaneie o QR Code no próximo evento da comunidade para inaugurar seu passaporte!
               </div>
             ) : (
-              <div className="divide-y divide-[#143D30]/10">
+              <div className="divide-y divide-[#0B3B5A]/10">
                 {validCheckinsChronological.map((c) => {
                   const ev = eventTitleLookup.get(c.eventId);
                   return (
                     <div key={c.checkinId} className="py-3.5 flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-full overflow-hidden border border-[#C8AD77] bg-[#FAF8F2] shrink-0 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-full overflow-hidden border border-[#8BC34A] bg-[#F8FBFB] shrink-0 flex items-center justify-center">
                         {ev?.passStampImageUrl ? (
                           <ResilientImage
                             src={ev.passStampImageUrl}
@@ -1000,19 +1000,19 @@ export const ResidentChacaraPass: React.FC = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <Calendar className="w-5 h-5 text-[#143D30]" />
+                          <Calendar className="w-5 h-5 text-[#0B3B5A]" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-sm text-[#143D30] truncate">
+                        <div className="font-semibold text-sm text-[#0B3B5A] truncate">
                           {ev?.title || c.eventId}
                         </div>
-                        <div className="text-[11px] text-[#242424]/65 font-mono tabular-nums">
+                        <div className="text-[11px] text-[#16232D]/65 font-mono tabular-nums">
                           Edição {c.editionYear} · {formatCheckinDate(c.checkedInAtIso)} ·{' '}
                           {PASS_CHECKIN_SOURCE_LABELS[c.source]}
                         </div>
                       </div>
-                      <span className="text-[11px] font-semibold text-[#39775B] shrink-0">
+                      <span className="text-[11px] font-semibold text-[#2F7D24] shrink-0">
                         {c.countsForEdition ? 'Oficial' : 'Extra'}
                       </span>
                     </div>
@@ -1023,14 +1023,14 @@ export const ResidentChacaraPass: React.FC = () => {
           </div>
 
           {/* Regulamento Oficial */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#FAF8F2] border border-[#143D30]/15 p-6 space-y-3">
+          <div className="lg:col-span-5 rounded-3xl bg-[#F8FBFB] border border-[#0B3B5A]/15 p-6 space-y-3">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#39775B]" />
-              <h2 className="font-editorial text-xl font-semibold text-[#143D30]">
+              <BookOpen className="w-5 h-5 text-[#2F7D24]" />
+              <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                 Regulamento · Edição {editionYear}
               </h2>
             </div>
-            <div className="text-xs text-[#242424]/80 leading-relaxed whitespace-pre-line">
+            <div className="text-xs text-[#16232D]/80 leading-relaxed whitespace-pre-line">
               {edition.regulationText || DEFAULT_EDITION_2027_REGULATION}
             </div>
           </div>

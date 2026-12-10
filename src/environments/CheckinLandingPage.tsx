@@ -30,7 +30,7 @@ import {
   ResidentCheckinResult,
 } from '../services/chacaraPassService';
 import { useTenant } from '../context/TenantContext';
-import { ModtraxFooter } from '../components/ui/DesignSystem';
+import { BrandSymbol, ModtraxFooter } from '../components/ui/DesignSystem';
 import { StampConquestOverlay } from '../components/pass/StampConquestOverlay';
 
 const PENDING_CHECKIN_STORAGE_KEY = 'chacara_conecta_pending_checkin_search';
@@ -153,10 +153,10 @@ export const CheckinLandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
-      <header className="bg-[#143D30] text-[#F5F2E9] border-b border-white/10 px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
+      <header className="bg-[#0B3B5A] text-[#F1F6F6] border-b border-white/10 px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Compass className="w-5 h-5 text-[#C8AD77]" />
+          <BrandSymbol size={36} onDark />
           <span className="font-editorial text-lg font-semibold">
             {activeTenant.name} · Chácara Pass
           </span>
@@ -165,21 +165,21 @@ export const CheckinLandingPage: React.FC = () => {
           to="/"
           className="px-3.5 py-2 rounded-xl bg-white/10 text-xs font-semibold hover:bg-white/20 inline-flex items-center gap-1.5"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#C8AD77]" />
+          <ArrowLeft className="w-3.5 h-3.5 text-[#8BC34A]" />
           <span>Abrir App</span>
         </Link>
       </header>
 
       <main className="flex-1 max-w-lg w-full mx-auto px-4 py-8 flex items-center justify-center">
-        <div className="w-full rounded-3xl bg-[#FAF8F2] border border-[#143D30]/15 shadow-sm p-6 sm:p-8 space-y-5">
+        <div className="w-full rounded-3xl bg-[#F8FBFB] border border-[#0B3B5A]/15 shadow-sm p-6 sm:p-8 space-y-5">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-[#0B3B5A] text-[#8BC34A] flex items-center justify-center mx-auto">
               <QrCode className="w-7 h-7" />
             </div>
-            <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
+            <h1 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
               Check-in Oficial de Evento
             </h1>
-            <p className="text-xs text-[#242424]/70">
+            <p className="text-xs text-[#16232D]/70">
               Chácara Pass Digital · {activeTenant.name}
             </p>
           </div>
@@ -195,8 +195,8 @@ export const CheckinLandingPage: React.FC = () => {
               </p>
             </div>
           ) : !authReady || profileLoading || checkingIn ? (
-            <div className="py-8 flex flex-col items-center justify-center gap-3 text-xs text-[#143D30]">
-              <Loader2 className="w-7 h-7 animate-spin text-[#39775B]" />
+            <div className="py-8 flex flex-col items-center justify-center gap-3 text-xs text-[#0B3B5A]">
+              <Loader2 className="w-7 h-7 animate-spin text-[#2F7D24]" />
               <span className="font-medium">
                 {!authReady || profileLoading
                   ? 'Verificando sua sessão de morador...'
@@ -206,12 +206,12 @@ export const CheckinLandingPage: React.FC = () => {
           ) : !isAuthenticated ? (
             /* Contexto preservado: solicita autenticação e retoma automaticamente */
             <div className="space-y-4 text-xs">
-              <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-4 space-y-1.5">
-                <div className="font-semibold text-[#143D30] flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#39775B]" />
+              <div className="rounded-2xl bg-[#0B3B5A]/5 border border-[#0B3B5A]/15 p-4 space-y-1.5">
+                <div className="font-semibold text-[#0B3B5A] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#2F7D24]" />
                   <span>Entre para receber seu carimbo automaticamente</span>
                 </div>
-                <p className="text-[#242424]/75 leading-relaxed">
+                <p className="text-[#16232D]/75 leading-relaxed">
                   O contexto do evento já foi preservado. Assim que você entrar com sua conta de morador aprovada, o check-in será concluído imediatamente.
                 </p>
               </div>
@@ -227,21 +227,21 @@ export const CheckinLandingPage: React.FC = () => {
                 type="button"
                 disabled={signingIn}
                 onClick={() => void handleGoogleLogin()}
-                className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogIn className="w-4 h-4 text-[#C8AD77]" />
+                <LogIn className="w-4 h-4 text-[#8BC34A]" />
                 <span>{signingIn ? 'Entrando...' : 'Entrar com Google e concluir check-in'}</span>
               </button>
 
-              <form onSubmit={handleEmailLogin} className="space-y-3 pt-2 border-t border-[#143D30]/10">
-                <div className="font-semibold text-[#143D30]">Ou entre com e-mail e senha:</div>
+              <form onSubmit={handleEmailLogin} className="space-y-3 pt-2 border-t border-[#0B3B5A]/10">
+                <div className="font-semibold text-[#0B3B5A]">Ou entre com e-mail e senha:</div>
                 <input
                   type="email"
                   required
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="seu@email.com"
-                  className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 text-[#242424]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 text-[#16232D]"
                 />
                 <input
                   type="password"
@@ -249,21 +249,21 @@ export const CheckinLandingPage: React.FC = () => {
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="Sua senha"
-                  className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 text-[#242424]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 text-[#16232D]"
                 />
                 <button
                   type="submit"
                   disabled={signingIn}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#C8AD77] text-[#143D30] font-semibold hover:bg-[#d4bc89] disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#8BC34A] text-[#0B3B5A] font-semibold hover:bg-[#9DD05E] disabled:opacity-50 cursor-pointer"
                 >
                   Entrar e Validar Carimbo
                 </button>
               </form>
 
-              <div className="pt-2 border-t border-[#143D30]/10 text-center">
+              <div className="pt-2 border-t border-[#0B3B5A]/10 text-center">
                 <Link
                   to="/"
-                  className="text-xs font-semibold text-[#39775B] hover:underline"
+                  className="text-xs font-semibold text-[#2F7D24] hover:underline"
                 >
                   Ainda não tem cadastro? Solicitar cadastro para aprovação
                 </Link>
@@ -291,7 +291,7 @@ export const CheckinLandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/?tab=pass')}
-                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#143D30] text-[#F5F2E9] text-sm font-semibold hover:bg-[#1C5240] cursor-pointer"
+                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-sm font-semibold hover:bg-[#134E73] cursor-pointer"
               >
                 Abrir Meu Chácara Pass
               </button>

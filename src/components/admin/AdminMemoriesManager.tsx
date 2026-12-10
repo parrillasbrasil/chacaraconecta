@@ -315,16 +315,16 @@ export const AdminMemoriesManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Cabeçalho Institucional */}
-      <div className="rounded-3xl bg-[#143D30] text-[#F5F2E9] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="rounded-3xl bg-[#0B3B5A] text-[#F1F6F6] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C8AD77] uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8BC34A] uppercase tracking-wider">
             <Camera className="w-4 h-4" />
             <span>Mural de Memórias & Engajamento</span>
           </div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-semibold">
             Álbuns Oficiais & Moderação de Lembranças
           </h2>
-          <p className="text-xs sm:text-sm text-[#F5F2E9]/80 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#F1F6F6]/80 leading-relaxed">
             Preserve a história visual dos eventos da Chácara das Nascentes. Organize álbuns por
             edição anual, publique registros oficiais e aprove envios de moradores antes da exibição
             no aplicativo.
@@ -335,7 +335,7 @@ export const AdminMemoriesManager: React.FC = () => {
             type="button"
             onClick={() => void handleSync()}
             disabled={syncing}
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-[#F5F2E9] inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-[#F1F6F6] inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
             <span>Atualizar lista</span>
@@ -344,7 +344,7 @@ export const AdminMemoriesManager: React.FC = () => {
             <button
               type="button"
               onClick={openCreateAlbum}
-              className="px-4 py-2.5 rounded-xl bg-[#C8AD77] hover:bg-[#d6bc88] text-[#143D30] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#8BC34A] hover:bg-[#9DD05E] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Novo Álbum</span>
@@ -395,51 +395,51 @@ export const AdminMemoriesManager: React.FC = () => {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Álbuns Publicados</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Álbuns Publicados</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {publishedAlbumsCount}
           </div>
-          <div className="text-[11px] text-[#39775B]">
+          <div className="text-[11px] text-[#2F7D24]">
             de {adminMemoryAlbums.length} cadastrados
           </div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Fotos no Mural</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Fotos no Mural</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {approvedPhotos.length}
           </div>
-          <div className="text-[11px] text-[#39775B]">Aprovadas e visíveis</div>
+          <div className="text-[11px] text-[#2F7D24]">Aprovadas e visíveis</div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Fila de Moderação</div>
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Fila de Moderação</div>
           <div
             className={`font-mono text-2xl font-semibold tabular-nums ${
-              pendingPhotos.length > 0 ? 'text-amber-800' : 'text-[#143D30]'
+              pendingPhotos.length > 0 ? 'text-amber-800' : 'text-[#0B3B5A]'
             }`}
           >
             {pendingPhotos.length}
           </div>
-          <div className="text-[11px] text-[#242424]/60">Envios aguardando revisão</div>
+          <div className="text-[11px] text-[#16232D]/60">Envios aguardando revisão</div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Curtidas da Comunidade</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Curtidas da Comunidade</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {totalLikesCount}
           </div>
-          <div className="text-[11px] text-[#39775B]">Celebrações nas lembranças</div>
+          <div className="text-[11px] text-[#2F7D24]">Celebrações nas lembranças</div>
         </div>
       </div>
 
       {/* Sub-abas */}
-      <div className="inline-flex flex-wrap items-center gap-1 bg-white border border-[#143D30]/10 p-1.5 rounded-2xl">
+      <div className="inline-flex flex-wrap items-center gap-1 bg-white border border-[#0B3B5A]/10 p-1.5 rounded-2xl">
         <button
           type="button"
           onClick={() => setActiveTab('albums')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'albums'
-              ? 'bg-[#143D30] text-[#F5F2E9]'
-              : 'text-[#143D30]/75 hover:text-[#143D30]'
+              ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+              : 'text-[#0B3B5A]/75 hover:text-[#0B3B5A]'
           }`}
         >
           <ImageIcon className="w-3.5 h-3.5" />
@@ -450,11 +450,11 @@ export const AdminMemoriesManager: React.FC = () => {
           onClick={() => setActiveTab('moderation')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'moderation'
-              ? 'bg-[#143D30] text-[#F5F2E9]'
-              : 'text-[#143D30]/75 hover:text-[#143D30]'
+              ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+              : 'text-[#0B3B5A]/75 hover:text-[#0B3B5A]'
           }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#8BC34A]" />
           <span>Fila de Moderação ({pendingPhotos.length})</span>
         </button>
         {canManage && (
@@ -468,8 +468,8 @@ export const AdminMemoriesManager: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'publish'
-                ? 'bg-[#143D30] text-[#F5F2E9]'
-                : 'text-[#143D30]/75 hover:text-[#143D30]'
+                ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                : 'text-[#0B3B5A]/75 hover:text-[#0B3B5A]'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -490,10 +490,10 @@ export const AdminMemoriesManager: React.FC = () => {
               return (
                 <div
                   key={album.albumId}
-                  className="rounded-2xl bg-white border border-[#143D30]/12 overflow-hidden flex flex-col justify-between shadow-sm"
+                  className="rounded-2xl bg-white border border-[#0B3B5A]/12 overflow-hidden flex flex-col justify-between shadow-sm"
                 >
                   <div>
-                    <div className="h-40 bg-[#143D30] relative overflow-hidden">
+                    <div className="h-40 bg-[#0B3B5A] relative overflow-hidden">
                       {album.coverPhotoUrl ? (
                         <img
                           src={album.coverPhotoUrl}
@@ -501,26 +501,26 @@ export const AdminMemoriesManager: React.FC = () => {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[#C8AD77]/50">
+                        <div className="w-full h-full flex items-center justify-center text-[#8BC34A]/50">
                           <Camera className="w-10 h-10" />
                         </div>
                       )}
                       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#143D30]/90 text-[#C8AD77] text-[10px] font-mono font-semibold">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#8BC34A] text-[10px] font-mono font-semibold">
                           {album.editionYear}
                         </span>
-                        <span className="px-2.5 py-1 rounded-lg bg-white/95 text-[#143D30] text-[10px] font-semibold">
+                        <span className="px-2.5 py-1 rounded-lg bg-white/95 text-[#0B3B5A] text-[10px] font-semibold">
                           {MEMORY_ALBUM_STATUS_LABELS[album.status]}
                         </span>
                       </div>
                     </div>
 
                     <div className="p-4 space-y-2">
-                      <h3 className="font-editorial text-lg font-semibold text-[#143D30] leading-snug">
+                      <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] leading-snug">
                         {album.title}
                       </h3>
-                      <p className="text-xs text-[#242424]/75 line-clamp-2">{album.description}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#39775B] font-medium pt-1">
+                      <p className="text-xs text-[#16232D]/75 line-clamp-2">{album.description}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#2F7D24] font-medium pt-1">
                         <span>{photosInAlbum} fotos publicadas</span>
                         {pendingInAlbum > 0 && (
                           <span className="text-amber-800">· {pendingInAlbum} pendentes</span>
@@ -531,11 +531,11 @@ export const AdminMemoriesManager: React.FC = () => {
                   </div>
 
                   {canManage && (
-                    <div className="px-4 py-3 border-t border-[#143D30]/10 bg-[#F5F2E9]/50 flex flex-wrap items-center justify-between gap-2">
+                    <div className="px-4 py-3 border-t border-[#0B3B5A]/10 bg-[#F1F6F6]/50 flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => openEditAlbum(album)}
-                        className="px-3 py-1.5 rounded-lg bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Editar Álbum</span>
@@ -552,7 +552,7 @@ export const AdminMemoriesManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteAlbumId(null)}
-                            className="px-2 py-1.5 rounded-lg border border-[#143D30]/15 text-[11px] cursor-pointer"
+                            className="px-2 py-1.5 rounded-lg border border-[#0B3B5A]/15 text-[11px] cursor-pointer"
                           >
                             Cancelar
                           </button>
@@ -575,20 +575,20 @@ export const AdminMemoriesManager: React.FC = () => {
           </div>
 
           {/* Galeria de Fotos Aprovadas */}
-          <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-4">
+          <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+                <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                   Fotos Publicadas no Mural ({filteredApprovedPhotos.length})
                 </h3>
-                <p className="text-xs text-[#242424]/65">
+                <p className="text-xs text-[#16232D]/65">
                   Destaque registros especiais ou remova fotos publicadas.
                 </p>
               </div>
               <select
                 value={selectedAlbumFilter}
                 onChange={(e) => setSelectedAlbumFilter(e.target.value)}
-                className="px-3.5 py-2 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/60 text-xs font-medium text-[#143D30]"
+                className="px-3.5 py-2 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/60 text-xs font-medium text-[#0B3B5A]"
               >
                 <option value="all">Todos os álbuns ({approvedPhotos.length})</option>
                 {adminMemoryAlbums.map((a) => (
@@ -605,31 +605,31 @@ export const AdminMemoriesManager: React.FC = () => {
                 return (
                   <div
                     key={photo.photoId}
-                    className="rounded-2xl border border-[#143D30]/10 overflow-hidden bg-[#FAF8F2] flex flex-col justify-between"
+                    className="rounded-2xl border border-[#0B3B5A]/10 overflow-hidden bg-[#F8FBFB] flex flex-col justify-between"
                   >
                     <div>
-                      <div className="h-44 bg-[#143D30]/10 relative overflow-hidden">
+                      <div className="h-44 bg-[#0B3B5A]/10 relative overflow-hidden">
                         <img
                           src={photo.photoUrl}
                           alt={photo.caption}
                           className="w-full h-full object-cover"
                         />
                         {photo.featured && (
-                          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#143D30]/90 text-[#C8AD77] text-[10px] font-semibold inline-flex items-center gap-1">
+                          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#8BC34A] text-[10px] font-semibold inline-flex items-center gap-1">
                             <Sparkles className="w-3 h-3" />
                             Destaque
                           </span>
                         )}
                       </div>
                       <div className="p-3.5 space-y-1.5">
-                        <div className="text-[10px] font-semibold text-[#39775B] uppercase tracking-wider truncate">
+                        <div className="text-[10px] font-semibold text-[#2F7D24] uppercase tracking-wider truncate">
                           {albumTitleById.get(photo.albumId) || photo.albumId}
                         </div>
-                        <p className="text-xs text-[#242424]/85 line-clamp-2">{photo.caption}</p>
-                        <div className="flex items-center justify-between text-[11px] text-[#242424]/60 pt-1">
+                        <p className="text-xs text-[#16232D]/85 line-clamp-2">{photo.caption}</p>
+                        <div className="flex items-center justify-between text-[11px] text-[#16232D]/60 pt-1">
                           <span className="truncate">Por {photo.photographerName}</span>
-                          <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#143D30]">
-                            <Heart className="w-3 h-3 text-[#39775B]" />
+                          <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#0B3B5A]">
+                            <Heart className="w-3 h-3 text-[#2F7D24]" />
                             {photo.likesCount}
                           </span>
                         </div>
@@ -637,11 +637,11 @@ export const AdminMemoriesManager: React.FC = () => {
                     </div>
 
                     {canManage && (
-                      <div className="px-3.5 py-2.5 border-t border-[#143D30]/10 bg-white flex items-center justify-between gap-2">
+                      <div className="px-3.5 py-2.5 border-t border-[#0B3B5A]/10 bg-white flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => void handleToggleFeatured(photo)}
-                          className="px-2.5 py-1 rounded-lg border border-[#143D30]/15 bg-[#F5F2E9]/70 text-[11px] font-semibold text-[#143D30] cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg border border-[#0B3B5A]/15 bg-[#F1F6F6]/70 text-[11px] font-semibold text-[#0B3B5A] cursor-pointer"
                         >
                           {photo.featured ? 'Remover destaque' : 'Destacar'}
                         </button>
@@ -686,12 +686,12 @@ export const AdminMemoriesManager: React.FC = () => {
       {activeTab === 'moderation' && (
         <div className="space-y-4">
           {pendingPhotos.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-10 text-center space-y-2">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-10 text-center space-y-2">
               <CheckCircle2 className="w-8 h-8 text-emerald-700 mx-auto" />
-              <div className="font-editorial text-lg font-semibold text-[#143D30]">
+              <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                 Fila de moderação em dia
               </div>
-              <p className="text-xs text-[#242424]/65">
+              <p className="text-xs text-[#16232D]/65">
                 Nenhuma foto enviada por moradores aguardando revisão no momento.
               </p>
             </div>
@@ -703,7 +703,7 @@ export const AdminMemoriesManager: React.FC = () => {
                   className="rounded-2xl bg-white border-2 border-amber-300/70 overflow-hidden shadow-sm flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-52 bg-[#143D30]/10 relative overflow-hidden">
+                    <div className="h-52 bg-[#0B3B5A]/10 relative overflow-hidden">
                       <img
                         src={photo.photoUrl}
                         alt={photo.caption}
@@ -714,30 +714,30 @@ export const AdminMemoriesManager: React.FC = () => {
                       </span>
                     </div>
                     <div className="p-4 space-y-1.5">
-                      <div className="text-[11px] font-semibold text-[#39775B]">
+                      <div className="text-[11px] font-semibold text-[#2F7D24]">
                         Álbum: {albumTitleById.get(photo.albumId) || photo.albumId}
                       </div>
-                      <p className="text-xs text-[#242424] leading-relaxed">{photo.caption}</p>
-                      <div className="text-[11px] text-[#242424]/65">
+                      <p className="text-xs text-[#16232D] leading-relaxed">{photo.caption}</p>
+                      <div className="text-[11px] text-[#16232D]/65">
                         Enviada por <strong>{photo.photographerName}</strong>
                         {photo.createdAtLabel ? ` · ${photo.createdAtLabel}` : ''}
                       </div>
                     </div>
                   </div>
                   {canManage && (
-                    <div className="px-4 py-3 bg-[#F5F2E9]/70 border-t border-[#143D30]/10 flex flex-wrap items-center gap-2">
+                    <div className="px-4 py-3 bg-[#F1F6F6]/70 border-t border-[#0B3B5A]/10 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => void handleModerate(photo, 'approved', false)}
-                        className="flex-1 py-2 px-3 rounded-xl bg-[#143D30] hover:bg-[#1c5240] text-[#F5F2E9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 py-2 px-3 rounded-xl bg-[#0B3B5A] hover:bg-[#134E73] text-[#F1F6F6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-[#C8AD77]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#8BC34A]" />
                         <span>Aprovar e Publicar</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleModerate(photo, 'approved', true)}
-                        className="py-2 px-3 rounded-xl bg-[#C8AD77] hover:bg-[#d6bc88] text-[#143D30] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="py-2 px-3 rounded-xl bg-[#8BC34A] hover:bg-[#9DD05E] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Aprovar + Destaque</span>
@@ -758,26 +758,26 @@ export const AdminMemoriesManager: React.FC = () => {
           )}
 
           {rejectedPhotos.length > 0 && (
-            <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#143D30]">
+            <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-2">
+              <div className="text-xs font-semibold text-[#0B3B5A]">
                 Envios recusados ({rejectedPhotos.length})
               </div>
               <div className="space-y-2">
                 {rejectedPhotos.map((photo) => (
                   <div
                     key={photo.photoId}
-                    className="rounded-xl bg-[#F5F2E9]/60 p-3 flex items-center justify-between gap-3 text-xs"
+                    className="rounded-xl bg-[#F1F6F6]/60 p-3 flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="min-w-0">
-                      <div className="font-medium text-[#143D30] truncate">{photo.caption}</div>
-                      <div className="text-[11px] text-[#242424]/60">{photo.photographerName}</div>
+                      <div className="font-medium text-[#0B3B5A] truncate">{photo.caption}</div>
+                      <div className="text-[11px] text-[#16232D]/60">{photo.photographerName}</div>
                     </div>
                     {canManage && (
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => void handleModerate(photo, 'approved', false)}
-                          className="px-2.5 py-1 rounded-lg bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold cursor-pointer"
                         >
                           Reaprovar
                         </button>
@@ -802,13 +802,13 @@ export const AdminMemoriesManager: React.FC = () => {
       {activeTab === 'publish' && canManage && (
         <form
           onSubmit={(e) => void handlePublishOfficialPhoto(e)}
-          className="rounded-2xl bg-white border border-[#143D30]/10 p-6 space-y-4 max-w-2xl"
+          className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-6 space-y-4 max-w-2xl"
         >
           <div>
-            <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+            <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
               Publicar Foto Oficial no Mural
             </h3>
-            <p className="text-xs text-[#242424]/70 mt-0.5">
+            <p className="text-xs text-[#16232D]/70 mt-0.5">
               Fotos publicadas pelo Gestor Geral entram imediatamente como aprovadas no álbum
               selecionado.
             </p>
@@ -816,12 +816,12 @@ export const AdminMemoriesManager: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#143D30] mb-1">Álbum *</label>
+              <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">Álbum *</label>
               <select
                 required
                 value={photoAlbumId}
                 onChange={(e) => setPhotoAlbumId(e.target.value)}
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
               >
                 {adminMemoryAlbums.map((a) => (
                   <option key={a.albumId} value={a.albumId}>
@@ -831,7 +831,7 @@ export const AdminMemoriesManager: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#143D30] mb-1">
+              <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                 Crédito / Autor *
               </label>
               <input
@@ -841,13 +841,13 @@ export const AdminMemoriesManager: React.FC = () => {
                 maxLength={120}
                 value={photoAuthor}
                 onChange={(e) => setPhotoAuthor(e.target.value)}
-                className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#143D30] mb-1">
+            <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
               Legenda da Memória *
             </label>
             <textarea
@@ -858,17 +858,17 @@ export const AdminMemoriesManager: React.FC = () => {
               value={photoCaption}
               onChange={(e) => setPhotoCaption(e.target.value)}
               placeholder="Descreva o momento especial registrado na foto..."
-              className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+              className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
             />
           </div>
 
-          <div className="rounded-2xl bg-[#F5F2E9]/60 border border-[#143D30]/10 p-4 space-y-2.5">
+          <div className="rounded-2xl bg-[#F1F6F6]/60 border border-[#0B3B5A]/10 p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-[#143D30]">
+              <label className="text-xs font-semibold text-[#0B3B5A]">
                 Arquivo da Foto ou URL *
               </label>
-              <label className="px-3 py-1.5 rounded-lg bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] inline-flex items-center gap-1.5 cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-[#39775B]" />
+              <label className="px-3 py-1.5 rounded-lg bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5 cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-[#2F7D24]" />
                 <span>{uploadingPhoto ? 'Comprimindo...' : 'Selecionar foto'}</span>
                 <input
                   type="file"
@@ -885,23 +885,23 @@ export const AdminMemoriesManager: React.FC = () => {
               value={photoUrl}
               onChange={(e) => setPhotoUrl(e.target.value)}
               placeholder="Envie a foto acima ou cole uma URL válida"
-              className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 text-xs text-[#242424]"
+              className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 text-xs text-[#16232D]"
             />
             {photoUrl && (
               <img
                 src={photoUrl}
                 alt="Prévia da foto"
-                className="w-full max-h-56 object-cover rounded-xl border border-[#143D30]/10"
+                className="w-full max-h-56 object-cover rounded-xl border border-[#0B3B5A]/10"
               />
             )}
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs text-[#143D30] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-[#0B3B5A] cursor-pointer">
             <input
               type="checkbox"
               checked={photoFeatured}
               onChange={(e) => setPhotoFeatured(e.target.checked)}
-              className="accent-[#143D30]"
+              className="accent-[#0B3B5A]"
             />
             <span className="font-medium">Exibir esta foto em Destaque no Mural e na Home</span>
           </label>
@@ -910,9 +910,9 @@ export const AdminMemoriesManager: React.FC = () => {
             <button
               type="submit"
               disabled={publishingPhoto}
-              className="px-5 py-2.5 rounded-xl bg-[#143D30] hover:bg-[#1c5240] text-[#F5F2E9] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] hover:bg-[#134E73] text-[#F1F6F6] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4 text-[#C8AD77]" />
+              <Save className="w-4 h-4 text-[#8BC34A]" />
               <span>{publishingPhoto ? 'Publicando...' : 'Publicar Foto no Mural'}</span>
             </button>
           </div>
@@ -922,10 +922,10 @@ export const AdminMemoriesManager: React.FC = () => {
       {/* Modal Criar / Editar Álbum */}
       {albumModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-3xl bg-white border border-[#143D30]/15 shadow-2xl overflow-hidden my-6">
-            <div className="bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+          <div className="w-full max-w-xl rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-2xl overflow-hidden my-6">
+            <div className="bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-[#C8AD77] uppercase tracking-wider">
+                <div className="text-[11px] font-semibold text-[#8BC34A] uppercase tracking-wider">
                   Mural de Memórias
                 </div>
                 <h3 className="font-editorial text-xl font-semibold">
@@ -946,7 +946,7 @@ export const AdminMemoriesManager: React.FC = () => {
               className="p-6 space-y-4 max-h-[80vh] overflow-y-auto"
             >
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Título do Álbum *
                 </label>
                 <input
@@ -957,12 +957,12 @@ export const AdminMemoriesManager: React.FC = () => {
                   value={albumTitle}
                   onChange={(e) => setAlbumTitle(e.target.value)}
                   placeholder="Ex: Festa Junina da Chácara 2027"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                   Descrição *
                 </label>
                 <textarea
@@ -973,13 +973,13 @@ export const AdminMemoriesManager: React.FC = () => {
                   value={albumDescription}
                   onChange={(e) => setAlbumDescription(e.target.value)}
                   placeholder="Conte um pouco sobre esse encontro da comunidade..."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#16232D]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Ano da Edição *
                   </label>
                   <input
@@ -988,11 +988,11 @@ export const AdminMemoriesManager: React.FC = () => {
                     max={2035}
                     value={albumYear}
                     onChange={(e) => setAlbumYear(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Mês / Data
                   </label>
                   <input
@@ -1001,15 +1001,15 @@ export const AdminMemoriesManager: React.FC = () => {
                     value={albumDateLabel}
                     onChange={(e) => setAlbumDateLabel(e.target.value)}
                     placeholder="Ex: Junho 2027"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">Status</label>
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">Status</label>
                   <select
                     value={albumStatus}
                     onChange={(e) => setAlbumStatus(e.target.value as MemoryAlbumStatus)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5 text-xs text-[#16232D]"
                   >
                     <option value="published">Publicado</option>
                     <option value="draft">Rascunho</option>
@@ -1020,13 +1020,13 @@ export const AdminMemoriesManager: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Vincular a um Evento Oficial (opcional)
                   </label>
                   <select
                     value={albumEventId}
                     onChange={(e) => setAlbumEventId(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5 text-xs text-[#16232D]"
                   >
                     <option value="">Sem vínculo direto</option>
                     {events.map((ev) => (
@@ -1037,7 +1037,7 @@ export const AdminMemoriesManager: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30] mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A] mb-1">
                     Ordem de Exibição
                   </label>
                   <input
@@ -1046,18 +1046,18 @@ export const AdminMemoriesManager: React.FC = () => {
                     max={999}
                     value={albumDisplayOrder}
                     onChange={(e) => setAlbumDisplayOrder(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/50 px-3 py-2.5 text-xs text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#F5F2E9]/60 border border-[#143D30]/10 p-4 space-y-2">
+              <div className="rounded-2xl bg-[#F1F6F6]/60 border border-[#0B3B5A]/10 p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#143D30]">
+                  <label className="text-xs font-semibold text-[#0B3B5A]">
                     Foto de Capa do Álbum (opcional)
                   </label>
-                  <label className="px-3 py-1.5 rounded-lg bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#39775B]" />
+                  <label className="px-3 py-1.5 rounded-lg bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>{uploadingCover ? 'Comprimindo...' : 'Enviar capa'}</span>
                     <input
                       type="file"
@@ -1073,36 +1073,36 @@ export const AdminMemoriesManager: React.FC = () => {
                   value={albumCoverUrl}
                   onChange={(e) => setAlbumCoverUrl(e.target.value)}
                   placeholder="Envie um arquivo acima ou cole a URL da foto de capa"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 text-xs text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 text-xs text-[#16232D]"
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 rounded-xl border border-[#143D30]/15 bg-[#F5F2E9]/50 px-3.5 py-2.5 text-xs text-[#143D30] cursor-pointer">
+              <label className="flex items-center gap-2.5 rounded-xl border border-[#0B3B5A]/15 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-xs text-[#0B3B5A] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={albumAllowResidents}
                   onChange={(e) => setAlbumAllowResidents(e.target.checked)}
-                  className="accent-[#143D30]"
+                  className="accent-[#0B3B5A]"
                 />
                 <span className="font-medium">
                   Permitir que moradores enviem fotos para este álbum (com moderação obrigatória)
                 </span>
               </label>
 
-              <div className="pt-3 border-t border-[#143D30]/10 flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#0B3B5A]/10 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setAlbumModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#143D30]/15 text-xs font-semibold text-[#143D30] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingAlbum}
-                  className="px-5 py-2 rounded-xl bg-[#143D30] hover:bg-[#1c5240] text-[#F5F2E9] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#0B3B5A] hover:bg-[#134E73] text-[#F1F6F6] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <Save className="w-4 h-4 text-[#C8AD77]" />
+                  <Save className="w-4 h-4 text-[#8BC34A]" />
                   <span>{savingAlbum ? 'Salvando...' : 'Salvar Álbum'}</span>
                 </button>
               </div>

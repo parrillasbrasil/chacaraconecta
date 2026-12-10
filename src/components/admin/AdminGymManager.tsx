@@ -174,8 +174,8 @@ export const AdminGymManager: React.FC = () => {
     return (
       <div className="bg-white rounded-2xl border border-amber-200 p-8 text-center">
         <ShieldCheck className="w-10 h-10 text-amber-600 mx-auto mb-3" />
-        <h3 className="text-lg font-bold text-[#143D30]">Acesso restrito ao Gestor Master</h3>
-        <p className="text-sm text-[#143D30]/75 mt-1 max-w-lg mx-auto">
+        <h3 className="text-lg font-bold text-[#0B3B5A]">Acesso restrito ao Gestor Master</h3>
+        <p className="text-sm text-[#0B3B5A]/75 mt-1 max-w-lg mx-auto">
           Somente o Gestor Master da comunidade (ou Super Admin MODTRAX) pode cadastrar
           equipamentos, gerenciar categorias, configurar vídeos demonstrativos e gerar etiquetas QR
           Code da Academia Conecta.
@@ -395,20 +395,20 @@ export const AdminGymManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Cabeçalho e premissa institucional */}
-      <div className="bg-white rounded-2xl border border-[#143D30]/10 p-6 shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#0B3B5A]/10 p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#0B3B5A] text-[#8BC34A] flex items-center justify-center shrink-0">
               <Dumbbell className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-extrabold text-[#143D30]">Academia Conecta</h2>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#39775B]/15 text-[#143D30]">
+                <h2 className="text-xl font-extrabold text-[#0B3B5A]">Academia Conecta</h2>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#2F7D24]/15 text-[#0B3B5A]">
                   Catálogo, Profissionais, Indicadores & Auditoria
                 </span>
               </div>
-              <p className="text-sm text-[#143D30]/75 mt-1">
+              <p className="text-sm text-[#0B3B5A]/75 mt-1">
                 Cadastre equipamentos reais da academia do bairro, vincule grupos musculares, vídeos
                 demonstrativos verificados e imprima etiquetas QR Code individuais.
               </p>
@@ -420,7 +420,7 @@ export const AdminGymManager: React.FC = () => {
               type="button"
               onClick={() => void refreshGymModule()}
               disabled={gymLoading}
-              className="px-3.5 py-2 rounded-xl border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] transition flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] transition flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${gymLoading ? 'animate-spin' : ''}`} />
               Atualizar
@@ -431,7 +431,7 @@ export const AdminGymManager: React.FC = () => {
                 onClick={() =>
                   setQrModalItems(adminGymEquipment.filter((e) => e.status === 'published'))
                 }
-                className="px-3.5 py-2 rounded-xl border border-[#C8AD77] bg-[#F5F2E9] text-xs font-bold text-[#143D30] hover:bg-[#C8AD77]/20 transition flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl border border-[#8BC34A] bg-[#F1F6F6] text-xs font-bold text-[#0B3B5A] hover:bg-[#8BC34A]/20 transition flex items-center gap-1.5"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Etiquetas QR em Lote
@@ -440,7 +440,7 @@ export const AdminGymManager: React.FC = () => {
             <button
               type="button"
               onClick={openNewEquipmentModal}
-              className="px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] transition flex items-center gap-1.5 shadow-xs"
+              className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] transition flex items-center gap-1.5 shadow-xs"
             >
               <Plus className="w-4 h-4" />
               Novo Equipamento
@@ -449,8 +449,8 @@ export const AdminGymManager: React.FC = () => {
         </div>
 
         {/* Premissa institucional obrigatória */}
-        <div className="mt-4 rounded-xl bg-[#F5F2E9] border border-[#C8AD77]/45 px-4 py-3 text-xs text-[#143D30]/90 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-[#8C6E36] shrink-0 mt-0.5" />
+        <div className="mt-4 rounded-xl bg-[#F1F6F6] border border-[#8BC34A]/45 px-4 py-3 text-xs text-[#0B3B5A]/90 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-[#1B7F8C] shrink-0 mt-0.5" />
           <p>
             <strong>Escopo institucional:</strong> iniciativa particular de moradores, sem vínculo
             com a Administração do bairro. Não controla acesso físico, não reserva equipamentos, não
@@ -461,17 +461,17 @@ export const AdminGymManager: React.FC = () => {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
-          <div className="rounded-xl bg-[#F5F2E9]/70 border border-[#143D30]/10 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#143D30]/60">
+          <div className="rounded-xl bg-[#F1F6F6]/70 border border-[#0B3B5A]/10 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0B3B5A]/60">
               Equipamentos cadastrados
             </p>
-            <p className="text-2xl font-extrabold text-[#143D30] mt-1">{stats.total}</p>
+            <p className="text-2xl font-extrabold text-[#0B3B5A] mt-1">{stats.total}</p>
           </div>
-          <div className="rounded-xl bg-[#39775B]/10 border border-[#39775B]/20 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#143D30]/70">
+          <div className="rounded-xl bg-[#2F7D24]/10 border border-[#2F7D24]/20 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0B3B5A]/70">
               Publicados no App
             </p>
-            <p className="text-2xl font-extrabold text-[#39775B] mt-1">{stats.published}</p>
+            <p className="text-2xl font-extrabold text-[#2F7D24] mt-1">{stats.published}</p>
           </div>
           <div className="rounded-xl bg-amber-50 border border-amber-200/80 p-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-900/75">
@@ -493,13 +493,13 @@ export const AdminGymManager: React.FC = () => {
         <div
           className={`rounded-xl px-4 py-3 text-xs font-semibold flex items-center justify-between gap-3 border ${
             feedback.type === 'ok'
-              ? 'bg-[#39775B]/12 border-[#39775B]/30 text-[#143D30]'
+              ? 'bg-[#2F7D24]/12 border-[#2F7D24]/30 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-800'
           }`}
         >
           <span className="flex items-center gap-2">
             {feedback.type === 'ok' ? (
-              <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0" />
             ) : (
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
             )}
@@ -516,7 +516,7 @@ export const AdminGymManager: React.FC = () => {
       )}
 
       {/* Sub-navegação */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#143D30]/10 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#0B3B5A]/10 pb-3">
         {[
           { id: 'equipment' as const, label: 'Equipamentos & QR Codes', icon: Dumbbell },
           { id: 'professionals' as const, label: 'Personal Trainers & CREF', icon: Users },
@@ -533,8 +533,8 @@ export const AdminGymManager: React.FC = () => {
               onClick={() => setSubTab(tab.id)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
                 active
-                  ? 'bg-[#143D30] text-white shadow-xs'
-                  : 'bg-white text-[#143D30]/75 border border-[#143D30]/12 hover:bg-[#F5F2E9]'
+                  ? 'bg-[#0B3B5A] text-white shadow-xs'
+                  : 'bg-white text-[#0B3B5A]/75 border border-[#0B3B5A]/12 hover:bg-[#F1F6F6]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -559,21 +559,21 @@ export const AdminGymManager: React.FC = () => {
       {subTab === 'equipment' && (
         <div className="space-y-4">
           {/* Barra de filtros */}
-          <div className="bg-white rounded-2xl border border-[#143D30]/10 p-4 flex flex-col md:flex-row gap-3">
+          <div className="bg-white rounded-2xl border border-[#0B3B5A]/10 p-4 flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar por nome, fabricante, modelo ou grupo muscular..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#143D30]/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]/30"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]/30"
               />
             </div>
             <select
               value={filterCategoryId}
               onChange={(e) => setFilterCategoryId(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm bg-white text-[#143D30]"
+              className="px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm bg-white text-[#0B3B5A]"
             >
               <option value="all">Todas as categorias</option>
               {gymCategories.map((c) => (
@@ -585,7 +585,7 @@ export const AdminGymManager: React.FC = () => {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as 'all' | GymEquipmentStatus)}
-              className="px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm bg-white text-[#143D30]"
+              className="px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm bg-white text-[#0B3B5A]"
             >
               <option value="all">Todos os status</option>
               <option value="published">Publicados</option>
@@ -594,14 +594,14 @@ export const AdminGymManager: React.FC = () => {
           </div>
 
           {filteredEquipment.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-dashed border-[#143D30]/20 p-10 text-center">
-              <Dumbbell className="w-10 h-10 text-[#143D30]/35 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-[#143D30]">
+            <div className="bg-white rounded-2xl border border-dashed border-[#0B3B5A]/20 p-10 text-center">
+              <Dumbbell className="w-10 h-10 text-[#0B3B5A]/35 mx-auto mb-3" />
+              <h3 className="text-base font-bold text-[#0B3B5A]">
                 {adminGymEquipment.length === 0
                   ? 'Nenhum equipamento cadastrado ainda'
                   : 'Nenhum equipamento encontrado para os filtros aplicados'}
               </h3>
-              <p className="text-xs text-[#143D30]/70 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-[#0B3B5A]/70 mt-1 max-w-md mx-auto">
                 Cadastre os equipamentos reais da academia do bairro com fotos, grupos musculares e
                 vídeos demonstrativos verificados. Cada item gera automaticamente um QR Code
                 individual persistente.
@@ -609,7 +609,7 @@ export const AdminGymManager: React.FC = () => {
               <button
                 type="button"
                 onClick={openNewEquipmentModal}
-                className="mt-4 px-4 py-2.5 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] transition inline-flex items-center gap-1.5"
+                className="mt-4 px-4 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] transition inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Cadastrar primeiro equipamento
@@ -625,11 +625,11 @@ export const AdminGymManager: React.FC = () => {
                     className={`bg-white rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center gap-4 transition ${
                       item.status === 'disabled'
                         ? 'border-slate-200 bg-slate-50/70 opacity-85'
-                        : 'border-[#143D30]/12 shadow-xs'
+                        : 'border-[#0B3B5A]/12 shadow-xs'
                     }`}
                   >
                     {/* Miniatura */}
-                    <div className="w-full lg:w-28 h-36 lg:h-24 rounded-xl overflow-hidden bg-[#F5F2E9] border border-[#143D30]/10 shrink-0 flex items-center justify-center">
+                    <div className="w-full lg:w-28 h-36 lg:h-24 rounded-xl overflow-hidden bg-[#F1F6F6] border border-[#0B3B5A]/10 shrink-0 flex items-center justify-center">
                       {item.primaryPhotoUrl ? (
                         <ResilientImage
                           src={item.primaryPhotoUrl}
@@ -637,29 +637,29 @@ export const AdminGymManager: React.FC = () => {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Dumbbell className="w-8 h-8 text-[#143D30]/30" />
+                        <Dumbbell className="w-8 h-8 text-[#0B3B5A]/30" />
                       )}
                     </div>
 
                     {/* Dados principais */}
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-mono text-[#143D30]/55">
+                        <span className="text-[11px] font-mono text-[#0B3B5A]/55">
                           #{item.displayOrder}
                         </span>
-                        <h4 className="font-bold text-base text-[#143D30] truncate">
+                        <h4 className="font-bold text-base text-[#0B3B5A] truncate">
                           {item.name}
                         </h4>
                         <span
                           className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
                             item.status === 'published'
-                              ? 'bg-[#39775B]/15 text-[#143D30]'
+                              ? 'bg-[#2F7D24]/15 text-[#0B3B5A]'
                               : 'bg-slate-200 text-slate-700'
                           }`}
                         >
                           {GYM_EQUIPMENT_STATUS_LABELS[item.status]}
                         </span>
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#F5F2E9] text-[#143D30]/80">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#F1F6F6] text-[#0B3B5A]/80">
                           {item.categoryName}
                         </span>
                         <span
@@ -676,11 +676,11 @@ export const AdminGymManager: React.FC = () => {
                         </span>
                       </div>
 
-                      <p className="text-xs text-[#143D30]/75 mt-1 line-clamp-2">
+                      <p className="text-xs text-[#0B3B5A]/75 mt-1 line-clamp-2">
                         {item.description}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-[#143D30]/65">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-[#0B3B5A]/65">
                         <span>
                           <strong>Grupos:</strong> {item.muscleGroupNames.join(', ')}
                         </span>
@@ -703,7 +703,7 @@ export const AdminGymManager: React.FC = () => {
                         onClick={() => void handleStepOrder(item, -1)}
                         disabled={busy || item.displayOrder <= 0}
                         title="Subir na ordem de exibição"
-                        className="p-2 rounded-lg border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9] disabled:opacity-40"
+                        className="p-2 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6] disabled:opacity-40"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -712,14 +712,14 @@ export const AdminGymManager: React.FC = () => {
                         onClick={() => void handleStepOrder(item, 1)}
                         disabled={busy}
                         title="Descer na ordem de exibição"
-                        className="p-2 rounded-lg border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9] disabled:opacity-40"
+                        className="p-2 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6] disabled:opacity-40"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setQrModalItems([item])}
-                        className="px-3 py-2 rounded-lg bg-[#F5F2E9] border border-[#C8AD77] text-[#143D30] text-xs font-bold hover:bg-[#C8AD77]/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-lg bg-[#F1F6F6] border border-[#8BC34A] text-[#0B3B5A] text-xs font-bold hover:bg-[#8BC34A]/20 transition flex items-center gap-1.5"
                       >
                         <QrCode className="w-3.5 h-3.5" />
                         QR Code
@@ -727,7 +727,7 @@ export const AdminGymManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEditEquipmentModal(item)}
-                        className="px-3 py-2 rounded-lg border border-[#143D30]/15 text-[#143D30] text-xs font-semibold hover:bg-[#F5F2E9] transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] text-xs font-semibold hover:bg-[#F1F6F6] transition flex items-center gap-1.5"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         Editar
@@ -740,7 +740,7 @@ export const AdminGymManager: React.FC = () => {
                         className={`px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
                           item.status === 'published'
                             ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                            : 'bg-[#39775B] text-white hover:bg-[#2F644C]'
+                            : 'bg-[#2F7D24] text-white hover:bg-[#1A5F86]'
                         }`}
                       >
                         {item.status === 'published' ? (
@@ -768,8 +768,8 @@ export const AdminGymManager: React.FC = () => {
       {subTab === 'taxonomy' && (
         <div className="space-y-4">
           {hasPreviewTaxonomyOnly && (
-            <div className="rounded-2xl bg-[#F5F2E9] border border-[#C8AD77] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-[#143D30]">
+            <div className="rounded-2xl bg-[#F1F6F6] border border-[#8BC34A] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-[#0B3B5A]">
                 <strong>Taxonomia padrão pronta para gravar:</strong> as 6 categorias e 11 grupos
                 musculares iniciais ainda estão em pré-visualização local. Clique ao lado para
                 salvar todos na sua comunidade.
@@ -778,7 +778,7 @@ export const AdminGymManager: React.FC = () => {
                 type="button"
                 onClick={() => void handleInitTaxonomy()}
                 disabled={busy}
-                className="px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] shrink-0"
+                className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] shrink-0"
               >
                 Salvar categorias iniciais
               </button>
@@ -787,15 +787,15 @@ export const AdminGymManager: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Categorias */}
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 space-y-4">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-base text-[#143D30] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#39775B]" />
+                <h3 className="font-bold text-base text-[#0B3B5A] flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#2F7D24]" />
                   Categorias de Equipamentos ({gymCategories.length})
                 </h3>
               </div>
 
-              <form onSubmit={handleCreateCategory} className="space-y-2.5 bg-[#F5F2E9]/60 p-3.5 rounded-xl">
+              <form onSubmit={handleCreateCategory} className="space-y-2.5 bg-[#F1F6F6]/60 p-3.5 rounded-xl">
                 <input
                   type="text"
                   value={newCategoryName}
@@ -803,7 +803,7 @@ export const AdminGymManager: React.FC = () => {
                   placeholder="Nome da categoria (ex: Musculação, Pilates...)"
                   maxLength={80}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-[#143D30]/15 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-[#0B3B5A]/15 bg-white text-sm"
                 />
                 <input
                   type="text"
@@ -811,13 +811,13 @@ export const AdminGymManager: React.FC = () => {
                   onChange={(e) => setNewCategoryDesc(e.target.value)}
                   placeholder="Descrição breve (opcional)"
                   maxLength={300}
-                  className="w-full px-3 py-2 rounded-lg border border-[#143D30]/15 bg-white text-xs"
+                  className="w-full px-3 py-2 rounded-lg border border-[#0B3B5A]/15 bg-white text-xs"
                 />
                 <div className="flex items-center gap-2">
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-3.5 py-2 rounded-lg bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241]"
+                    className="px-3.5 py-2 rounded-lg bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73]"
                   >
                     {editingCategory ? 'Salvar alterações' : 'Adicionar categoria'}
                   </button>
@@ -829,7 +829,7 @@ export const AdminGymManager: React.FC = () => {
                         setNewCategoryName('');
                         setNewCategoryDesc('');
                       }}
-                      className="px-3 py-2 rounded-lg text-xs text-[#143D30]/70 hover:bg-black/5"
+                      className="px-3 py-2 rounded-lg text-xs text-[#0B3B5A]/70 hover:bg-black/5"
                     >
                       Cancelar
                     </button>
@@ -837,11 +837,11 @@ export const AdminGymManager: React.FC = () => {
                 </div>
               </form>
 
-              <div className="divide-y divide-[#143D30]/8">
+              <div className="divide-y divide-[#0B3B5A]/8">
                 {gymCategories.map((cat) => (
                   <div key={cat.categoryId} className="py-2.5 flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-bold text-[#143D30]">
+                      <p className="text-sm font-bold text-[#0B3B5A]">
                         {cat.name}{' '}
                         {!cat.active && (
                           <span className="text-[10px] font-semibold text-slate-500 ml-1">
@@ -850,7 +850,7 @@ export const AdminGymManager: React.FC = () => {
                         )}
                       </p>
                       {cat.description && (
-                        <p className="text-xs text-[#143D30]/65">{cat.description}</p>
+                        <p className="text-xs text-[#0B3B5A]/65">{cat.description}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -861,7 +861,7 @@ export const AdminGymManager: React.FC = () => {
                           setNewCategoryName(cat.name);
                           setNewCategoryDesc(cat.description || '');
                         }}
-                        className="p-1.5 rounded-lg border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]"
+                        className="p-1.5 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                         title="Editar categoria"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -878,7 +878,7 @@ export const AdminGymManager: React.FC = () => {
                             active: !cat.active,
                           })
                         }
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                       >
                         {cat.active ? 'Desativar' : 'Ativar'}
                       </button>
@@ -889,13 +889,13 @@ export const AdminGymManager: React.FC = () => {
             </div>
 
             {/* Grupos Musculares */}
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 space-y-4">
-              <h3 className="font-bold text-base text-[#143D30] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#39775B]" />
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 space-y-4">
+              <h3 className="font-bold text-base text-[#0B3B5A] flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-[#2F7D24]" />
                 Grupos Musculares ({gymMuscleGroups.length})
               </h3>
 
-              <form onSubmit={handleCreateMuscleGroup} className="space-y-2.5 bg-[#F5F2E9]/60 p-3.5 rounded-xl">
+              <form onSubmit={handleCreateMuscleGroup} className="space-y-2.5 bg-[#F1F6F6]/60 p-3.5 rounded-xl">
                 <input
                   type="text"
                   value={newMuscleName}
@@ -903,13 +903,13 @@ export const AdminGymManager: React.FC = () => {
                   placeholder="Nome do grupo muscular (ex: Lombar, Antebraço...)"
                   maxLength={80}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-[#143D30]/15 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-[#0B3B5A]/15 bg-white text-sm"
                 />
                 <div className="flex items-center gap-2">
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-3.5 py-2 rounded-lg bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241]"
+                    className="px-3.5 py-2 rounded-lg bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73]"
                   >
                     {editingMuscle ? 'Salvar alterações' : 'Adicionar grupo muscular'}
                   </button>
@@ -920,7 +920,7 @@ export const AdminGymManager: React.FC = () => {
                         setEditingMuscle(null);
                         setNewMuscleName('');
                       }}
-                      className="px-3 py-2 rounded-lg text-xs text-[#143D30]/70 hover:bg-black/5"
+                      className="px-3 py-2 rounded-lg text-xs text-[#0B3B5A]/70 hover:bg-black/5"
                     >
                       Cancelar
                     </button>
@@ -928,13 +928,13 @@ export const AdminGymManager: React.FC = () => {
                 </div>
               </form>
 
-              <div className="divide-y divide-[#143D30]/8">
+              <div className="divide-y divide-[#0B3B5A]/8">
                 {gymMuscleGroups.map((mg) => (
                   <div
                     key={mg.muscleGroupId}
                     className="py-2 flex items-center justify-between gap-2"
                   >
-                    <p className="text-sm font-semibold text-[#143D30]">
+                    <p className="text-sm font-semibold text-[#0B3B5A]">
                       {mg.name}{' '}
                       {!mg.active && (
                         <span className="text-[10px] font-semibold text-slate-500 ml-1">
@@ -949,7 +949,7 @@ export const AdminGymManager: React.FC = () => {
                           setEditingMuscle(mg);
                           setNewMuscleName(mg.name);
                         }}
-                        className="p-1.5 rounded-lg border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]"
+                        className="p-1.5 rounded-lg border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                         title="Editar grupo muscular"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -965,7 +965,7 @@ export const AdminGymManager: React.FC = () => {
                             active: !mg.active,
                           })
                         }
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#143D30]/15 text-[#143D30] hover:bg-[#F5F2E9]"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#0B3B5A]/15 text-[#0B3B5A] hover:bg-[#F1F6F6]"
                       >
                         {mg.active ? 'Desativar' : 'Ativar'}
                       </button>
@@ -982,32 +982,32 @@ export const AdminGymManager: React.FC = () => {
       {subTab === 'settings' && (
         <form
           onSubmit={handleSaveSettings}
-          className="bg-white rounded-2xl border border-[#143D30]/12 p-6 space-y-5 max-w-3xl"
+          className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-6 space-y-5 max-w-3xl"
         >
           <div>
-            <h3 className="font-bold text-base text-[#143D30]">
+            <h3 className="font-bold text-base text-[#0B3B5A]">
               Configurações Institucionais — Academia Conecta
             </h3>
-            <p className="text-xs text-[#143D30]/70 mt-1">
+            <p className="text-xs text-[#0B3B5A]/70 mt-1">
               Defina o aviso de independência institucional e as orientações gerais de segurança
               exibidas aos moradores na aba Academia.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-6">
-            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#143D30] cursor-pointer">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#0B3B5A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={settingsDraft.enabled}
                 onChange={(e) =>
                   setSettingsDraft((prev) => ({ ...prev, enabled: e.target.checked }))
                 }
-                className="w-4 h-4 accent-[#143D30]"
+                className="w-4 h-4 accent-[#0B3B5A]"
               />
               Módulo Academia Conecta ativo no App dos Moradores
             </label>
 
-            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#143D30] cursor-pointer">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#0B3B5A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={settingsDraft.allowResidentFavorites}
@@ -1017,12 +1017,12 @@ export const AdminGymManager: React.FC = () => {
                     allowResidentFavorites: e.target.checked,
                   }))
                 }
-                className="w-4 h-4 accent-[#143D30]"
+                className="w-4 h-4 accent-[#0B3B5A]"
               />
               Permitir que moradores favoritem equipamentos (privado)
             </label>
 
-            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#143D30] cursor-pointer">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#0B3B5A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={settingsDraft.notificationsEnabled}
@@ -1032,12 +1032,12 @@ export const AdminGymManager: React.FC = () => {
                     notificationsEnabled: e.target.checked,
                   }))
                 }
-                className="w-4 h-4 accent-[#143D30]"
+                className="w-4 h-4 accent-[#0B3B5A]"
               />
               Habilitar notificações privadas da Academia Conecta
             </label>
 
-            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#143D30] cursor-pointer">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#0B3B5A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={settingsDraft.lockScreenNeutralPreview}
@@ -1047,12 +1047,12 @@ export const AdminGymManager: React.FC = () => {
                     lockScreenNeutralPreview: e.target.checked,
                   }))
                 }
-                className="w-4 h-4 accent-[#143D30]"
+                className="w-4 h-4 accent-[#0B3B5A]"
               />
               Exigir prévia neutra obrigatória na tela bloqueada (zero dados privados)
             </label>
 
-            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#143D30] cursor-pointer">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#0B3B5A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={settingsDraft.requireAdultConfirmation}
@@ -1062,14 +1062,14 @@ export const AdminGymManager: React.FC = () => {
                     requireAdultConfirmation: e.target.checked,
                   }))
                 }
-                className="w-4 h-4 accent-[#143D30]"
+                className="w-4 h-4 accent-[#0B3B5A]"
               />
               Exigir confirmação de maioridade (18+) para treinos próprios (LGPD)
             </label>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#143D30]/75 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0B3B5A]/75 mb-1.5">
               Aviso de Independência Institucional
             </label>
             <textarea
@@ -1081,12 +1081,12 @@ export const AdminGymManager: React.FC = () => {
               required
               minLength={20}
               maxLength={2000}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#143D30]/75 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0B3B5A]/75 mb-1.5">
               Orientações Gerais de Uso e Segurança
             </label>
             <textarea
@@ -1098,17 +1098,17 @@ export const AdminGymManager: React.FC = () => {
               required
               minLength={20}
               maxLength={3000}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
             />
           </div>
 
           {/* C24.5: Termos de Ciência e Responsabilidade Versionados */}
-          <div className="border-t border-[#143D30]/12 pt-5 space-y-4">
+          <div className="border-t border-[#0B3B5A]/12 pt-5 space-y-4">
             <div>
-              <h4 className="font-bold text-sm text-[#143D30]">
+              <h4 className="font-bold text-sm text-[#0B3B5A]">
                 Termos de Ciência e Responsabilidade
               </h4>
-              <p className="text-xs text-[#143D30]/70 mt-0.5">
+              <p className="text-xs text-[#0B3B5A]/70 mt-0.5">
                 Configure a versão vigente e as minutas dos termos obrigatórios para prática de
                 exercícios, prescrição profissional e compartilhamento de dados. Ao publicar uma nova
                 versão, o sistema exige novo aceite rastreável com hash criptográfico.
@@ -1121,7 +1121,7 @@ export const AdminGymManager: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#143D30]/75 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0B3B5A]/75 mb-1">
                   Versão Vigente dos Termos *
                 </label>
                 <input
@@ -1136,11 +1136,11 @@ export const AdminGymManager: React.FC = () => {
                     }))
                   }
                   placeholder="Ex.: v1.0"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#143D30]/15 text-sm font-mono"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#0B3B5A]/15 text-sm font-mono"
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs font-semibold text-[#143D30] cursor-pointer pt-4">
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-[#0B3B5A] cursor-pointer pt-4">
                 <input
                   type="checkbox"
                   checked={settingsDraft.legalReviewPending}
@@ -1150,14 +1150,14 @@ export const AdminGymManager: React.FC = () => {
                       legalReviewPending: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 accent-[#143D30]"
+                  className="w-4 h-4 accent-[#0B3B5A]"
                 />
                 <span>Manter aviso de minuta sujeita a revisão jurídica antes da publicação definitiva</span>
               </label>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#143D30]/75 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0B3B5A]/75 mb-1.5">
                 Termo de Ciência — Prática de Exercícios Físicos (Morador)
               </label>
               <textarea
@@ -1169,12 +1169,12 @@ export const AdminGymManager: React.FC = () => {
                 onChange={(e) =>
                   setSettingsDraft((prev) => ({ ...prev, practiceTermText: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-xs sm:text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-xs sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#143D30]/75 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0B3B5A]/75 mb-1.5">
                 Termo de Responsabilidade Profissional (Personal Trainer)
               </label>
               <textarea
@@ -1189,12 +1189,12 @@ export const AdminGymManager: React.FC = () => {
                     professionalTermText: e.target.value,
                   }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-xs sm:text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-xs sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#143D30]/75 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0B3B5A]/75 mb-1.5">
                 Termo de Autorização de Compartilhamento de Dados de Treino
               </label>
               <textarea
@@ -1209,11 +1209,11 @@ export const AdminGymManager: React.FC = () => {
                     dataSharingTermText: e.target.value,
                   }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-xs sm:text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-xs sm:text-sm"
               />
             </div>
 
-            <div className="rounded-xl bg-[#F5F2E9] border border-[#143D30]/12 p-3.5 text-xs text-[#143D30]/80">
+            <div className="rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/12 p-3.5 text-xs text-[#0B3B5A]/80">
               <strong>Proteção de Dados Privados:</strong> Conforme as
               regras de segurança do sistema, o Master gerencia o catálogo de
               equipamentos, a verificação de CREF, os indicadores agregados e as minutas versionadas
@@ -1225,7 +1225,7 @@ export const AdminGymManager: React.FC = () => {
           <button
             type="submit"
             disabled={busy}
-            className="px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] transition"
+            className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] transition"
           >
             Salvar configurações e termos
           </button>
@@ -1235,8 +1235,8 @@ export const AdminGymManager: React.FC = () => {
       {/* MODAL DE CADASTRO / EDIÇÃO DE EQUIPAMENTO (C22.1 & C22.4) */}
       {editingEquipment && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#143D30]/15">
-            <div className="px-6 py-4 bg-[#143D30] text-white flex items-center justify-between">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#0B3B5A]/15">
+            <div className="px-6 py-4 bg-[#0B3B5A] text-white flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-base">
                   {adminGymEquipment.some((e) => e.equipmentId === editingEquipment.equipmentId)
@@ -1260,7 +1260,7 @@ export const AdminGymManager: React.FC = () => {
               {/* Identificação básica */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Nome do equipamento *
                   </label>
                   <input
@@ -1273,12 +1273,12 @@ export const AdminGymManager: React.FC = () => {
                       setEditingEquipment({ ...editingEquipment, name: e.target.value })
                     }
                     placeholder="Ex: Leg Press 45°, Polia Cruzada (Crossover), Esteira Profissional..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Categoria *
                   </label>
                   <select
@@ -1291,7 +1291,7 @@ export const AdminGymManager: React.FC = () => {
                         categoryName: cat?.name || editingEquipment.categoryName,
                       });
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm bg-white"
                   >
                     {gymCategories.map((c) => (
                       <option key={c.categoryId} value={c.categoryId}>
@@ -1303,7 +1303,7 @@ export const AdminGymManager: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#143D30] mb-1">
+                    <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                       Qtd. informativa *
                     </label>
                     <input
@@ -1318,11 +1318,11 @@ export const AdminGymManager: React.FC = () => {
                           quantity: Math.max(1, Number(e.target.value) || 1),
                         })
                       }
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#143D30] mb-1">
+                    <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                       Ordem de exibição
                     </label>
                     <input
@@ -1336,13 +1336,13 @@ export const AdminGymManager: React.FC = () => {
                           displayOrder: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Fabricante (opcional)
                   </label>
                   <input
@@ -1353,12 +1353,12 @@ export const AdminGymManager: React.FC = () => {
                       setEditingEquipment({ ...editingEquipment, manufacturer: e.target.value })
                     }
                     placeholder="Ex: Movement, Life Fitness, Technogym..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Modelo (opcional)
                   </label>
                   <input
@@ -1369,12 +1369,12 @@ export const AdminGymManager: React.FC = () => {
                       setEditingEquipment({ ...editingEquipment, model: e.target.value })
                     }
                     placeholder="Ex: LX 160 G4, Série Pro..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Descrição do equipamento *
                   </label>
                   <textarea
@@ -1387,14 +1387,14 @@ export const AdminGymManager: React.FC = () => {
                       setEditingEquipment({ ...editingEquipment, description: e.target.value })
                     }
                     placeholder="Descreva a finalidade geral do equipamento na academia..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm"
                   />
                 </div>
               </div>
 
               {/* Grupos Musculares */}
               <div>
-                <label className="block text-xs font-bold text-[#143D30] mb-2">
+                <label className="block text-xs font-bold text-[#0B3B5A] mb-2">
                   Grupos musculares trabalhados * (selecione 1 ou mais)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1409,8 +1409,8 @@ export const AdminGymManager: React.FC = () => {
                           onClick={() => toggleMuscleGroupSelection(mg)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
                             selected
-                              ? 'bg-[#143D30] text-white border-[#143D30]'
-                              : 'bg-[#F5F2E9]/70 text-[#143D30] border-[#143D30]/15 hover:bg-[#F5F2E9]'
+                              ? 'bg-[#0B3B5A] text-white border-[#0B3B5A]'
+                              : 'bg-[#F1F6F6]/70 text-[#0B3B5A] border-[#0B3B5A]/15 hover:bg-[#F1F6F6]'
                           }`}
                         >
                           {mg.name}
@@ -1421,13 +1421,13 @@ export const AdminGymManager: React.FC = () => {
               </div>
 
               {/* Fotos */}
-              <div className="rounded-xl border border-[#143D30]/12 p-4 space-y-3 bg-[#F5F2E9]/35">
-                <p className="text-xs font-bold text-[#143D30]">
+              <div className="rounded-xl border border-[#0B3B5A]/12 p-4 space-y-3 bg-[#F1F6F6]/35">
+                <p className="text-xs font-bold text-[#0B3B5A]">
                   Fotos do Equipamento (compressão automática segura)
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   {editingEquipment.primaryPhotoUrl ? (
-                    <div className="relative w-28 h-24 rounded-xl overflow-hidden border border-[#143D30]/20">
+                    <div className="relative w-28 h-24 rounded-xl overflow-hidden border border-[#0B3B5A]/20">
                       <img
                         src={editingEquipment.primaryPhotoUrl}
                         alt="Foto principal"
@@ -1445,8 +1445,8 @@ export const AdminGymManager: React.FC = () => {
                     </div>
                   ) : null}
 
-                  <label className="px-3.5 py-2 rounded-xl border border-dashed border-[#143D30]/35 bg-white text-xs font-semibold text-[#143D30] cursor-pointer hover:bg-[#F5F2E9] flex items-center gap-1.5">
-                    <ImagePlus className="w-4 h-4 text-[#39775B]" />
+                  <label className="px-3.5 py-2 rounded-xl border border-dashed border-[#0B3B5A]/35 bg-white text-xs font-semibold text-[#0B3B5A] cursor-pointer hover:bg-[#F1F6F6] flex items-center gap-1.5">
+                    <ImagePlus className="w-4 h-4 text-[#2F7D24]" />
                     {photoUploading
                       ? 'Processando...'
                       : editingEquipment.primaryPhotoUrl
@@ -1460,8 +1460,8 @@ export const AdminGymManager: React.FC = () => {
                     />
                   </label>
 
-                  <label className="px-3.5 py-2 rounded-xl border border-dashed border-[#143D30]/25 bg-white text-xs font-semibold text-[#143D30]/80 cursor-pointer hover:bg-[#F5F2E9] flex items-center gap-1.5">
-                    <Plus className="w-4 h-4 text-[#39775B]" />
+                  <label className="px-3.5 py-2 rounded-xl border border-dashed border-[#0B3B5A]/25 bg-white text-xs font-semibold text-[#0B3B5A]/80 cursor-pointer hover:bg-[#F1F6F6] flex items-center gap-1.5">
+                    <Plus className="w-4 h-4 text-[#2F7D24]" />
                     Foto complementar ({editingEquipment.additionalPhotoUrls.length}/4)
                     <input
                       type="file"
@@ -1478,7 +1478,7 @@ export const AdminGymManager: React.FC = () => {
                     {editingEquipment.additionalPhotoUrls.map((url, idx) => (
                       <div
                         key={idx}
-                        className="relative w-20 h-16 rounded-lg overflow-hidden border border-[#143D30]/15"
+                        className="relative w-20 h-16 rounded-lg overflow-hidden border border-[#0B3B5A]/15"
                       >
                         <img src={url} alt={`Foto extra ${idx + 1}`} className="w-full h-full object-cover" />
                         <button
@@ -1502,10 +1502,10 @@ export const AdminGymManager: React.FC = () => {
               </div>
 
               {/* Vídeo demonstrativo (C22.4 — Validação estrita) */}
-              <div className="rounded-xl border border-[#143D30]/12 p-4 space-y-3 bg-white">
+              <div className="rounded-xl border border-[#0B3B5A]/12 p-4 space-y-3 bg-white">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-[#143D30] flex items-center gap-1.5">
-                    <Video className="w-4 h-4 text-[#39775B]" />
+                  <label className="text-xs font-bold text-[#0B3B5A] flex items-center gap-1.5">
+                    <Video className="w-4 h-4 text-[#2F7D24]" />
                     Vídeo Demonstrativo (YouTube, Vimeo ou HTTPS autorizado)
                   </label>
                 </div>
@@ -1520,7 +1520,7 @@ export const AdminGymManager: React.FC = () => {
                         videoUrl: e.target.value === 'none' ? '' : editingEquipment.videoUrl,
                       })
                     }
-                    className="px-3 py-2.5 rounded-xl border border-[#143D30]/15 text-xs font-semibold bg-white"
+                    className="px-3 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold bg-white"
                   >
                     <option value="none">Sem vídeo vinculado</option>
                     <option value="youtube">YouTube (link oficial)</option>
@@ -1544,7 +1544,7 @@ export const AdminGymManager: React.FC = () => {
                             ? 'https://.../video.mp4'
                             : 'Selecione o tipo de vídeo ao lado'
                     }
-                    className="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#143D30]/15 text-sm disabled:bg-slate-50"
+                    className="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-sm disabled:bg-slate-50"
                   />
                 </div>
 
@@ -1552,7 +1552,7 @@ export const AdminGymManager: React.FC = () => {
                   <p className="text-xs font-semibold text-red-700">{videoPreviewCheck.error}</p>
                 )}
 
-                <p className="text-[11px] text-[#143D30]/70 bg-[#F5F2E9] rounded-lg px-3 py-2">
+                <p className="text-[11px] text-[#0B3B5A]/70 bg-[#F1F6F6] rounded-lg px-3 py-2">
                   <strong>Aviso obrigatório:</strong> {GYM_DEMO_VIDEO_DISCLAIMER} Não cadastre links
                   fictícios ou código HTML/iframe arbitrário.
                 </p>
@@ -1561,7 +1561,7 @@ export const AdminGymManager: React.FC = () => {
               {/* Instruções, regulagens, segurança e fonte */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Instruções de utilização (verificadas)
                   </label>
                   <textarea
@@ -1575,11 +1575,11 @@ export const AdminGymManager: React.FC = () => {
                       })
                     }
                     placeholder="Passo a passo básico demonstrativo de utilização..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/15 text-xs"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Instruções de regulagem
                   </label>
                   <textarea
@@ -1593,11 +1593,11 @@ export const AdminGymManager: React.FC = () => {
                       })
                     }
                     placeholder="Ajuste de banco, encosto, pino de carga, travas..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/15 text-xs"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#143D30] mb-1">
+                  <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                     Orientações de segurança específicas
                   </label>
                   <textarea
@@ -1611,12 +1611,12 @@ export const AdminGymManager: React.FC = () => {
                       })
                     }
                     placeholder="Cuidados posturais, travamento, amplitude segura..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/15 text-xs"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs"
                   />
                 </div>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#143D30] mb-1">
+                    <label className="block text-xs font-bold text-[#0B3B5A] mb-1">
                       Fonte do conteúdo / referência
                     </label>
                     <input
@@ -1630,11 +1630,11 @@ export const AdminGymManager: React.FC = () => {
                         })
                       }
                       placeholder="Ex: Manual oficial do fabricante / Vídeo institucional"
-                      className="w-full px-3 py-2 rounded-xl border border-[#143D30]/15 text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#143D30] mb-1">Status</label>
+                    <label className="block text-xs font-bold text-[#0B3B5A] mb-1">Status</label>
                     <select
                       value={editingEquipment.status}
                       onChange={(e) =>
@@ -1643,7 +1643,7 @@ export const AdminGymManager: React.FC = () => {
                           status: e.target.value as GymEquipmentStatus,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#143D30]/15 text-xs font-semibold bg-white"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold bg-white"
                     >
                       <option value="published">Publicado (visível no App dos Moradores)</option>
                       <option value="disabled">Desativado (oculto, preserva histórico)</option>
@@ -1652,18 +1652,18 @@ export const AdminGymManager: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#143D30]/10 flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#0B3B5A]/10 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setEditingEquipment(null)}
-                  className="px-4 py-2.5 rounded-xl border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9]"
+                  className="px-4 py-2.5 rounded-xl border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy || photoUploading}
-                  className="px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241] disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73] disabled:opacity-50"
                 >
                   {busy ? 'Salvando...' : 'Salvar equipamento'}
                 </button>

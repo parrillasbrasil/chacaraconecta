@@ -84,7 +84,7 @@ import { PersonalTrainerEvolutionTab } from '../components/gym/PersonalTrainerEv
 import { PersonalTrainerMessagesTab } from '../components/gym/PersonalTrainerMessagesTab';
 import { PersonalTrainerTemplatesTab } from '../components/gym/PersonalTrainerTemplatesTab';
 import { PersonalTrainerWorkoutsTab } from '../components/gym/PersonalTrainerWorkoutsTab';
-import { ImageUploadSpecBadge } from '../components/ui/DesignSystem';
+import { BrandSymbol, ImageUploadSpecBadge } from '../components/ui/DesignSystem';
 
 type PortalTab =
   | 'overview'
@@ -511,9 +511,9 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
   if (!authReady || verifying) {
     return (
-      <div className="min-h-screen bg-[#F5F2E9] flex flex-col items-center justify-center gap-3 px-4 text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#39775B]" />
-        <p className="text-sm font-medium text-[#143D30]">
+      <div className="min-h-screen bg-[#F1F6F6] flex flex-col items-center justify-center gap-3 px-4 text-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#2F7D24]" />
+        <p className="text-sm font-medium text-[#0B3B5A]">
           Validando permissão profissional e CREF no servidor...
         </p>
       </div>
@@ -522,17 +522,17 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
   if (!backendAuth?.authorized) {
     return (
-      <div className="min-h-screen bg-[#F5F2E9] flex items-center justify-center px-4 py-10">
-        <div className="max-w-lg w-full bg-white rounded-2xl border border-[#143D30]/15 p-6 sm:p-8 space-y-5 shadow-sm">
+      <div className="min-h-screen bg-[#F1F6F6] flex items-center justify-center px-4 py-10">
+        <div className="max-w-lg w-full bg-white rounded-2xl border border-[#0B3B5A]/15 p-6 sm:p-8 space-y-5 shadow-sm">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-[#143D30]">
+              <h1 className="text-lg font-bold text-[#0B3B5A]">
                 Acesso ao Portal Profissional bloqueado
               </h1>
-              <p className="text-sm text-[#143D30]/75 mt-1 leading-relaxed">
+              <p className="text-sm text-[#0B3B5A]/75 mt-1 leading-relaxed">
                 {backendAuth?.message ||
                   'Sua conta não possui habilitação profissional ativa ou CREF verificado pelo Master.'}
               </p>
@@ -542,13 +542,13 @@ export const PersonalTrainerPortalPage: React.FC = () => {
           <div className="flex flex-wrap gap-2.5 pt-2">
             <Link
               to="/academia/personal/login"
-              className="px-4 py-2.5 rounded-xl bg-[#143D30] text-white text-sm font-semibold hover:bg-[#1e5241]"
+              className="px-4 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-sm font-semibold hover:bg-[#134E73]"
             >
               Voltar ao Login Profissional
             </Link>
             <Link
               to="/"
-              className="px-4 py-2.5 rounded-xl border border-[#143D30]/20 text-sm font-semibold text-[#143D30] hover:bg-[#F5F2E9]"
+              className="px-4 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6]"
             >
               Ir para Área do Morador
             </Link>
@@ -567,21 +567,19 @@ export const PersonalTrainerPortalPage: React.FC = () => {
   const profCrefRegionLabel = `${profCouncil}/${profUf}`.replace(/^\/|\/$/g, '') || 'CONFEF';
 
   return (
-    <div className="min-h-screen bg-[#F5F2E9] text-[#143D30] flex flex-col">
+    <div className="min-h-screen bg-[#F1F6F6] text-[#0B3B5A] flex flex-col">
       {/* Cabeçalho profissional com alternância de ambiente */}
-      <header className="bg-[#143D30] text-white border-b border-[#39775B]/40 sticky top-0 z-20">
+      <header className="bg-[#0B3B5A] text-white border-b border-[#2F7D24]/40 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#C8AD77] text-[#143D30] flex items-center justify-center shrink-0">
-              <Dumbbell className="w-5 h-5" />
-            </div>
+            <BrandSymbol size={36} onDark />
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#C8AD77] font-semibold truncate">
+              <p className="text-xs text-[#8BC34A] font-semibold truncate">
                 Portal do Personal Trainer · {activeTenant.name}
               </p>
               <div className="flex items-center gap-2 min-w-0">
                 <h1 className="text-sm sm:text-base font-bold truncate">{profDisplayName}</h1>
-                <span className="hidden sm:inline text-xs text-[#F5F2E9]/75 font-mono tabular-nums shrink-0">
+                <span className="hidden sm:inline text-xs text-[#F1F6F6]/75 font-mono tabular-nums shrink-0">
                   · {profCref} ({profCrefRegionLabel})
                 </span>
               </div>
@@ -592,14 +590,14 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void loadC24PortalData()}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#F5F2E9] transition-colors"
+              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#F1F6F6] transition-colors"
               title="Atualizar indicadores do portal"
             >
               <RefreshCw className={`w-4 h-4 ${c24Loading ? 'animate-spin' : ''}`} />
             </button>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-[#F5F2E9] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-[#F1F6F6] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Área do Morador</span>
@@ -608,7 +606,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-xs sm:text-sm font-medium text-[#F5F2E9] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-xs sm:text-sm font-medium text-[#F1F6F6] transition-colors"
               title="Encerrar sessão"
             >
               <LogOut className="w-4 h-4" />
@@ -618,7 +616,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
         </div>
 
         {/* Navegação secundária do Portal (C23 + C24) */}
-        <div className="bg-[#0f2f25] border-t border-white/10">
+        <div className="bg-[#072B42] border-t border-white/10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
             {(
               [
@@ -673,8 +671,8 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
                     isCurrent
-                      ? 'border-[#C8AD77] text-[#C8AD77]'
-                      : 'border-transparent text-[#F5F2E9]/75 hover:text-white'
+                      ? 'border-[#8BC34A] text-[#8BC34A]'
+                      : 'border-transparent text-[#F1F6F6]/75 hover:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -719,12 +717,12 @@ export const PersonalTrainerPortalPage: React.FC = () => {
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Barra de atalhos rápidos para criação e atualização de fichas */}
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-base font-bold text-[#143D30]">
+                <h2 className="text-base font-bold text-[#0B3B5A]">
                   Painel Operacional do Personal Trainer
                 </h2>
-                <p className="text-xs text-[#143D30]/70 mt-0.5">
+                <p className="text-xs text-[#0B3B5A]/70 mt-0.5">
                   Acesso rápido às prescrições individualizadas, biblioteca de modelos, agenda de
                   acompanhamento e notificações dos alunos autorizados.
                 </p>
@@ -733,7 +731,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('workouts')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs sm:text-sm font-semibold hover:bg-[#1e5241]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs sm:text-sm font-semibold hover:bg-[#134E73]"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Criar / Atualizar Ficha de Treino</span>
@@ -741,17 +739,17 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('templates')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-[#143D30] text-xs sm:text-sm font-semibold hover:bg-[#F5F2E9]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs sm:text-sm font-semibold hover:bg-[#F1F6F6]"
                 >
-                  <BookMarked className="w-4 h-4 text-[#39775B]" />
+                  <BookMarked className="w-4 h-4 text-[#2F7D24]" />
                   <span>Biblioteca de Modelos</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('agenda')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-[#143D30] text-xs sm:text-sm font-semibold hover:bg-[#F5F2E9]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs sm:text-sm font-semibold hover:bg-[#F1F6F6]"
                 >
-                  <CalendarClock className="w-4 h-4 text-[#C8AD77]" />
+                  <CalendarClock className="w-4 h-4 text-[#8BC34A]" />
                   <span>Agenda</span>
                 </button>
               </div>
@@ -759,58 +757,58 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
             {/* Indicadores principais exigidos pelo Complemento §2 */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#143D30]/60">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0B3B5A]/60">
                   Total de alunos ativos
                 </p>
-                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#143D30] tabular-nums">
+                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#0B3B5A] tabular-nums">
                   {activeLinks.length}
                 </p>
-                <p className="mt-1 text-[11px] text-[#39775B]">Vínculo bilateral autorizado</p>
+                <p className="mt-1 text-[11px] text-[#2F7D24]">Vínculo bilateral autorizado</p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#143D30]/60">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0B3B5A]/60">
                   Solicitações pendentes
                 </p>
-                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#143D30] tabular-nums">
+                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#0B3B5A] tabular-nums">
                   {incomingRequests.length}
                 </p>
-                <p className="mt-1 text-[11px] text-[#143D30]/65">
+                <p className="mt-1 text-[11px] text-[#0B3B5A]/65">
                   +{outgoingInvites.length} convite(s) enviado(s)
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#143D30]/60">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0B3B5A]/60">
                   Alunos c/ treinos ativos
                 </p>
-                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#143D30] tabular-nums">
+                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#0B3B5A] tabular-nums">
                   {studentsWithActiveWorkoutsCount}
                 </p>
-                <p className="mt-1 text-[11px] text-[#39775B]">
+                <p className="mt-1 text-[11px] text-[#2F7D24]">
                   {activePlans.length} ficha(s) vigente(s)
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#143D30]/60">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0B3B5A]/60">
                   Próximos da revisão
                 </p>
                 <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-amber-800 tabular-nums">
                   {workoutsNearReview.length}
                 </p>
-                <p className="mt-1 text-[11px] text-[#143D30]/65">Revisão nos próximos 7 dias</p>
+                <p className="mt-1 text-[11px] text-[#0B3B5A]/65">Revisão nos próximos 7 dias</p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-4 col-span-2 sm:col-span-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#143D30]/60">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-4 col-span-2 sm:col-span-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0B3B5A]/60">
                   Aguardando atualização
                 </p>
-                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#143D30] tabular-nums">
+                <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#0B3B5A] tabular-nums">
                   {workoutsAwaitingUpdate.length}
                 </p>
-                <p className="mt-1 text-[11px] text-[#143D30]/65">
+                <p className="mt-1 text-[11px] text-[#0B3B5A]/65">
                   Revisão solicitada ou vencida
                 </p>
               </div>
@@ -819,23 +817,23 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             {/* Grade do Dashboard: Treinos próximos de revisão / aguardando atualização + Últimas atividades dos alunos autorizados */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Treinos próximos da revisão & aguardando atualização */}
-              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
+              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#143D30] flex items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B3B5A] flex items-center gap-2">
                     <Clock className="w-4 h-4 text-amber-700" />
                     <span>Fichas próximas da revisão ou aguardando atualização</span>
                   </h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab('workouts')}
-                    className="text-xs font-semibold text-[#39775B] hover:underline"
+                    className="text-xs font-semibold text-[#2F7D24] hover:underline"
                   >
                     Ver todas
                   </button>
                 </div>
 
                 {workoutsNearReview.length === 0 && workoutsAwaitingUpdate.length === 0 ? (
-                  <p className="text-xs text-[#143D30]/65 py-3">
+                  <p className="text-xs text-[#0B3B5A]/65 py-3">
                     Nenhuma ficha prescrita com revisão pendente nos próximos 7 dias.
                   </p>
                 ) : (
@@ -852,13 +850,13 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       .map((plan) => (
                         <div
                           key={plan.planId}
-                          className="rounded-xl border border-[#143D30]/12 p-3.5 flex items-center justify-between gap-3"
+                          className="rounded-xl border border-[#0B3B5A]/12 p-3.5 flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-bold text-[#143D30] truncate">
+                            <p className="text-xs sm:text-sm font-bold text-[#0B3B5A] truncate">
                               {plan.title} (v{plan.versionNumber})
                             </p>
-                            <p className="text-xs text-[#143D30]/70">
+                            <p className="text-xs text-[#0B3B5A]/70">
                               Aluno: {plan.residentName} · Revisão:{' '}
                               <strong>{plan.reviewDate || 'Solicitada pelo aluno'}</strong>
                             </p>
@@ -869,7 +867,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                               if (plan.linkId) setSelectedWorkoutStudentLinkId(plan.linkId);
                               setActiveTab('workouts');
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241] shrink-0"
+                            className="px-3 py-1.5 rounded-lg bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73] shrink-0"
                           >
                             Atualizar
                           </button>
@@ -880,19 +878,19 @@ export const PersonalTrainerPortalPage: React.FC = () => {
               </section>
 
               {/* Últimas atividades dos alunos autorizados */}
-              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
+              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#143D30] flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#39775B]" />
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-[#2F7D24]" />
                     <span>Últimas atividades dos alunos autorizados</span>
                   </h3>
-                  <span className="text-[11px] font-semibold text-[#143D30]/60">
+                  <span className="text-[11px] font-semibold text-[#0B3B5A]/60">
                     Sessões executadas
                   </span>
                 </div>
 
                 {recentAuthorizedActivities.length === 0 ? (
-                  <p className="text-xs text-[#143D30]/65 py-3">
+                  <p className="text-xs text-[#0B3B5A]/65 py-3">
                     Nenhuma sessão de treino registrada pelos alunos autorizados até o momento.
                   </p>
                 ) : (
@@ -900,23 +898,23 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     {recentAuthorizedActivities.map((sess) => (
                       <div
                         key={sess.sessionId}
-                        className="rounded-xl border border-[#143D30]/12 p-3.5 flex items-center justify-between gap-3"
+                        className="rounded-xl border border-[#0B3B5A]/12 p-3.5 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-bold text-[#143D30]">
+                            <span className="text-xs font-bold text-[#0B3B5A]">
                               {sess.residentName}
                             </span>
-                            <span className="px-2 py-0.5 rounded bg-[#F5F2E9] text-[11px] font-semibold text-[#143D30]">
+                            <span className="px-2 py-0.5 rounded bg-[#F1F6F6] text-[11px] font-semibold text-[#0B3B5A]">
                               {GYM_WORKOUT_DIVISION_LABELS[sess.division]} · v{sess.planVersion}
                             </span>
                           </div>
-                          <p className="text-xs text-[#143D30]/75 truncate mt-0.5">
+                          <p className="text-xs text-[#0B3B5A]/75 truncate mt-0.5">
                             {sess.planTitle} · {sess.completedExercisesCount}/
                             {sess.totalExercisesPlanned} exercícios ({sess.totalSetsRecorded} séries)
                           </p>
                         </div>
-                        <span className="text-[11px] text-[#143D30]/60 tabular-nums shrink-0">
+                        <span className="text-[11px] text-[#0B3B5A]/60 tabular-nums shrink-0">
                           {sess.startedAtIso
                             ? new Date(sess.startedAtIso).toLocaleDateString('pt-BR')
                             : ''}
@@ -931,23 +929,23 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             {/* Grade secundária: Agenda de acompanhamento + Notificações e mensagens dos alunos */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Agenda de acompanhamento */}
-              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
+              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#143D30] flex items-center gap-2">
-                    <CalendarClock className="w-4 h-4 text-[#C8AD77]" />
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+                    <CalendarClock className="w-4 h-4 text-[#8BC34A]" />
                     <span>Agenda de acompanhamento</span>
                   </h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab('agenda')}
-                    className="text-xs font-semibold text-[#39775B] hover:underline"
+                    className="text-xs font-semibold text-[#2F7D24] hover:underline"
                   >
                     Abrir agenda
                   </button>
                 </div>
 
                 {upcomingAgendaItems.length === 0 ? (
-                  <p className="text-xs text-[#143D30]/65 py-3">
+                  <p className="text-xs text-[#0B3B5A]/65 py-3">
                     Nenhum atendimento ou revisão agendado na sua agenda privada.
                   </p>
                 ) : (
@@ -955,18 +953,18 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     {upcomingAgendaItems.map((ag) => (
                       <div
                         key={ag.agendaId}
-                        className="rounded-xl border border-[#143D30]/12 p-3.5 flex items-center justify-between gap-3"
+                        className="rounded-xl border border-[#0B3B5A]/12 p-3.5 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-[#143D30] truncate">
+                          <p className="text-xs sm:text-sm font-bold text-[#0B3B5A] truncate">
                             {ag.title}
                           </p>
-                          <p className="text-xs text-[#143D30]/70">
+                          <p className="text-xs text-[#0B3B5A]/70">
                             {GYM_AGENDA_ITEM_TYPE_LABELS[ag.itemType]}
                             {ag.residentName ? ` · Aluno: ${ag.residentName}` : ''}
                           </p>
                         </div>
-                        <span className="px-2.5 py-1 rounded bg-[#F5F2E9] text-xs font-mono font-bold text-[#143D30] tabular-nums shrink-0">
+                        <span className="px-2.5 py-1 rounded bg-[#F1F6F6] text-xs font-mono font-bold text-[#0B3B5A] tabular-nums shrink-0">
                           {ag.scheduledDate}
                           {ag.scheduledTime ? ` ${ag.scheduledTime}` : ''}
                         </span>
@@ -977,23 +975,23 @@ export const PersonalTrainerPortalPage: React.FC = () => {
               </section>
 
               {/* Notificações & Comunicação dos Alunos */}
-              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
+              <section className="lg:col-span-6 bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#143D30] flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-[#39775B]" />
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-[#2F7D24]" />
                     <span>Notificações e comunicações pendentes</span>
                   </h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab('messages')}
-                    className="text-xs font-semibold text-[#39775B] hover:underline"
+                    className="text-xs font-semibold text-[#2F7D24] hover:underline"
                   >
                     Ver comunicação
                   </button>
                 </div>
 
                 {openStudentMessages.length === 0 && incomingRequests.length === 0 ? (
-                  <p className="text-xs text-[#143D30]/65 py-3">
+                  <p className="text-xs text-[#0B3B5A]/65 py-3">
                     Nenhuma dúvida de exercício ou solicitação pendente no momento.
                   </p>
                 ) : (
@@ -1024,18 +1022,18 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     {openStudentMessages.slice(0, 4).map((msg) => (
                       <div
                         key={msg.messageId}
-                        className="rounded-xl border border-[#143D30]/12 p-3 flex items-center justify-between gap-3"
+                        className="rounded-xl border border-[#0B3B5A]/12 p-3 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#143D30] truncate">
+                          <p className="text-xs font-bold text-[#0B3B5A] truncate">
                             {msg.residentName} · {GYM_WORKOUT_MESSAGE_CATEGORY_LABELS[msg.category]}
                           </p>
-                          <p className="text-xs text-[#143D30]/75 truncate">{msg.messageText}</p>
+                          <p className="text-xs text-[#0B3B5A]/75 truncate">{msg.messageText}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setActiveTab('messages')}
-                          className="px-2.5 py-1 rounded-lg border border-[#143D30]/20 text-xs font-semibold text-[#143D30] shrink-0"
+                          className="px-2.5 py-1 rounded-lg border border-[#0B3B5A]/20 text-xs font-semibold text-[#0B3B5A] shrink-0"
                         >
                           Responder
                         </button>
@@ -1047,11 +1045,11 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             </div>
 
             {/* Identificação institucional e CREF */}
-            <section className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-3">
+            <section className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <BadgeCheck className="w-5 h-5 text-emerald-700" />
-                  <h3 className="text-sm font-bold text-[#143D30]">
+                  <h3 className="text-sm font-bold text-[#0B3B5A]">
                     Credencial Profissional Verificada · {profDisplayName} (CREF {profCref} ·{' '}
                     {profCrefRegionLabel})
                   </h3>
@@ -1060,7 +1058,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   Habilitação Profissional Ativa
                 </span>
               </div>
-              <div className="rounded-xl bg-[#F5F2E9] p-3.5 text-xs text-[#143D30]/80 leading-relaxed space-y-1">
+              <div className="rounded-xl bg-[#F1F6F6] p-3.5 text-xs text-[#0B3B5A]/80 leading-relaxed space-y-1">
                 <p>{GYM_CREF_BADGE_DISCLAIMER}</p>
                 <p>{GYM_PORTAL_INDEPENDENCE_NOTICE}</p>
               </div>
@@ -1160,39 +1158,39 @@ export const PersonalTrainerPortalPage: React.FC = () => {
         {/* TAB 6: MEUS ALUNOS ATIVOS (C23 + ATALHO DIRETO PARA FICHAS C24) */}
         {activeTab === 'students' && (
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-base font-bold text-[#143D30]">
+                <h2 className="text-base font-bold text-[#0B3B5A]">
                   Alunos com acompanhamento ativo ({activeLinks.length})
                 </h2>
-                <p className="text-xs text-[#143D30]/70 mt-0.5">
+                <p className="text-xs text-[#0B3B5A]/70 mt-0.5">
                   Acesso restrito exclusivamente a moradores com vínculo ativo e autorização
                   bilateral vigente.
                 </p>
               </div>
               <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
                   value={studentQuery}
                   onChange={(e) => setStudentQuery(e.target.value)}
                   placeholder="Pesquisar aluno ou observação..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                 />
               </div>
             </div>
 
             {gymProfessionalsLoading ? (
               <div className="py-10 flex justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-[#39775B]" />
+                <Loader2 className="w-6 h-6 animate-spin text-[#2F7D24]" />
               </div>
             ) : filteredActiveLinks.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-10 text-center space-y-2">
-                <Users className="w-8 h-8 text-[#143D30]/35 mx-auto" />
-                <p className="text-sm font-semibold text-[#143D30]">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-10 text-center space-y-2">
+                <Users className="w-8 h-8 text-[#0B3B5A]/35 mx-auto" />
+                <p className="text-sm font-semibold text-[#0B3B5A]">
                   Nenhum aluno ativo encontrado
                 </p>
-                <p className="text-xs text-[#143D30]/65 max-w-md mx-auto">
+                <p className="text-xs text-[#0B3B5A]/65 max-w-md mx-auto">
                   Aceite solicitações de moradores ou envie convites na aba &ldquo;Solicitações&rdquo;
                   para iniciar um acompanhamento autorizado.
                 </p>
@@ -1207,27 +1205,27 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   return (
                     <article
                       key={link.linkId}
-                      className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4"
+                      className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#143D30]/10 pb-4">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#0B3B5A]/10 pb-4">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-base font-bold text-[#143D30]">
+                            <h3 className="text-base font-bold text-[#0B3B5A]">
                               {link.residentName}
                             </h3>
                             {link.residentLotLabel && (
-                              <span className="text-xs font-medium text-[#143D30]/65">
+                              <span className="text-xs font-medium text-[#0B3B5A]/65">
                                 · {link.residentLotLabel}
                               </span>
                             )}
                             <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
                               Autorização ativa
                             </span>
-                            <span className="text-[11px] font-semibold text-[#143D30] bg-[#F5F2E9] border border-[#143D30]/15 px-2 py-0.5 rounded">
+                            <span className="text-[11px] font-semibold text-[#0B3B5A] bg-[#F1F6F6] border border-[#0B3B5A]/15 px-2 py-0.5 rounded">
                               {studentPlansCount} ficha(s) vigente(s)
                             </span>
                           </div>
-                          <p className="text-xs text-[#143D30]/60 mt-1 tabular-nums">
+                          <p className="text-xs text-[#0B3B5A]/60 mt-1 tabular-nums">
                             Autorizado pelo morador em:{' '}
                             {link.residentAuthorizedAt
                               ? new Date(link.residentAuthorizedAt).toLocaleDateString('pt-BR')
@@ -1242,7 +1240,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                               setSelectedWorkoutStudentLinkId(link.linkId);
                               setActiveTab('workouts');
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241]"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73]"
                           >
                             <ClipboardList className="w-3.5 h-3.5" />
                             <span>Gerenciar Fichas de Treino</span>
@@ -1264,9 +1262,9 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       <div className="space-y-2">
                         <label
                           htmlFor={`notes-${link.linkId}`}
-                          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#143D30]/75"
+                          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75"
                         >
-                          <MessageSquareText className="w-3.5 h-3.5 text-[#39775B]" />
+                          <MessageSquareText className="w-3.5 h-3.5 text-[#2F7D24]" />
                           <span>Observações profissionais relacionadas ao treino</span>
                         </label>
                         <textarea
@@ -1281,17 +1279,17 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                             }))
                           }
                           placeholder="Registre objetivos gerais de treino, preferências de horário, foco de acompanhamento (sem diagnósticos clínicos)..."
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                         />
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-[#143D30]/55 tabular-nums">
+                          <span className="text-[11px] text-[#0B3B5A]/55 tabular-nums">
                             {(notesDraftByLinkId[link.linkId] || '').length}/1000 caracteres
                           </span>
                           <button
                             type="button"
                             disabled={savingNotesLinkId === link.linkId}
                             onClick={() => void handleSaveNotes(link.linkId)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#39775B] text-white text-xs font-semibold hover:bg-[#2d6149] disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#1A5F86] disabled:opacity-60"
                           >
                             {savingNotesLinkId === link.linkId ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1314,14 +1312,14 @@ export const PersonalTrainerPortalPage: React.FC = () => {
         {activeTab === 'requests' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section className="lg:col-span-7 space-y-5">
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
-                <h2 className="text-base font-bold text-[#143D30] flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-[#39775B]" />
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
+                <h2 className="text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-[#2F7D24]" />
                   <span>Solicitações recebidas de moradores ({incomingRequests.length})</span>
                 </h2>
 
                 {incomingRequests.length === 0 ? (
-                  <p className="text-xs text-[#143D30]/65 py-3">
+                  <p className="text-xs text-[#0B3B5A]/65 py-3">
                     Nenhuma solicitação pendente de análise no momento.
                   </p>
                 ) : (
@@ -1329,13 +1327,13 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     {incomingRequests.map((req) => (
                       <div
                         key={req.linkId}
-                        className="rounded-xl border border-[#143D30]/12 p-4 space-y-3"
+                        className="rounded-xl border border-[#0B3B5A]/12 p-4 space-y-3"
                       >
                         <div>
-                          <p className="text-sm font-bold text-[#143D30]">
+                          <p className="text-sm font-bold text-[#0B3B5A]">
                             {req.residentName}{' '}
                             {req.residentLotLabel && (
-                              <span className="font-normal text-xs text-[#143D30]/65">
+                              <span className="font-normal text-xs text-[#0B3B5A]/65">
                                 · {req.residentLotLabel}
                               </span>
                             )}
@@ -1345,7 +1343,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                             acompanhamento.
                           </p>
                           {req.requestMessage && (
-                            <p className="mt-2 text-xs text-[#143D30]/80 bg-[#F5F2E9] rounded-lg p-2.5">
+                            <p className="mt-2 text-xs text-[#0B3B5A]/80 bg-[#F1F6F6] rounded-lg p-2.5">
                               “{req.requestMessage}”
                             </p>
                           )}
@@ -1355,7 +1353,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                             type="button"
                             disabled={actionBusyId === req.linkId}
                             onClick={() => void handleDecision(req, 'accept')}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#143D30] text-white text-xs font-semibold hover:bg-[#1e5241] disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-semibold hover:bg-[#134E73] disabled:opacity-60"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Aceitar acompanhamento</span>
@@ -1376,12 +1374,12 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4">
-                <h2 className="text-base font-bold text-[#143D30]">
+              <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4">
+                <h2 className="text-base font-bold text-[#0B3B5A]">
                   Convites enviados aguardando aceite ({outgoingInvites.length})
                 </h2>
                 {outgoingInvites.length === 0 ? (
-                  <p className="text-xs text-[#143D30]/65">
+                  <p className="text-xs text-[#0B3B5A]/65">
                     Nenhum convite pendente de resposta no momento.
                   </p>
                 ) : (
@@ -1389,13 +1387,13 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     {outgoingInvites.map((inv) => (
                       <div
                         key={inv.linkId}
-                        className="rounded-xl border border-[#143D30]/12 p-3.5 flex items-center justify-between gap-3"
+                        className="rounded-xl border border-[#0B3B5A]/12 p-3.5 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#143D30] truncate">
+                          <p className="text-sm font-semibold text-[#0B3B5A] truncate">
                             {inv.residentName}
                           </p>
-                          <p className="text-xs text-[#143D30]/65">
+                          <p className="text-xs text-[#0B3B5A]/65">
                             Aguardando aceite bilateral e autorização do morador.
                           </p>
                         </div>
@@ -1414,24 +1412,24 @@ export const PersonalTrainerPortalPage: React.FC = () => {
               </div>
 
               {historicalLinks.length > 0 && (
-                <div className="bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-3">
-                  <h2 className="text-sm font-bold text-[#143D30] flex items-center gap-2">
-                    <History className="w-4 h-4 text-[#143D30]/60" />
+                <div className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-3">
+                  <h2 className="text-sm font-bold text-[#0B3B5A] flex items-center gap-2">
+                    <History className="w-4 h-4 text-[#0B3B5A]/60" />
                     <span>Histórico de vínculos encerrados/recusados ({historicalLinks.length})</span>
                   </h2>
-                  <div className="divide-y divide-[#143D30]/10">
+                  <div className="divide-y divide-[#0B3B5A]/10">
                     {historicalLinks.map((item) => (
                       <div
                         key={item.linkId}
                         className="py-2.5 flex items-center justify-between gap-3 text-xs"
                       >
                         <div>
-                          <p className="font-semibold text-[#143D30]">{item.residentName}</p>
+                          <p className="font-semibold text-[#0B3B5A]">{item.residentName}</p>
                           {item.endedReason && (
-                            <p className="text-[#143D30]/65">Motivo: {item.endedReason}</p>
+                            <p className="text-[#0B3B5A]/65">Motivo: {item.endedReason}</p>
                           )}
                         </div>
-                        <span className="font-semibold text-[#143D30]/70">
+                        <span className="font-semibold text-[#0B3B5A]/70">
                           {GYM_PROFESSIONAL_LINK_STATUS_LABELS[item.status]}
                         </span>
                       </div>
@@ -1442,13 +1440,13 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             </section>
 
             {/* Convidar morador aprovado (Zero PII) */}
-            <section className="lg:col-span-5 bg-white rounded-2xl border border-[#143D30]/12 p-5 sm:p-6 space-y-4 self-start">
+            <section className="lg:col-span-5 bg-white rounded-2xl border border-[#0B3B5A]/12 p-5 sm:p-6 space-y-4 self-start">
               <div>
-                <h2 className="text-base font-bold text-[#143D30] flex items-center gap-2">
-                  <UserPlus className="w-4 h-4 text-[#39775B]" />
+                <h2 className="text-base font-bold text-[#0B3B5A] flex items-center gap-2">
+                  <UserPlus className="w-4 h-4 text-[#2F7D24]" />
                   <span>Convidar morador aprovado</span>
                 </h2>
-                <p className="text-xs text-[#143D30]/70 mt-1 leading-relaxed">
+                <p className="text-xs text-[#0B3B5A]/70 mt-1 leading-relaxed">
                   Pesquise pelo nome público de moradores aprovados. Por privacidade (LGPD), dados
                   pessoais não são exibidos; o acompanhamento só inicia após aceite explícito do
                   morador.
@@ -1457,7 +1455,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
               <form onSubmit={handleSendInvite} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Filtrar morador aprovado
                   </label>
                   <input
@@ -1465,19 +1463,19 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     value={memberSearch}
                     onChange={(e) => setMemberSearch(e.target.value)}
                     placeholder="Digite o nome do morador..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Selecionar morador
                   </label>
                   <select
                     required
                     value={selectedResidentId}
                     onChange={(e) => setSelectedResidentId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#143D30]/20 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                   >
                     <option value="">Selecione um morador aprovado...</option>
                     {invitableMembers.map((m) => (
@@ -1489,7 +1487,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                     Mensagem de convite (opcional)
                   </label>
                   <textarea
@@ -1498,14 +1496,14 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     value={inviteMessage}
                     onChange={(e) => setInviteMessage(e.target.value)}
                     placeholder="Ex.: Olá! Conforme conversamos, envio o convite para iniciarmos seu acompanhamento pela Academia Conecta."
-                    className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={inviting || !selectedResidentId}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#143D30] text-white text-sm font-semibold hover:bg-[#1e5241] disabled:opacity-60 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#0B3B5A] text-white text-sm font-semibold hover:bg-[#134E73] disabled:opacity-60 flex items-center justify-center gap-2"
                 >
                   {inviting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1523,38 +1521,38 @@ export const PersonalTrainerPortalPage: React.FC = () => {
         {activeTab === 'profile' && ownGymProfessional && (
           <form
             onSubmit={handleSaveProfile}
-            className="bg-white rounded-2xl border border-[#143D30]/12 p-6 sm:p-8 space-y-6"
+            className="bg-white rounded-2xl border border-[#0B3B5A]/12 p-6 sm:p-8 space-y-6"
           >
-            <div className="border-b border-[#143D30]/10 pb-4">
-              <h2 className="text-lg font-bold text-[#143D30]">
+            <div className="border-b border-[#0B3B5A]/10 pb-4">
+              <h2 className="text-lg font-bold text-[#0B3B5A]">
                 Meu Perfil Profissional no Guia da Academia Conecta
               </h2>
-              <p className="text-xs text-[#143D30]/70 mt-1">
+              <p className="text-xs text-[#0B3B5A]/70 mt-1">
                 Seus dados de CREF verificados são gerenciados exclusivamente pelo Master. Você pode
                 atualizar sua foto, apresentação, especialidades, modalidades, horários e canais de
                 contato.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl bg-[#F5F2E9] p-4 border border-[#143D30]/10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl bg-[#F1F6F6] p-4 border border-[#0B3B5A]/10">
               <div>
-                <p className="text-[11px] uppercase font-semibold text-[#143D30]/60">
+                <p className="text-[11px] uppercase font-semibold text-[#0B3B5A]/60">
                   Número CREF (verificado)
                 </p>
-                <p className="text-sm font-bold font-mono tabular-nums text-[#143D30] mt-0.5">
+                <p className="text-sm font-bold font-mono tabular-nums text-[#0B3B5A] mt-0.5">
                   {ownGymProfessional.crefNumber}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] uppercase font-semibold text-[#143D30]/60">
+                <p className="text-[11px] uppercase font-semibold text-[#0B3B5A]/60">
                   Conselho Regional / UF
                 </p>
-                <p className="text-sm font-bold text-[#143D30] mt-0.5">
+                <p className="text-sm font-bold text-[#0B3B5A] mt-0.5">
                   {ownGymProfessional.regionalCouncil} / {ownGymProfessional.councilState}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] uppercase font-semibold text-[#143D30]/60">
+                <p className="text-[11px] uppercase font-semibold text-[#0B3B5A]/60">
                   Status de Verificação
                 </p>
                 <p className="text-sm font-bold text-emerald-800 mt-0.5">Verificado pelo Master</p>
@@ -1563,10 +1561,10 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
               <div className="md:col-span-4 space-y-2.5">
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75">
                   Foto profissional
                 </label>
-                <div className="w-28 h-28 rounded-2xl bg-[#F5F2E9] border border-[#143D30]/15 overflow-hidden flex items-center justify-center">
+                <div className="w-28 h-28 rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/15 overflow-hidden flex items-center justify-center">
                   {profilePhotoUrl ? (
                     <img
                       src={profilePhotoUrl}
@@ -1574,11 +1572,11 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <Dumbbell className="w-8 h-8 text-[#143D30]/35" />
+                    <Dumbbell className="w-8 h-8 text-[#0B3B5A]/35" />
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#143D30]/20 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Alterar foto</span>
                     <input
@@ -1594,7 +1592,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
               <div className="md:col-span-8 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                     Apresentação profissional *
                   </label>
                   <textarea
@@ -1603,12 +1601,12 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                     maxLength={1200}
                     value={profileBio}
                     onChange={(e) => setProfileBio(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#143D30]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#39775B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2F7D24]"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                       Formação complementar
                     </label>
                     <input
@@ -1617,11 +1615,11 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       value={profileAdditionalTraining}
                       onChange={(e) => setProfileAdditionalTraining(e.target.value)}
                       placeholder="Ex.: Pós em Biomecânica"
-                      className="w-full px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                       Resumo de experiência
                     </label>
                     <input
@@ -1630,7 +1628,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       value={profileExperience}
                       onChange={(e) => setProfileExperience(e.target.value)}
                       placeholder="Ex.: 8 anos em treinamento personalizado"
-                      className="w-full px-3.5 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                     />
                   </div>
                 </div>
@@ -1638,7 +1636,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75">
                 Especialidades * (selecione ao menos 1)
               </label>
               <div className="flex flex-wrap gap-2">
@@ -1651,8 +1649,8 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       onClick={() => toggleSpecialty(spec)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                         selected
-                          ? 'bg-[#143D30] text-white border-[#143D30]'
-                          : 'bg-white text-[#143D30] border-[#143D30]/20 hover:bg-[#F5F2E9]'
+                          ? 'bg-[#0B3B5A] text-white border-[#0B3B5A]'
+                          : 'bg-white text-[#0B3B5A] border-[#0B3B5A]/20 hover:bg-[#F1F6F6]'
                       }`}
                     >
                       {spec}
@@ -1666,12 +1664,12 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   value={customSpecialty}
                   onChange={(e) => setCustomSpecialty(e.target.value)}
                   placeholder="Outra especialidade..."
-                  className="flex-1 px-3 py-1.5 rounded-lg border border-[#143D30]/20 text-xs"
+                  className="flex-1 px-3 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-xs"
                 />
                 <button
                   type="button"
                   onClick={addCustomSpecialty}
-                  className="px-3 py-1.5 rounded-lg border border-[#143D30]/25 text-xs font-semibold hover:bg-[#F5F2E9]"
+                  className="px-3 py-1.5 rounded-lg border border-[#0B3B5A]/25 text-xs font-semibold hover:bg-[#F1F6F6]"
                 >
                   Adicionar
                 </button>
@@ -1679,7 +1677,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
             </div>
 
             <div className="space-y-2.5">
-              <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75">
                 Modalidades de atendimento *
               </label>
               <div className="flex flex-wrap gap-2">
@@ -1692,8 +1690,8 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                       onClick={() => toggleServiceMode(mode)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                         selected
-                          ? 'bg-[#39775B] text-white border-[#39775B]'
-                          : 'bg-white text-[#143D30] border-[#143D30]/20 hover:bg-[#F5F2E9]'
+                          ? 'bg-[#2F7D24] text-white border-[#2F7D24]'
+                          : 'bg-white text-[#0B3B5A] border-[#0B3B5A]/20 hover:bg-[#F1F6F6]'
                       }`}
                     >
                       {mode}
@@ -1705,7 +1703,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                   Horários disponíveis
                 </label>
                 <input
@@ -1714,11 +1712,11 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   value={profileAvailability}
                   onChange={(e) => setProfileAvailability(e.target.value)}
                   placeholder="Seg a Sex · 06h às 11h"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                   WhatsApp (opcional)
                 </label>
                 <input
@@ -1727,11 +1725,11 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   value={profileWhatsapp}
                   onChange={(e) => setProfileWhatsapp(e.target.value)}
                   placeholder="(11) 99999-9999"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                   Instagram (opcional)
                 </label>
                 <input
@@ -1740,11 +1738,11 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   value={profileInstagram}
                   onChange={(e) => setProfileInstagram(e.target.value)}
                   placeholder="@seuperfil"
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#143D30]/75 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-[#0B3B5A]/75 mb-1">
                   Site HTTPS (opcional)
                 </label>
                 <input
@@ -1753,17 +1751,17 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                   value={profileWebsiteUrl}
                   onChange={(e) => setProfileWebsiteUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
                 />
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 text-sm text-[#143D30] cursor-pointer">
+            <label className="flex items-start gap-2.5 text-sm text-[#0B3B5A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={profilePublishAuthorized}
                 onChange={(e) => setProfilePublishAuthorized(e.target.checked)}
-                className="mt-1 rounded border-[#143D30]/30 text-[#39775B]"
+                className="mt-1 rounded border-[#0B3B5A]/30 text-[#2F7D24]"
               />
               <span>
                 Autorizo a divulgação gratuita do meu perfil profissional no Guia de Personal
@@ -1775,7 +1773,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-sm font-semibold hover:bg-[#1e5241] disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-sm font-semibold hover:bg-[#134E73] disabled:opacity-60"
               >
                 {savingProfile ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1797,15 +1795,15 @@ export const PersonalTrainerPortalPage: React.FC = () => {
           aria-modal="true"
         >
           <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h3 className="text-base font-bold text-[#143D30]">
+            <h3 className="text-base font-bold text-[#0B3B5A]">
               Encerrar acompanhamento com {endingLink.residentName}?
             </h3>
-            <p className="text-xs text-[#143D30]/75 leading-relaxed">
+            <p className="text-xs text-[#0B3B5A]/75 leading-relaxed">
               O encerramento bloqueia imediatamente seu acesso aos dados atuais do morador,
               preservando os registros históricos e a trilha de auditoria.
             </p>
             <div>
-              <label className="block text-xs font-semibold text-[#143D30]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#0B3B5A]/80 mb-1">
                 Motivo do encerramento (opcional)
               </label>
               <textarea
@@ -1814,14 +1812,14 @@ export const PersonalTrainerPortalPage: React.FC = () => {
                 value={endReason}
                 onChange={(e) => setEndReason(e.target.value)}
                 placeholder="Ex.: Conclusão do ciclo de acompanhamento."
-                className="w-full px-3 py-2 rounded-xl border border-[#143D30]/20 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-[#0B3B5A]/20 text-sm"
               />
             </div>
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setEndingLink(null)}
-                className="px-4 py-2 rounded-xl border border-[#143D30]/20 text-xs font-semibold text-[#143D30]"
+                className="px-4 py-2 rounded-xl border border-[#0B3B5A]/20 text-xs font-semibold text-[#0B3B5A]"
               >
                 Cancelar
               </button>
@@ -1838,7 +1836,7 @@ export const PersonalTrainerPortalPage: React.FC = () => {
         </div>
       )}
 
-      <footer className="py-4 px-4 text-center text-xs text-[#143D30]/60 border-t border-[#143D30]/10">
+      <footer className="py-4 px-4 text-center text-xs text-[#0B3B5A]/60 border-t border-[#0B3B5A]/10">
         Chácara Conecta v{APP_VERSION} · Desenvolvido por MODTRAX
       </footer>
     </div>

@@ -466,48 +466,48 @@ export const AdminSponsorsManager: React.FC = () => {
     <div className="space-y-6">
       {/* Resumo do Programa Anual de Patrocinadores 2027 (C15) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#C8AD77]/45 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65 inline-flex items-center gap-1.5">
-            <Crown className="w-3.5 h-3.5 text-[#8A6D2F]" />
+        <div className="rounded-2xl bg-white border border-[#8BC34A]/45 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65 inline-flex items-center gap-1.5">
+            <Crown className="w-3.5 h-3.5 text-[#1B7F8C]" />
             <span>Patrocinador Master (2027)</span>
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {activeMasterSponsors.length} / 1 vaga
           </div>
-          <div className="text-[11px] text-[#8A6D2F] font-medium">
+          <div className="text-[11px] text-[#1B7F8C] font-medium">
             Maior destaque visual na Home e nos eventos
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65 inline-flex items-center gap-1.5">
-            <Award className="w-3.5 h-3.5 text-[#39775B]" />
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65 inline-flex items-center gap-1.5">
+            <Award className="w-3.5 h-3.5 text-[#2F7D24]" />
             <span>Patrocinadores Oficiais (2027)</span>
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {activeOfficialSponsors.length} / 6 vagas
           </div>
-          <div className="text-[11px] text-[#39775B]">
+          <div className="text-[11px] text-[#2F7D24]">
             Destaque visual equivalente entre si
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Marcas em Divulgação Ativa</div>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Marcas em Divulgação Ativa</div>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {activeSponsors.length} ativas
           </div>
-          <div className="text-[11px] text-[#242424]/60">
+          <div className="text-[11px] text-[#16232D]/60">
             {inactiveSponsors.length} inativa(s) no catálogo
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <div className="text-xs text-[#242424]/65">Banners Promocionais Ativos</div>
-          <div className="font-mono text-2xl font-semibold text-[#39775B] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <div className="text-xs text-[#16232D]/65">Banners Promocionais Ativos</div>
+          <div className="font-mono text-2xl font-semibold text-[#2F7D24] tabular-nums">
             {sponsorsWithBannersCount} banners
           </div>
-          <div className="text-[11px] text-[#242424]/60">
+          <div className="text-[11px] text-[#16232D]/60">
             Exibidos na Home, Eventos e Nossos Patrocinadores
           </div>
         </div>
@@ -529,9 +529,9 @@ export const AdminSponsorsManager: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#143D30]/5 border border-[#143D30]/15 p-4 text-xs text-[#143D30] flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[#0B3B5A]/5 border border-[#0B3B5A]/15 p-4 text-xs text-[#0B3B5A] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 max-w-3xl">
-            <ShieldCheck className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
             <span>
               <strong>Divulgação Institucional:</strong> Este módulo destina-se
               exclusivamente a divulgar as marcas que apoiam os eventos do Chácara (1 Patrocinador
@@ -544,7 +544,7 @@ export const AdminSponsorsManager: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleSync()}
-              className="px-3 py-2 rounded-xl bg-white border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-white border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sincronizar</span>
@@ -552,9 +552,9 @@ export const AdminSponsorsManager: React.FC = () => {
             <button
               type="button"
               onClick={openCreateSponsor}
-              className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-[#C8AD77]" />
+              <Plus className="w-4 h-4 text-[#8BC34A]" />
               <span>Cadastrar Patrocinador</span>
             </button>
           </div>
@@ -565,12 +565,12 @@ export const AdminSponsorsManager: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             banner.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {banner.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
           )}
@@ -579,7 +579,7 @@ export const AdminSponsorsManager: React.FC = () => {
       )}
 
       {/* Barra de Filtros C15 (Ativo/Inativo e Master/Oficial) */}
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -594,8 +594,8 @@ export const AdminSponsorsManager: React.FC = () => {
               onClick={() => setStatusFilter(st.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === st.id
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'bg-[#F5F2E9] text-[#242424]/75 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'bg-[#F1F6F6] text-[#16232D]/75 hover:text-[#0B3B5A]'
               }`}
             >
               {st.label}
@@ -607,7 +607,7 @@ export const AdminSponsorsManager: React.FC = () => {
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value as 'all' | 'master' | 'official')}
-            className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3 py-1.5 text-xs text-[#143D30] font-medium"
+            className="rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3 py-1.5 text-xs text-[#0B3B5A] font-medium"
           >
             <option value="all">Todas as categorias (Master & Oficial)</option>
             <option value="master">Patrocinador Master (1 vaga)</option>
@@ -618,12 +618,12 @@ export const AdminSponsorsManager: React.FC = () => {
 
       {/* Grade de Patrocinadores Ordenada por Categoria (Master primeiro) e Ordem de Exibição */}
       {filteredSponsors.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center space-y-3">
-          <Award className="w-9 h-9 text-[#C8AD77] mx-auto" />
-          <h3 className="font-editorial text-lg font-semibold text-[#143D30]">
+        <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center space-y-3">
+          <Award className="w-9 h-9 text-[#8BC34A] mx-auto" />
+          <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
             Nenhum patrocinador encontrado com os filtros selecionados
           </h3>
-          <p className="text-xs text-[#242424]/70">
+          <p className="text-xs text-[#16232D]/70">
             Ajuste os filtros acima ou cadastre um novo patrocinador do programa anual.
           </p>
         </div>
@@ -641,15 +641,15 @@ export const AdminSponsorsManager: React.FC = () => {
                 key={sponsor.sponsorId}
                 className={`rounded-3xl bg-white border overflow-hidden flex flex-col justify-between transition-all ${
                   isMaster
-                    ? 'border-[#C8AD77] ring-2 ring-[#C8AD77]/25 md:col-span-2'
-                    : 'border-[#143D30]/10'
+                    ? 'border-[#8BC34A] ring-2 ring-[#8BC34A]/25 md:col-span-2'
+                    : 'border-[#0B3B5A]/10'
                 }`}
               >
                 <div className="p-5 sm:p-6 space-y-4">
                   {/* Cabeçalho com Logotipo Oficial Preservado */}
                   <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                     <div
-                      className={`rounded-2xl bg-[#FAF8F2] border border-[#143D30]/12 flex items-center justify-center p-2.5 shrink-0 overflow-hidden ${
+                      className={`rounded-2xl bg-[#F8FBFB] border border-[#0B3B5A]/12 flex items-center justify-center p-2.5 shrink-0 overflow-hidden ${
                         isMaster ? 'w-24 h-24' : 'w-20 h-20'
                       }`}
                     >
@@ -660,7 +660,7 @@ export const AdminSponsorsManager: React.FC = () => {
                           className="max-w-full max-h-full object-contain"
                         />
                       ) : (
-                        <span className="font-editorial text-xl font-semibold text-[#143D30]">
+                        <span className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                           {getCompanyInitials(sponsor.companyName)}
                         </span>
                       )}
@@ -672,19 +672,19 @@ export const AdminSponsorsManager: React.FC = () => {
                           <span
                             className={`px-2.5 py-0.5 rounded-lg inline-flex items-center gap-1 uppercase tracking-wider ${
                               isMaster
-                                ? 'bg-[#143D30] text-[#C8AD77]'
-                                : 'bg-[#39775B]/12 text-[#143D30]'
+                                ? 'bg-[#0B3B5A] text-[#8BC34A]'
+                                : 'bg-[#2F7D24]/12 text-[#0B3B5A]'
                             }`}
                           >
                             {isMaster ? (
-                              <Crown className="w-3.5 h-3.5 text-[#C8AD77]" />
+                              <Crown className="w-3.5 h-3.5 text-[#8BC34A]" />
                             ) : (
-                              <Award className="w-3.5 h-3.5 text-[#39775B]" />
+                              <Award className="w-3.5 h-3.5 text-[#2F7D24]" />
                             )}
                             <span>{publicTierLabel}</span>
                           </span>
-                          <span className="px-2 py-0.5 rounded-lg bg-[#F5F2E9] text-[#143D30] font-mono inline-flex items-center gap-1">
-                            <ArrowUpDown className="w-3 h-3 text-[#39775B]" />
+                          <span className="px-2 py-0.5 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] font-mono inline-flex items-center gap-1">
+                            <ArrowUpDown className="w-3 h-3 text-[#2F7D24]" />
                             <span>Ordem #{sponsor.displayOrder ?? 1}</span>
                           </span>
                         </div>
@@ -692,7 +692,7 @@ export const AdminSponsorsManager: React.FC = () => {
                         <span
                           className={`px-2.5 py-0.5 rounded-lg ${
                             isActive
-                              ? 'bg-[#143D30]/10 text-[#143D30]'
+                              ? 'bg-[#0B3B5A]/10 text-[#0B3B5A]'
                               : 'bg-stone-200 text-stone-700'
                           }`}
                         >
@@ -701,15 +701,15 @@ export const AdminSponsorsManager: React.FC = () => {
                       </div>
 
                       <h3
-                        className={`font-editorial font-semibold text-[#143D30] leading-tight ${
+                        className={`font-editorial font-semibold text-[#0B3B5A] leading-tight ${
                           isMaster ? 'text-xl sm:text-2xl' : 'text-lg'
                         }`}
                       >
                         {sponsor.companyName}
                       </h3>
 
-                      <div className="text-[11px] text-[#242424]/65 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="font-medium text-[#143D30]">
+                      <div className="text-[11px] text-[#16232D]/65 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-medium text-[#0B3B5A]">
                           {sponsor.category || 'Parceiro Oficial'}
                         </span>
                         <span>·</span>
@@ -725,43 +725,43 @@ export const AdminSponsorsManager: React.FC = () => {
 
                   {/* Prévia da Imagem Promocional / Banner se configurada */}
                   {sponsor.promotionalImageUrl && (
-                    <div className="rounded-2xl overflow-hidden border border-[#143D30]/10 bg-[#FAF8F2] relative h-36">
+                    <div className="rounded-2xl overflow-hidden border border-[#0B3B5A]/10 bg-[#F8FBFB] relative h-36">
                       <img
                         src={sponsor.promotionalImageUrl}
                         alt={`Banner promocional ${sponsor.companyName}`}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#143D30]/85 text-[#F5F2E9] text-[10px] font-semibold">
+                      <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#0B3B5A]/85 text-[#F1F6F6] text-[10px] font-semibold">
                         Banner Promocional Ativo
                       </div>
                     </div>
                   )}
 
-                  <p className="text-xs text-[#242424]/80 leading-relaxed">{sponsor.description}</p>
+                  <p className="text-xs text-[#16232D]/80 leading-relaxed">{sponsor.description}</p>
 
                   {/* Contatos e Links Externos */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#143D30] font-medium pt-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#0B3B5A] font-medium pt-1">
                     {sponsor.websiteUrl && (
                       <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
-                        <Globe className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+                        <Globe className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
                         <span className="truncate">{sponsor.websiteUrl}</span>
                       </span>
                     )}
                     {sponsor.instagram && (
                       <span className="inline-flex items-center gap-1">
-                        <Instagram className="w-3.5 h-3.5 text-[#39775B]" />
+                        <Instagram className="w-3.5 h-3.5 text-[#2F7D24]" />
                         <span>{sponsor.instagram}</span>
                       </span>
                     )}
                     {sponsor.whatsapp && (
                       <span className="inline-flex items-center gap-1 font-mono">
-                        <MessageCircle className="w-3.5 h-3.5 text-[#39775B]" />
+                        <MessageCircle className="w-3.5 h-3.5 text-[#2F7D24]" />
                         <span>{sponsor.whatsapp}</span>
                       </span>
                     )}
                     {sponsor.contactPhone && (
                       <span className="inline-flex items-center gap-1 font-mono">
-                        <Phone className="w-3.5 h-3.5 text-[#39775B]" />
+                        <Phone className="w-3.5 h-3.5 text-[#2F7D24]" />
                         <span>{sponsor.contactPhone}</span>
                       </span>
                     )}
@@ -769,12 +769,12 @@ export const AdminSponsorsManager: React.FC = () => {
 
                   {/* Benefício Opcional (Clube de Benefícios Independente) */}
                   {sponsor.residentBenefit && (
-                    <div className="rounded-2xl bg-[#F5F2E9] border border-[#C8AD77]/35 p-3 text-xs space-y-0.5">
-                      <div className="font-semibold text-[#143D30] inline-flex items-center gap-1.5 text-[11px]">
-                        <Gift className="w-3.5 h-3.5 text-[#39775B]" />
+                    <div className="rounded-2xl bg-[#F1F6F6] border border-[#8BC34A]/35 p-3 text-xs space-y-0.5">
+                      <div className="font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5 text-[11px]">
+                        <Gift className="w-3.5 h-3.5 text-[#2F7D24]" />
                         <span>Participante do Clube de Benefícios (Independente)</span>
                       </div>
-                      <p className="text-[#242424]/80 text-[11px] leading-relaxed">
+                      <p className="text-[#16232D]/80 text-[11px] leading-relaxed">
                         {sponsor.residentBenefit}
                       </p>
                     </div>
@@ -782,14 +782,14 @@ export const AdminSponsorsManager: React.FC = () => {
                 </div>
 
                 {/* Rodapé de Ações */}
-                <div className="px-5 py-3.5 border-t border-[#143D30]/10 bg-[#F5F2E9]/50 flex flex-wrap items-center justify-between gap-2">
+                <div className="px-5 py-3.5 border-t border-[#0B3B5A]/10 bg-[#F1F6F6]/50 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {canManage && (
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleQuickStatusToggle(sponsor)}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                       >
                         {isActive ? (
                           <>
@@ -798,7 +798,7 @@ export const AdminSponsorsManager: React.FC = () => {
                           </>
                         ) : (
                           <>
-                            <PlayCircle className="w-3.5 h-3.5 text-[#39775B]" />
+                            <PlayCircle className="w-3.5 h-3.5 text-[#2F7D24]" />
                             <span>Ativar</span>
                           </>
                         )}
@@ -808,10 +808,10 @@ export const AdminSponsorsManager: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openCampaignsModal(sponsor)}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer"
                       title="Gerenciar cupons opcionais no Clube de Benefícios independente"
                     >
-                      <Gift className="w-3.5 h-3.5 text-[#39775B]" />
+                      <Gift className="w-3.5 h-3.5 text-[#2F7D24]" />
                       <span>Clube de Benefícios ({campaignsCount})</span>
                     </button>
                   </div>
@@ -821,9 +821,9 @@ export const AdminSponsorsManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEditSponsor(sponsor)}
-                        className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold hover:bg-[#134E73] inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Edit3 className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <Edit3 className="w-3.5 h-3.5 text-[#8BC34A]" />
                         <span>Editar Dados</span>
                       </button>
                     )}
@@ -842,7 +842,7 @@ export const AdminSponsorsManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] cursor-pointer"
+                            className="px-2 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] cursor-pointer"
                           >
                             Cancelar
                           </button>
@@ -870,27 +870,27 @@ export const AdminSponsorsManager: React.FC = () => {
           ===================================================================== */}
       {sponsorModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B3B5A]/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleSubmitSponsor}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#0B3B5A]/15 p-6 sm:p-8 space-y-5 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Divulgação dos Patrocinadores (Programa Anual 2027)
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   {editingExisting ? 'Editar Patrocinador' : 'Cadastrar Patrocinador'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSponsorModalOpen(false)}
-                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+                className="p-2 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] hover:bg-[#E1ECEC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -899,7 +899,7 @@ export const AdminSponsorsManager: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               {/* 1. Nome da empresa */}
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   1. Nome da Empresa *
                 </label>
                 <input
@@ -912,13 +912,13 @@ export const AdminSponsorsManager: React.FC = () => {
                     setSponsorForm({ ...sponsorForm, companyName: e.target.value })
                   }
                   placeholder="Ex.: VerdeSolar Engenharia & Energia Limpa"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               {/* 9. Categoria de patrocínio (Oficial | Master) */}
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   2. Categoria de Patrocínio *
                 </label>
                 <select
@@ -931,7 +931,7 @@ export const AdminSponsorsManager: React.FC = () => {
                       displayOrder: nextTier === 'master' ? 0 : Math.max(1, sponsorForm.displayOrder),
                     });
                   }}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#143D30] font-medium"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#0B3B5A] font-medium"
                 >
                   {SPONSOR_COMMERCIAL_CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -943,7 +943,7 @@ export const AdminSponsorsManager: React.FC = () => {
 
               {/* 5. Segmento */}
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   3. Segmento de Atuação *
                 </label>
                 <input
@@ -954,13 +954,13 @@ export const AdminSponsorsManager: React.FC = () => {
                   value={sponsorForm.category}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, category: e.target.value })}
                   placeholder="Ex.: Arquitetura, Gastronomia, Saúde, Educação"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               {/* 11. Status ativo ou inativo */}
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   4. Status de Divulgação *
                 </label>
                 <select
@@ -971,7 +971,7 @@ export const AdminSponsorsManager: React.FC = () => {
                       status: e.target.value as 'active' | 'inactive',
                     })
                   }
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#143D30] font-medium"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#0B3B5A] font-medium"
                 >
                   <option value="active">Ativo (Visível no App dos Moradores)</option>
                   <option value="inactive">Inativo (Oculto da divulgação pública)</option>
@@ -980,7 +980,7 @@ export const AdminSponsorsManager: React.FC = () => {
 
               {/* 12. Ordem de exibição */}
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   5. Ordem de Exibição (0 a 999) *
                 </label>
                 <input
@@ -998,38 +998,38 @@ export const AdminSponsorsManager: React.FC = () => {
                       ),
                     })
                   }
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               {/* 10. Período de divulgação (Início e Término) */}
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   6. Período de Divulgação — Início
                 </label>
                 <input
                   type="date"
                   value={sponsorForm.validFrom}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, validFrom: e.target.value })}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   7. Período de Divulgação — Término
                 </label>
                 <input
                   type="date"
                   value={sponsorForm.validUntil}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, validUntil: e.target.value })}
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               {/* 4. Descrição institucional */}
               <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   8. Descrição Institucional *
                 </label>
                 <textarea
@@ -1042,13 +1042,13 @@ export const AdminSponsorsManager: React.FC = () => {
                     setSponsorForm({ ...sponsorForm, description: e.target.value })
                   }
                   placeholder="Apresentação institucional da marca e seus serviços para os moradores..."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               {/* 6. Site, 7. Instagram, 8. WhatsApp, Telefone */}
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   9. Site Oficial
                 </label>
                 <input
@@ -1057,12 +1057,12 @@ export const AdminSponsorsManager: React.FC = () => {
                   value={sponsorForm.websiteUrl}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, websiteUrl: e.target.value })}
                   placeholder="https://www.empresa.com.br"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   10. Instagram
                 </label>
                 <input
@@ -1071,12 +1071,12 @@ export const AdminSponsorsManager: React.FC = () => {
                   value={sponsorForm.instagram}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, instagram: e.target.value })}
                   placeholder="@empresaoficial"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   11. WhatsApp (com DDD)
                 </label>
                 <input
@@ -1085,12 +1085,12 @@ export const AdminSponsorsManager: React.FC = () => {
                   value={sponsorForm.whatsapp}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, whatsapp: e.target.value })}
                   placeholder="5551999990000"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#143D30] mb-1">
+                <label className="block font-semibold text-[#0B3B5A] mb-1">
                   Telefone Fixo / Comercial (Opcional)
                 </label>
                 <input
@@ -1101,19 +1101,19 @@ export const AdminSponsorsManager: React.FC = () => {
                     setSponsorForm({ ...sponsorForm, contactPhone: e.target.value })
                   }
                   placeholder="(51) 3300-0000"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3.5 py-2.5 font-mono text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2.5 font-mono text-[#16232D]"
                 />
               </div>
 
               {/* 2. Logotipo Oficial (URL ou Upload) */}
-              <div className="sm:col-span-2 rounded-2xl bg-[#F5F2E9]/80 border border-[#143D30]/12 p-4 space-y-3">
+              <div className="sm:col-span-2 rounded-2xl bg-[#F1F6F6]/80 border border-[#0B3B5A]/12 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-[#143D30]">
-                    <ImageIcon className="w-4 h-4 text-[#39775B]" />
+                  <div className="flex items-center gap-2 font-semibold text-[#0B3B5A]">
+                    <ImageIcon className="w-4 h-4 text-[#2F7D24]" />
                     <span>12. Logotipo Oficial da Empresa (Moldura Neutra · object-contain)</span>
                   </div>
-                  <label className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/20 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#39775B]" />
+                  <label className="px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/20 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>
                       {uploadingImage === 'logo' ? 'Enviando...' : 'Enviar Arquivo de Logotipo'}
                     </span>
@@ -1132,10 +1132,10 @@ export const AdminSponsorsManager: React.FC = () => {
                   value={sponsorForm.logoUrl}
                   onChange={(e) => setSponsorForm({ ...sponsorForm, logoUrl: e.target.value })}
                   placeholder="Cole a URL do logotipo (https://...) ou envie um arquivo PNG/SVG acima"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 font-mono text-[11px] text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 font-mono text-[11px] text-[#16232D]"
                 />
                 <div className="flex items-center gap-4">
-                  <div className="w-24 h-16 rounded-xl bg-white border border-[#143D30]/15 flex items-center justify-center p-2 shrink-0">
+                  <div className="w-24 h-16 rounded-xl bg-white border border-[#0B3B5A]/15 flex items-center justify-center p-2 shrink-0">
                     {sponsorForm.logoUrl.trim() ? (
                       <img
                         src={sponsorForm.logoUrl}
@@ -1143,26 +1143,26 @@ export const AdminSponsorsManager: React.FC = () => {
                         className="max-w-full max-h-full object-contain"
                       />
                     ) : (
-                      <span className="font-editorial text-sm font-semibold text-[#143D30]">
+                      <span className="font-editorial text-sm font-semibold text-[#0B3B5A]">
                         {getCompanyInitials(sponsorForm.companyName || 'Marca')}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#242424]/70 leading-relaxed">
+                  <p className="text-[11px] text-[#16232D]/70 leading-relaxed">
                     O logotipo oficial é preservado integralmente sem cortes nem filtros de cor.
                   </p>
                 </div>
               </div>
 
               {/* 3. Imagem Promocional / Banner (URL ou Upload) */}
-              <div className="sm:col-span-2 rounded-2xl bg-[#F5F2E9]/80 border border-[#143D30]/12 p-4 space-y-3">
+              <div className="sm:col-span-2 rounded-2xl bg-[#F1F6F6]/80 border border-[#0B3B5A]/12 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-[#143D30]">
-                    <Megaphone className="w-4 h-4 text-[#39775B]" />
+                  <div className="flex items-center gap-2 font-semibold text-[#0B3B5A]">
+                    <Megaphone className="w-4 h-4 text-[#2F7D24]" />
                     <span>13. Imagem Promocional / Banner de Divulgação</span>
                   </div>
-                  <label className="px-3 py-1.5 rounded-xl bg-white border border-[#143D30]/20 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#39775B]" />
+                  <label className="px-3 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/20 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#2F7D24]" />
                     <span>
                       {uploadingImage === 'banner'
                         ? 'Enviando...'
@@ -1185,10 +1185,10 @@ export const AdminSponsorsManager: React.FC = () => {
                     setSponsorForm({ ...sponsorForm, promotionalImageUrl: e.target.value })
                   }
                   placeholder="Cole a URL do banner promocional ou envie uma imagem acima"
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 font-mono text-[11px] text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 font-mono text-[11px] text-[#16232D]"
                 />
                 {sponsorForm.promotionalImageUrl.trim() && (
-                  <div className="rounded-xl overflow-hidden border border-[#143D30]/15 bg-white h-32">
+                  <div className="rounded-xl overflow-hidden border border-[#0B3B5A]/15 bg-white h-32">
                     <img
                       src={sponsorForm.promotionalImageUrl}
                       alt="Pré-visualização do banner promocional"
@@ -1199,8 +1199,8 @@ export const AdminSponsorsManager: React.FC = () => {
               </div>
 
               {/* Vínculo com Eventos Comunitários */}
-              <div className="sm:col-span-2 rounded-2xl border border-[#143D30]/15 p-4 space-y-2">
-                <div className="font-semibold text-[#143D30] flex items-center justify-between">
+              <div className="sm:col-span-2 rounded-2xl border border-[#0B3B5A]/15 p-4 space-y-2">
+                <div className="font-semibold text-[#0B3B5A] flex items-center justify-between">
                   <span>Eventos Comunitários Apoiados pela Marca</span>
                   <button
                     type="button"
@@ -1213,7 +1213,7 @@ export const AdminSponsorsManager: React.FC = () => {
                             : events.map((e) => e.eventId).slice(0, 20),
                       }))
                     }
-                    className="text-[11px] text-[#39775B] hover:underline cursor-pointer"
+                    className="text-[11px] text-[#2F7D24] hover:underline cursor-pointer"
                   >
                     {sponsorForm.eventIds.length === events.length
                       ? 'Desmarcar todos'
@@ -1228,15 +1228,15 @@ export const AdminSponsorsManager: React.FC = () => {
                         key={evt.eventId}
                         className={`flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer transition-colors ${
                           checked
-                            ? 'bg-[#143D30]/5 border-[#143D30]/35 text-[#143D30]'
-                            : 'bg-white border-[#143D30]/10 text-[#242424]/75'
+                            ? 'bg-[#0B3B5A]/5 border-[#0B3B5A]/35 text-[#0B3B5A]'
+                            : 'bg-white border-[#0B3B5A]/10 text-[#16232D]/75'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleEventLink(evt.eventId)}
-                          className="rounded accent-[#143D30]"
+                          className="rounded accent-[#0B3B5A]"
                         />
                         <div className="truncate">
                           <div className="font-semibold truncate">{evt.title}</div>
@@ -1249,11 +1249,11 @@ export const AdminSponsorsManager: React.FC = () => {
               </div>
 
               {/* Benefício Opcional para o Clube de Benefícios Independente */}
-              <div className="sm:col-span-2 rounded-2xl bg-[#FAF8F2] border border-[#C8AD77]/35 p-4 space-y-1.5">
-                <label className="block font-semibold text-[#143D30]">
+              <div className="sm:col-span-2 rounded-2xl bg-[#F8FBFB] border border-[#8BC34A]/35 p-4 space-y-1.5">
+                <label className="block font-semibold text-[#0B3B5A]">
                   Benefício Opcional no Clube de Benefícios (Não obrigatório para patrocinadores)
                 </label>
-                <p className="text-[11px] text-[#242424]/70">
+                <p className="text-[11px] text-[#16232D]/70">
                   Deixe em branco caso a empresa atue apenas na divulgação institucional de
                   patrocínio. Se preenchido, também será listado na aba independente{' '}
                   <strong>Clube de Benefícios</strong>.
@@ -1266,25 +1266,25 @@ export const AdminSponsorsManager: React.FC = () => {
                     setSponsorForm({ ...sponsorForm, residentBenefit: e.target.value })
                   }
                   placeholder="Opcional — Ex.: 10% de desconto para moradores do Chácara das Nascentes."
-                  className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2 text-[#242424]"
+                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2 text-[#16232D]"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#143D30]/10">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#0B3B5A]/10">
               <button
                 type="button"
                 onClick={() => setSponsorModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingSponsor}
-                className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
               >
-                <Save className="w-4 h-4 text-[#C8AD77]" />
+                <Save className="w-4 h-4 text-[#8BC34A]" />
                 <span>{savingSponsor ? 'Salvando...' : 'Salvar Patrocinador'}</span>
               </button>
             </div>
@@ -1297,24 +1297,24 @@ export const AdminSponsorsManager: React.FC = () => {
           ===================================================================== */}
       {campaignSponsor && (
         <div
-          className="fixed inset-0 z-50 bg-[#143D30]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B3B5A]/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#143D30]/15 p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#143D30]/10 pb-4">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#0B3B5A]/15 p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-4">
               <div>
-                <div className="text-xs font-semibold text-[#39775B]">
+                <div className="text-xs font-semibold text-[#2F7D24]">
                   Clube de Benefícios Independente · {campaignSponsor.companyName}
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   Benefícios Opcionais · {campaignSponsor.companyName}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setCampaignSponsor(null)}
-                className="p-2 rounded-xl bg-[#F5F2E9] text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+                className="p-2 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] hover:bg-[#E1ECEC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1324,12 +1324,12 @@ export const AdminSponsorsManager: React.FC = () => {
               <div
                 className={`rounded-2xl p-3.5 text-xs flex items-start gap-2 border ${
                   campaignFeedback.type === 'success'
-                    ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+                    ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
                     : 'bg-red-50 border-red-200 text-red-900'
                 }`}
               >
                 {campaignFeedback.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
                 )}
@@ -1338,12 +1338,12 @@ export const AdminSponsorsManager: React.FC = () => {
             )}
 
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold text-[#143D30]">
+              <h3 className="text-xs font-semibold text-[#0B3B5A]">
                 Benefícios Cadastrados ({activeCampaigns.length})
               </h3>
 
               {activeCampaigns.length === 0 ? (
-                <div className="rounded-2xl bg-[#F5F2E9] p-5 text-xs text-[#242424]/70 text-center">
+                <div className="rounded-2xl bg-[#F1F6F6] p-5 text-xs text-[#16232D]/70 text-center">
                   Nenhum benefício opcional cadastrado para esta empresa no Clube de Benefícios.
                 </div>
               ) : (
@@ -1351,26 +1351,26 @@ export const AdminSponsorsManager: React.FC = () => {
                   {activeCampaigns.map((camp) => (
                     <div
                       key={camp.campaignId}
-                      className="rounded-2xl border border-[#143D30]/12 bg-[#FAF8F2] p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
+                      className="rounded-2xl border border-[#0B3B5A]/12 bg-[#F8FBFB] p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-sm text-[#143D30]">
+                          <span className="font-semibold text-sm text-[#0B3B5A]">
                             {camp.title}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold ${
                               camp.status === 'active'
-                                ? 'bg-[#143D30]/10 text-[#143D30]'
+                                ? 'bg-[#0B3B5A]/10 text-[#0B3B5A]'
                                 : 'bg-stone-200 text-stone-700'
                             }`}
                           >
                             {SPONSOR_CAMPAIGN_STATUS_LABELS[camp.status]}
                           </span>
                         </div>
-                        <div className="font-medium text-[#39775B]">{camp.benefitHeadline}</div>
+                        <div className="font-medium text-[#2F7D24]">{camp.benefitHeadline}</div>
                         {camp.benefitDetails && (
-                          <p className="text-[#242424]/75 leading-relaxed">{camp.benefitDetails}</p>
+                          <p className="text-[#16232D]/75 leading-relaxed">{camp.benefitDetails}</p>
                         )}
                       </div>
 
@@ -1379,14 +1379,14 @@ export const AdminSponsorsManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleToggleCampaignStatus(campaignSponsor, camp)}
-                            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] cursor-pointer"
                           >
                             {camp.status === 'active' ? 'Pausar' : 'Ativar'}
                           </button>
                           <button
                             type="button"
                             onClick={() => startEditCampaign(camp)}
-                            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#143D30]/15 text-[11px] font-semibold text-[#143D30] hover:bg-[#F5F2E9] cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#0B3B5A]/15 text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#F1F6F6] cursor-pointer"
                           >
                             Editar
                           </button>
@@ -1409,11 +1409,11 @@ export const AdminSponsorsManager: React.FC = () => {
             {canManage && (
               <form
                 onSubmit={handleSaveCampaign}
-                className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/12 p-5 space-y-4 text-xs"
+                className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/12 p-5 space-y-4 text-xs"
               >
                 <div className="flex items-center justify-between">
-                  <div className="font-semibold text-[#143D30] inline-flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#39775B]" />
+                  <div className="font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#2F7D24]" />
                     <span>
                       {editingCampaignId ? 'Editar Benefício' : 'Adicionar Benefício Opcional'}
                     </span>
@@ -1422,7 +1422,7 @@ export const AdminSponsorsManager: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Título do Benefício *
                     </label>
                     <input
@@ -1433,12 +1433,12 @@ export const AdminSponsorsManager: React.FC = () => {
                       value={campaignForm.title}
                       onChange={(e) => setCampaignForm({ ...campaignForm, title: e.target.value })}
                       placeholder="Ex.: Condição Especial Verão 2027"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Chamada do Benefício *
                     </label>
                     <input
@@ -1451,12 +1451,12 @@ export const AdminSponsorsManager: React.FC = () => {
                         setCampaignForm({ ...campaignForm, benefitHeadline: e.target.value })
                       }
                       placeholder="Ex.: 15% de desconto apresentando o perfil aprovado"
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Instruções para o Morador
                     </label>
                     <textarea
@@ -1467,12 +1467,12 @@ export const AdminSponsorsManager: React.FC = () => {
                         setCampaignForm({ ...campaignForm, benefitDetails: e.target.value })
                       }
                       placeholder="Como o morador utiliza o benefício..."
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#143D30] mb-1">
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">
                       Local de Exibição *
                     </label>
                     <select
@@ -1483,7 +1483,7 @@ export const AdminSponsorsManager: React.FC = () => {
                           placement: e.target.value as SponsorCampaignPlacement,
                         })
                       }
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#143D30]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#0B3B5A]"
                     >
                       {PLACEMENT_OPTIONS.map((pl) => (
                         <option key={pl} value={pl}>
@@ -1494,7 +1494,7 @@ export const AdminSponsorsManager: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#143D30] mb-1">Status *</label>
+                    <label className="block font-semibold text-[#0B3B5A] mb-1">Status *</label>
                     <select
                       value={campaignForm.status}
                       onChange={(e) =>
@@ -1503,7 +1503,7 @@ export const AdminSponsorsManager: React.FC = () => {
                           status: e.target.value as SponsorCampaignStatus,
                         })
                       }
-                      className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#143D30]"
+                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#0B3B5A]"
                     >
                       {CAMPAIGN_STATUS_OPTIONS.map((st) => (
                         <option key={st} value={st}>
@@ -1518,9 +1518,9 @@ export const AdminSponsorsManager: React.FC = () => {
                   <button
                     type="submit"
                     disabled={savingCampaign}
-                    className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Save className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    <Save className="w-3.5 h-3.5 text-[#8BC34A]" />
                     <span>
                       {savingCampaign
                         ? 'Salvando...'

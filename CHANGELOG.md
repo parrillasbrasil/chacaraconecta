@@ -4,6 +4,23 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.6.0] — Nova identidade visual (logo oficial)
+
+### Adicionado
+- **Logo oficial do Chácara Conecta** (`public/brand/`): versão completa e símbolo, com fundo transparente. Aparece no login (em destaque), nas telas de carregamento, no topo do app dos moradores, do painel administrativo, do Super Admin, do check-in do Chácara Pass, do QR da academia, do portal do personal e no rodapé. Sobre fundo azul-marinho, o símbolo fica num disco branco (como um selo).
+- **Ícones do app gerados a partir do logo:** PWA 192/512, maskable (zona segura), Apple Touch, favicon `.ico`/PNG e `icon.svg`.
+
+### Alterado
+- **Paleta do app inteiro nas cores do logo** (6.290 ocorrências em 54 arquivos): azul-marinho `#0B3B5A` como cor principal (antes verde-escuro), verde-broto `#8BC34A` nos destaques sobre fundo escuro (antes dourado), verde-mata `#2F7D24` no texto de apoio, turquesa `#1B9AAA` no foco do teclado e detalhes, fundo névoa `#F1F6F6` (antes creme). Cor da barra do navegador e do PWA atualizadas.
+- **Tipografia Nunito** (arredondada, como o nome no logo) em todo o app, títulos em peso 800 — substitui Fraunces e Plus Jakarta Sans.
+- **Login redesenhado:** painel de boas-vindas claro com o logo completo em destaque.
+- Rótulos em caixa alta dos cabeçalhos secundários passam a texto normal.
+
+### Segurança
+- A tela de login (pública) deixou de exibir o e-mail da conta Master.
+
+---
+
 ## [1.5.1] — Chácara Pass mostrava "0 de 0 eventos"
 
 ### Corrigido

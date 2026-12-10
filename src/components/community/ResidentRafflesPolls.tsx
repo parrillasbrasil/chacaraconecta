@@ -180,12 +180,12 @@ export const ResidentRafflesPolls: React.FC = () => {
         <div
           className={`rounded-2xl p-3.5 text-xs border flex items-start gap-2 ${
             feedback.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-amber-50 border-amber-200 text-amber-950'
           }`}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#39775B]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#2F7D24]" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
           )}
@@ -195,8 +195,8 @@ export const ResidentRafflesPolls: React.FC = () => {
 
       {/* SORTEIOS COMUNITÁRIOS GRATUITOS */}
       <div className="space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#143D30]">
-          <Gift className="w-4 h-4 text-[#C8AD77]" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B5A]">
+          <Gift className="w-4 h-4 text-[#8BC34A]" />
           <span>Sorteios da Comunidade (Gratuitos)</span>
         </div>
         {raffles.map((raffle) => {
@@ -205,37 +205,37 @@ export const ResidentRafflesPolls: React.FC = () => {
           return (
             <div
               key={raffle.raffleId}
-              className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-3.5"
+              className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-3.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-semibold text-[#39775B]">
+                  <div className="text-[11px] font-semibold text-[#2F7D24]">
                     {RAFFLE_STATUS_LABELS[raffle.status]} · Sorteio em {raffle.drawDate}
                   </div>
-                  <h3 className="font-editorial text-lg font-semibold text-[#143D30] mt-0.5">
+                  <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">
                     {raffle.title}
                   </h3>
                 </div>
-                <span className="font-mono text-[11px] text-[#242424]/65 shrink-0">
+                <span className="font-mono text-[11px] text-[#16232D]/65 shrink-0">
                   {raffle.entriesCount} inscritos
                 </span>
               </div>
 
-              <p className="text-xs text-[#242424]/75 leading-relaxed">{raffle.description}</p>
+              <p className="text-xs text-[#16232D]/75 leading-relaxed">{raffle.description}</p>
 
-              <div className="rounded-xl bg-[#F5F2E9] p-3 text-xs space-y-1">
-                <div className="font-semibold text-[#143D30] flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-[#C8AD77]" />
+              <div className="rounded-xl bg-[#F1F6F6] p-3 text-xs space-y-1">
+                <div className="font-semibold text-[#0B3B5A] flex items-center gap-1.5">
+                  <Award className="w-3.5 h-3.5 text-[#8BC34A]" />
                   <span>Brinde: {raffle.prizeDescription}</span>
                 </div>
                 {raffle.sponsorName && (
-                  <div className="text-[11px] text-[#242424]/65">Apoio: {raffle.sponsorName}</div>
+                  <div className="text-[11px] text-[#16232D]/65">Apoio: {raffle.sponsorName}</div>
                 )}
               </div>
 
               {raffle.status === 'drawn' && raffle.winners.length > 0 ? (
-                <div className="rounded-xl bg-[#143D30] text-[#F5F2E9] p-3.5 space-y-1.5 text-xs">
-                  <div className="font-semibold text-[#C8AD77] flex items-center gap-1.5">
+                <div className="rounded-xl bg-[#0B3B5A] text-[#F1F6F6] p-3.5 space-y-1.5 text-xs">
+                  <div className="font-semibold text-[#8BC34A] flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Ganhadores Sorteados</span>
                   </div>
@@ -244,32 +244,32 @@ export const ResidentRafflesPolls: React.FC = () => {
                       <span>
                         #{w.position} · {w.residentDisplayName}
                       </span>
-                      <span className="font-mono text-[#C8AD77]">{w.ticketCode}</span>
+                      <span className="font-mono text-[#8BC34A]">{w.ticketCode}</span>
                     </div>
                   ))}
                   {raffle.drawSeedHash && (
-                    <div className="pt-1 border-t border-white/15 font-mono text-[10px] text-[#F5F2E9]/70 flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-[#C8AD77]" />
+                    <div className="pt-1 border-t border-white/15 font-mono text-[10px] text-[#F1F6F6]/70 flex items-center gap-1">
+                      <ShieldCheck className="w-3 h-3 text-[#8BC34A]" />
                       <span>Código de auditoria: {raffle.drawSeedHash}</span>
                     </div>
                   )}
                 </div>
               ) : myEntry ? (
-                <div className="rounded-xl bg-[#39775B]/10 border border-[#39775B]/25 p-3 flex items-center justify-between text-xs text-[#143D30]">
+                <div className="rounded-xl bg-[#2F7D24]/10 border border-[#2F7D24]/25 p-3 flex items-center justify-between text-xs text-[#0B3B5A]">
                   <span className="font-semibold inline-flex items-center gap-1.5">
-                    <Ticket className="w-4 h-4 text-[#39775B]" />
+                    <Ticket className="w-4 h-4 text-[#2F7D24]" />
                     <span>Você está participando!</span>
                   </span>
-                  <span className="font-mono font-bold text-[#143D30]">{myEntry.ticketCode}</span>
+                  <span className="font-mono font-bold text-[#0B3B5A]">{myEntry.ticketCode}</span>
                 </div>
               ) : isOpen ? (
                 <button
                   type="button"
                   disabled={busyId === raffle.raffleId}
                   onClick={() => void handleEnterRaffle(raffle)}
-                  className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Gift className="w-4 h-4 text-[#C8AD77]" />
+                  <Gift className="w-4 h-4 text-[#8BC34A]" />
                   <span>
                     {busyId === raffle.raffleId
                       ? 'Confirmando inscrição...'
@@ -284,8 +284,8 @@ export const ResidentRafflesPolls: React.FC = () => {
 
       {/* ENQUETES COMUNITÁRIAS */}
       <div className="space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#143D30]">
-          <Vote className="w-4 h-4 text-[#39775B]" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B5A]">
+          <Vote className="w-4 h-4 text-[#2F7D24]" />
           <span>Enquetes da Comunidade</span>
         </div>
         {polls.map((poll) => {
@@ -294,17 +294,17 @@ export const ResidentRafflesPolls: React.FC = () => {
           return (
             <div
               key={poll.pollId}
-              className="rounded-2xl bg-white border border-[#143D30]/10 p-5 space-y-4"
+              className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4"
             >
               <div>
-                <div className="text-xs text-[#39775B] font-medium">
+                <div className="text-xs text-[#2F7D24] font-medium">
                   {poll.category} · {isClosed ? 'Encerrada' : `Encerra em ${poll.closesAt}`}
                 </div>
-                <h3 className="font-editorial text-lg font-semibold text-[#143D30] mt-0.5">
+                <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">
                   {poll.question}
                 </h3>
                 {poll.description && (
-                  <p className="text-xs text-[#242424]/70 mt-1">{poll.description}</p>
+                  <p className="text-xs text-[#16232D]/70 mt-1">{poll.description}</p>
                 )}
               </div>
               <div className="space-y-2.5">
@@ -320,24 +320,24 @@ export const ResidentRafflesPolls: React.FC = () => {
                       onClick={() => void handleVote(poll, opt.optionId)}
                       className={`w-full text-left rounded-xl p-3 border transition-colors ${
                         isSelected
-                          ? 'border-[#143D30] bg-[#143D30]/5'
-                          : 'border-[#143D30]/15 hover:border-[#39775B]'
+                          ? 'border-[#0B3B5A] bg-[#0B3B5A]/5'
+                          : 'border-[#0B3B5A]/15 hover:border-[#2F7D24]'
                       } disabled:cursor-default cursor-pointer`}
                     >
-                      <div className="flex items-center justify-between text-xs font-medium text-[#143D30] mb-1.5">
+                      <div className="flex items-center justify-between text-xs font-medium text-[#0B3B5A] mb-1.5">
                         <span>{opt.label}</span>
                         <span className="font-mono tabular-nums">
                           {pct}% ({opt.votes})
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-[#ECE7DA] overflow-hidden">
-                        <div className="h-full bg-[#39775B]" style={{ width: `${pct}%` }} />
+                      <div className="w-full h-1.5 rounded-full bg-[#E1ECEC] overflow-hidden">
+                        <div className="h-full bg-[#2F7D24]" style={{ width: `${pct}%` }} />
                       </div>
                     </button>
                   );
                 })}
               </div>
-              <p className="text-[11px] text-[#242424]/60 font-mono tabular-nums">
+              <p className="text-[11px] text-[#16232D]/60 font-mono tabular-nums">
                 Total de {poll.totalVotes} participações agregadas · Voto único anônimo sem ranking individual.
               </p>
             </div>

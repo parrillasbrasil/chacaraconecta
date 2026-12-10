@@ -41,7 +41,7 @@ import { isBootstrappedSuperAdminEmail } from '../../services/residentService';
 import { FIREBASE_RUNTIME_INFO } from '../../services/firebase';
 import { logTechnicalError, toFriendlyErrorMessage } from '../../services/errorMessages';
 import { stripLotPrefix, validateLotIdentifier } from '../../domain/models';
-import { ModtraxFooter } from '../ui/DesignSystem';
+import { BrandLogo, BrandSymbol, ModtraxFooter } from '../ui/DesignSystem';
 
 type GateAuthMode = 'login' | 'register' | 'reset';
 
@@ -143,16 +143,12 @@ export const AccessGate: React.FC<AccessGateProps> = ({
   // 1. Tela de carregamento inicial (nenhum dado do app é renderizado antes da checagem)
   if (!authReady || profileLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
+      <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
         <main className="flex-1 flex flex-col items-center justify-center px-6 py-12">
-          <div className="w-16 h-16 rounded-3xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center shadow-sm mb-5">
-            <Leaf className="w-8 h-8" />
-          </div>
-          <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
-            Chácara Conecta
-          </h1>
-          <p className="text-xs text-[#242424]/70 mt-1">{activeTenant.name}</p>
-          <div className="mt-6 inline-flex items-center gap-2 text-xs text-[#39775B] font-medium">
+          <BrandLogo className="w-40 mb-2" priority />
+          <h1 className="sr-only">Chácara Conecta</h1>
+          <p className="text-sm text-[#16232D]/70 mt-1">{activeTenant.name}</p>
+          <div className="mt-6 inline-flex items-center gap-2 text-xs text-[#2F7D24] font-medium">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>Verificando seu acesso à comunidade...</span>
           </div>
@@ -312,49 +308,42 @@ export const AccessGate: React.FC<AccessGateProps> = ({
   // =========================================================================
   if (!firebaseUser) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
+      <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
         <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-          <div className="w-full max-w-4xl rounded-3xl overflow-hidden bg-white border border-[#143D30]/15 shadow-sm grid grid-cols-1 lg:grid-cols-12">
+          <div className="w-full max-w-4xl rounded-3xl overflow-hidden bg-white border border-[#0B3B5A]/15 shadow-sm grid grid-cols-1 lg:grid-cols-12">
             {/* Painel Institucional Esquerdo (Apenas boas-vindas, zero dados internos) */}
-            <div className="lg:col-span-5 bg-[#143D30] text-[#F5F2E9] p-7 sm:p-9 flex flex-col justify-between gap-8">
-              <div className="space-y-5">
-                <div className="inline-flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[#C8AD77] text-[#143D30] flex items-center justify-center font-editorial font-bold text-xl shrink-0">
-                    C
-                  </div>
-                  <div>
-                    <div className="font-editorial text-xl font-semibold leading-tight">
-                      Chácara Conecta
-                    </div>
-                    <div className="text-xs text-[#C8AD77]">{activeTenant.name}</div>
-                  </div>
+            <div className="lg:col-span-5 bg-[#F1F6F6] border-b lg:border-b-0 lg:border-r border-[#0B3B5A]/10 p-7 sm:p-9 flex flex-col justify-between gap-8">
+              <div className="space-y-6">
+                <div className="flex flex-col items-center text-center">
+                  <BrandLogo className="w-44 sm:w-52" priority />
+                  <p className="mt-3 text-sm font-semibold text-[#2F7D24]">{activeTenant.name}</p>
                 </div>
 
-                <div className="space-y-3 pt-2">
-                  <h1 className="font-editorial text-2xl sm:text-3xl font-semibold leading-snug text-white">
-                    Acesso exclusivo para nossa comunidade
+                <div className="space-y-2">
+                  <h1 className="font-editorial text-2xl font-extrabold leading-snug text-[#0B3B5A]">
+                    Acesso exclusivo para moradores
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#F5F2E9]/80 leading-relaxed">
-                    Para proteger a privacidade dos moradores da{' '}
-                    <strong className="text-white">{activeTenant.name}</strong>, todo o conteúdo do
-                    aplicativo é visível somente após login com cadastro aprovado pela administração.
+                  <p className="text-sm text-[#16232D]/75 leading-relaxed">
+                    Para proteger a privacidade de quem mora na{' '}
+                    <strong className="text-[#0B3B5A]">{activeTenant.name}</strong>, o conteúdo do
+                    aplicativo só aparece depois do login com cadastro aprovado pela administração.
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-3 pt-6 border-t border-white/15 text-xs text-[#F5F2E9]/85">
+              <div className="space-y-3 pt-5 border-t border-[#0B3B5A]/10 text-sm text-[#16232D]/80">
                 <div className="flex items-start gap-2.5">
-                  <UserPlus className="w-4 h-4 text-[#C8AD77] shrink-0 mt-0.5" />
+                  <UserPlus className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Novo por aqui?</strong> Crie seu acesso e envie
-                    seus dados residenciais para aprovação.
+                    <strong className="text-[#0B3B5A]">Novo por aqui?</strong> Crie seu acesso e envie
+                    seus dados para aprovação.
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-[#C8AD77] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-[#1B9AAA] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Privacidade LGPD:</strong> não solicitamos CPF
-                    nem documentos pessoais.
+                    <strong className="text-[#0B3B5A]">Privacidade:</strong> não pedimos CPF nem
+                    documentos pessoais.
                   </span>
                 </div>
               </div>
@@ -363,7 +352,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
             {/* Painel Direito: Apenas Login ou Cadastro */}
             <div className="lg:col-span-7 p-6 sm:p-9 space-y-6">
               {/* Seletor Entrar / Cadastrar */}
-              <div className="flex items-center gap-1.5 bg-[#F5F2E9] p-1 rounded-xl">
+              <div className="flex items-center gap-1.5 bg-[#F1F6F6] p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -372,8 +361,8 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                   }}
                   className={`flex-1 min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     authMode === 'login' || authMode === 'reset'
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'text-[#242424]/75 hover:text-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
                   }`}
                 >
                   Já tenho cadastro (Entrar)
@@ -386,8 +375,8 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                   }}
                   className={`flex-1 min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     authMode === 'register'
-                      ? 'bg-[#143D30] text-[#F5F2E9]'
-                      : 'text-[#242424]/75 hover:text-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                      : 'text-[#16232D]/75 hover:text-[#0B3B5A]'
                   }`}
                 >
                   Solicitar Cadastro
@@ -395,8 +384,8 @@ export const AccessGate: React.FC<AccessGateProps> = ({
               </div>
 
               {authMode === 'register' && (
-                <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/10 p-4 text-xs text-[#242424]/80 leading-relaxed">
-                  <strong className="text-[#143D30] block mb-1">Como funciona o cadastro:</strong>
+                <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-4 text-xs text-[#16232D]/80 leading-relaxed">
+                  <strong className="text-[#0B3B5A] block mb-1">Como funciona o cadastro:</strong>
                   1. Crie seu acesso com Google ou e-mail e senha.
                   <br />
                   2. Informe apenas seu nome, lote, celular e e-mail.
@@ -412,9 +401,9 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     type="button"
                     disabled={authLoading}
                     onClick={() => void handleGoogleAuth()}
-                    className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <LogIn className="w-4 h-4 text-[#C8AD77]" />
+                    <LogIn className="w-4 h-4 text-[#8BC34A]" />
                     <span>
                       {authLoading
                         ? 'Conectando...'
@@ -425,11 +414,11 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                   </button>
 
                   <div className="relative flex items-center py-1">
-                    <div className="flex-grow border-t border-[#143D30]/10" />
-                    <span className="mx-3 text-[11px] text-[#242424]/50">
+                    <div className="flex-grow border-t border-[#0B3B5A]/10" />
+                    <span className="mx-3 text-[11px] text-[#16232D]/50">
                       ou com e-mail e senha
                     </span>
-                    <div className="flex-grow border-t border-[#143D30]/10" />
+                    <div className="flex-grow border-t border-[#0B3B5A]/10" />
                   </div>
                 </div>
               )}
@@ -437,7 +426,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
               <form onSubmit={handleAuthSubmit} className="space-y-3.5">
                 {authMode === 'register' && (
                   <div>
-                    <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                    <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                       Nome completo *
                     </label>
                     <input
@@ -448,13 +437,13 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                       value={authFullName}
                       onChange={(e) => setAuthFullName(e.target.value)}
                       placeholder="Ex: Ana Paula Silveira"
-                      className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                      className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                  <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                     E-mail *
                   </label>
                   <input
@@ -463,14 +452,14 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
                     placeholder="seu.email@exemplo.com.br"
-                    className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
 
                 {authMode !== 'reset' && (
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-medium text-[#242424]/80">
+                      <label className="block text-xs font-medium text-[#16232D]/80">
                         Senha {authMode === 'register' ? '(mínimo 6 caracteres)' : ''} *
                       </label>
                       {authMode === 'login' && (
@@ -480,7 +469,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                             setAuthMode('reset');
                             setAuthFeedback(null);
                           }}
-                          className="text-[11px] font-medium text-[#39775B] hover:underline cursor-pointer"
+                          className="text-[11px] font-medium text-[#2F7D24] hover:underline cursor-pointer"
                         >
                           Esqueci minha senha
                         </button>
@@ -493,7 +482,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                      className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                     />
                   </div>
                 )}
@@ -501,7 +490,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="w-full min-h-[46px] rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-semibold hover:bg-[#d4bc89] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[46px] rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold hover:bg-[#9DD05E] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {authMode === 'login' && (
                     <>
@@ -530,7 +519,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                       setAuthMode('login');
                       setAuthFeedback(null);
                     }}
-                    className="w-full text-center text-xs font-medium text-[#39775B] hover:underline pt-1 cursor-pointer"
+                    className="w-full text-center text-xs font-medium text-[#2F7D24] hover:underline pt-1 cursor-pointer"
                   >
                     Voltar para o login
                   </button>
@@ -541,7 +530,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 <div
                   className={`rounded-2xl p-4 text-xs space-y-2 ${
                     authFeedback.type === 'success'
-                      ? 'bg-emerald-900/10 text-[#143D30] border border-[#39775B]/30'
+                      ? 'bg-emerald-900/10 text-[#0B3B5A] border border-[#2F7D24]/30'
                       : authFeedback.type === 'provider_guide'
                         ? 'bg-amber-50 text-amber-950 border border-amber-300'
                         : 'bg-red-50 text-red-900 border border-red-200'
@@ -554,24 +543,24 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 </div>
               )}
               {/* Acesso Master (Super Admin MODTRAX) via Firebase Auth real */}
-              <div className="pt-4 border-t border-[#143D30]/10">
-                <div className="rounded-2xl bg-[#FAF8F2] border border-[#C8AD77]/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[#0B3B5A]/10">
+                <div className="rounded-2xl bg-[#F8FBFB] border border-[#8BC34A]/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5 text-xs">
-                    <div className="font-semibold text-[#143D30] flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-[#39775B]" />
+                    <div className="font-semibold text-[#0B3B5A] flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-[#2F7D24]" />
                       <span>Acesso Master (Gestão)</span>
                     </div>
-                    <p className="text-[11px] text-[#242424]/70 leading-relaxed">
-                      Entre com a conta Google Master autorizada (<code className="font-mono text-[#143D30]">parrillasbrasil@gmail.com</code>) para acesso imediato ao App, Painel Admin e aprovação de moradores.
+                    <p className="text-[11px] text-[#16232D]/70 leading-relaxed">
+                      Exclusivo para a administração: entre com a conta Google autorizada para gerenciar o app e aprovar moradores.
                     </p>
                   </div>
                   <button
                     type="button"
                     disabled={authLoading}
                     onClick={() => void handleGoogleAuth()}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#8BC34A]" />
                     <span>Entrar como Master</span>
                   </button>
                 </div>
@@ -589,19 +578,19 @@ export const AccessGate: React.FC<AccessGateProps> = ({
   // =========================================================================
   if (!firebaseUser.emailVerified) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
+      <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
         <main className="flex-1 flex items-center justify-center px-4 py-10">
-          <div className="w-full max-w-lg rounded-3xl bg-white border border-[#143D30]/15 shadow-sm p-7 sm:p-9 space-y-6 text-center">
+          <div className="w-full max-w-lg rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-sm p-7 sm:p-9 space-y-6 text-center">
             <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
               <MailCheck className="w-7 h-7" />
             </div>
             <div className="space-y-2">
-              <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
+              <h1 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                 Confirme seu e-mail para continuar
               </h1>
-              <p className="text-xs sm:text-sm text-[#242424]/75 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#16232D]/75 leading-relaxed">
                 Enviamos um link de verificação para{' '}
-                <strong className="text-[#143D30]">{firebaseUser.email}</strong>. Abra sua caixa de
+                <strong className="text-[#0B3B5A]">{firebaseUser.email}</strong>. Abra sua caixa de
                 entrada (ou pasta de spam), clique no link e volte aqui para enviar seu cadastro
                 para aprovação.
               </p>
@@ -618,9 +607,9 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 type="button"
                 disabled={checkingStatus}
                 onClick={() => void handleCheckStatusNow()}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <RefreshCw className={`w-4 h-4 text-[#C8AD77] ${checkingStatus ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 text-[#8BC34A] ${checkingStatus ? 'animate-spin' : ''}`} />
                 <span>{checkingStatus ? 'Verificando...' : 'Já confirmei meu e-mail'}</span>
               </button>
 
@@ -638,7 +627,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                       );
                     })
                 }
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] text-xs font-semibold hover:bg-[#ECE7DA] cursor-pointer"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] text-xs font-semibold hover:bg-[#E1ECEC] cursor-pointer"
               >
                 Reenviar e-mail de verificação
               </button>
@@ -667,19 +656,19 @@ export const AccessGate: React.FC<AccessGateProps> = ({
 
   if (needsRegistrationSubmission) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
+      <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
         <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-10">
-          <div className="w-full max-w-2xl rounded-3xl bg-white border border-[#143D30]/15 shadow-sm p-6 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#143D30]/10 pb-5">
+          <div className="w-full max-w-2xl rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-sm p-6 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#0B3B5A]/10 pb-5">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#39775B]">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F7D24]">
                   <UserCheck className="w-4 h-4" />
                   <span>{activeTenant.name} · Solicitação de Acesso</span>
                 </div>
-                <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
+                <h1 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                   Complete seu Cadastro para Aprovação
                 </h1>
-                <p className="text-xs text-[#242424]/75 leading-relaxed">
+                <p className="text-xs text-[#16232D]/75 leading-relaxed">
                   Preencha seus dados residenciais abaixo. Seu cadastro será encaminhado para
                   aprovação da administração da comunidade.
                 </p>
@@ -698,7 +687,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
             <form onSubmit={handleSubmitRegistration} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                  <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                     Nome *
                   </label>
                   <input
@@ -709,12 +698,12 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Seu nome completo"
-                    className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                  <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                     Lote *
                   </label>
                   <input
@@ -735,12 +724,12 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     placeholder="Ex: G7"
                     className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-xs ${
                       lotLocked
-                        ? 'border-[#143D30]/15 bg-[#ECE7DA]/70 text-[#242424]/75 cursor-not-allowed'
-                        : 'border-[#143D30]/20 bg-[#F5F2E9] text-[#242424]'
+                        ? 'border-[#0B3B5A]/15 bg-[#E1ECEC]/70 text-[#16232D]/75 cursor-not-allowed'
+                        : 'border-[#0B3B5A]/20 bg-[#F1F6F6] text-[#16232D]'
                     }`}
                   />
                   {lotLocked && (
-                    <p className="mt-1 text-[11px] text-[#242424]/65 inline-flex items-center gap-1">
+                    <p className="mt-1 text-[11px] text-[#16232D]/65 inline-flex items-center gap-1">
                       <Lock className="w-3 h-3" />
                       O lote não pode ser alterado após o cadastro. Para corrigir, fale com a
                       administração.
@@ -749,7 +738,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                  <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                     Celular *
                   </label>
                   <input
@@ -760,19 +749,19 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="(51) 99999-0000"
-                    className="w-full min-h-[44px] rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3.5 py-2.5 text-xs text-[#242424]"
+                    className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3.5 py-2.5 text-xs text-[#16232D]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#242424]/80 mb-1">
+                  <label className="block text-xs font-medium text-[#16232D]/80 mb-1">
                     E-mail *
                   </label>
                   <input
                     type="email"
                     readOnly
                     value={firebaseUser.email || ''}
-                    className="w-full min-h-[44px] rounded-xl border border-[#143D30]/15 bg-[#ECE7DA]/70 px-3.5 py-2.5 text-xs text-[#242424]/75"
+                    className="w-full min-h-[44px] rounded-xl border border-[#0B3B5A]/15 bg-[#E1ECEC]/70 px-3.5 py-2.5 text-xs text-[#16232D]/75"
                   />
                 </div>
               </div>
@@ -781,12 +770,12 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 <div
                   className={`rounded-xl p-3.5 text-xs font-medium flex items-start gap-2 ${
                     registrationFeedback.ok
-                      ? 'bg-emerald-900/10 text-[#143D30]'
+                      ? 'bg-emerald-900/10 text-[#0B3B5A]'
                       : 'bg-red-50 text-red-800 border border-red-200'
                   }`}
                 >
                   {registrationFeedback.ok ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#39775B] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#2F7D24] shrink-0 mt-0.5" />
                   ) : (
                     <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
                   )}
@@ -799,7 +788,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                   <button
                     type="button"
                     onClick={() => setEditingPendingRegistration(false)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#143D30]/20 text-[#143D30] text-xs font-semibold hover:bg-black/5 cursor-pointer"
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] text-xs font-semibold hover:bg-black/5 cursor-pointer"
                   >
                     Cancelar edição
                   </button>
@@ -807,9 +796,9 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 <button
                   type="submit"
                   disabled={savingRegistration}
-                  className="min-h-[46px] px-6 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[46px] px-6 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-[#C8AD77]" />
+                  <Save className="w-4 h-4 text-[#8BC34A]" />
                   <span>
                     {savingRegistration
                       ? 'Enviando solicitação...'
@@ -837,9 +826,9 @@ export const AccessGate: React.FC<AccessGateProps> = ({
     const isRejected = approvalStatus === ApprovalStatus.REJECTED;
 
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
+      <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
         <main className="flex-1 flex items-center justify-center px-4 py-10">
-          <div className="w-full max-w-lg rounded-3xl bg-white border border-[#143D30]/15 shadow-sm p-7 sm:p-9 space-y-6">
+          <div className="w-full max-w-lg rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-sm p-7 sm:p-9 space-y-6">
             <div className="text-center space-y-3">
               <div
                 className={`w-14 h-14 rounded-2xl flex items-center justify-center mx-auto ${
@@ -851,11 +840,11 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 {isPending ? <Clock className="w-7 h-7" /> : <XCircle className="w-7 h-7" />}
               </div>
 
-              <div className="text-xs font-semibold uppercase tracking-wide text-[#39775B]">
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#2F7D24]">
                 {activeTenant.name}
               </div>
 
-              <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
+              <h1 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                 {isPending
                   ? 'Cadastro enviado — Aguardando aprovação'
                   : isRejected
@@ -863,7 +852,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                     : 'Acesso temporariamente suspenso'}
               </h1>
 
-              <p className="text-xs sm:text-sm text-[#242424]/75 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#16232D]/75 leading-relaxed">
                 {isPending
                   ? 'Recebemos sua solicitação de cadastro. A administração da comunidade validará seus dados residenciais para liberar o acesso completo ao aplicativo.'
                   : isRejected
@@ -873,21 +862,21 @@ export const AccessGate: React.FC<AccessGateProps> = ({
             </div>
 
             {residentPrivateProfile && (
-              <div className="rounded-2xl bg-[#F5F2E9] border border-[#143D30]/10 p-4 text-xs space-y-1.5">
-                <div className="font-semibold text-[#143D30]">Dados enviados:</div>
-                <div className="text-[#242424]/80">
+              <div className="rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/10 p-4 text-xs space-y-1.5">
+                <div className="font-semibold text-[#0B3B5A]">Dados enviados:</div>
+                <div className="text-[#16232D]/80">
                   <strong>Nome:</strong> {residentPrivateProfile.fullName}
                 </div>
-                <div className="text-[#242424]/80">
+                <div className="text-[#16232D]/80">
                   <strong>Lote:</strong> {residentPrivateProfile.houseNumber}
                 </div>
-                <div className="text-[#242424]/80">
+                <div className="text-[#16232D]/80">
                   <strong>Celular:</strong> {residentPrivateProfile.phone}
                 </div>
-                <div className="text-[#242424]/80">
+                <div className="text-[#16232D]/80">
                   <strong>E-mail:</strong> {residentPrivateProfile.email}
                 </div>
-                <div className="text-[#242424]/80">
+                <div className="text-[#16232D]/80">
                   <strong>Status:</strong> {APPROVAL_STATUS_LABELS[approvalStatus]}
                 </div>
               </div>
@@ -904,10 +893,10 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 type="button"
                 disabled={checkingStatus}
                 onClick={() => void handleCheckStatusNow()}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw
-                  className={`w-4 h-4 text-[#C8AD77] ${checkingStatus ? 'animate-spin' : ''}`}
+                  className={`w-4 h-4 text-[#8BC34A] ${checkingStatus ? 'animate-spin' : ''}`}
                 />
                 <span>
                   {checkingStatus ? 'Verificando aprovação...' : 'Verificar se já fui aprovado'}
@@ -918,9 +907,9 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingPendingRegistration(true)}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-[#143D30] text-xs font-semibold hover:bg-[#ECE7DA] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-[#0B3B5A] text-xs font-semibold hover:bg-[#E1ECEC] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Edit3 className="w-4 h-4 text-[#39775B]" />
+                  <Edit3 className="w-4 h-4 text-[#2F7D24]" />
                   <span>Corrigir meus dados cadastrais</span>
                 </button>
               )}
@@ -951,24 +940,24 @@ export const AccessGate: React.FC<AccessGateProps> = ({
     !allowedRoles.includes(activeRole)
   ) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F2E9] text-[#242424]">
+      <div className="min-h-screen flex flex-col bg-[#F1F6F6] text-[#16232D]">
         <main className="flex-1 flex items-center justify-center px-4 py-10">
-          <div className="w-full max-w-md rounded-3xl bg-white border border-[#143D30]/15 shadow-sm p-8 text-center space-y-5">
-            <div className="w-14 h-14 rounded-2xl bg-[#143D30] text-[#C8AD77] flex items-center justify-center mx-auto">
+          <div className="w-full max-w-md rounded-3xl bg-white border border-[#0B3B5A]/15 shadow-sm p-8 text-center space-y-5">
+            <div className="w-14 h-14 rounded-2xl bg-[#0B3B5A] text-[#8BC34A] flex items-center justify-center mx-auto">
               <Lock className="w-7 h-7" />
             </div>
             <div className="space-y-2">
-              <h1 className="font-editorial text-2xl font-semibold text-[#143D30]">
+              <h1 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
                 Área restrita à gestão
               </h1>
-              <p className="text-xs sm:text-sm text-[#242424]/75 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#16232D]/75 leading-relaxed">
                 Seu perfil atual é <strong>{ROLE_LABELS[activeRole]}</strong> e não possui permissão
                 para acessar {areaLabel || 'esta área administrativa'}.
               </p>
             </div>
             <Link
               to="/"
-              className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] inline-flex items-center justify-center"
+              className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center justify-center"
             >
               Voltar para o Aplicativo dos Moradores
             </Link>

@@ -133,7 +133,7 @@ function makeSampleSession(overrides: Partial<GymWorkoutSession> = {}): GymWorko
 
 describe('Ciclo C25 — Versão, Catálogo, Evolução Real, LGPD, Notificações & k-Anonimato', () => {
   it('mantém versão 1.4.x / C25 sincronizada e novas coleções C25 no catálogo', () => {
-    expect(['1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1']).toContain(APP_VERSION);
+    expect(['1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0']).toContain(APP_VERSION);
     expect(APP_CYCLE).toBe('C25');
     const collections = FIRESTORE_ENTITIES_CATALOG.map((e) => e.collection);
     expect(collections).toContain('gymNotifications');

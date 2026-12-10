@@ -61,15 +61,15 @@ export const ResidentBenefitClub: React.FC<{
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl bg-white border border-[#143D30]/10 p-6 space-y-1.5">
-        <div className="text-xs font-semibold text-[#39775B] inline-flex items-center gap-1.5">
+      <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-6 space-y-1.5">
+        <div className="text-xs font-semibold text-[#2F7D24] inline-flex items-center gap-1.5">
           <Gift className="w-3.5 h-3.5" />
           <span>Clube de Benefícios · {tenantName}</span>
         </div>
-        <h2 className="font-editorial text-2xl font-semibold text-[#143D30]">
+        <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">
           Vantagens para moradores
         </h2>
-        <p className="text-xs text-[#242424]/70 leading-relaxed max-w-2xl">
+        <p className="text-xs text-[#16232D]/70 leading-relaxed max-w-2xl">
           Empresas parceiras do Chácara Conecta com condições especiais para moradores. Para usar,
           apresente seu aplicativo com cadastro aprovado. As condições são definidas por cada
           empresa e podem mudar sem aviso.
@@ -77,19 +77,19 @@ export const ResidentBenefitClub: React.FC<{
       </div>
 
       <div className="relative">
-        <Search className="w-4 h-4 text-[#143D30]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#0B3B5A]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar empresa, categoria ou benefício"
           aria-label="Buscar no Clube de Benefícios"
-          className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#143D30]/15 bg-white text-sm sm:text-xs"
+          className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#0B3B5A]/15 bg-white text-sm sm:text-xs"
         />
       </div>
 
       {loading && items.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-8 text-center text-xs text-[#242424]/65">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-8 text-center text-xs text-[#16232D]/65">
           Carregando benefícios…
         </div>
       ) : error ? (
@@ -97,7 +97,7 @@ export const ResidentBenefitClub: React.FC<{
           {error}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-8 text-center text-xs text-[#242424]/65">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-8 text-center text-xs text-[#16232D]/65">
           {search ? 'Nenhum benefício encontrado para a busca.' : 'Nenhum benefício ativo no momento.'}
         </div>
       ) : (
@@ -109,51 +109,51 @@ export const ResidentBenefitClub: React.FC<{
             return (
               <article
                 key={b.benefitId}
-                className="rounded-2xl bg-white border border-[#143D30]/10 p-5 flex flex-col gap-4"
+                className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 flex flex-col gap-4"
               >
                 <div className="flex items-start gap-3">
                   {b.logoUrl ? (
-                    <div className="w-14 h-14 rounded-xl bg-[#FAF8F2] border border-[#143D30]/10 p-1.5 flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 rounded-xl bg-[#F8FBFB] border border-[#0B3B5A]/10 p-1.5 flex items-center justify-center shrink-0">
                       <img src={b.logoUrl} alt={b.companyName} className="max-w-full max-h-full object-contain" loading="lazy" />
                     </div>
                   ) : (
-                    <div className="w-14 h-14 rounded-xl bg-[#143D30] text-[#C8AD77] font-editorial text-lg font-semibold flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 rounded-xl bg-[#0B3B5A] text-[#8BC34A] font-editorial text-lg font-semibold flex items-center justify-center shrink-0">
                       {b.companyName.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <div className="text-[11px] font-semibold text-[#39775B]">{b.category}</div>
-                    <h3 className="font-editorial text-lg font-semibold text-[#143D30] leading-tight">
+                    <div className="text-[11px] font-semibold text-[#2F7D24]">{b.category}</div>
+                    <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] leading-tight">
                       {b.companyName}
                     </h3>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#C8AD77]/20 border border-[#C8AD77]/40 p-3">
-                  <div className="text-sm font-semibold text-[#143D30] inline-flex items-start gap-1.5">
-                    <Ticket className="w-4 h-4 mt-0.5 shrink-0 text-[#9b7d3e]" />
+                <div className="rounded-xl bg-[#8BC34A]/20 border border-[#8BC34A]/40 p-3">
+                  <div className="text-sm font-semibold text-[#0B3B5A] inline-flex items-start gap-1.5">
+                    <Ticket className="w-4 h-4 mt-0.5 shrink-0 text-[#1B7F8C]" />
                     <span>{b.benefitHeadline}</span>
                   </div>
                   {b.benefitDetails && (
-                    <p className="text-xs text-[#242424]/80 mt-1.5 leading-relaxed whitespace-pre-line">
+                    <p className="text-xs text-[#16232D]/80 mt-1.5 leading-relaxed whitespace-pre-line">
                       {b.benefitDetails}
                     </p>
                   )}
                 </div>
 
                 {b.description && (
-                  <p className="text-xs text-[#242424]/75 leading-relaxed">{b.description}</p>
+                  <p className="text-xs text-[#16232D]/75 leading-relaxed">{b.description}</p>
                 )}
 
-                <div className="text-[11px] text-[#242424]/70 space-y-1">
+                <div className="text-[11px] text-[#16232D]/70 space-y-1">
                   {b.howToRedeem && (
                     <p>
-                      <strong className="text-[#143D30]">Como usar:</strong> {b.howToRedeem}
+                      <strong className="text-[#0B3B5A]">Como usar:</strong> {b.howToRedeem}
                     </p>
                   )}
                   {b.address && (
                     <p className="inline-flex items-start gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#39775B] shrink-0 mt-0.5" />
+                      <MapPin className="w-3.5 h-3.5 text-[#2F7D24] shrink-0 mt-0.5" />
                       {b.address}
                     </p>
                   )}
@@ -161,20 +161,20 @@ export const ResidentBenefitClub: React.FC<{
                 </div>
 
                 {(wa || ig || site) && (
-                  <div className="mt-auto pt-3 border-t border-[#143D30]/10 flex flex-wrap gap-1.5">
+                  <div className="mt-auto pt-3 border-t border-[#0B3B5A]/10 flex flex-wrap gap-1.5">
                     {wa && (
                       <a href={wa} target="_blank" rel="noopener noreferrer" className="min-h-[40px] px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold inline-flex items-center gap-1">
                         <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                       </a>
                     )}
                     {ig && (
-                      <a href={ig} target="_blank" rel="noopener noreferrer" className="min-h-[40px] px-3 rounded-xl bg-[#F5F2E9] text-[#143D30] text-[11px] font-semibold inline-flex items-center gap-1">
-                        <Instagram className="w-3.5 h-3.5 text-[#39775B]" /> Instagram
+                      <a href={ig} target="_blank" rel="noopener noreferrer" className="min-h-[40px] px-3 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-semibold inline-flex items-center gap-1">
+                        <Instagram className="w-3.5 h-3.5 text-[#2F7D24]" /> Instagram
                       </a>
                     )}
                     {site && (
-                      <a href={site} target="_blank" rel="noopener noreferrer" className="min-h-[40px] px-3 rounded-xl bg-[#F5F2E9] text-[#143D30] text-[11px] font-semibold inline-flex items-center gap-1">
-                        <Globe className="w-3.5 h-3.5 text-[#39775B]" /> Site
+                      <a href={site} target="_blank" rel="noopener noreferrer" className="min-h-[40px] px-3 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-semibold inline-flex items-center gap-1">
+                        <Globe className="w-3.5 h-3.5 text-[#2F7D24]" /> Site
                       </a>
                     )}
                   </div>

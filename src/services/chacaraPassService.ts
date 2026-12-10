@@ -126,7 +126,7 @@ export async function compressStampOrRewardImage(file: File): Promise<string> {
           reject(new Error('Falha ao processar imagem no navegador.'));
           return;
         }
-        ctx.fillStyle = '#F5F2E9';
+        ctx.fillStyle = '#F1F6F6';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.82);

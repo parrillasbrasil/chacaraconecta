@@ -439,21 +439,21 @@ export const AdminEventsManager: React.FC = () => {
     <div className="space-y-6">
       {/* Indicadores do Ciclo C02 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Eventos Publicados (Ativos no App)</span>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Eventos Publicados (Ativos no App)</span>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {publishedCount} publicados
           </div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Planejamento (Agendados / Rascunhos)</span>
-          <div className="font-mono text-2xl font-semibold text-[#39775B] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Planejamento (Agendados / Rascunhos)</span>
+          <div className="font-mono text-2xl font-semibold text-[#2F7D24] tabular-nums">
             {scheduledOrDraftCount} programados
           </div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-1">
-          <span className="text-xs text-[#242424]/65">Capacidade / Público Estimado Acumulado</span>
-          <div className="font-mono text-2xl font-semibold text-[#143D30] tabular-nums">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-1">
+          <span className="text-xs text-[#16232D]/65">Capacidade / Público Estimado Acumulado</span>
+          <div className="font-mono text-2xl font-semibold text-[#0B3B5A] tabular-nums">
             {totalEstimatedAudience.toLocaleString('pt-BR')} pessoas
           </div>
         </div>
@@ -474,12 +474,12 @@ export const AdminEventsManager: React.FC = () => {
         <div
           className={`rounded-2xl p-4 text-xs flex items-start gap-2.5 border ${
             feedback.type === 'success'
-              ? 'bg-[#143D30]/10 border-[#143D30]/25 text-[#143D30]'
+              ? 'bg-[#0B3B5A]/10 border-[#0B3B5A]/25 text-[#0B3B5A]'
               : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#39775B]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#2F7D24]" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-700" />
           )}
@@ -488,16 +488,16 @@ export const AdminEventsManager: React.FC = () => {
       )}
 
       {/* Barra de Ações: Novo Evento, Alternador Lista/Calendário e Filtros */}
-      <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 bg-[#F5F2E9] p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-[#F1F6F6] p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setViewMode('list')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'text-[#242424]/70 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'text-[#16232D]/70 hover:text-[#0B3B5A]'
               }`}
             >
               <List className="w-3.5 h-3.5" />
@@ -508,8 +508,8 @@ export const AdminEventsManager: React.FC = () => {
               onClick={() => setViewMode('calendar')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 viewMode === 'calendar'
-                  ? 'bg-[#143D30] text-[#F5F2E9]'
-                  : 'text-[#242424]/70 hover:text-[#143D30]'
+                  ? 'bg-[#0B3B5A] text-[#F1F6F6]'
+                  : 'text-[#16232D]/70 hover:text-[#0B3B5A]'
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
@@ -520,7 +520,7 @@ export const AdminEventsManager: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | EventStatus)}
-            className="rounded-xl border border-[#143D30]/20 bg-[#F5F2E9] px-3 py-2 text-xs font-medium text-[#143D30]"
+            className="rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6] px-3 py-2 text-xs font-medium text-[#0B3B5A]"
           >
             <option value="all">Todos os status ({events.length})</option>
             {ALL_STATUSES.map((st) => (
@@ -535,7 +535,7 @@ export const AdminEventsManager: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleSyncFirestore()}
-            className="px-3.5 py-2 rounded-xl bg-[#F5F2E9] border border-[#143D30]/15 text-xs font-semibold text-[#143D30] hover:bg-[#ECE7DA] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#F1F6F6] border border-[#0B3B5A]/15 text-xs font-semibold text-[#0B3B5A] hover:bg-[#E1ECEC] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             <span>Sincronizar</span>
@@ -545,9 +545,9 @@ export const AdminEventsManager: React.FC = () => {
             type="button"
             disabled={!canEdit}
             onClick={openCreateModal}
-            className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#C8AD77]" />
+            <Plus className="w-4 h-4 text-[#8BC34A]" />
             <span>Novo Evento Comunitário</span>
           </button>
         </div>
@@ -557,7 +557,7 @@ export const AdminEventsManager: React.FC = () => {
       {viewMode === 'list' && (
         <div className="space-y-4">
           {filteredEvents.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-[#143D30]/10 p-10 text-center text-xs text-[#242424]/70">
+            <div className="rounded-3xl bg-white border border-[#0B3B5A]/10 p-10 text-center text-xs text-[#16232D]/70">
               Nenhum evento encontrado com o filtro selecionado.
             </div>
           ) : (
@@ -571,7 +571,7 @@ export const AdminEventsManager: React.FC = () => {
               return (
                 <article
                   key={evt.eventId}
-                  className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden grid grid-cols-1 md:grid-cols-12"
+                  className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden grid grid-cols-1 md:grid-cols-12"
                 >
                   <div className="md:col-span-3 h-44 md:h-auto relative">
                     <ResilientImage
@@ -584,55 +584,55 @@ export const AdminEventsManager: React.FC = () => {
                   <div className="md:col-span-9 p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#39775B]">
+                        <span className="font-semibold text-[#2F7D24]">
                           {evt.category} ·{' '}
                           {evt.isDemoData
                             ? 'Exemplo'
                             : 'Publicado no app'}
                         </span>
-                        <span className="font-mono text-[11px] font-semibold text-[#143D30] uppercase">
+                        <span className="font-mono text-[11px] font-semibold text-[#0B3B5A] uppercase">
                           {EVENT_STATUS_LABELS[evt.status]}
                         </span>
                       </div>
 
-                      <h3 className="font-editorial text-xl font-semibold text-[#143D30]">
+                      <h3 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
                         {evt.title}
                       </h3>
 
-                      <p className="text-xs text-[#242424]/75 leading-relaxed line-clamp-2">
+                      <p className="text-xs text-[#16232D]/75 leading-relaxed line-clamp-2">
                         {evt.description}
                       </p>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs text-[#242424]/80">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs text-[#16232D]/80">
                         <div className="flex items-center gap-1.5 font-mono tabular-nums">
-                          <Calendar className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+                          <Calendar className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
                           <span>
                             {evt.startDate}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+                          <Clock className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
                           <span>{evt.timeRange}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#39775B] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#2F7D24] shrink-0" />
                           <span className="truncate">{evt.location}</span>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#242424]/65 font-mono tabular-nums pt-1">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#16232D]/65 font-mono tabular-nums pt-1">
                         <span>
-                          Estimativa: <strong className="text-[#143D30]">{evt.estimatedAudience}</strong> pessoas
+                          Estimativa: <strong className="text-[#0B3B5A]">{evt.estimatedAudience}</strong> pessoas
                         </span>
                         <span>
-                          Confirmados: <strong className="text-[#39775B]">{totalConfirmed}</strong>
+                          Confirmados: <strong className="text-[#2F7D24]">{totalConfirmed}</strong>
                         </span>
                         <span>
-                          Programação: <strong className="text-[#143D30]">{schedulesCount}</strong> horários
+                          Programação: <strong className="text-[#0B3B5A]">{schedulesCount}</strong> horários
                         </span>
                         <span>
                           Chácara Pass {evt.passEditionYear || 2027}:{' '}
-                          <strong className={evt.passCheckinEnabled ? 'text-[#39775B]' : 'text-[#242424]/70'}>
+                          <strong className={evt.passCheckinEnabled ? 'text-[#2F7D24]' : 'text-[#16232D]/70'}>
                             {evt.passCheckinEnabled ? 'Check-in ativo' : 'Check-in pausado'}
                           </strong>
                           {' · '}
@@ -641,12 +641,12 @@ export const AdminEventsManager: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#143D30]/10 flex flex-wrap items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-[#0B3B5A]/10 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setQrModalEvent(evt)}
-                          className="px-3 py-1.5 rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-semibold hover:bg-[#d4bc89] inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold hover:bg-[#9DD05E] inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <QrCode className="w-3.5 h-3.5" />
                           <span>{canManagePass ? 'QR Code / Check-in' : 'Ver QR Pass'}</span>
@@ -655,9 +655,9 @@ export const AdminEventsManager: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenSchedules(evt)}
-                          className="px-3 py-1.5 rounded-xl bg-[#F5F2E9] text-[#143D30] text-xs font-semibold hover:bg-[#ECE7DA] inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold hover:bg-[#E1ECEC] inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Clock className="w-3.5 h-3.5 text-[#39775B]" />
+                          <Clock className="w-3.5 h-3.5 text-[#2F7D24]" />
                           <span>Programação ({schedulesCount})</span>
                         </button>
 
@@ -666,9 +666,9 @@ export const AdminEventsManager: React.FC = () => {
                             type="button"
                             disabled={isLockedStatus}
                             onClick={() => openEditModal(evt)}
-                            className="px-3 py-1.5 rounded-xl bg-[#143D30] text-[#F5F2E9] text-xs font-semibold hover:bg-[#1C5240] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer"
                           >
-                            <Edit3 className="w-3.5 h-3.5 text-[#C8AD77]" />
+                            <Edit3 className="w-3.5 h-3.5 text-[#8BC34A]" />
                             <span>Editar Evento</span>
                           </button>
                         )}
@@ -681,7 +681,7 @@ export const AdminEventsManager: React.FC = () => {
                             onClick={() =>
                               void handleQuickStatusChange(evt, EventStatus.PUBLISHED)
                             }
-                            className="px-2.5 py-1.5 rounded-xl bg-[#39775B]/15 text-[#143D30] text-[11px] font-semibold hover:bg-[#39775B]/25 cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl bg-[#2F7D24]/15 text-[#0B3B5A] text-[11px] font-semibold hover:bg-[#2F7D24]/25 cursor-pointer"
                           >
                             Publicar
                           </button>
@@ -734,49 +734,49 @@ export const AdminEventsManager: React.FC = () => {
           {eventsByMonth.map(([yearMonth, monthEvents]) => (
             <section
               key={yearMonth}
-              className="rounded-3xl bg-white border border-[#143D30]/10 overflow-hidden"
+              className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden"
             >
-              <div className="px-6 py-4 bg-[#143D30] text-[#F5F2E9] flex items-center justify-between">
+              <div className="px-6 py-4 bg-[#0B3B5A] text-[#F1F6F6] flex items-center justify-between">
                 <h3 className="font-editorial text-lg font-semibold">
                   {formatMonthHeading(yearMonth)}
                 </h3>
-                <span className="font-mono text-xs text-[#C8AD77] tabular-nums">
+                <span className="font-mono text-xs text-[#8BC34A] tabular-nums">
                   {monthEvents.length} {monthEvents.length === 1 ? 'evento' : 'eventos'}
                 </span>
               </div>
 
-              <div className="divide-y divide-[#143D30]/10">
+              <div className="divide-y divide-[#0B3B5A]/10">
                 {monthEvents.map((evt) => {
                   const dayNum = evt.startDate.slice(8, 10) || '--';
                   return (
                     <div
                       key={evt.eventId}
-                      className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F5F2E9]/40"
+                      className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F1F6F6]/40"
                     >
                       <div className="flex items-start gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-[#F5F2E9] border border-[#143D30]/15 flex flex-col items-center justify-center shrink-0">
-                          <span className="font-mono text-lg font-bold text-[#143D30] leading-none tabular-nums">
+                        <div className="w-14 h-14 rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/15 flex flex-col items-center justify-center shrink-0">
+                          <span className="font-mono text-lg font-bold text-[#0B3B5A] leading-none tabular-nums">
                             {dayNum}
                           </span>
-                          <span className="text-[10px] font-mono text-[#39775B] uppercase mt-0.5">
+                          <span className="text-[10px] font-mono text-[#2F7D24] uppercase mt-0.5">
                             {evt.startDate.slice(0, 4)}
                           </span>
                         </div>
 
                         <div className="space-y-1">
-                          <div className="text-xs font-semibold text-[#39775B]">
+                          <div className="text-xs font-semibold text-[#2F7D24]">
                             {evt.category} · {EVENT_STATUS_LABELS[evt.status]}
                           </div>
-                          <div className="font-editorial text-lg font-semibold text-[#143D30]">
+                          <div className="font-editorial text-lg font-semibold text-[#0B3B5A]">
                             {evt.title}
                           </div>
-                          <div className="text-xs text-[#242424]/70 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <div className="text-xs text-[#16232D]/70 flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span>{evt.timeRange}</span>
                             <span>·</span>
                             <span>{evt.location}</span>
                             <span>·</span>
                             <span className="font-mono tabular-nums inline-flex items-center gap-1">
-                              <Users className="w-3.5 h-3.5 text-[#39775B]" />
+                              <Users className="w-3.5 h-3.5 text-[#2F7D24]" />
                               {evt.estimatedAudience} previstos
                             </span>
                           </div>
@@ -787,7 +787,7 @@ export const AdminEventsManager: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setQrModalEvent(evt)}
-                          className="px-3 py-1.5 rounded-xl bg-[#C8AD77] text-xs font-semibold text-[#143D30] hover:bg-[#d4bc89] inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-[#8BC34A] text-xs font-semibold text-[#0B3B5A] hover:bg-[#9DD05E] inline-flex items-center gap-1 cursor-pointer"
                         >
                           <QrCode className="w-3.5 h-3.5" />
                           <span>QR Code</span>
@@ -795,7 +795,7 @@ export const AdminEventsManager: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenSchedules(evt)}
-                          className="px-3 py-1.5 rounded-xl bg-[#F5F2E9] text-xs font-semibold text-[#143D30] hover:bg-[#ECE7DA] cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-[#F1F6F6] text-xs font-semibold text-[#0B3B5A] hover:bg-[#E1ECEC] cursor-pointer"
                         >
                           Programação
                         </button>
@@ -803,7 +803,7 @@ export const AdminEventsManager: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditModal(evt)}
-                            className="px-3 py-1.5 rounded-xl bg-[#143D30] text-xs font-semibold text-[#F5F2E9] hover:bg-[#1C5240] cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-[#0B3B5A] text-xs font-semibold text-[#F1F6F6] hover:bg-[#134E73] cursor-pointer"
                           >
                             Editar
                           </button>
@@ -825,13 +825,13 @@ export const AdminEventsManager: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#F5F2E9] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#143D30]/15">
-            <div className="sticky top-0 z-10 bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+          <div className="bg-[#F1F6F6] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#0B3B5A]/15">
+            <div className="sticky top-0 z-10 bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
               <div>
                 <h2 className="font-editorial text-xl font-semibold">
                   {editingEventId ? 'Editar Evento Comunitário' : 'Novo Evento Comunitário'}
                 </h2>
-                <p className="text-[11px] text-[#C8AD77]">
+                <p className="text-[11px] text-[#8BC34A]">
                   {activeTenant.name}
                 </p>
               </div>
@@ -847,7 +847,7 @@ export const AdminEventsManager: React.FC = () => {
             <form onSubmit={handleSaveEventSubmit} className="p-6 space-y-5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Nome do Evento *
                   </label>
                   <input
@@ -858,16 +858,16 @@ export const AdminEventsManager: React.FC = () => {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ex: Festa Junina das Nascentes 2027"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">Categoria *</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Categoria *</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   >
                     {EVENT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -878,13 +878,13 @@ export const AdminEventsManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Status do Evento *
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as EventStatus)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   >
                     {ALL_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -895,7 +895,7 @@ export const AdminEventsManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Data de Início *
                   </label>
                   <input
@@ -903,12 +903,12 @@ export const AdminEventsManager: React.FC = () => {
                     required
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 font-mono text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 font-mono text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">Horário *</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Horário *</label>
                   <input
                     type="text"
                     required
@@ -917,12 +917,12 @@ export const AdminEventsManager: React.FC = () => {
                     value={timeRange}
                     onChange={(e) => setTimeRange(e.target.value)}
                     placeholder="18h00 às 23h30"
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Público Estimado (Pessoas) *
                   </label>
                   <input
@@ -932,12 +932,12 @@ export const AdminEventsManager: React.FC = () => {
                     max={5000}
                     value={estimatedAudience}
                     onChange={(e) => setEstimatedAudience(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 font-mono text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 font-mono text-[#16232D]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Local do Evento *
                   </label>
                   <input
@@ -947,12 +947,12 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={140}
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Descrição Completa *
                   </label>
                   <textarea
@@ -963,12 +963,12 @@ export const AdminEventsManager: React.FC = () => {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Apresente a proposta do evento, atrações principais e orientações para as famílias..."
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white p-3.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white p-3.5 text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Classificação Indicativa *
                   </label>
                   <input
@@ -978,18 +978,18 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={120}
                     value={audienceClassification}
                     onChange={(e) => setAudienceClassification(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#143D30] mb-1">Visibilidade *</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Visibilidade *</label>
                   <select
                     value={visibility}
                     onChange={(e) =>
                       setVisibility(e.target.value as 'residents_only' | 'public_summary')
                     }
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3.5 py-2.5 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3.5 py-2.5 text-[#16232D]"
                   >
                     <option value="residents_only">Exclusivo para Moradores Aprovados</option>
                     <option value="public_summary">Resumo Institucional Público</option>
@@ -997,12 +997,12 @@ export const AdminEventsManager: React.FC = () => {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Imagem do Card do Evento
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start mb-2">
                     <div className="sm:col-span-5">
-                      <div className="aspect-video w-full rounded-2xl overflow-hidden border border-[#143D30]/15 bg-[#F5F2E9]">
+                      <div className="aspect-video w-full rounded-2xl overflow-hidden border border-[#0B3B5A]/15 bg-[#F1F6F6]">
                         {coverImage ? (
                           <ResilientImage
                             src={coverImage}
@@ -1010,22 +1010,22 @@ export const AdminEventsManager: React.FC = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[11px] text-[#143D30]/50">
+                          <div className="w-full h-full flex items-center justify-center text-[11px] text-[#0B3B5A]/50">
                             Sem imagem
                           </div>
                         )}
                       </div>
-                      <span className="block mt-1 text-[10px] text-[#242424]/60">
+                      <span className="block mt-1 text-[10px] text-[#16232D]/60">
                         Prévia do card (16:9)
                       </span>
                     </div>
                     <div className="sm:col-span-7 space-y-2">
                       <label
-                        className={`px-3.5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 ${
+                        className={`px-3.5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 ${
                           uploadingCover ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
                         }`}
                       >
-                        <Upload className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <Upload className="w-3.5 h-3.5 text-[#8BC34A]" />
                         <span>{uploadingCover ? 'Enviando imagem...' : 'Enviar imagem do card'}</span>
                         <input
                           type="file"
@@ -1035,7 +1035,7 @@ export const AdminEventsManager: React.FC = () => {
                           className="hidden"
                         />
                       </label>
-                      <p className="text-[11px] text-[#242424]/65 leading-relaxed">
+                      <p className="text-[11px] text-[#16232D]/65 leading-relaxed">
                         JPG, PNG ou WebP de até 15 MB. A imagem é otimizada automaticamente.
                         Prefira fotos na horizontal (16:9), com o assunto principal no centro.
                       </p>
@@ -1043,7 +1043,7 @@ export const AdminEventsManager: React.FC = () => {
                         <div
                           className={`text-[11px] font-medium rounded-lg px-2.5 py-1.5 ${
                             coverUploadMessage.ok
-                              ? 'bg-emerald-900/10 text-[#143D30]'
+                              ? 'bg-emerald-900/10 text-[#0B3B5A]'
                               : 'bg-red-50 text-red-800 border border-red-200'
                           }`}
                         >
@@ -1052,7 +1052,7 @@ export const AdminEventsManager: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <span className="block text-[11px] text-[#242424]/65 mb-1">
+                  <span className="block text-[11px] text-[#16232D]/65 mb-1">
                     Ou escolha uma imagem da galeria do bairro / informe uma URL:
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1063,7 +1063,7 @@ export const AdminEventsManager: React.FC = () => {
                       onChange={(e) => {
                         if (e.target.value !== 'custom') setCoverImage(e.target.value);
                       }}
-                      className="rounded-xl border border-[#143D30]/20 bg-white px-3 py-2.5 text-[#242424]"
+                      className="rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2.5 text-[#16232D]"
                     >
                       {COVER_PRESETS.map((p) => (
                         <option key={p.url} value={p.url}>
@@ -1082,26 +1082,26 @@ export const AdminEventsManager: React.FC = () => {
                       value={coverImage}
                       onChange={(e) => setCoverImage(e.target.value)}
                       placeholder="/src/assets/images/..."
-                      className="rounded-xl border border-[#143D30]/20 bg-white px-3 py-2.5 font-mono text-[#242424]"
+                      className="rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2.5 font-mono text-[#16232D]"
                     />
                   </div>
                   <ImageUploadSpecBadge specKey="eventCover" className="mt-2" />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Atrações Confirmadas (uma por linha, máximo 15)
                   </label>
                   <textarea
                     rows={3}
                     value={attractionsText}
                     onChange={(e) => setAttractionsText(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white p-3 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white p-3 text-[#16232D]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#143D30] mb-1">
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
                     Regulamento & Orientações aos Moradores
                   </label>
                   <textarea
@@ -1109,13 +1109,13 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={1200}
                     value={regulationSummary}
                     onChange={(e) => setRegulationSummary(e.target.value)}
-                    className="w-full rounded-xl border border-[#143D30]/20 bg-white p-3 text-[#242424]"
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white p-3 text-[#16232D]"
                   />
                 </div>
 
                 {/* Vínculo com Gastronomia */}
-                <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-2">
-                  <div className="font-semibold text-[#143D30]">
+                <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-2">
+                  <div className="font-semibold text-[#0B3B5A]">
                     Parceiros Gastronômicos Vinculados
                   </div>
                   {foodPartners.map((fp) => (
@@ -1126,7 +1126,7 @@ export const AdminEventsManager: React.FC = () => {
                         onChange={() =>
                           toggleSelection(selectedFoodIds, fp.partnerId, setSelectedFoodIds)
                         }
-                        className="accent-[#143D30]"
+                        className="accent-[#0B3B5A]"
                       />
                       <span>{fp.name}</span>
                     </label>
@@ -1134,8 +1134,8 @@ export const AdminEventsManager: React.FC = () => {
                 </div>
 
                 {/* Vínculo com Patrocinadores */}
-                <div className="rounded-2xl bg-white border border-[#143D30]/10 p-4 space-y-2">
-                  <div className="font-semibold text-[#143D30]">Patrocinadores do Evento</div>
+                <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 space-y-2">
+                  <div className="font-semibold text-[#0B3B5A]">Patrocinadores do Evento</div>
                   {sponsors.map((sp) => (
                     <label key={sp.sponsorId} className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -1144,7 +1144,7 @@ export const AdminEventsManager: React.FC = () => {
                         onChange={() =>
                           toggleSelection(selectedSponsorIds, sp.sponsorId, setSelectedSponsorIds)
                         }
-                        className="accent-[#143D30]"
+                        className="accent-[#0B3B5A]"
                       />
                       <span>{sp.companyName}</span>
                     </label>
@@ -1152,20 +1152,20 @@ export const AdminEventsManager: React.FC = () => {
                 </div>
 
                 {/* Configuração Chácara Pass & Carimbo Digital Personalizado (Ciclo C09) */}
-                <div className="sm:col-span-2 rounded-2xl bg-[#FAF8F2] border border-[#C8AD77]/60 p-4 space-y-4">
+                <div className="sm:col-span-2 rounded-2xl bg-[#F8FBFB] border border-[#8BC34A]/60 p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 font-semibold text-[#143D30] text-sm">
-                      <Stamp className="w-4 h-4 text-[#39775B]" />
+                    <div className="flex items-center gap-2 font-semibold text-[#0B3B5A] text-sm">
+                      <Stamp className="w-4 h-4 text-[#2F7D24]" />
                       <span>Chácara Pass Digital · Carimbo Personalizado do Evento</span>
                     </div>
-                    <span className="text-[11px] text-[#242424]/65">
+                    <span className="text-[11px] text-[#16232D]/65">
                       QR Code exclusivo gerado automaticamente
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block font-semibold text-[#143D30] mb-1">
+                      <label className="block font-semibold text-[#0B3B5A] mb-1">
                         Ano da Edição *
                       </label>
                       <input
@@ -1174,11 +1174,11 @@ export const AdminEventsManager: React.FC = () => {
                         max={2099}
                         value={passEditionYear}
                         onChange={(e) => setPassEditionYear(Number(e.target.value))}
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 font-mono text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 font-mono text-[#16232D]"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block font-semibold text-[#143D30] mb-1">
+                      <label className="block font-semibold text-[#0B3B5A] mb-1">
                         Legenda / Subtítulo do Carimbo
                       </label>
                       <input
@@ -1187,23 +1187,23 @@ export const AdminEventsManager: React.FC = () => {
                         value={passStampSubtitle}
                         onChange={(e) => setPassStampSubtitle(e.target.value)}
                         placeholder="Ex: Jun 2027 · Arraiá das Nascentes"
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-white px-3 py-2 text-[#242424]"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-white px-3 py-2 text-[#16232D]"
                       />
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-2.5 cursor-pointer bg-white rounded-xl border border-[#143D30]/10 p-3">
+                  <label className="flex items-start gap-2.5 cursor-pointer bg-white rounded-xl border border-[#0B3B5A]/10 p-3">
                     <input
                       type="checkbox"
                       checked={passCountsForEdition}
                       onChange={(e) => setPassCountsForEdition(e.target.checked)}
-                      className="accent-[#143D30] mt-0.5"
+                      className="accent-[#0B3B5A] mt-0.5"
                     />
                     <span>
-                      <strong className="text-[#143D30] block">
+                      <strong className="text-[#0B3B5A] block">
                         Contabilizar este evento para as metas e recompensas da Edição {passEditionYear}
                       </strong>
-                      <span className="text-[11px] text-[#242424]/70">
+                      <span className="text-[11px] text-[#16232D]/70">
                         Todo evento gera QR Code de check-in; desmarque apenas para eventos extras que não contam no progresso das recompensas anuais.
                       </span>
                     </span>
@@ -1212,7 +1212,7 @@ export const AdminEventsManager: React.FC = () => {
                   {/* Upload ou Galeria de Carimbo */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                     <div className="sm:col-span-3 flex flex-col items-center gap-2">
-                      <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-[#C8AD77] bg-white shadow-xs">
+                      <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-[#8BC34A] bg-white shadow-xs">
                         {passStampImageUrl ? (
                           <ResilientImage
                             src={passStampImageUrl}
@@ -1220,20 +1220,20 @@ export const AdminEventsManager: React.FC = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#143D30]/40 text-[10px]">
+                          <div className="w-full h-full flex items-center justify-center text-[#0B3B5A]/40 text-[10px]">
                             Sem arte
                           </div>
                         )}
                       </div>
-                      <span className="text-[10px] font-medium text-[#242424]/65">
+                      <span className="text-[10px] font-medium text-[#16232D]/65">
                         Prévia do Carimbo
                       </span>
                     </div>
 
                     <div className="sm:col-span-9 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="px-3.5 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 cursor-pointer">
-                          <Upload className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <label className="px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer">
+                          <Upload className="w-3.5 h-3.5 text-[#8BC34A]" />
                           <span>
                             {uploadingStamp ? 'Processando...' : 'Enviar Imagem do Carimbo'}
                           </span>
@@ -1244,7 +1244,7 @@ export const AdminEventsManager: React.FC = () => {
                             className="hidden"
                           />
                         </label>
-                        <span className="text-[11px] text-[#242424]/65">
+                        <span className="text-[11px] text-[#16232D]/65">
                           ou escolha uma ilustração oficial da Edição 2027:
                         </span>
                       </div>
@@ -1267,8 +1267,8 @@ export const AdminEventsManager: React.FC = () => {
                             onClick={() => setPassStampImageUrl(preset.url)}
                             className={`rounded-xl p-1.5 border text-center transition-colors cursor-pointer ${
                               passStampImageUrl === preset.url
-                                ? 'border-[#143D30] bg-[#143D30]/10'
-                                : 'border-[#143D30]/15 bg-white hover:border-[#39775B]'
+                                ? 'border-[#0B3B5A] bg-[#0B3B5A]/10'
+                                : 'border-[#0B3B5A]/15 bg-white hover:border-[#2F7D24]'
                             }`}
                           >
                             <img
@@ -1276,7 +1276,7 @@ export const AdminEventsManager: React.FC = () => {
                               alt={preset.label}
                               className="w-10 h-10 rounded-full object-cover mx-auto mb-1"
                             />
-                            <span className="block text-[10px] font-medium text-[#143D30] truncate">
+                            <span className="block text-[10px] font-medium text-[#0B3B5A] truncate">
                               {preset.label}
                             </span>
                           </button>
@@ -1287,20 +1287,20 @@ export const AdminEventsManager: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#143D30]/10">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#0B3B5A]/10">
                 <button
                   type="button"
                   onClick={() => setIsEditorOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-white border border-[#143D30]/15 font-semibold text-[#143D30] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-white border border-[#0B3B5A]/15 font-semibold text-[#0B3B5A] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingEvent}
-                  className="px-5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-[#C8AD77]" />
+                  <Save className="w-4 h-4 text-[#8BC34A]" />
                   <span>{savingEvent ? 'Salvando...' : 'Salvar Evento'}</span>
                 </button>
               </div>
@@ -1316,13 +1316,13 @@ export const AdminEventsManager: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#F5F2E9] rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-[#143D30]/15">
-            <div className="sticky top-0 z-10 bg-[#143D30] text-[#F5F2E9] px-6 py-4 flex items-center justify-between">
+          <div className="bg-[#F1F6F6] rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-[#0B3B5A]/15">
+            <div className="sticky top-0 z-10 bg-[#0B3B5A] text-[#F1F6F6] px-6 py-4 flex items-center justify-between">
               <div>
                 <h2 className="font-editorial text-xl font-semibold">
                   Programação por Horários
                 </h2>
-                <p className="text-[11px] text-[#C8AD77]">{scheduleModalEvent.title}</p>
+                <p className="text-[11px] text-[#8BC34A]">{scheduleModalEvent.title}</p>
               </div>
               <button
                 type="button"
@@ -1337,24 +1337,24 @@ export const AdminEventsManager: React.FC = () => {
               {/* Lista de Horários */}
               <div className="space-y-2.5">
                 {(eventSchedulesByEventId[scheduleModalEvent.eventId] || []).length === 0 ? (
-                  <div className="rounded-2xl bg-white border border-[#143D30]/10 p-5 text-center text-[#242424]/70">
+                  <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 text-center text-[#16232D]/70">
                     Nenhuma atividade cadastrada na programação deste evento ainda.
                   </div>
                 ) : (
                   (eventSchedulesByEventId[scheduleModalEvent.eventId] || []).map((sch) => (
                     <div
                       key={sch.scheduleId}
-                      className="rounded-2xl bg-white border border-[#143D30]/10 p-4 flex items-start justify-between gap-3"
+                      className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex items-start justify-between gap-3"
                     >
                       <div className="flex items-start gap-3">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#143D30] text-[#C8AD77] font-mono font-semibold tabular-nums shrink-0">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#0B3B5A] text-[#8BC34A] font-mono font-semibold tabular-nums shrink-0">
                           {sch.timeSlot}
                         </span>
                         <div className="space-y-0.5">
-                          <div className="font-semibold text-[#143D30]">{sch.title}</div>
-                          <div className="text-[#242424]/70">{sch.location}</div>
+                          <div className="font-semibold text-[#0B3B5A]">{sch.title}</div>
+                          <div className="text-[#16232D]/70">{sch.location}</div>
                           {sch.notes && (
-                            <div className="text-[11px] text-[#242424]/60">{sch.notes}</div>
+                            <div className="text-[11px] text-[#16232D]/60">{sch.notes}</div>
                           )}
                         </div>
                       </div>
@@ -1383,14 +1383,14 @@ export const AdminEventsManager: React.FC = () => {
               {canEdit && (
                 <form
                   onSubmit={handleAddScheduleSubmit}
-                  className="rounded-2xl bg-white border border-[#143D30]/15 p-4 space-y-3"
+                  className="rounded-2xl bg-white border border-[#0B3B5A]/15 p-4 space-y-3"
                 >
-                  <div className="font-semibold text-[#143D30]">
+                  <div className="font-semibold text-[#0B3B5A]">
                     Adicionar Atividade à Programação
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block font-medium text-[#242424]/75 mb-1">Horário *</label>
+                      <label className="block font-medium text-[#16232D]/75 mb-1">Horário *</label>
                       <input
                         type="text"
                         required
@@ -1399,11 +1399,11 @@ export const AdminEventsManager: React.FC = () => {
                         value={scheduleTimeSlot}
                         onChange={(e) => setScheduleTimeSlot(e.target.value)}
                         placeholder="19h30"
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2 font-mono"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2 font-mono"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block font-medium text-[#242424]/75 mb-1">
+                      <label className="block font-medium text-[#16232D]/75 mb-1">
                         Título da Atividade *
                       </label>
                       <input
@@ -1414,13 +1414,13 @@ export const AdminEventsManager: React.FC = () => {
                         value={scheduleTitle}
                         onChange={(e) => setScheduleTitle(e.target.value)}
                         placeholder="Ex: Show Acústico de Jazz"
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-medium text-[#242424]/75 mb-1">Local *</label>
+                      <label className="block font-medium text-[#16232D]/75 mb-1">Local *</label>
                       <input
                         type="text"
                         required
@@ -1428,11 +1428,11 @@ export const AdminEventsManager: React.FC = () => {
                         maxLength={120}
                         value={scheduleLocation}
                         onChange={(e) => setScheduleLocation(e.target.value)}
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2"
                       />
                     </div>
                     <div>
-                      <label className="block font-medium text-[#242424]/75 mb-1">
+                      <label className="block font-medium text-[#16232D]/75 mb-1">
                         Observações (opcional)
                       </label>
                       <input
@@ -1441,7 +1441,7 @@ export const AdminEventsManager: React.FC = () => {
                         value={scheduleNotes}
                         onChange={(e) => setScheduleNotes(e.target.value)}
                         placeholder="Orientações aos participantes"
-                        className="w-full rounded-xl border border-[#143D30]/20 bg-[#F5F2E9]/60 px-3 py-2"
+                        className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3 py-2"
                       />
                     </div>
                   </div>
@@ -1449,9 +1449,9 @@ export const AdminEventsManager: React.FC = () => {
                     <button
                       type="submit"
                       disabled={savingSchedule}
-                      className="px-4 py-2 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#C8AD77]" />
+                      <Plus className="w-3.5 h-3.5 text-[#8BC34A]" />
                       <span>{savingSchedule ? 'Salvando...' : 'Adicionar Horário'}</span>
                     </button>
                   </div>

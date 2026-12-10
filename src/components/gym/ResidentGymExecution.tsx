@@ -357,11 +357,11 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
               Treino em andamento recuperado
             </span>
-            <h3 className="text-base font-extrabold text-[#143D30]">
+            <h3 className="text-base font-extrabold text-[#0B3B5A]">
               Sessão em andamento encontrada: {interruptedDraft.planTitle} (v
               {interruptedDraft.planVersion})
             </h3>
-            <p className="text-xs text-[#143D30]/80">
+            <p className="text-xs text-[#0B3B5A]/80">
               Tempo decorrido: <strong>{formatDuration(interruptedDraft.elapsedSeconds)}</strong> ·
               Parou no exercício #{interruptedDraft.currentExerciseIndex + 1}. Deseja retomar de
               onde parou?
@@ -371,7 +371,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
             <button
               type="button"
               onClick={handleResumeInterruptedDraft}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1e5241]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Retomar Treino</span>
@@ -399,7 +399,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
                   Treino Salvo
                 </span>
-                <h3 className="text-lg font-extrabold text-[#143D30]">
+                <h3 className="text-lg font-extrabold text-[#0B3B5A]">
                   Resumo da Sessão · {completedSummarySession.planTitle} (v
                   {completedSummarySession.planVersion})
                 </h3>
@@ -408,42 +408,42 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
             <button
               type="button"
               onClick={() => setCompletedSummarySession(null)}
-              className="text-xs font-bold text-[#143D30]/60 hover:text-[#143D30]"
+              className="text-xs font-bold text-[#0B3B5A]/60 hover:text-[#0B3B5A]"
             >
               Fechar resumo
             </button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-2xl bg-[#F5F2E9] p-3.5">
-              <p className="text-[11px] font-bold text-[#143D30]/65">Exercícios concluídos</p>
-              <p className="text-xl font-extrabold text-[#143D30] tabular-nums mt-0.5">
+            <div className="rounded-2xl bg-[#F1F6F6] p-3.5">
+              <p className="text-[11px] font-bold text-[#0B3B5A]/65">Exercícios concluídos</p>
+              <p className="text-xl font-extrabold text-[#0B3B5A] tabular-nums mt-0.5">
                 {completedSummarySession.completedExercisesCount}/
                 {completedSummarySession.totalExercisesPlanned}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F5F2E9] p-3.5">
-              <p className="text-[11px] font-bold text-[#143D30]/65">Séries registradas</p>
-              <p className="text-xl font-extrabold text-[#143D30] tabular-nums mt-0.5">
+            <div className="rounded-2xl bg-[#F1F6F6] p-3.5">
+              <p className="text-[11px] font-bold text-[#0B3B5A]/65">Séries registradas</p>
+              <p className="text-xl font-extrabold text-[#0B3B5A] tabular-nums mt-0.5">
                 {completedSummarySession.totalSetsRecorded}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F5F2E9] p-3.5">
-              <p className="text-[11px] font-bold text-[#143D30]/65">Duração total</p>
-              <p className="text-xl font-extrabold text-[#143D30] font-mono tabular-nums mt-0.5">
+            <div className="rounded-2xl bg-[#F1F6F6] p-3.5">
+              <p className="text-[11px] font-bold text-[#0B3B5A]/65">Duração total</p>
+              <p className="text-xl font-extrabold text-[#0B3B5A] font-mono tabular-nums mt-0.5">
                 {formatDuration(completedSummarySession.durationSeconds)}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F5F2E9] p-3.5">
-              <p className="text-[11px] font-bold text-[#143D30]/65">Data e hora</p>
-              <p className="text-xs font-extrabold text-[#143D30] tabular-nums mt-1">
+            <div className="rounded-2xl bg-[#F1F6F6] p-3.5">
+              <p className="text-[11px] font-bold text-[#0B3B5A]/65">Data e hora</p>
+              <p className="text-xs font-extrabold text-[#0B3B5A] tabular-nums mt-1">
                 {new Date(completedSummarySession.startedAtIso).toLocaleString('pt-BR')}
               </p>
             </div>
           </div>
 
           {completedSummarySession.residentNotes && (
-            <div className="rounded-2xl bg-[#F5F2E9] p-3.5 text-xs text-[#143D30]">
+            <div className="rounded-2xl bg-[#F1F6F6] p-3.5 text-xs text-[#0B3B5A]">
               <strong>Observações registradas:</strong> {completedSummarySession.residentNotes}
             </div>
           )}
@@ -453,25 +453,25 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
       {/* TELA DE SELEÇÃO DE TREINO (QUANDO NÃO HÁ SESSÃO ATIVA) */}
       {!activeSession ? (
         <div className="space-y-6">
-          <section className="bg-white rounded-3xl border border-[#143D30]/12 p-6 space-y-4">
+          <section className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-6 space-y-4">
             <div>
-              <h2 className="text-lg font-extrabold text-[#143D30] flex items-center gap-2">
-                <Play className="w-5 h-5 text-[#39775B]" />
+              <h2 className="text-lg font-extrabold text-[#0B3B5A] flex items-center gap-2">
+                <Play className="w-5 h-5 text-[#2F7D24]" />
                 <span>Iniciar Execução Guiada de Treino</span>
               </h2>
-              <p className="text-xs text-[#143D30]/70 mt-1">
+              <p className="text-xs text-[#0B3B5A]/70 mt-1">
                 Selecione uma ficha vigente para iniciar o cronômetro, consultar vídeos
                 demonstrativos dos aparelhos e registrar suas séries e cargas.
               </p>
             </div>
 
             {activePlans.length === 0 ? (
-              <div className="rounded-2xl bg-[#F5F2E9] p-6 text-center space-y-2">
-                <Dumbbell className="w-7 h-7 text-[#143D30]/40 mx-auto" />
-                <p className="text-sm font-bold text-[#143D30]">
+              <div className="rounded-2xl bg-[#F1F6F6] p-6 text-center space-y-2">
+                <Dumbbell className="w-7 h-7 text-[#0B3B5A]/40 mx-auto" />
+                <p className="text-sm font-bold text-[#0B3B5A]">
                   Você ainda não possui nenhuma ficha de treino vigente
                 </p>
-                <p className="text-xs text-[#143D30]/70">
+                <p className="text-xs text-[#0B3B5A]/70">
                   Acesse a aba &ldquo;Meus treinos&rdquo; para criar sua ficha pessoal ou consultar
                   prescrições do seu Personal Trainer.
                 </p>
@@ -481,7 +481,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                 <select
                   value={selectedPlanId}
                   onChange={(e) => setSelectedPlanId(e.target.value)}
-                  className="flex-1 px-4 py-2.5 rounded-2xl border border-[#143D30]/20 text-sm font-bold bg-white text-[#143D30]"
+                  className="flex-1 px-4 py-2.5 rounded-2xl border border-[#0B3B5A]/20 text-sm font-bold bg-white text-[#0B3B5A]"
                 >
                   {activePlans.map((p) => (
                     <option key={p.planId} value={p.planId}>
@@ -495,7 +495,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                   type="button"
                   disabled={starting || !selectedPlanId}
                   onClick={() => void handleStartNewSession()}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-[#143D30] text-white text-sm font-extrabold hover:bg-[#1e5241] disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-[#0B3B5A] text-white text-sm font-extrabold hover:bg-[#134E73] disabled:opacity-50"
                 >
                   {starting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -510,12 +510,12 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
 
           {/* Histórico recente de sessões executadas */}
           {sessions.length > 0 && (
-            <section className="bg-white rounded-3xl border border-[#143D30]/12 p-6 space-y-3">
-              <h3 className="text-sm font-extrabold text-[#143D30] flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#39775B]" />
+            <section className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-6 space-y-3">
+              <h3 className="text-sm font-extrabold text-[#0B3B5A] flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#2F7D24]" />
                 <span>Minhas Sessões de Treino Recentes ({sessions.length})</span>
               </h3>
-              <div className="divide-y divide-[#143D30]/10">
+              <div className="divide-y divide-[#0B3B5A]/10">
                 {sessions.slice(0, 8).map((sess) => (
                   <div
                     key={sess.sessionId}
@@ -523,8 +523,8 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                   >
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-[#143D30]">{sess.planTitle}</span>
-                        <span className="px-2 py-0.5 rounded bg-[#F5F2E9] font-mono font-bold text-[#143D30]">
+                        <span className="font-bold text-[#0B3B5A]">{sess.planTitle}</span>
+                        <span className="px-2 py-0.5 rounded bg-[#F1F6F6] font-mono font-bold text-[#0B3B5A]">
                           Ficha v{sess.planVersion}
                         </span>
                         <span
@@ -537,13 +537,13 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                           {GYM_WORKOUT_SESSION_STATUS_LABELS[sess.status]}
                         </span>
                       </div>
-                      <p className="text-[#143D30]/70 mt-0.5">
+                      <p className="text-[#0B3B5A]/70 mt-0.5">
                         {sess.completedExercisesCount}/{sess.totalExercisesPlanned} exercícios ·{' '}
                         {sess.totalSetsRecorded} séries · Duração:{' '}
                         <span className="font-mono">{formatDuration(sess.durationSeconds)}</span>
                       </p>
                     </div>
-                    <span className="text-[11px] text-[#143D30]/60 tabular-nums">
+                    <span className="text-[11px] text-[#0B3B5A]/60 tabular-nums">
                       {new Date(sess.startedAtIso).toLocaleString('pt-BR')}
                     </span>
                   </div>
@@ -554,27 +554,27 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
         </div>
       ) : (
         /* INTERFACE DEDICADA DE EXECUÇÃO DO TREINO (C24.3) */
-        <section className="bg-white rounded-3xl border-2 border-[#143D30] p-5 sm:p-7 space-y-6 shadow-md">
+        <section className="bg-white rounded-3xl border-2 border-[#0B3B5A] p-5 sm:p-7 space-y-6 shadow-md">
           {/* Cabeçalho da sessão ativa */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#143D30]/12 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#0B3B5A]/12 pb-4">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded bg-[#143D30] text-[#C8AD77] text-xs font-extrabold">
+                <span className="px-2.5 py-0.5 rounded bg-[#0B3B5A] text-[#8BC34A] text-xs font-extrabold">
                   {GYM_WORKOUT_DIVISION_LABELS[activeSession.division]} · Versão v
                   {activeSession.planVersion}
                 </span>
-                <h2 className="text-lg font-extrabold text-[#143D30]">{activeSession.planTitle}</h2>
+                <h2 className="text-lg font-extrabold text-[#0B3B5A]">{activeSession.planTitle}</h2>
               </div>
-              <p className="text-xs text-[#143D30]/70 mt-1">
+              <p className="text-xs text-[#0B3B5A]/70 mt-1">
                 Exercício {currentExerciseIdx + 1} de {executedRecords.length} · Progresso salvo
                 automaticamente no dispositivo
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="px-3.5 py-2 rounded-2xl bg-[#F5F2E9] border border-[#143D30]/15 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#39775B]" />
-                <span className="font-mono text-base font-extrabold text-[#143D30] tabular-nums">
+              <div className="px-3.5 py-2 rounded-2xl bg-[#F1F6F6] border border-[#0B3B5A]/15 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#2F7D24]" />
+                <span className="font-mono text-base font-extrabold text-[#0B3B5A] tabular-nums">
                   {formatDuration(elapsedSeconds)}
                 </span>
               </div>
@@ -582,7 +582,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-[#143D30]/20 text-xs font-bold text-[#143D30] hover:bg-[#F5F2E9]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-[#0B3B5A]/20 text-xs font-bold text-[#0B3B5A] hover:bg-[#F1F6F6]"
               >
                 {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                 <span>{isPaused ? 'Retomar' : 'Pausar'}</span>
@@ -601,10 +601,10 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                   onClick={() => setCurrentExerciseIdx(idx)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
                     isCurr
-                      ? 'bg-[#143D30] text-white border-[#143D30]'
+                      ? 'bg-[#0B3B5A] text-white border-[#0B3B5A]'
                       : rec.completed
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : 'bg-[#F5F2E9] text-[#143D30] border-[#143D30]/15'
+                        : 'bg-[#F1F6F6] text-[#0B3B5A] border-[#0B3B5A]/15'
                   }`}
                 >
                   {idx + 1}. {rec.name.slice(0, 18)}
@@ -616,11 +616,11 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
 
           {/* Cronômetro de descanso ativo */}
           {restRemainingSeconds !== null && (
-            <div className="rounded-2xl bg-[#143D30] text-white p-4 flex items-center justify-between gap-4">
+            <div className="rounded-2xl bg-[#0B3B5A] text-white p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Timer className="w-5 h-5 text-[#C8AD77]" />
+                <Timer className="w-5 h-5 text-[#8BC34A]" />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#C8AD77]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#8BC34A]">
                     Cronômetro de Descanso
                   </p>
                   <p className="text-sm font-semibold">
@@ -642,21 +642,21 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
 
           {/* Card do Exercício Atual */}
           {currentRecord && (
-            <div className="rounded-3xl bg-[#F5F2E9] border border-[#143D30]/15 p-5 sm:p-6 space-y-5">
+            <div className="rounded-3xl bg-[#F1F6F6] border border-[#0B3B5A]/15 p-5 sm:p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#39775B]">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#2F7D24]">
                     Exercício #{currentExerciseIdx + 1}
                   </span>
-                  <h3 className="text-xl font-extrabold text-[#143D30] mt-0.5">
+                  <h3 className="text-xl font-extrabold text-[#0B3B5A] mt-0.5">
                     {currentRecord.name}
                   </h3>
                   {currentRecord.equipmentName ? (
-                    <p className="text-xs text-[#143D30]/75 mt-0.5">
+                    <p className="text-xs text-[#0B3B5A]/75 mt-0.5">
                       Equipamento: <strong>{currentRecord.equipmentName}</strong>
                     </p>
                   ) : (
-                    <p className="text-xs text-[#143D30]/60 mt-0.5">
+                    <p className="text-xs text-[#0B3B5A]/60 mt-0.5">
                       Exercício livre / Sem equipamento
                     </p>
                   )}
@@ -676,7 +676,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                             currentPlanExercise.equipmentVideoSourceType || 'https_url',
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#143D30] text-[#C8AD77] text-xs font-extrabold hover:bg-[#1e5241]"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-[#8BC34A] text-xs font-extrabold hover:bg-[#134E73]"
                     >
                       <Video className="w-4 h-4" />
                       <span>Ver Vídeo Demonstrativo</span>
@@ -687,7 +687,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenEquipmentDetail(currentRecord.equipmentId!)}
-                      className="px-3 py-2 rounded-xl border border-[#143D30]/20 bg-white text-xs font-bold text-[#143D30]"
+                      className="px-3 py-2 rounded-xl border border-[#0B3B5A]/20 bg-white text-xs font-bold text-[#0B3B5A]"
                     >
                       Ficha do Aparelho
                     </button>
@@ -696,15 +696,15 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
               </div>
 
               {currentPlanExercise?.notes && (
-                <div className="rounded-2xl bg-white border border-[#143D30]/12 p-3.5 text-xs text-[#143D30]">
+                <div className="rounded-2xl bg-white border border-[#0B3B5A]/12 p-3.5 text-xs text-[#0B3B5A]">
                   <strong>Orientações do exercício:</strong> {currentPlanExercise.notes}
                 </div>
               )}
 
               {/* Parâmetros planejados e registro real */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div className="rounded-2xl bg-white p-3.5 border border-[#143D30]/10">
-                  <label className="block text-[11px] font-bold text-[#143D30]/70 mb-1">
+                <div className="rounded-2xl bg-white p-3.5 border border-[#0B3B5A]/10">
+                  <label className="block text-[11px] font-bold text-[#0B3B5A]/70 mb-1">
                     Séries concluídas (Meta: {currentRecord.plannedSets})
                   </label>
                   <div className="flex items-center gap-2">
@@ -718,20 +718,20 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                           completedSets: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      className="w-20 px-2.5 py-1.5 rounded-lg border border-[#143D30]/20 text-sm font-mono font-bold"
+                      className="w-20 px-2.5 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-sm font-mono font-bold"
                     />
                     <button
                       type="button"
                       onClick={handleCompleteSetAndStartRest}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#39775B] text-white text-xs font-bold hover:bg-[#2d6149]"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#2F7D24] text-white text-xs font-bold hover:bg-[#1A5F86]"
                     >
                       +1 Série & Descansar ({currentPlanExercise?.restSeconds ?? 60}s)
                     </button>
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-3.5 border border-[#143D30]/10">
-                  <label className="block text-[11px] font-bold text-[#143D30]/70 mb-1">
+                <div className="rounded-2xl bg-white p-3.5 border border-[#0B3B5A]/10">
+                  <label className="block text-[11px] font-bold text-[#0B3B5A]/70 mb-1">
                     Repetições realizadas (Meta: {currentRecord.plannedReps})
                   </label>
                   <input
@@ -739,12 +739,12 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                     maxLength={60}
                     value={currentRecord.recordedReps}
                     onChange={(e) => updateCurrentRecord({ recordedReps: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-[#143D30]/20 text-sm font-mono"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-sm font-mono"
                   />
                 </div>
 
-                <div className="rounded-2xl bg-white p-3.5 border border-[#143D30]/10">
-                  <label className="block text-[11px] font-bold text-[#143D30]/70 mb-1">
+                <div className="rounded-2xl bg-white p-3.5 border border-[#0B3B5A]/10">
+                  <label className="block text-[11px] font-bold text-[#0B3B5A]/70 mb-1">
                     Carga utilizada (Meta: {currentRecord.plannedLoad || 'Livre'})
                   </label>
                   <input
@@ -753,12 +753,12 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                     value={currentRecord.recordedLoad}
                     onChange={(e) => updateCurrentRecord({ recordedLoad: e.target.value })}
                     placeholder="Ex.: 20 kg"
-                    className="w-full px-3 py-1.5 rounded-lg border border-[#143D30]/20 text-sm font-mono"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#0B3B5A]/20 text-sm font-mono"
                   />
                 </div>
 
-                <div className="rounded-2xl bg-white p-3.5 border border-[#143D30]/10 flex flex-col justify-center">
-                  <label className="flex items-center gap-2 text-xs font-extrabold text-[#143D30] cursor-pointer">
+                <div className="rounded-2xl bg-white p-3.5 border border-[#0B3B5A]/10 flex flex-col justify-center">
+                  <label className="flex items-center gap-2 text-xs font-extrabold text-[#0B3B5A] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={currentRecord.completed}
@@ -771,7 +771,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                               : currentRecord.completedSets,
                         })
                       }
-                      className="w-4 h-4 rounded border-[#143D30]/35 text-[#39775B]"
+                      className="w-4 h-4 rounded border-[#0B3B5A]/35 text-[#2F7D24]"
                     />
                     <span>Marcar exercício como concluído</span>
                   </label>
@@ -784,7 +784,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                   type="button"
                   disabled={currentExerciseIdx === 0}
                   onClick={() => setCurrentExerciseIdx((i) => Math.max(0, i - 1))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#143D30]/20 bg-white text-xs font-bold text-[#143D30] disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0B3B5A]/20 bg-white text-xs font-bold text-[#0B3B5A] disabled:opacity-40"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Exercício Anterior</span>
@@ -796,7 +796,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                   onClick={() =>
                     setCurrentExerciseIdx((i) => Math.min(executedRecords.length - 1, i + 1))
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold disabled:opacity-40"
                 >
                   <span>Próximo Exercício</span>
                   <ArrowRight className="w-4 h-4" />
@@ -806,9 +806,9 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
           )}
 
           {/* Observações da sessão e finalização */}
-          <div className="space-y-4 border-t border-[#143D30]/12 pt-4">
+          <div className="space-y-4 border-t border-[#0B3B5A]/12 pt-4">
             <div>
-              <label className="block text-xs font-bold text-[#143D30]/80 mb-1">
+              <label className="block text-xs font-bold text-[#0B3B5A]/80 mb-1">
                 Observações sobre esta sessão de treino (opcional)
               </label>
               <textarea
@@ -817,7 +817,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                 value={sessionNotes}
                 onChange={(e) => setSessionNotes(e.target.value)}
                 placeholder="Ex.: Boa execução no supino; ajustar altura do banco na próxima sessão..."
-                className="w-full px-3.5 py-2 rounded-2xl border border-[#143D30]/20 text-xs sm:text-sm"
+                className="w-full px-3.5 py-2 rounded-2xl border border-[#0B3B5A]/20 text-xs sm:text-sm"
               />
             </div>
 
@@ -836,7 +836,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                 type="button"
                 disabled={savingToCloud}
                 onClick={() => void handleFinishWorkout('completed')}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-[#39775B] text-white text-sm font-extrabold hover:bg-[#2d6149] disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-[#2F7D24] text-white text-sm font-extrabold hover:bg-[#1A5F86] disabled:opacity-50"
               >
                 {savingToCloud ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -860,11 +860,11 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
           <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-extrabold text-[#143D30]">
+                <h3 className="text-base font-extrabold text-[#0B3B5A]">
                   Vídeo Demonstrativo · {videoModalExercise.exerciseName}
                 </h3>
                 {videoModalExercise.equipmentName && (
-                  <p className="text-xs text-[#143D30]/70">
+                  <p className="text-xs text-[#0B3B5A]/70">
                     Aparelho: {videoModalExercise.equipmentName}
                   </p>
                 )}
@@ -872,7 +872,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
               <button
                 type="button"
                 onClick={() => setVideoModalExercise(null)}
-                className="p-1 text-[#143D30]/60 hover:text-[#143D30]"
+                className="p-1 text-[#0B3B5A]/60 hover:text-[#0B3B5A]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -897,15 +897,15 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
                 );
               }
               return (
-                <div className="rounded-2xl bg-[#F5F2E9] p-6 text-center space-y-2">
-                  <p className="text-xs text-[#143D30]">
+                <div className="rounded-2xl bg-[#F1F6F6] p-6 text-center space-y-2">
+                  <p className="text-xs text-[#0B3B5A]">
                     Vídeo externo verificado disponível no link abaixo:
                   </p>
                   <a
                     href={videoModalExercise.videoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#143D30] text-white text-xs font-bold"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold"
                   >
                     Abrir vídeo demonstrativo
                   </a>
@@ -913,7 +913,7 @@ export const ResidentGymExecution: React.FC<ResidentGymExecutionProps> = ({
               );
             })()}
 
-            <p className="text-[11px] text-[#143D30]/70 bg-[#F5F2E9] rounded-xl p-3">
+            <p className="text-[11px] text-[#0B3B5A]/70 bg-[#F1F6F6] rounded-xl p-3">
               {GYM_DEMO_VIDEO_DISCLAIMER}
             </p>
           </div>

@@ -15,7 +15,7 @@ import { useTenant } from '../context/TenantContext';
 import { GymEquipment } from '../domain/models';
 import { getGymEquipmentByIdFromFirestore } from '../services/gymService';
 import { GymEquipmentDetailView } from '../components/gym/GymEquipmentDetailView';
-import { ModtraxFooter } from '../components/ui/DesignSystem';
+import { BrandSymbol, ModtraxFooter } from '../components/ui/DesignSystem';
 
 export const GymEquipmentQrPage: React.FC = () => {
   const { equipmentId = '' } = useParams<{ equipmentId: string }>();
@@ -86,14 +86,12 @@ export const GymEquipmentQrPage: React.FC = () => {
   }, [activeTenant.tenantId, equipmentId, gymEquipment, requestedTenantId]);
 
   return (
-    <div className="min-h-screen bg-[#F5F2E9] text-[#242424] flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#143D30] text-[#F5F2E9] border-b border-[#C8AD77]/25 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#F1F6F6] text-[#16232D] flex flex-col">
+      <header className="sticky top-0 z-30 bg-[#0B3B5A] text-[#F1F6F6] border-b border-[#8BC34A]/25 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#C8AD77]/20 border border-[#C8AD77]/40 flex items-center justify-center text-[#C8AD77] shrink-0">
-            <QrCode className="w-4 h-4" />
-          </div>
+          <BrandSymbol size={36} onDark />
           <div className="truncate">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#C8AD77]">
+            <p className="text-xs font-bold text-[#8BC34A]">
               Academia Conecta · Leitura QR
             </p>
             <p className="text-xs text-white/85 truncate">{activeTenant.name}</p>
@@ -102,7 +100,7 @@ export const GymEquipmentQrPage: React.FC = () => {
 
         <Link
           to="/?tab=gym"
-          className="px-3.5 py-2 rounded-xl bg-[#C8AD77] text-[#143D30] text-xs font-bold hover:brightness-105 transition inline-flex items-center gap-1.5 shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-bold hover:brightness-105 transition inline-flex items-center gap-1.5 shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Abrir Academia
@@ -111,25 +109,25 @@ export const GymEquipmentQrPage: React.FC = () => {
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
         {loading ? (
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-10 text-center space-y-3">
-            <Dumbbell className="w-10 h-10 text-[#39775B] mx-auto animate-pulse" />
-            <p className="text-sm font-bold text-[#143D30]">
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-10 text-center space-y-3">
+            <Dumbbell className="w-10 h-10 text-[#2F7D24] mx-auto animate-pulse" />
+            <p className="text-sm font-bold text-[#0B3B5A]">
               Carregando informações do equipamento...
             </p>
           </div>
         ) : !equipment ? (
-          <div className="bg-white rounded-3xl border border-[#143D30]/12 p-10 text-center space-y-4">
-            <Dumbbell className="w-10 h-10 text-[#143D30]/35 mx-auto" />
-            <h1 className="text-lg font-extrabold text-[#143D30]">
+          <div className="bg-white rounded-3xl border border-[#0B3B5A]/12 p-10 text-center space-y-4">
+            <Dumbbell className="w-10 h-10 text-[#0B3B5A]/35 mx-auto" />
+            <h1 className="text-lg font-extrabold text-[#0B3B5A]">
               Equipamento indisponível
             </h1>
-            <p className="text-sm text-[#143D30]/75 max-w-md mx-auto">
+            <p className="text-sm text-[#0B3B5A]/75 max-w-md mx-auto">
               {errorMessage || 'O código QR escaneado não corresponde a um equipamento publicado.'}
             </p>
             <button
               type="button"
               onClick={() => navigate('/?tab=gym')}
-              className="px-5 py-2.5 rounded-xl bg-[#143D30] text-white text-xs font-bold hover:bg-[#1E5241]"
+              className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-white text-xs font-bold hover:bg-[#134E73]"
             >
               Ver catálogo da Academia Conecta
             </button>

@@ -69,14 +69,14 @@ export const ResidentNoticeInbox: React.FC<{
 
   const chip = (active: boolean) =>
     `min-h-[36px] px-3 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
-      active ? 'bg-[#143D30] text-[#F5F2E9]' : 'bg-white text-[#143D30]/80 border border-[#143D30]/10'
+      active ? 'bg-[#0B3B5A] text-[#F1F6F6]' : 'bg-white text-[#0B3B5A]/80 border border-[#0B3B5A]/10'
     }`;
 
   return (
     <section className="space-y-3" aria-label="Avisos do Chácara Conecta">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[#143D30]">
-          Avisos {unreadCount > 0 && <span className="text-[#39775B]">({unreadCount} não lidos)</span>}
+        <h3 className="text-sm font-semibold text-[#0B3B5A]">
+          Avisos {unreadCount > 0 && <span className="text-[#2F7D24]">({unreadCount} não lidos)</span>}
         </h3>
         <div className="flex items-center gap-1">
           {unreadCount > 0 && (
@@ -88,7 +88,7 @@ export const ResidentNoticeInbox: React.FC<{
                   items.filter((i) => !i.read).map((i) => i.notificationId),
                 )
               }
-              className="min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#39775B] hover:bg-[#143D30]/5 inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#2F7D24] hover:bg-[#0B3B5A]/5 inline-flex items-center gap-1 cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" /> Marcar todas
             </button>
@@ -97,7 +97,7 @@ export const ResidentNoticeInbox: React.FC<{
             type="button"
             onClick={() => setShowPrefs((v) => !v)}
             aria-expanded={showPrefs}
-            className="min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#143D30] hover:bg-[#143D30]/5 inline-flex items-center gap-1 cursor-pointer"
+            className="min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#0B3B5A] hover:bg-[#0B3B5A]/5 inline-flex items-center gap-1 cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" /> Preferências
           </button>
@@ -105,8 +105,8 @@ export const ResidentNoticeInbox: React.FC<{
       </div>
 
       {showPrefs && (
-        <div className="rounded-2xl bg-white border border-[#143D30]/12 p-3 space-y-2">
-          <p className="text-[11px] text-[#242424]/70">
+        <div className="rounded-2xl bg-white border border-[#0B3B5A]/12 p-3 space-y-2">
+          <p className="text-[11px] text-[#16232D]/70">
             Desmarque as categorias que você não quer receber (no app e por Push). Avisos gerais
             sempre chegam.
           </p>
@@ -114,19 +114,19 @@ export const ResidentNoticeInbox: React.FC<{
             {categories
               .filter((c) => c.active)
               .map((c) => (
-                <label key={c.categoryId} className="flex items-center gap-2 text-xs text-[#242424]/85 min-h-[32px]">
+                <label key={c.categoryId} className="flex items-center gap-2 text-xs text-[#16232D]/85 min-h-[32px]">
                   <input
                     type="checkbox"
                     disabled={c.essential}
                     checked={c.essential || !muted.includes(c.categoryId)}
                     onChange={() => void toggleMuted(c.categoryId)}
-                    className="accent-[#143D30] w-4 h-4"
+                    className="accent-[#0B3B5A] w-4 h-4"
                   />
                   <span>{c.label}</span>
                 </label>
               ))}
           </div>
-          {prefsMsg && <p className="text-[11px] text-[#39775B]">{prefsMsg}</p>}
+          {prefsMsg && <p className="text-[11px] text-[#2F7D24]">{prefsMsg}</p>}
         </div>
       )}
 
@@ -145,7 +145,7 @@ export const ResidentNoticeInbox: React.FC<{
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl bg-white/70 border border-[#143D30]/10 p-5 text-center text-xs text-[#242424]/65">
+        <div className="rounded-2xl bg-white/70 border border-[#0B3B5A]/10 p-5 text-center text-xs text-[#16232D]/65">
           {items.length === 0 ? 'Você ainda não recebeu avisos.' : 'Nenhum aviso neste filtro.'}
         </div>
       ) : (
@@ -154,27 +154,27 @@ export const ResidentNoticeInbox: React.FC<{
             <li key={n.notificationId}>
               <div
                 className={`rounded-2xl p-3.5 border space-y-1.5 ${
-                  n.read ? 'bg-white/70 border-[#143D30]/10' : 'bg-white border-[#39775B] shadow-xs'
+                  n.read ? 'bg-white/70 border-[#0B3B5A]/10' : 'bg-white border-[#2F7D24] shadow-xs'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-[#39775B] font-medium">
+                  <span className="text-[#2F7D24] font-medium">
                     {n.categoryLabel} · {formatSaoPaulo(n.createdAtIso)}
                   </span>
-                  {!n.read && <span className="font-mono text-[10px] font-semibold text-[#143D30]">Novo</span>}
+                  {!n.read && <span className="font-mono text-[10px] font-semibold text-[#0B3B5A]">Novo</span>}
                 </div>
-                <div className="text-xs font-semibold text-[#143D30]">{n.title}</div>
+                <div className="text-xs font-semibold text-[#0B3B5A]">{n.title}</div>
                 {n.imageUrl && (
                   <img src={n.imageUrl} alt="" loading="lazy" className="w-full max-h-40 object-cover rounded-xl" />
                 )}
-                <p className="text-xs text-[#242424]/80 whitespace-pre-line">{n.body}</p>
-                <div className="text-[10px] text-[#242424]/50">Enviado por {n.senderLabel}</div>
+                <p className="text-xs text-[#16232D]/80 whitespace-pre-line">{n.body}</p>
+                <div className="text-[10px] text-[#16232D]/50">Enviado por {n.senderLabel}</div>
                 <div className="flex gap-2 pt-1">
                   {n.linkPath && n.linkPath !== '/' && (
                     <button
                       type="button"
                       onClick={() => void open(n)}
-                      className="min-h-[36px] px-3 rounded-lg bg-[#143D30] text-[#F5F2E9] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-lg bg-[#0B3B5A] text-[#F1F6F6] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       Ver conteúdo <ChevronRight className="w-3.5 h-3.5" />
                     </button>
@@ -183,7 +183,7 @@ export const ResidentNoticeInbox: React.FC<{
                     <button
                       type="button"
                       onClick={() => void markInboxRead(tenantId, n.notificationId)}
-                      className="min-h-[36px] px-3 rounded-lg bg-[#F5F2E9] text-[#143D30] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" /> Marcar como lida
                     </button>
@@ -195,7 +195,7 @@ export const ResidentNoticeInbox: React.FC<{
         </ul>
       )}
 
-      <p className="text-[10px] text-[#242424]/55 leading-snug flex gap-1.5">
+      <p className="text-[10px] text-[#16232D]/55 leading-snug flex gap-1.5">
         <Info className="w-3 h-3 shrink-0 mt-0.5" />
         <span>{NOTICE_INSTITUTIONAL_DISCLAIMER}</span>
       </p>
