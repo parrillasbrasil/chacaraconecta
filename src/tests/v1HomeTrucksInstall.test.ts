@@ -29,13 +29,39 @@ describe('Instalação do app', () => {
 describe('Tela inicial', () => {
   const app = read('src/environments/ResidentApp.tsx');
 
-  it('faixa de logos dos patrocinadores fica no topo, antes do evento em destaque, com o Master primeiro', () => {
-    const strip = app.indexOf('FAIXA DE LOGOS DOS PATROCINADORES');
+  it('patrocinadores no topo, antes do evento em destaque, com título "Patrocinadores"', () => {
+    const strip = app.indexOf('PATROCINADORES NO TOPO DA HOME');
     const hero = app.indexOf('EVENTO EM DESTAQUE (Hero Card Impactante)');
     expect(strip).toBeGreaterThan(0);
     expect(strip).toBeLessThan(hero);
-    expect(app).toContain('[...masterSponsors, ...officialSponsors].map((sp)');
-    expect(app).toContain("ring-2 ring-[#8BC34A]"); // Master com maior destaque
+    const block = app.slice(strip, hero);
+    expect(block).toContain('id="home-sponsors-title"');
+    expect(block).toMatch(/>\s*Patrocinadores\s*</);
+  });
+
+  it('Master fixo à esquerda e os demais em carrossel contínuo', () => {
+    const block = app.slice(app.indexOf('PATROCINADORES NO TOPO DA HOME'), app.indexOf('EVENTO EM DESTAQUE'));
+    expect(block).toContain('const [fixedMaster, ...otherMasters] = masterSponsors;');
+    expect(block).toContain('const carouselSponsors = [...otherMasters, ...officialSponsors];');
+    expect(block).toContain("renderLogo(fixedMaster, 'master')");
+    expect(block).toContain('Patrocinador Master');
+    // Master vem antes do carrossel no layout
+    expect(block.indexOf("renderLogo(fixedMaster, 'master')")).toBeLessThan(block.indexOf('sponsor-marquee-track'));
+    // Loop contínuo: lista duplicada, cópia escondida de leitores de tela e fora do Tab
+    expect(block).toContain('sponsor-marquee-clone');
+    expect(block).toContain("renderLogo(sp, 'regular', true)");
+    // Poucos patrocinadores: sem animação
+    expect(block).toContain('const animate = carouselSponsors.length >= 4;');
+  });
+
+  it('carrossel pausa ao passar o mouse/tocar e respeita "reduzir movimento"', () => {
+    const css = read('src/index.css');
+    expect(css).toContain('@keyframes sponsor-marquee');
+    expect(css).toContain('translateX(-50%)');
+    expect(css).toMatch(/\.sponsor-marquee:hover \.sponsor-marquee-track,[\s\S]*animation-play-state: paused;/);
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/\.sponsor-marquee-track \{\s*animation: none !important;/);
+    expect(reduced).toContain('.sponsor-marquee-clone {');
   });
 
   it('próximos eventos à esquerda (coluna larga) e food trucks à direita', () => {

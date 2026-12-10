@@ -4,6 +4,14 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.7.1] — Patrocinadores no topo: título, Master fixo e carrossel
+
+### Alterado
+- Faixa do topo da tela inicial agora tem o título **"Patrocinadores"**.
+- **Patrocinador Master fixo à esquerda** (maior, moldura verde, legenda "Patrocinador Master"); os demais patrocinadores ficam ao lado em **carrossel contínuo** (loop sem emenda, velocidade proporcional à quantidade). Pausa ao passar o mouse ou tocar; com "reduzir movimento" ativado no aparelho, vira faixa parada com rolagem manual. Com menos de 4 patrocinadores no carrossel, a faixa fica parada.
+
+---
+
 ## [1.7.0] — Tela inicial, patrocinadores em destaque e logo dos food trucks
 
 ### Alterado

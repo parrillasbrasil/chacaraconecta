@@ -738,56 +738,99 @@ export const ResidentApp: React.FC = () => {
                 =============================================================== */}
             {activeTab === 'home' && (
               <div className="space-y-10">
-                {/* FAIXA DE LOGOS DOS PATROCINADORES (topo da Home — Master primeiro, maior destaque) */}
-                {activeOrderedSponsors.length > 0 && (
-                  <nav
-                    aria-label="Patrocinadores"
-                    className="-mt-2 rounded-2xl bg-white border border-[#0B3B5A]/10 px-3 py-3 sm:px-4"
-                  >
-                    <ul className="flex items-center gap-3 sm:gap-4 overflow-x-auto sm:flex-wrap sm:justify-center snap-x">
-                      {[...masterSponsors, ...officialSponsors].map((sp) => {
-                        const isMaster = isMasterSponsor(sp.tier);
-                        const initials = sp.companyName
-                          .split(/\s+/)
-                          .filter(Boolean)
-                          .slice(0, 2)
-                          .map((w) => w[0]?.toUpperCase())
-                          .join('');
-                        return (
-                          <li key={sp.sponsorId} className="snap-start shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedSponsor(sp)}
-                              title={isMaster ? `${sp.companyName} · Patrocinador Master` : sp.companyName}
-                              aria-label={isMaster ? `${sp.companyName}, Patrocinador Master` : sp.companyName}
-                              className={`flex items-center justify-center rounded-xl bg-white p-2 transition-shadow hover:shadow-md cursor-pointer ${
-                                isMaster
-                                  ? 'w-36 h-20 sm:w-44 sm:h-24 ring-2 ring-[#8BC34A]'
-                                  : 'w-24 h-14 sm:w-28 sm:h-16 ring-1 ring-[#0B3B5A]/10'
-                              }`}
-                            >
-                              {sp.logoUrl?.trim() ? (
-                                <img
-                                  src={sp.logoUrl}
-                                  alt=""
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="max-w-full max-h-full object-contain"
-                                />
-                              ) : (
-                                <span
-                                  className={`font-editorial font-extrabold text-[#0B3B5A] ${isMaster ? 'text-2xl' : 'text-base'}`}
-                                >
-                                  {initials || sp.companyName.slice(0, 2)}
-                                </span>
-                              )}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </nav>
-                )}
+                {/* PATROCINADORES NO TOPO DA HOME: Master fixo à esquerda + demais em carrossel contínuo */}
+                {activeOrderedSponsors.length > 0 && (() => {
+                  const [fixedMaster, ...otherMasters] = masterSponsors;
+                  const carouselSponsors = [...otherMasters, ...officialSponsors];
+                  const animate = carouselSponsors.length >= 4;
+                  const renderLogo = (sp: Sponsor, size: 'master' | 'regular', decorative = false) => {
+                    const logo = sp.logoUrl?.trim();
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSponsor(sp)}
+                        tabIndex={decorative ? -1 : undefined}
+                        aria-hidden={decorative || undefined}
+                        title={sp.companyName}
+                        aria-label={decorative ? undefined : sp.companyName}
+                        className={`flex items-center justify-center rounded-xl bg-white p-2 transition-shadow hover:shadow-md cursor-pointer ${
+                          size === 'master'
+                            ? 'w-32 h-20 sm:w-44 sm:h-24 ring-2 ring-[#8BC34A]'
+                            : 'w-24 h-14 sm:w-28 sm:h-16 ring-1 ring-[#0B3B5A]/10'
+                        }`}
+                      >
+                        {logo ? (
+                          <img
+                            src={logo}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        ) : (
+                          <span
+                            className={`font-editorial font-extrabold text-[#0B3B5A] ${size === 'master' ? 'text-2xl' : 'text-base'}`}
+                          >
+                            {getSponsorInitials(sp.companyName)}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  };
+                  return (
+                    <section
+                      aria-labelledby="home-sponsors-title"
+                      className="-mt-2 rounded-2xl bg-white border border-[#0B3B5A]/10 px-3 py-3 sm:px-4 space-y-2"
+                    >
+                      <h2
+                        id="home-sponsors-title"
+                        className="font-editorial text-base font-extrabold text-[#0B3B5A]"
+                      >
+                        Patrocinadores
+                      </h2>
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        {fixedMaster && (
+                          <div className="shrink-0 flex flex-col items-center gap-1">
+                            {renderLogo(fixedMaster, 'master')}
+                            <span className="text-[11px] font-bold text-[#2F7D24]">Patrocinador Master</span>
+                          </div>
+                        )}
+                        {fixedMaster && carouselSponsors.length > 0 && (
+                          <div aria-hidden="true" className="w-px self-stretch bg-[#0B3B5A]/10 shrink-0" />
+                        )}
+                        {carouselSponsors.length > 0 && (
+                          <div
+                            className={`min-w-0 flex-1 ${animate ? 'sponsor-marquee' : 'overflow-x-auto'}`}
+                            style={
+                              animate
+                                ? ({ '--marquee-duration': `${Math.max(20, carouselSponsors.length * 5)}s` } as React.CSSProperties)
+                                : undefined
+                            }
+                          >
+                            <ul className={animate ? 'sponsor-marquee-track py-1' : 'flex py-1'}>
+                              {carouselSponsors.map((sp) => (
+                                <li key={sp.sponsorId} className="shrink-0 pr-3 sm:pr-4">
+                                  {renderLogo(sp, 'regular')}
+                                </li>
+                              ))}
+                              {/* Cópia para o loop contínuo (oculta para leitores de tela) */}
+                              {animate &&
+                                carouselSponsors.map((sp) => (
+                                  <li
+                                    key={`clone-${sp.sponsorId}`}
+                                    className="sponsor-marquee-clone shrink-0 pr-3 sm:pr-4"
+                                    aria-hidden="true"
+                                  >
+                                    {renderLogo(sp, 'regular', true)}
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  );
+                })()}
 
                 {/* EVENTO EM DESTAQUE (Hero Card Impactante) */}
                 {featuredEvent ? (
