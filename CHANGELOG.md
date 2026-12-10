@@ -4,6 +4,17 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.15.1] — Instalar o app na entrada e reenviar e-mail de aprovação
+
+### Adicionado
+- **Como instalar o app na tela de entrada**: o login mostra o cartão "Instale o app no celular", com o passo a passo do iPhone (Safari) ou do Android (Chrome) e o botão de instalar. Some para quem já abre o app instalado.
+- **Reenviar e-mail de aprovação**: na lista de moradores do painel, cada morador aprovado tem o botão "Reenviar e-mail de aprovação" (para quem não recebeu o aviso na hora da aprovação). Quem já recebeu não ganha e-mail repetido.
+
+### Corrigido
+- **Erro "Não foi possível enviar o aviso"**: quando o envio falha por um erro inesperado no servidor, a mensagem do painel do Master agora traz o motivo técnico, para diagnosticar sem abrir o log.
+
+---
+
 ## [1.15.0] — Gestor de comunicados
 
 ### Adicionado
