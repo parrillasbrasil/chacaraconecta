@@ -4,6 +4,21 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.9.0] — Cadastro de food trucks por link (sem login)
+
+### Adicionado
+- **Link público de cadastro de food truck** (`/cadastro-foodtruck`): o dono do food truck envia nome, tipo de comida, logo e cardápio (PDF ou foto), com WhatsApp opcional, sem criar conta. O envio não aparece no app até o Master aprovar.
+- **Cadastros recebidos** (Painel Master › Gastronomia): lista dos envios pendentes com logo, tipo, cardápio e WhatsApp; botões **Aprovar** (cria o food truck já com logo e cardápio) e **Recusar** (descarta o envio e apaga os arquivos). Botão "Copiar link de cadastro" para mandar pelo WhatsApp.
+  - Depois de enviado, o food truck não edita nada: só o Master edita, pelo editor de sempre.
+  - Proteções: limite de envios por IP, campo invisível anti-robô e conferência do tipo real dos arquivos (logo até 2 MB; cardápio PDF até 10 MB ou foto até 2 MB).
+  - Fila em `tenants/{tenantId}/foodTruckSubmissions` — o app só lê (Master); toda escrita passa pelo servidor (Service Account).
+- **Cardápio em foto:** além de PDF, o cardápio do food truck pode ser uma imagem (JPG, PNG ou WebP).
+
+### Alterado
+- E-mails do Firebase Auth (verificação e redefinição de senha) enviados em português (`auth.languageCode = 'pt-BR'`).
+
+---
+
 ## [1.8.0] — Importação de equipamentos da academia e nome do app instalado
 
 ### Adicionado

@@ -40,10 +40,12 @@ import {
   FoodPartner,
   FoodPartnerCategory,
   ROLE_LABELS,
+  UserRole,
 } from '../../domain/models';
 import { uploadMenuPdfToServer } from '../../services/gastronomyService';
 import { useTenant } from '../../context/TenantContext';
 import { FoodTruckCalendarView } from '../community/FoodTruckCalendarView';
+import { FoodTruckSubmissionsPanel } from './FoodTruckSubmissionsPanel';
 import { FoodTruckLogo, ImageUploadSpecBadge } from '../ui/DesignSystem';
 import { uploadManagedImage } from '../../services/imageUpload';
 import { resolveFoodTruckLogo } from '../../domain/models';
@@ -457,6 +459,10 @@ export const AdminGastronomyManager: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {(activeRole === UserRole.SUPER_ADMIN_MODTRAX || activeRole === UserRole.COMMUNITY_ADMIN) && (
+        <FoodTruckSubmissionsPanel tenantId={activeTenant.tenantId} onApproved={refreshFoodPartners} />
+      )}
 
       {viewMode === 'calendar' ? (
         <FoodTruckCalendarView
