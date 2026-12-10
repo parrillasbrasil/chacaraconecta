@@ -41,6 +41,7 @@ import { AdminEventsManager } from '../components/admin/AdminEventsManager';
 import { AdminChacaraPassManager } from '../components/admin/AdminChacaraPassManager';
 import { AdminCommunicationManager } from '../components/admin/AdminCommunicationManager';
 import { AdminGastronomyManager } from '../components/admin/AdminGastronomyManager';
+import { AdminOrganicFairCard } from '../components/admin/AdminOrganicFairCard';
 import { AdminSponsorsManager } from '../components/admin/AdminSponsorsManager';
 import { AdminCommercialGuideManager } from '../components/admin/AdminCommercialGuideManager';
 import { AdminBenefitClubManager } from '../components/admin/AdminBenefitClubManager';
@@ -412,6 +413,7 @@ export const AdminDashboard: React.FC = () => {
                   ============================================================= */}
               {activeSection === 'dashboard' && (
                 <>
+                  <AdminOrganicFairCard tenantId={activeTenant.tenantId} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">
                       <div className="text-xs text-[#16232D]/65">

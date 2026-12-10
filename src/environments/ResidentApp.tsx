@@ -94,6 +94,7 @@ import { ResidentRafflesPolls } from '../components/community/ResidentRafflesPol
 import { ResidentCommercialGuide } from '../components/community/ResidentCommercialGuide';
 import { ResidentMemoriesWall } from '../components/community/ResidentMemoriesWall';
 import { ResidentGymHub } from '../components/gym/ResidentGymHub';
+import { OrganicFairBanner } from '../components/community/OrganicFairBanner';
 
 type ResidentTab = 'home' | 'events' | 'pass' | 'gastronomy' | 'gym' | 'community' | 'profile';
 
@@ -738,6 +739,8 @@ export const ResidentApp: React.FC = () => {
                 =============================================================== */}
             {activeTab === 'home' && (
               <div className="space-y-10">
+                {/* FEIRA ORGÂNICA: aviso só no dia da feira (programada pelo gestor) */}
+                <OrganicFairBanner tenantId={activeTenant.tenantId} />
                 {/* PATROCINADORES NO TOPO DA HOME: Master fixo à esquerda + demais em carrossel contínuo */}
                 {activeOrderedSponsors.length > 0 && (() => {
                   const [fixedMaster, ...otherMasters] = masterSponsors;

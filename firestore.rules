@@ -3227,6 +3227,27 @@ service cloud.firestore {
       // de Master, confirmação, limite de disparos, deduplicação e auditoria.
       // -----------------------------------------------------------------------
       // -----------------------------------------------------------------------
+      // SUBCOLLECTION: settings (configurações da comunidade — ex.: Feira Orgânica)
+      // -----------------------------------------------------------------------
+      match /settings/{settingId} {
+        function isValidOrganicFair(data) {
+          return data.keys().hasAll(['enabled', 'weekday', 'startTime', 'endTime', 'skipDates', 'updatedAt', 'updatedBy']) &&
+            data.keys().hasOnly(['enabled', 'weekday', 'startTime', 'endTime', 'skipDates', 'updatedAt', 'updatedBy']) &&
+            data.enabled is bool &&
+            data.weekday is int && data.weekday >= 0 && data.weekday <= 6 &&
+            data.startTime is string && data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+            data.endTime is string && data.endTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+            data.skipDates is list && data.skipDates.size() <= 60 &&
+            data.updatedBy == request.auth.uid &&
+            data.updatedAt == request.time;
+        }
+        allow get: if isValidId(tenantId) && isApprovedMember(tenantId);
+        allow create, update: if isValidId(tenantId) && settingId == 'organicFair' &&
+          isTenantAdmin(tenantId) && isValidOrganicFair(incoming());
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
       // SUBCOLLECTION: foodTruckSubmissions (cadastro público de food trucks — fila do Master)
       // Escrita somente pelo servidor (Admin SDK); o app só lê.
       // -----------------------------------------------------------------------
