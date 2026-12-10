@@ -33,7 +33,7 @@ import { mapSponsorDoc } from '../services/sponsorService';
 
 describe('Ciclo C15 — Divulgação dos Patrocinadores (Programa Anual 2027)', () => {
   it('C15.1 Deve preservar progressão C15+ e programa anual 2027 com 1 Patrocinador Master e 6 Patrocinadores Oficiais', () => {
-    expect(['0.3.0', '0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2']).toContain(APP_VERSION);
+    expect(['0.3.0', '0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3']).toContain(APP_VERSION);
     expect(['C15', 'C16', 'C17', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
 
     expect(SPONSOR_COMMERCIAL_CATEGORIES.map((c) => c.value)).toEqual(['master', 'official']);

@@ -41,6 +41,7 @@ import {
 } from '../../domain/models';
 import { VISUAL_ASSETS } from '../../data/demoData';
 import { compressStampOrRewardImage } from '../../services/chacaraPassService';
+import { uploadEventCoverImage } from '../../services/eventCoverUpload';
 import { useTenant } from '../../context/TenantContext';
 import { ImageUploadSpecBadge, ResilientImage } from '../ui/DesignSystem';
 import { EventQrCodeModal } from './EventQrCodeModal';
@@ -168,6 +169,11 @@ export const AdminEventsManager: React.FC = () => {
   );
   const [passStampSubtitle, setPassStampSubtitle] = useState<string>('');
   const [uploadingStamp, setUploadingStamp] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [coverUploadMessage, setCoverUploadMessage] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
   const [savingEvent, setSavingEvent] = useState(false);
 
   // Painel de Programação por Horários (`schedules`)
@@ -243,6 +249,31 @@ export const AdminEventsManager: React.FC = () => {
     setPassStampImageUrl(evt.passStampImageUrl || CHACARA_PASS_STAMP_PRESETS.carnaval);
     setPassStampSubtitle(evt.passStampSubtitle || '');
     setIsEditorOpen(true);
+  };
+
+  // Imagem do card do evento: reduzida no navegador e salva no servidor (volume persistente)
+  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    input.value = ''; // permite escolher o mesmo arquivo novamente
+    if (!file) return;
+    setUploadingCover(true);
+    setCoverUploadMessage(null);
+    try {
+      const url = await uploadEventCoverImage(activeTenant.tenantId, file);
+      setCoverImage(url);
+      setCoverUploadMessage({
+        ok: true,
+        message: 'Imagem do card enviada. Clique em salvar o evento para publicar.',
+      });
+    } catch (err) {
+      setCoverUploadMessage({
+        ok: false,
+        message: err instanceof Error ? err.message : 'Não foi possível enviar a imagem.',
+      });
+    } finally {
+      setUploadingCover(false);
+    }
   };
 
   const handleStampFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -981,8 +1012,63 @@ export const AdminEventsManager: React.FC = () => {
 
                 <div className="sm:col-span-2">
                   <label className="block font-semibold text-[#143D30] mb-1">
-                    Imagem de Capa (Galeria do Bairro ou URL)
+                    Imagem do Card do Evento
                   </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start mb-2">
+                    <div className="sm:col-span-5">
+                      <div className="aspect-video w-full rounded-2xl overflow-hidden border border-[#143D30]/15 bg-[#F5F2E9]">
+                        {coverImage ? (
+                          <ResilientImage
+                            src={coverImage}
+                            alt="Prévia da imagem do card"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[11px] text-[#143D30]/50">
+                            Sem imagem
+                          </div>
+                        )}
+                      </div>
+                      <span className="block mt-1 text-[10px] text-[#242424]/60">
+                        Prévia do card (16:9)
+                      </span>
+                    </div>
+                    <div className="sm:col-span-7 space-y-2">
+                      <label
+                        className={`px-3.5 py-2.5 rounded-xl bg-[#143D30] text-[#F5F2E9] font-semibold hover:bg-[#1C5240] inline-flex items-center gap-1.5 ${
+                          uploadingCover ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
+                        }`}
+                      >
+                        <Upload className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <span>{uploadingCover ? 'Enviando imagem...' : 'Enviar imagem do card'}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={uploadingCover}
+                          onChange={(e) => void handleCoverFileChange(e)}
+                          className="hidden"
+                        />
+                      </label>
+                      <p className="text-[11px] text-[#242424]/65 leading-relaxed">
+                        JPG, PNG ou WebP de até 15 MB. A imagem é otimizada automaticamente.
+                        Prefira fotos na horizontal (16:9), com o assunto principal no centro.
+                      </p>
+                      {coverUploadMessage && (
+                        <div
+                          className={`text-[11px] font-medium rounded-lg px-2.5 py-1.5 ${
+                            coverUploadMessage.ok
+                              ? 'bg-emerald-900/10 text-[#143D30]'
+                              : 'bg-red-50 text-red-800 border border-red-200'
+                          }`}
+                        >
+                          {coverUploadMessage.message}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <span className="block text-[11px] text-[#242424]/65 mb-1">
+                    Ou escolha uma imagem da galeria do bairro / informe uma URL:
+                  </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select
                       value={
@@ -998,7 +1084,11 @@ export const AdminEventsManager: React.FC = () => {
                           {p.label}
                         </option>
                       ))}
-                      <option value="custom">URL Personalizada</option>
+                      <option value="custom">
+                        {coverImage.startsWith('/uploads/events/')
+                          ? 'Imagem enviada'
+                          : 'URL Personalizada'}
+                      </option>
                     </select>
                     <input
                       type="text"

@@ -590,7 +590,7 @@ export const IMAGE_UPLOAD_SPECS = {
     dimensions: '1200 × 675 px',
     aspectRatio: '16:9 (horizontal)',
     formats: 'JPG, PNG ou WebP',
-    maxSize: 'URL HTTPS ou preset',
+    maxSize: 'Envio de até 15 MB (otimizado automaticamente), preset ou URL',
     tip: 'Formato widescreen ideal para cards do app e telas Chácara TV 16:9.',
   },
   chacaraPassStamp: {

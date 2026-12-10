@@ -7,7 +7,7 @@
  * `firebase-blueprint.json` e `firestore.rules`.
  */
 
-export const APP_VERSION = '1.4.2';
+export const APP_VERSION = '1.4.3';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 

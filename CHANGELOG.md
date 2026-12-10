@@ -4,6 +4,15 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.4.3] — Envio da imagem do card dos eventos
+
+### Adicionado
+- **Envio da imagem do card no cadastro/edição de eventos** (botão "Enviar imagem do card" com prévia 16:9). Aceita JPG, PNG ou WebP de até 15 MB; o navegador reduz para no máximo 1600 px e converte para JPEG antes do envio. Fotos HEIC do iPhone recebem orientação em português.
+- **Rota `POST /api/v1/uploads/event-cover`** (`server/eventCoverUploads.ts`): salva no volume persistente (`UPLOADS_DIR`/`events`), confere a assinatura binária real, limite de 3 MB, nomes por hash e leitura em `/uploads/events/:tenantId/:arquivo` com `nosniff` e cache imutável. Podem enviar apenas os papéis que gerenciam eventos nas regras Firestore (Master, gestor, comissão de eventos e organizador), com cadastro aprovado e e-mail verificado.
+- A galeria de imagens prontas e a URL personalizada continuam disponíveis. Sem alteração nas regras Firestore.
+
+---
+
 ## [1.4.2] — Trava do lote após o cadastro
 
 ### Alterado
