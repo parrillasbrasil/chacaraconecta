@@ -1216,7 +1216,7 @@ export interface FoodPartnerUpsertInput {
 /** Aceita somente caminhos internos gerados pelo backend de upload de cardápios. */
 export function isValidMenuPdfPath(value?: string): boolean {
   if (!value) return true;
-  return /^\/uploads\/menus\/[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,160}\.pdf$/.test(value);
+  return /^\/uploads\/menus\/[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,160}\.(pdf|png|jpg|webp)$/.test(value);
 }
 
 export function validateFoodPartnerInput(

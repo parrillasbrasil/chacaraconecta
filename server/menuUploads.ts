@@ -15,7 +15,13 @@ import { authorizeTenantRole, HttpError, isSafeId, TenantAuthDeps } from './tena
 export const MENU_PDF_MAX_BYTES = 10 * 1024 * 1024;
 const MENU_UPLOAD_ROLES = new Set(['super_admin_modtrax', 'community_admin', 'food_partner']);
 const MAX_VERSIONS_PER_PARTNER = 3;
-const FILE_REGEX = /^[a-zA-Z0-9_-]{1,160}\.pdf$/;
+const FILE_REGEX = /^[a-zA-Z0-9_-]{1,160}\.(pdf|png|jpg|webp)$/;
+const MENU_CONTENT_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+};
 
 export function resolveUploadsDir(): string {
   const fromEnv = (process.env.UPLOADS_DIR || '').trim();
@@ -120,8 +126,9 @@ export function registerMenuUploadRoutes(app: express.Express, deps: TenantAuthD
       res.status(404).send('Cardápio não encontrado.');
       return;
     }
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="cardapio.pdf"');
+    const ext = file.slice(file.lastIndexOf('.') + 1);
+    res.setHeader('Content-Type', MENU_CONTENT_TYPES[ext]);
+    res.setHeader('Content-Disposition', `inline; filename="cardapio.${ext}"`);
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
     res.sendFile(filePath);
