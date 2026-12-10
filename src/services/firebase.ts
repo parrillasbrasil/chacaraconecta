@@ -45,6 +45,8 @@ export const db =
     : getFirestore(app, resolvedConfig.firestoreDatabaseId);
 
 export const auth = getAuth(app);
+// E-mails do Firebase Auth (verificação, redefinição de senha) e telas de ação em português
+auth.languageCode = 'pt-BR';
 export const googleProvider = new GoogleAuthProvider();
 
 export const FIREBASE_RUNTIME_INFO = {
