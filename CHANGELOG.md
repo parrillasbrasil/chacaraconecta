@@ -4,6 +4,15 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.10.0] — Estrelas no Guia Comercial (De Fora)
+
+### Adicionado
+- **Avaliação por estrelas (1 a 5) nos itens "De Fora" do Guia Comercial.** Sem comentários: só a nota. Cada morador aprovado dá uma nota por item e pode trocá-la tocando de novo; o cartão mostra a média e quantas avaliações (ex.: ★★★★☆ 4,3 (12)). As notas individuais não aparecem para os outros moradores.
+  - Negócios de moradores (aba "Do Chácara") não podem ser avaliados — bloqueado também nas regras do Firestore.
+  - Notas em `tenants/{tenantId}/commercialGuide/{businessId}/ratings/{userId}`; o gestor pode apagar.
+
+---
+
 ## [1.9.0] — Cadastro de food trucks por link (sem login)
 
 ### Adicionado

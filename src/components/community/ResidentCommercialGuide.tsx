@@ -37,6 +37,8 @@ import {
   CommercialGuideSection,
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
+import { canRateGuideItem } from '../../domain/models';
+import { GuideStarRating } from './GuideStarRating';
 
 interface ResidentCommercialGuideProps {
   onNavigateToSponsors?: () => void;
@@ -435,6 +437,14 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
                     )}
                   </div>
                 </div>
+
+                {canRateGuideItem(item) && (
+                  <GuideStarRating
+                    tenantId={activeTenant.tenantId}
+                    businessId={item.businessId}
+                    uid={firebaseUser?.uid ?? null}
+                  />
+                )}
 
                 {/* Ações diretas de contato */}
                 <div className="pt-3 border-t border-[#0B3B5A]/10 space-y-2.5">
