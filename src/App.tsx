@@ -93,6 +93,7 @@ export default function App() {
                       UserRole.COMMUNITY_ADMIN,
                       UserRole.FOOD_PARTNER,
                       UserRole.SUPER_ADMIN_MODTRAX,
+                      UserRole.COMMUNICATION_MANAGER,
                     ]}
                     areaLabel="o Painel Administrativo"
                   >

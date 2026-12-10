@@ -65,7 +65,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   [UserRole.COMMUNITY_ADMIN]: 'Gestor geral',
   [UserRole.EVENT_COMMITTEE_MANAGER]: 'Gestor geral',
   [UserRole.EVENT_ORGANIZER]: 'Gestor geral',
-  [UserRole.COMMUNICATION_MANAGER]: 'Gestor geral',
+  [UserRole.COMMUNICATION_MANAGER]: 'Gestor de comunicados',
   [UserRole.DIGITAL_MEDIA_MANAGER]: 'Gestor geral',
   [UserRole.FINANCIAL_MANAGER]: 'Gestor geral',
   [UserRole.FOOD_PARTNER]: 'Gestor agenda trucks',

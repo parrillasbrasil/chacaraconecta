@@ -11,7 +11,8 @@ import { ResidentNoticeInbox } from '../components/notifications/ResidentNoticeI
 import { useInboxNotifications } from '../services/noticeCenterService';
 import { ResidentBenefitClub, todayIsoSaoPaulo } from '../components/benefits/ResidentBenefitClub';
 import { useBenefitPartners } from '../services/benefitClubService';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { shouldRedirectToAdmin } from '../domain/adminAccess';
 import {
   Award,
   Bell,
@@ -141,6 +142,12 @@ export const ResidentApp: React.FC = () => {
     notificationSubscription,
     saveNotificationOptIn,
   } = useTenant();
+
+  // Gestor de comunicados não usa o app dos moradores: vai direto ao Mural de Comunicados no painel.
+  const navigateTo = useNavigate();
+  useEffect(() => {
+    if (shouldRedirectToAdmin(activeRole)) navigateTo('/admin', { replace: true });
+  }, [activeRole, navigateTo]);
 
   const [searchParams] = useSearchParams();
   const initialTabParam = searchParams.get('tab');
@@ -676,6 +683,7 @@ export const ResidentApp: React.FC = () => {
             <PWAInstallButton compact />
             {(activeRole === UserRole.COMMUNITY_ADMIN ||
               activeRole === UserRole.FOOD_PARTNER ||
+              activeRole === UserRole.COMMUNICATION_MANAGER ||
               activeRole === UserRole.SUPER_ADMIN_MODTRAX ||
               isBootstrappedSuperAdminEmail(firebaseUser?.email)) && (
               <Link

@@ -63,6 +63,7 @@ import {
   UserRole,
 } from '../domain/models';
 import { useTenant } from '../context/TenantContext';
+import { defaultAdminSection, visibleAdminSectionIds } from '../domain/adminAccess';
 import { isBootstrappedSuperAdminEmail } from '../services/residentService';
 import { notifyResidentApproved } from '../services/approvalNoticeService';
 import { buildApprovalWhatsappLink } from '../../shared/approvalNotice';
@@ -130,7 +131,21 @@ export const AdminDashboard: React.FC = () => {
     saveTenantConfig,
   } = useTenant();
 
-  const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
+  const [activeSection, setActiveSection] = useState<AdminSectionId>(
+    () => defaultAdminSection(activeRole) as AdminSectionId,
+  );
+  // Gestor de comunicados: só o Mural de Comunicados (o papel pode chegar depois do primeiro render).
+  const visibleSections = visibleAdminSectionIds(activeRole);
+  const visibleMenuItems =
+    visibleSections === 'all'
+      ? ADMIN_MENU_ITEMS
+      : ADMIN_MENU_ITEMS.filter((item) => visibleSections.includes(item.id));
+  const isCommunicationOnly = visibleSections !== 'all';
+  useEffect(() => {
+    if (visibleSections !== 'all' && !visibleSections.includes(activeSection)) {
+      setActiveSection(defaultAdminSection(activeRole) as AdminSectionId);
+    }
+  }, [activeRole, activeSection, visibleSections]);
   const [settingsSubTab, setSettingsSubTab] = useState<'identity' | 'accounts'>('accounts');
 
   // C01: Filtros e ações da Fila de Cadastros (3 Tipos)
@@ -307,6 +322,7 @@ export const AdminDashboard: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
+          {!isCommunicationOnly && (
           <Link
             to="/"
             className="px-3.5 py-2 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold hover:bg-[#9DD05E] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
@@ -314,6 +330,7 @@ export const AdminDashboard: React.FC = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>App dos Moradores</span>
           </Link>
+          )}
         </div>
       </header>
 
@@ -325,7 +342,7 @@ export const AdminDashboard: React.FC = () => {
               Gestão Comunitária
             </div>
             <nav className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1">
-              {ADMIN_MENU_ITEMS.map((item) => {
+              {visibleMenuItems.map((item) => {
                 const IconComp = item.icon;
                 const isActive = activeSection === item.id;
                 return (

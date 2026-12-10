@@ -241,3 +241,34 @@ describe('v1.15 — ligação no servidor e regras', () => {
     expect(read('server/firebaseAdmin.ts')).toContain('export function getAdminAuth');
   });
 });
+
+describe('v1.15 — acesso do gestor de comunicados no app', () => {
+  it('vê só o Mural de Comunicados e é levado ao painel', async () => {
+    const { visibleAdminSectionIds, defaultAdminSection, shouldRedirectToAdmin } = await import('../domain/adminAccess');
+    const { ROLE_LABELS, UserRole } = await import('../domain/models');
+    expect(visibleAdminSectionIds(UserRole.COMMUNICATION_MANAGER)).toEqual(['communication']);
+    expect(defaultAdminSection(UserRole.COMMUNICATION_MANAGER)).toBe('communication');
+    expect(shouldRedirectToAdmin(UserRole.COMMUNICATION_MANAGER)).toBe(true);
+    expect(visibleAdminSectionIds(UserRole.COMMUNITY_ADMIN)).toBe('all');
+    expect(defaultAdminSection(UserRole.COMMUNITY_ADMIN)).toBe('dashboard');
+    expect(shouldRedirectToAdmin(UserRole.RESIDENT)).toBe(false);
+    expect(shouldRedirectToAdmin(UserRole.COMMUNITY_ADMIN)).toBe(false);
+    expect(ROLE_LABELS[UserRole.COMMUNICATION_MANAGER]).toBe('Gestor de comunicados');
+  });
+
+  it('rota /admin, menu e app do morador usam os helpers', () => {
+    const read = (rel: string) => readFileSync(join(__dirname, '..', '..', rel), 'utf8');
+    const appSrc = read('src/App.tsx');
+    expect(appSrc.slice(appSrc.indexOf('path="/admin"'), appSrc.indexOf('<AdminDashboard />'))).toContain(
+      'UserRole.COMMUNICATION_MANAGER',
+    );
+    const dash = read('src/environments/AdminDashboard.tsx');
+    expect(dash).toContain('visibleAdminSectionIds(activeRole)');
+    expect(dash).toContain('defaultAdminSection(activeRole)');
+    const resident = read('src/environments/ResidentApp.tsx');
+    expect(resident).toContain('shouldRedirectToAdmin(activeRole)');
+    expect(resident.slice(resident.indexOf('to="/admin"') - 600, resident.indexOf('to="/admin"'))).toContain(
+      'UserRole.COMMUNICATION_MANAGER',
+    );
+  });
+});
