@@ -35,6 +35,7 @@ import {
   UserCheck,
   Users,
   UserX,
+  Mail,
 } from 'lucide-react';
 import { BrandSymbol, ModtraxFooter } from '../components/ui/DesignSystem';
 import { AdminEventsManager } from '../components/admin/AdminEventsManager';
@@ -266,6 +267,24 @@ export const AdminDashboard: React.FC = () => {
             ? err.message
             : 'Não foi possível atualizar o status do morador.',
       });
+    } finally {
+      setUpdatingUserId(null);
+    }
+  };
+
+  // Reenvio do e-mail "Cadastro aprovado!" (ex.: o envio falhou na hora da aprovação).
+  // O servidor envia uma única vez por morador; se já foi, só avisa.
+  const handleResendApprovalEmail = async (item: ResidentDirectoryItem) => {
+    setAdminActionBanner(null);
+    setApprovalWhatsapp(null);
+    const targetUserId = item.membership.userId;
+    const displayName = item.privateInfo?.fullName || item.membership.displayName;
+    setUpdatingUserId(targetUserId);
+    try {
+      const notice = await notifyResidentApproved(activeTenant.tenantId, targetUserId);
+      setAdminActionBanner({ type: notice.sent ? 'success' : 'error', message: `${displayName}: ${notice.message}` });
+      const link = buildApprovalWhatsappLink(item.privateInfo?.phone || '', displayName, window.location.origin);
+      if (!notice.sent && link) setApprovalWhatsapp({ name: displayName, link });
     } finally {
       setUpdatingUserId(null);
     }
@@ -988,6 +1007,18 @@ export const AdminDashboard: React.FC = () => {
                                     >
                                       Suspender
                                     </button>
+
+                                    {membership.status === ApprovalStatus.APPROVED && !membership.isDemoData && (
+                                      <button
+                                        type="button"
+                                        disabled={!canManageResidents || isBusy}
+                                        onClick={() => void handleResendApprovalEmail(item)}
+                                        className="px-2.5 py-1.5 rounded-xl border border-[#2F7D24]/40 text-[#2F7D24] text-[11px] font-semibold hover:bg-[#2F7D24]/10 disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+                                      >
+                                        <Mail className="w-3.5 h-3.5" />
+                                        <span>Reenviar e-mail de aprovação</span>
+                                      </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>

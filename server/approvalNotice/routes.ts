@@ -125,7 +125,9 @@ export function registerApprovalNoticeRoutes(app: express.Express, deps: Approva
         return;
       }
       console.error('[APROVAÇÃO] Erro:', err);
-      res.status(500).json({ ok: false, code: 'notify_failed', error: 'Não foi possível enviar o aviso.' });
+      // Rota só do Master: mostrar o motivo técnico ajuda a diagnosticar sem abrir o log do servidor.
+      const detail = (err instanceof Error ? err.message : String(err)).replace(/\s+/g, ' ').slice(0, 300);
+      res.status(500).json({ ok: false, code: 'notify_failed', error: `Não foi possível enviar o aviso (${detail})` });
     }
   });
 }

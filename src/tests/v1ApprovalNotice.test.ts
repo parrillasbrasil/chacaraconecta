@@ -138,6 +138,19 @@ describe('v1 — E-mail de cadastro aprovado', () => {
     expect(((await r.json()) as { code: string }).code).toBe('email_not_configured');
     senderOn = sender;
   });
+
+  it('erro inesperado do banco mostra o motivo técnico ao Master', async () => {
+    const original = store.getResident;
+    store.getResident = async () => {
+      throw new Error('16 UNAUTHENTICATED: invalid_grant');
+    };
+    const r = await notify('res-6', 'master');
+    expect(r.status).toBe(500);
+    expect(((await r.json()) as { error: string }).error).toBe(
+      'Não foi possível enviar o aviso (16 UNAUTHENTICATED: invalid_grant)',
+    );
+    store.getResident = original;
+  });
 });
 
 describe('v1 — WhatsApp de food truck aprovado', () => {
@@ -147,5 +160,17 @@ describe('v1 — WhatsApp de food truck aprovado', () => {
     expect(link.startsWith('https://wa.me/5511988887777?text=')).toBe(true);
     expect(decodeURIComponent(link.split('text=')[1])).toContain('O cadastro do Pastel da Vila no Chácara Conecta foi aprovado');
     expect(buildFoodTruckApprovedWhatsappLink('', 'X', 'y')).toBe('');
+  });
+});
+
+describe('v1.15.1 — Reenviar e-mail de aprovação no painel', () => {
+  it('botão aparece para morador aprovado (não exemplo) e chama o mesmo aviso', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const dash = fs.readFileSync(path.resolve(__dirname, '..', 'environments', 'AdminDashboard.tsx'), 'utf8');
+    expect(dash).toContain('Reenviar e-mail de aprovação');
+    expect(dash).toContain('membership.status === ApprovalStatus.APPROVED && !membership.isDemoData');
+    const handler = dash.slice(dash.indexOf('const handleResendApprovalEmail'), dash.indexOf('const handleSaveTenantSettings'));
+    expect(handler).toContain('notifyResidentApproved(activeTenant.tenantId, targetUserId)');
   });
 });
