@@ -4,6 +4,16 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.11.0] — Colar agenda de food trucks
+
+### Adicionado
+- **"Colar agenda"** no Calendário de Food Trucks (painel): cole o texto da agenda ("01/12 - Marios Pastel", uma linha por dia) e o sistema encontra os food trucks cadastrados e monta os agendamentos.
+  - Aceita variações de data ("01/12", "02/12 -", "05/"); sem mês, usa o mês da linha anterior; o ano é inferido.
+  - Encontra o truck mesmo com o nome escrito diferente ("Mario Pastel" → "Marios Pastel", "johnny burguer" → "Johnny Burger"); uma linha com dois trucks agenda os dois.
+  - Prévia antes de salvar: trocar/adicionar/remover truck por linha, ignorar linhas (ex.: "Natal do Chácara"), horário e local para todos. Trucks já agendados no mesmo dia não são duplicados.
+
+---
+
 ## [1.10.1] — Cadastro de food truck mais fácil
 
 ### Alterado

@@ -28,6 +28,7 @@ import {
   Trash2,
   Truck,
   X,
+  ClipboardPaste,
 } from 'lucide-react';
 import {
   FoodPartner,
@@ -35,6 +36,7 @@ import {
   ROLE_LABELS,
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
+import { FoodScheduleImportModal } from '../admin/FoodScheduleImportModal';
 
 const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const MONTHS_PT = [
@@ -133,6 +135,7 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ScheduleFormState>({
     scheduleId: '',
@@ -341,6 +344,17 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 <span>Sincronizar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBanner(null);
+                  setImportOpen(true);
+                }}
+                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-semibold text-[#F1F6F6] hover:bg-white/20 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <ClipboardPaste className="w-3.5 h-3.5" />
+                <span>Colar agenda</span>
               </button>
               <button
                 type="button"
@@ -897,6 +911,21 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
             </div>
           </form>
         </div>
+      )}
+      {importOpen && (
+        <FoodScheduleImportModal
+          onClose={() => setImportOpen(false)}
+          onImported={(firstDate, message) => {
+            setImportOpen(false);
+            setBanner({ type: 'success', message });
+            if (firstDate) {
+              setSelectedDate(firstDate);
+              const parsed = parseMonthStart(firstDate);
+              setViewYear(parsed.year);
+              setViewMonth(parsed.month);
+            }
+          }}
+        />
       )}
     </div>
   );
