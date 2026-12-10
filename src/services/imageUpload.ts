@@ -11,12 +11,12 @@
 import { auth } from './firebase';
 import { logTechnicalError } from './errorMessages';
 
-export type ManagedImageProfileId = 'eventCover' | 'sponsorLogo' | 'sponsorBanner';
+export type ManagedImageProfileId = 'eventCover' | 'sponsorLogo' | 'sponsorBanner' | 'foodTruckLogo';
 
 export interface ManagedImageProfile {
   id: ManagedImageProfileId;
   /** Rota do servidor: /api/v1/uploads/<route> */
-  route: 'event-cover' | 'sponsor-image';
+  route: 'event-cover' | 'sponsor-image' | 'food-logo';
   maxWidth: number;
   maxHeight: number;
   /** PNG preserva transparência (logotipos); JPEG para fotos e banners. */
@@ -28,6 +28,7 @@ export const IMAGE_PROFILES: Record<ManagedImageProfileId, ManagedImageProfile> 
   eventCover: { id: 'eventCover', route: 'event-cover', maxWidth: 1600, maxHeight: 1600, output: 'image/jpeg', acceptsSvg: false },
   sponsorBanner: { id: 'sponsorBanner', route: 'sponsor-image', maxWidth: 1600, maxHeight: 1600, output: 'image/jpeg', acceptsSvg: false },
   sponsorLogo: { id: 'sponsorLogo', route: 'sponsor-image', maxWidth: 800, maxHeight: 800, output: 'image/png', acceptsSvg: true },
+  foodTruckLogo: { id: 'foodTruckLogo', route: 'food-logo', maxWidth: 800, maxHeight: 800, output: 'image/png', acceptsSvg: true },
 };
 
 export const IMAGE_ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;

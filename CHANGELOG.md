@@ -4,6 +4,18 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.7.0] — Tela inicial, patrocinadores em destaque e logo dos food trucks
+
+### Alterado
+- **Instruções de instalação:** o Android passa a ter passo a passo pelo Chrome (menu ⋮ → "Instalar app" / "Adicionar à tela inicial"). Removido o texto técnico sobre Capacitor e o identificador `br.com.modtrax.chacaraconecta` (não era link: o APK nunca foi gerado/publicado).
+- **Tela inicial:** "Próximos Eventos" na coluna esquerda (larga) e "Próximos Food Trucks" na direita.
+- **Faixa de logos dos patrocinadores no topo da tela inicial**, antes do evento em destaque: Master primeiro, maior e com moldura verde; oficiais em seguida. Cada logo abre a ficha do patrocinador; rola na horizontal no celular. A seção de patrocinadores mais abaixo continua.
+- **Food trucks com logo próprio:** botão "Enviar logo" no cadastro (PNG/JPG/WebP/SVG até 15 MB, reduzido para 800 px em PNG com transparência), salvo no volume persistente (`/uploads/food/...`). Nova rota `POST /api/v1/uploads/food-logo`, com as mesmas permissões de quem grava estabelecimentos (gestores de eventos, gestores e parceiros de food truck).
+- **Fotos pré-selecionadas dos trucks removidas** (cadastro e foto padrão automática). Logos aparecem inteiros sobre fundo branco; sem logo, aparecem as iniciais do truck. Trucks já gravados com foto pré-selecionada (2 em produção, arquivo inexistente) são exibidos com as iniciais até receberem o logo — dados não alterados.
+- **Local padrão dos food trucks: "Entrada do Chácara".**
+
+---
+
 ## [1.6.0] — Nova identidade visual (logo oficial)
 
 ### Adicionado

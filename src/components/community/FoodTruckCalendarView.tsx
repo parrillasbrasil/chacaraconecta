@@ -7,6 +7,7 @@
  * permite agendar, editar, cancelar e remover datas diretamente.
  */
 
+import { FoodTruckLogo } from '../ui/DesignSystem';
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -33,7 +34,6 @@ import {
   FoodTruckSchedule,
   ROLE_LABELS,
 } from '../../domain/models';
-import { VISUAL_ASSETS } from '../../data/demoData';
 import { useTenant } from '../../context/TenantContext';
 
 const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -500,7 +500,6 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
             <div className="space-y-3">
               {selectedDaySchedules.map((item) => {
                 const partner = findPartner(item.partnerId);
-                const cover = partner?.coverImage || VISUAL_ASSETS.parrillaArtesanal;
                 return (
                   <div
                     key={item.scheduleId}
@@ -511,10 +510,11 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
                     }`}
                   >
                     <div className="flex gap-3 p-3.5">
-                      <img
-                        src={cover}
-                        alt={item.partnerName}
-                        className="w-20 h-20 rounded-xl object-cover shrink-0 bg-[#0B3B5A]/10"
+                      <FoodTruckLogo
+                        src={partner?.coverImage}
+                        name={item.partnerName}
+                        className="w-20 h-20 rounded-xl ring-1 ring-[#0B3B5A]/10"
+                        initialsClassName="text-xl"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-start justify-between gap-2">
@@ -695,13 +695,12 @@ export const FoodTruckCalendarView: React.FC<FoodTruckCalendarViewProps> = ({
                     <span className="opacity-75">{item.timeRange}</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    {partner?.coverImage && (
-                      <img
-                        src={partner.coverImage}
-                        alt={item.partnerName}
-                        className="w-11 h-11 rounded-xl object-cover shrink-0"
-                      />
-                    )}
+                    <FoodTruckLogo
+                      src={partner?.coverImage}
+                      name={item.partnerName}
+                      className="w-11 h-11 rounded-xl"
+                      initialsClassName="text-sm"
+                    />
                     <div className="min-w-0">
                       <div
                         className={`font-editorial font-semibold text-base truncate ${

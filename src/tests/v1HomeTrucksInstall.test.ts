@@ -1,0 +1,134 @@
+/**
+ * v1.7.0 — Instalação no Android, tela inicial (eventos à esquerda, faixa de logos de
+ * patrocinadores no topo) e logo dos food trucks (sem fotos pré-selecionadas).
+ */
+import express from 'express';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import type { AddressInfo } from 'net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FOOD_LOGO_KIND, registerFoodLogoRoutes } from '../../server/imageUploads';
+import { IMAGE_PROFILES } from '../services/imageUpload';
+import { nameInitials, resolveFoodTruckLogo } from '../domain/models';
+
+const root = path.resolve(__dirname, '..', '..');
+const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+describe('Instalação do app', () => {
+  it('instruções do Android não falam de APK, Capacitor nem do identificador do pacote', () => {
+    const ds = read('src/components/ui/DesignSystem.tsx');
+    expect(ds).not.toContain('br.com.modtrax.chacaraconecta');
+    expect(ds).not.toMatch(/Capacitor\/Web|Empacotamento Capacitor|geração de APK/);
+    expect(ds).toContain('No Android (pelo Chrome)');
+    expect(ds).toContain('Instalar app');
+    expect(ds).toContain('Adicionar à tela inicial');
+  });
+});
+
+describe('Tela inicial', () => {
+  const app = read('src/environments/ResidentApp.tsx');
+
+  it('faixa de logos dos patrocinadores fica no topo, antes do evento em destaque, com o Master primeiro', () => {
+    const strip = app.indexOf('FAIXA DE LOGOS DOS PATROCINADORES');
+    const hero = app.indexOf('EVENTO EM DESTAQUE (Hero Card Impactante)');
+    expect(strip).toBeGreaterThan(0);
+    expect(strip).toBeLessThan(hero);
+    expect(app).toContain('[...masterSponsors, ...officialSponsors].map((sp)');
+    expect(app).toContain("ring-2 ring-[#8BC34A]"); // Master com maior destaque
+  });
+
+  it('próximos eventos à esquerda (coluna larga) e food trucks à direita', () => {
+    const events = app.indexOf('Próximos Eventos — coluna esquerda, em destaque (7 colunas)');
+    const trucks = app.indexOf('Próximos Food Trucks — coluna direita (5 colunas)');
+    expect(events).toBeGreaterThan(0);
+    expect(trucks).toBeGreaterThan(events);
+  });
+});
+
+describe('Food trucks — logo e local padrão', () => {
+  it('fotos pré-selecionadas foram removidas do cadastro', () => {
+    const admin = read('src/components/admin/AdminGastronomyManager.tsx');
+    expect(admin).not.toContain('COVER_PRESETS');
+    expect(admin).not.toContain('VISUAL_ASSETS');
+    expect(admin).toContain("uploadManagedImage('foodTruckLogo'");
+    expect(admin).toContain('Logo do Food Truck / Estabelecimento');
+    expect(read('src/services/gastronomyService.ts')).not.toContain('DEFAULT_FOOD_COVER');
+  });
+
+  it('fotos antigas do banco local são tratadas como "sem logo"; logos enviados são mantidos', () => {
+    expect(resolveFoodTruckLogo('/src/assets/images/food_parrilla_truck_1796588530131.jpg')).toBe('');
+    expect(resolveFoodTruckLogo('')).toBe('');
+    expect(resolveFoodTruckLogo(undefined)).toBe('');
+    expect(resolveFoodTruckLogo('/uploads/food/chacara-das-nascentes/food-0123456789abcdef0123.png')).toBe(
+      '/uploads/food/chacara-das-nascentes/food-0123456789abcdef0123.png',
+    );
+    expect(nameInitials('johnny burguer')).toBe('JB');
+    expect(nameInitials('Artezana Cervejas Especiais')).toBe('AC');
+  });
+
+  it('logo sai em PNG (transparência) e quem grava estabelecimentos pode enviar', () => {
+    expect(IMAGE_PROFILES.foodTruckLogo.output).toBe('image/png');
+    expect(IMAGE_PROFILES.foodTruckLogo.route).toBe('food-logo');
+    expect([...FOOD_LOGO_KIND.roles].sort()).toEqual(
+      ['community_admin', 'event_committee_manager', 'event_organizer', 'food_partner', 'super_admin_modtrax'].sort(),
+    );
+    expect(read('server.ts')).toContain('registerFoodLogoRoutes(app, {');
+  });
+
+  it('local padrão dos food trucks é a Entrada do Chácara', () => {
+    const cal = read('src/components/community/FoodTruckCalendarView.tsx');
+    expect(cal).toContain("location: 'Entrada do Chácara',");
+    expect(cal).not.toContain("'Praça do Coreto'");
+    expect(read('src/components/admin/AdminGastronomyManager.tsx')).toContain('Entrada do Chácara');
+  });
+});
+
+describe('Servidor — POST /api/v1/uploads/food-logo', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chacara-food-logos-'));
+  let baseUrl = '';
+  let server: ReturnType<express.Express['listen']>;
+  const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 5)]);
+
+  beforeAll(async () => {
+    process.env.UPLOADS_DIR = tmpDir;
+    const app = express();
+    registerFoodLogoRoutes(app, {
+      projectId: 'test-project',
+      databaseId: '(default)',
+      verifyIdToken: async (t: string) => {
+        if (t === 'master') return { uid: 'm', emailVerified: true, email: 'parrillasbrasil@gmail.com' };
+        throw new Error('Token inválido');
+      },
+    });
+    await new Promise<void>((resolve) => {
+      server = app.listen(0, '127.0.0.1', () => resolve());
+    });
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    server?.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  const upload = (body: Buffer, token?: string) =>
+    fetch(`${baseUrl}/api/v1/uploads/food-logo?tenantId=chacara-das-nascentes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/png', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: new Uint8Array(body),
+    });
+
+  it('recusa sem login e arquivo falso; salva e serve o logo', async () => {
+    expect((await upload(PNG)).status).toBe(401);
+    expect((await upload(Buffer.from('<html>não é imagem</html>'), 'master')).status).toBe(415);
+    const resp = await upload(PNG, 'master');
+    expect(resp.status).toBe(201);
+    const { url } = (await resp.json()) as { url: string };
+    expect(url).toMatch(/^\/uploads\/food\/chacara-das-nascentes\/food-[a-f0-9]{20}\.png$/);
+    expect(resolveFoodTruckLogo(url)).toBe(url);
+    const get = await fetch(`${baseUrl}${url}`);
+    expect(get.status).toBe(200);
+    expect(get.headers.get('content-type')).toContain('image/png');
+  });
+});

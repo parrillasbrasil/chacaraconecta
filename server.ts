@@ -14,7 +14,11 @@ import * as webpush from 'web-push';
 import os from 'os';
 import { getAdminFirestore, getAdminStatus } from './server/firebaseAdmin';
 import { registerMenuUploadRoutes, registerNoticeImageRoutes } from './server/menuUploads';
-import { registerEventCoverRoutes, registerSponsorImageRoutes } from './server/imageUploads';
+import {
+  registerEventCoverRoutes,
+  registerFoodLogoRoutes,
+  registerSponsorImageRoutes,
+} from './server/imageUploads';
 import { startNoticeScheduler } from './server/notices/engine';
 import { FirestoreNoticeStore } from './server/notices/firestoreStore';
 import { registerNoticeRoutes } from './server/notices/routes';
@@ -23,7 +27,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.6.0';
+const SERVER_VERSION = '1.7.0';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1035,6 +1039,11 @@ async function startServer() {
     verifyIdToken: verifyFirebaseIdToken,
   });
   registerSponsorImageRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+  });
+  registerFoodLogoRoutes(app, {
     projectId: firebaseProjectId,
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,

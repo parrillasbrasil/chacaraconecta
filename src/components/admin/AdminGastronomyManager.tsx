@@ -29,6 +29,7 @@ import {
   Truck,
   Utensils,
   X,
+  Upload,
 } from 'lucide-react';
 import {
   canApproveResidents,
@@ -39,18 +40,12 @@ import {
   FoodPartnerCategory,
   ROLE_LABELS,
 } from '../../domain/models';
-import { VISUAL_ASSETS } from '../../data/demoData';
 import { uploadMenuPdfToServer } from '../../services/gastronomyService';
 import { useTenant } from '../../context/TenantContext';
 import { FoodTruckCalendarView } from '../community/FoodTruckCalendarView';
-import { ImageUploadSpecBadge } from '../ui/DesignSystem';
-
-const COVER_PRESETS = [
-  { label: 'Parrilla na Brasa', url: VISUAL_ASSETS.parrillaArtesanal },
-  { label: 'Pizzaria Forno a Lenha', url: VISUAL_ASSETS.pizzariaFornoLenha },
-  { label: 'Paisagem & Café', url: VISUAL_ASSETS.chacaraLandscape },
-  { label: 'Festa Gastronômica', url: VISUAL_ASSETS.festaFarroupilha },
-];
+import { FoodTruckLogo, ImageUploadSpecBadge } from '../ui/DesignSystem';
+import { uploadManagedImage } from '../../services/imageUpload';
+import { resolveFoodTruckLogo } from '../../domain/models';
 
 const CATEGORY_OPTIONS = Object.keys(FOOD_PARTNER_CATEGORY_LABELS) as FoodPartnerCategory[];
 
@@ -96,9 +91,9 @@ function buildEmptyPartnerForm(): PartnerFormState {
     name: '',
     category: 'food_truck',
     description: '',
-    coverImage: VISUAL_ASSETS.parrillaArtesanal,
+    coverImage: '',
     servingToday: true,
-    scheduleSummary: 'Sextas e Sábados na Praça do Coreto',
+    scheduleSummary: 'Sextas e Sábados na Entrada do Chácara',
     hours: '18h00 às 22h30',
     whatsapp: '',
     instagram: '',
@@ -119,7 +114,8 @@ function partnerToForm(partner: FoodPartner): PartnerFormState {
     name: partner.name,
     category: partner.category,
     description: partner.description,
-    coverImage: partner.coverImage || VISUAL_ASSETS.parrillaArtesanal,
+    // Fotos pré-selecionadas antigas não são logos: o formulário abre sem imagem
+    coverImage: resolveFoodTruckLogo(partner.coverImage),
     servingToday: partner.servingToday,
     scheduleSummary: partner.scheduleSummary,
     hours: partner.hours,
@@ -165,6 +161,10 @@ export const AdminGastronomyManager: React.FC = () => {
     removeFoodMenuItem,
   } = useTenant();
 
+  // Logo do food truck: salvo no servidor (volume persistente); no Firestore fica só a URL curta
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoMessage, setLogoMessage] = useState<{ ok: boolean; message: string } | null>(null);
+
   const [viewMode, setViewMode] = useState<'calendar' | 'partners'>('calendar');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | FoodPartnerCategory>('all');
@@ -181,6 +181,27 @@ export const AdminGastronomyManager: React.FC = () => {
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [editingExisting, setEditingExisting] = useState(false);
   const [partnerForm, setPartnerForm] = useState<PartnerFormState>(buildEmptyPartnerForm);
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    input.value = ''; // permite escolher o mesmo arquivo novamente
+    if (!file) return;
+    setUploadingLogo(true);
+    setLogoMessage(null);
+    try {
+      const url = await uploadManagedImage('foodTruckLogo', activeTenant.tenantId, file);
+      setPartnerForm((prev) => ({ ...prev, coverImage: url }));
+      setLogoMessage({ ok: true, message: 'Logo enviado. Clique em salvar para publicar.' });
+    } catch (err) {
+      setLogoMessage({
+        ok: false,
+        message: err instanceof Error ? err.message : 'Não foi possível enviar o logo.',
+      });
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
 
   // Modal de cardápio (/menuItems)
   const [menuPartner, setMenuPartner] = useState<FoodPartner | null>(null);
@@ -626,13 +647,13 @@ export const AdminGastronomyManager: React.FC = () => {
                 className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative h-44 bg-[#0B3B5A]/10 overflow-hidden">
-                    <img
+                  <div className="relative h-44 bg-white overflow-hidden border-b border-[#0B3B5A]/10">
+                    <FoodTruckLogo
                       src={partner.coverImage}
-                      alt={partner.name}
-                      className="w-full h-full object-cover"
+                      name={partner.name}
+                      className="w-full h-full p-8 pt-12"
+                      initialsClassName="text-5xl"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B3B5A]/85 via-[#0B3B5A]/20 to-transparent" />
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
                       <span className="px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#F1F6F6]">
                         {partner.categoryLabel}
@@ -971,31 +992,56 @@ export const AdminGastronomyManager: React.FC = () => {
 
               <div className="sm:col-span-2 space-y-2">
                 <label className="block font-semibold text-[#0B3B5A]">
-                  Fotografia de Capa (Banco Local ou URL)
+                  Logo do Food Truck / Estabelecimento
                 </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {COVER_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => setPartnerForm({ ...partnerForm, coverImage: preset.url })}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border cursor-pointer ${
-                        partnerForm.coverImage === preset.url
-                          ? 'bg-[#0B3B5A] text-[#F1F6F6] border-[#0B3B5A]'
-                          : 'bg-[#F1F6F6] text-[#0B3B5A] border-[#0B3B5A]/15'
+                <div className="flex flex-wrap items-center gap-4">
+                  <FoodTruckLogo
+                    src={partnerForm.coverImage}
+                    name={partnerForm.name || 'Novo'}
+                    className="w-24 h-24 rounded-2xl ring-1 ring-[#0B3B5A]/15"
+                    initialsClassName="text-2xl"
+                  />
+                  <div className="space-y-2">
+                    <label
+                      className={`px-3.5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 ${
+                        uploadingLogo ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
                       }`}
                     >
-                      {preset.label}
-                    </button>
-                  ))}
+                      <Upload className="w-3.5 h-3.5 text-[#8BC34A]" />
+                      <span>{uploadingLogo ? 'Enviando logo...' : 'Enviar logo'}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        disabled={uploadingLogo}
+                        onChange={(e) => void handleLogoFileChange(e)}
+                        className="hidden"
+                      />
+                    </label>
+                    {partnerForm.coverImage && (
+                      <button
+                        type="button"
+                        onClick={() => setPartnerForm({ ...partnerForm, coverImage: '' })}
+                        className="block text-[11px] font-semibold text-red-700 hover:underline cursor-pointer"
+                      >
+                        Remover logo
+                      </button>
+                    )}
+                    <p className="text-[11px] text-[#16232D]/65">
+                      PNG com fundo transparente, JPG, WebP ou SVG — até 15 MB.
+                    </p>
+                  </div>
                 </div>
-                <input
-                  type="text"
-                  maxLength={500}
-                  value={partnerForm.coverImage}
-                  onChange={(e) => setPartnerForm({ ...partnerForm, coverImage: e.target.value })}
-                  className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/60 px-3.5 py-2 text-[11px] font-mono text-[#16232D]"
-                />
+                {logoMessage && (
+                  <div
+                    className={`text-[11px] font-medium rounded-lg px-2.5 py-1.5 ${
+                      logoMessage.ok
+                        ? 'bg-emerald-900/10 text-[#0B3B5A]'
+                        : 'bg-red-50 text-red-800 border border-red-200'
+                    }`}
+                  >
+                    {logoMessage.message}
+                  </div>
+                )}
                 <ImageUploadSpecBadge specKey="gastronomyCover" />
               </div>
 

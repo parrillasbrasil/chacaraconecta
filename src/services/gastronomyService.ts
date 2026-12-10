@@ -31,7 +31,6 @@ import {
 } from '../domain/models';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 
-const DEFAULT_FOOD_COVER = '/src/assets/images/food_parrilla_truck_1796588530131.jpg';
 
 export function mapFoodPartnerDoc(
   docId: string,
@@ -49,7 +48,8 @@ export function mapFoodPartnerDoc(
     category,
     categoryLabel: FOOD_PARTNER_CATEGORY_LABELS[category],
     description: String(data.description || ''),
-    coverImage: String(data.coverImage || '').trim() || DEFAULT_FOOD_COVER,
+    // Sem logo enviado, fica vazio (a tela mostra as iniciais — nunca uma foto genérica)
+    coverImage: String(data.coverImage || '').trim(),
     servingToday: typeof data.servingToday === 'boolean' ? data.servingToday : data.status === 'active',
     scheduleSummary: String(data.scheduleSummary || 'Agenda comunitária'),
     hours: String(data.hours || 'Consultar horários'),
@@ -116,7 +116,7 @@ export async function saveFoodPartnerInFirestore(
     0,
     20,
   );
-  const coverImage = (input.coverImage || '').trim() || DEFAULT_FOOD_COVER;
+  const coverImage = (input.coverImage || '').trim();
 
   try {
     if (isExistingFirestoreDoc) {

@@ -5,6 +5,7 @@
  *
  *   POST /api/v1/uploads/event-cover?tenantId=..      → GET /uploads/events/:tenantId/:file
  *   POST /api/v1/uploads/sponsor-image?tenantId=..    → GET /uploads/sponsors/:tenantId/:file
+ *   POST /api/v1/uploads/food-logo?tenantId=..        → GET /uploads/food/:tenantId/:file
  *   (corpo: image/png | image/jpeg | image/webp, até 3 MB)
  *
  * Quem pode enviar: os mesmos papéis que gerenciam eventos e patrocinadores nas regras
@@ -61,6 +62,20 @@ export const SPONSOR_IMAGE_KIND: ManagedImageKind = {
   prefix: 'sponsor',
   label: 'PATROCINADORES',
   roles: EVENT_MANAGER_ROLES,
+};
+
+/**
+ * Logo dos food trucks / estabelecimentos: mesmos papéis que podem gravar em
+ * /foodPartners nas regras Firestore (isEventManager || isFoodScheduleManager).
+ */
+export const FOOD_LOGO_ROLES = new Set([...EVENT_MANAGER_ROLES, 'food_partner']);
+
+export const FOOD_LOGO_KIND: ManagedImageKind = {
+  route: 'food-logo',
+  folder: 'food',
+  prefix: 'food',
+  label: 'FOOD TRUCKS',
+  roles: FOOD_LOGO_ROLES,
 };
 
 export function registerManagedImageRoutes(
@@ -141,4 +156,8 @@ export function registerEventCoverRoutes(app: express.Express, deps: TenantAuthD
 
 export function registerSponsorImageRoutes(app: express.Express, deps: TenantAuthDeps) {
   registerManagedImageRoutes(app, deps, SPONSOR_IMAGE_KIND);
+}
+
+export function registerFoodLogoRoutes(app: express.Express, deps: TenantAuthDeps) {
+  registerManagedImageRoutes(app, deps, FOOD_LOGO_KIND);
 }

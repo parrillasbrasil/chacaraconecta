@@ -84,6 +84,7 @@ import {
   PWAInstallButton,
   ResilientImage,
   BrandSymbol,
+  FoodTruckLogo,
 } from '../components/ui/DesignSystem';
 import { ResidentAuthAndProfile } from '../components/auth/ResidentAuthAndProfile';
 import { FoodTruckCalendarView } from '../components/community/FoodTruckCalendarView';
@@ -737,6 +738,57 @@ export const ResidentApp: React.FC = () => {
                 =============================================================== */}
             {activeTab === 'home' && (
               <div className="space-y-10">
+                {/* FAIXA DE LOGOS DOS PATROCINADORES (topo da Home — Master primeiro, maior destaque) */}
+                {activeOrderedSponsors.length > 0 && (
+                  <nav
+                    aria-label="Patrocinadores"
+                    className="-mt-2 rounded-2xl bg-white border border-[#0B3B5A]/10 px-3 py-3 sm:px-4"
+                  >
+                    <ul className="flex items-center gap-3 sm:gap-4 overflow-x-auto sm:flex-wrap sm:justify-center snap-x">
+                      {[...masterSponsors, ...officialSponsors].map((sp) => {
+                        const isMaster = isMasterSponsor(sp.tier);
+                        const initials = sp.companyName
+                          .split(/\s+/)
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0]?.toUpperCase())
+                          .join('');
+                        return (
+                          <li key={sp.sponsorId} className="snap-start shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedSponsor(sp)}
+                              title={isMaster ? `${sp.companyName} · Patrocinador Master` : sp.companyName}
+                              aria-label={isMaster ? `${sp.companyName}, Patrocinador Master` : sp.companyName}
+                              className={`flex items-center justify-center rounded-xl bg-white p-2 transition-shadow hover:shadow-md cursor-pointer ${
+                                isMaster
+                                  ? 'w-36 h-20 sm:w-44 sm:h-24 ring-2 ring-[#8BC34A]'
+                                  : 'w-24 h-14 sm:w-28 sm:h-16 ring-1 ring-[#0B3B5A]/10'
+                              }`}
+                            >
+                              {sp.logoUrl?.trim() ? (
+                                <img
+                                  src={sp.logoUrl}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="max-w-full max-h-full object-contain"
+                                />
+                              ) : (
+                                <span
+                                  className={`font-editorial font-extrabold text-[#0B3B5A] ${isMaster ? 'text-2xl' : 'text-base'}`}
+                                >
+                                  {initials || sp.companyName.slice(0, 2)}
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </nav>
+                )}
+
                 {/* EVENTO EM DESTAQUE (Hero Card Impactante) */}
                 {featuredEvent ? (
                 <section aria-labelledby="featured-event-heading">
@@ -960,99 +1012,10 @@ export const ResidentApp: React.FC = () => {
                   </div>
                 </section>
 
-                {/* PRÓXIMOS FOOD TRUCKS NO BAIRRO + PRÓXIMOS EVENTOS (2-Column Balanced Split) */}
+                {/* PRÓXIMOS EVENTOS (esquerda) + PRÓXIMOS FOOD TRUCKS (direita) */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                  {/* Calendário Rápido de Food Trucks (7 colunas) */}
+                  {/* Próximos Eventos — coluna esquerda, em destaque (7 colunas) */}
                   <section className="lg:col-span-7 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
-                          Próximos Food Trucks no Bairro
-                        </h2>
-                        <p className="text-xs text-[#16232D]/65">
-                          Veja quais food trucks estarão na Praça do Coreto nos próximos dias
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGastronomySubTab('calendar');
-                          setActiveTab('gastronomy');
-                        }}
-                        className="text-xs font-semibold text-[#2F7D24] hover:text-[#0B3B5A] inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>Ver calendário</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {foodSchedules
-                        .filter((s) => s.status === 'confirmed')
-                        .slice(0, 4)
-                        .map((sch) => {
-                          const partner = foodPartners.find((fp) => fp.partnerId === sch.partnerId);
-                          return (
-                            <article
-                              key={sch.scheduleId}
-                              className="rounded-2xl bg-white border border-[#0B3B5A]/10 overflow-hidden flex flex-col justify-between"
-                            >
-                              <div>
-                                {partner?.coverImage && (
-                                  <div className="h-36 relative">
-                                    <ResilientImage
-                                      src={partner.coverImage}
-                                      alt={sch.partnerName}
-                                      className="w-full h-full object-cover"
-                                    />
-                                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#8BC34A] font-mono text-[11px] font-semibold">
-                                      {sch.date.split('-').reverse().join('/')}
-                                    </div>
-                                  </div>
-                                )}
-                                <div className="p-4 space-y-1.5">
-                                  <div className="text-[11px] text-[#2F7D24] font-semibold">
-                                    {sch.timeRange} · {sch.location}
-                                  </div>
-                                  <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
-                                    {sch.partnerName}
-                                  </h3>
-                                  {sch.highlightDish && (
-                                    <p className="text-xs text-[#16232D]/75 line-clamp-2">
-                                      Destaque: {sch.highlightDish}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                              <div className="px-4 pb-4 pt-2 flex items-center justify-between border-t border-[#0B3B5A]/5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setGastronomySubTab('calendar');
-                                    setActiveTab('gastronomy');
-                                  }}
-                                  className="text-xs font-semibold text-[#2F7D24] hover:text-[#0B3B5A] cursor-pointer"
-                                >
-                                  Abrir calendário
-                                </button>
-                                {partner && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedPartner(partner)}
-                                    className="text-xs font-semibold text-[#0B3B5A] hover:text-[#2F7D24] cursor-pointer"
-                                  >
-                                    Ver cardápio
-                                  </button>
-                                )}
-                              </div>
-                            </article>
-                          );
-                        })}
-                    </div>
-                  </section>
-
-                  {/* Próximos Eventos — Cards Horizontais (5 colunas) */}
-                  <section className="lg:col-span-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
@@ -1119,6 +1082,96 @@ export const ResidentApp: React.FC = () => {
                           </div>
                         </article>
                       ))}
+                    </div>
+                  </section>
+
+                  {/* Próximos Food Trucks — coluna direita (5 colunas) */}
+                  <section className="lg:col-span-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
+                          Próximos Food Trucks no Bairro
+                        </h2>
+                        <p className="text-xs text-[#16232D]/65">
+                          Veja quais food trucks estarão na Praça do Coreto nos próximos dias
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGastronomySubTab('calendar');
+                          setActiveTab('gastronomy');
+                        }}
+                        className="text-xs font-semibold text-[#2F7D24] hover:text-[#0B3B5A] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Ver calendário</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {foodSchedules
+                        .filter((s) => s.status === 'confirmed')
+                        .slice(0, 4)
+                        .map((sch) => {
+                          const partner = foodPartners.find((fp) => fp.partnerId === sch.partnerId);
+                          return (
+                            <article
+                              key={sch.scheduleId}
+                              className="rounded-2xl bg-white border border-[#0B3B5A]/10 overflow-hidden flex flex-col justify-between"
+                            >
+                              <div>
+                                {(
+                                  <div className="h-36 relative bg-white border-b border-[#0B3B5A]/10">
+                                    <FoodTruckLogo
+                                      src={partner?.coverImage}
+                                      name={sch.partnerName}
+                                      className="w-full h-full p-6 pt-10"
+                                      initialsClassName="text-4xl"
+                                    />
+                                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0B3B5A]/90 text-[#8BC34A] font-mono text-[11px] font-semibold">
+                                      {sch.date.split('-').reverse().join('/')}
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="p-4 space-y-1.5">
+                                  <div className="text-[11px] text-[#2F7D24] font-semibold">
+                                    {sch.timeRange} · {sch.location}
+                                  </div>
+                                  <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
+                                    {sch.partnerName}
+                                  </h3>
+                                  {sch.highlightDish && (
+                                    <p className="text-xs text-[#16232D]/75 line-clamp-2">
+                                      Destaque: {sch.highlightDish}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="px-4 pb-4 pt-2 flex items-center justify-between border-t border-[#0B3B5A]/5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setGastronomySubTab('calendar');
+                                    setActiveTab('gastronomy');
+                                  }}
+                                  className="text-xs font-semibold text-[#2F7D24] hover:text-[#0B3B5A] cursor-pointer"
+                                >
+                                  Abrir calendário
+                                </button>
+                                {partner && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedPartner(partner)}
+                                    className="text-xs font-semibold text-[#0B3B5A] hover:text-[#2F7D24] cursor-pointer"
+                                  >
+                                    Ver cardápio
+                                  </button>
+                                )}
+                              </div>
+                            </article>
+                          );
+                        })}
                     </div>
                   </section>
                 </div>
@@ -2016,11 +2069,12 @@ export const ResidentApp: React.FC = () => {
                       className="rounded-3xl bg-white border border-[#0B3B5A]/10 overflow-hidden flex flex-col justify-between"
                     >
                       <div>
-                        <div className="h-48 relative">
-                          <ResilientImage
+                        <div className="h-48 relative bg-white border-b border-[#0B3B5A]/10">
+                          <FoodTruckLogo
                             src={partner.coverImage}
-                            alt={partner.name}
-                            className="w-full h-full object-cover"
+                            name={partner.name}
+                            className="w-full h-full p-8"
+                            initialsClassName="text-5xl"
                           />
                           <button
                             type="button"

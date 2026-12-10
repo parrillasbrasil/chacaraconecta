@@ -19,7 +19,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { APP_DEVELOPER, APP_VERSION } from '../../domain/models';
+import { APP_DEVELOPER, APP_VERSION, nameInitials, resolveFoodTruckLogo } from '../../domain/models';
 import { toFriendlyErrorMessage } from '../../services/errorMessages';
 import { useOnlineStatus, usePWAInstall, usePWAUpdate } from '../../hooks/usePWAInstall';
 
@@ -126,6 +126,43 @@ export const BrandSymbol: React.FC<{ size?: number; onDark?: boolean; className?
     >
       {img}
     </span>
+  );
+};
+
+/**
+ * Logo de food truck / estabelecimento, sempre inteiro (sem cortes) sobre fundo branco.
+ * Sem logo enviado, mostra as iniciais do nome.
+ */
+export const FoodTruckLogo: React.FC<{
+  src?: string | null;
+  name: string;
+  className?: string;
+  initialsClassName?: string;
+}> = ({ src, name, className = 'w-12 h-12 rounded-xl', initialsClassName = 'text-base' }) => {
+  const [failed, setFailed] = useState(false);
+  const url = resolveFoodTruckLogo(src);
+  if (url && !failed) {
+    return (
+      <div className={`bg-white flex items-center justify-center p-1.5 overflow-hidden shrink-0 ${className}`}>
+        <img
+          src={url}
+          alt={`Logo ${name}`}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="max-w-full max-h-full object-contain"
+        />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`bg-[#E1ECEC] text-[#0B3B5A] flex items-center justify-center shrink-0 font-editorial font-extrabold ${className}`}
+      aria-label={name}
+      role="img"
+    >
+      <span className={initialsClassName}>{nameInitials(name)}</span>
+    </div>
   );
 };
 
@@ -689,12 +726,12 @@ export const IMAGE_UPLOAD_SPECS = {
   },
   gastronomyCover: {
     id: 'gastronomyCover',
-    label: 'Capa de Food Truck / Parceiro',
-    dimensions: '1200 × 675 px',
-    aspectRatio: '16:9 (horizontal)',
-    formats: 'JPG, PNG ou WebP',
-    maxSize: 'URL HTTPS',
-    tip: 'Foto horizontal nítida do food truck ou dos pratos servidos.',
+    label: 'Logo do Food Truck / Parceiro',
+    dimensions: '400 × 400 px',
+    aspectRatio: '1:1 (ou horizontal)',
+    formats: 'PNG transparente, JPG, WebP ou SVG',
+    maxSize: 'até 15 MB (otimizado automaticamente)',
+    tip: 'Use o logo oficial, de preferência com fundo transparente. Ele aparece inteiro, sem cortes.',
   },
 } as const satisfies Record<string, ImageUploadSpec>;
 

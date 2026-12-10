@@ -7,10 +7,33 @@
  * `firebase-blueprint.json` e `firestore.rules`.
  */
 
+/**
+ * Logo de food truck / estabelecimento. Fotos pré-selecionadas antigas (banco local
+ * `/src/assets/images/...`) não são logos: são tratadas como "sem logo".
+ */
+export function resolveFoodTruckLogo(url?: string | null): string {
+  const clean = (url || '').trim();
+  if (!clean || clean.startsWith('/src/assets/')) return '';
+  return clean;
+}
+
+/** Iniciais para exibir quando o estabelecimento ainda não tem logo. */
+export function nameInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || '')
+      .join('') || '•'
+  );
+}
+
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
