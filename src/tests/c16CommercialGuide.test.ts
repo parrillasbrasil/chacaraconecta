@@ -29,7 +29,7 @@ import { mapCommercialGuideDoc } from '../services/commercialGuideService';
 
 describe('Ciclo C16 — Guia Comercial Externo (v0.4.0)', () => {
   it('C16.1 Deve preservar progressão C16+, registrar a coleção commercialGuide e disponibilizar catálogo demonstrativo válido', () => {
-    expect(['0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.14.1', '1.14.2']).toContain(APP_VERSION);
+    expect(['0.4.0', '0.5.0', '0.6.0', '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.14.1', '1.14.2', '1.15.0']).toContain(APP_VERSION);
     expect(['C16', 'C17', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25']).toContain(APP_CYCLE);
 
     const catalogEntry = FIRESTORE_ENTITIES_CATALOG.find((e) => e.collection === 'commercialGuide');

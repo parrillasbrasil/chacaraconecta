@@ -33,7 +33,7 @@ export function nameInitials(name: string): string {
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.14.2';
+export const APP_VERSION = '1.15.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 

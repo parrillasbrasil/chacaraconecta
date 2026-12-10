@@ -4,6 +4,15 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.15.0] — Gestor de comunicados
+
+### Adicionado
+- **Gestor de comunicados**: em Configurações › Cadastros, o Master convida uma pessoa (nome + e-mail). Ela recebe o e-mail "Seu acesso aos Comunicados do Chácara Conecta", cria a própria senha e entra no painel vendo **só o Mural de Comunicados** — sem acesso a moradores ou outros módulos. Ao abrir o app, é levada direto ao painel.
+- **Remover acesso** a qualquer momento: quem já era morador volta a ser morador; conta criada só pelo convite é desativada (convidar de novo reativa).
+- Convidar um Gestor geral é recusado (ninguém é rebaixado). Limite de 10 convites por hora.
+
+---
+
 ## [1.14.2] — Lista de moradores completa
 
 ### Corrigido
