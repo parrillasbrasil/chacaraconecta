@@ -16,6 +16,7 @@ import {
   submitFoodTruckSignup,
   uploadSignupFile,
 } from '../services/foodTruckSignupService';
+import { shrinkImageIfNeeded } from '../services/imageResize';
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const CATEGORY_OPTIONS = Object.keys(FOOD_PARTNER_CATEGORY_LABELS) as FoodPartnerCategory[];
@@ -54,13 +55,18 @@ export const FoodTruckSignupPage: React.FC = () => {
     setError(null);
     if (name.trim().length < 2) return setError('Informe o nome do negócio.');
     if (category === 'other' && categoryOther.trim().length < 2) return setError('Informe qual é o tipo de comida.');
-    const fileError = checkFile(logo, 'logo') || checkFile(menu, 'menu');
-    if (fileError) return setError(fileError);
-
     setSending(true);
     try {
-      const logoFile = await uploadSignupFile('logo', logo!);
-      const menuFile = await uploadSignupFile('menu', menu!);
+      // Fotos grandes do celular são reduzidas aqui antes de conferir o tamanho
+      const logoReady = logo ? await shrinkImageIfNeeded(logo, SIGNUP_IMAGE_MAX_BYTES) : null;
+      const menuReady = menu ? await shrinkImageIfNeeded(menu, SIGNUP_IMAGE_MAX_BYTES) : null;
+      const fileError = checkFile(logoReady, 'logo') || checkFile(menuReady, 'menu');
+      if (fileError) {
+        setError(fileError);
+        return;
+      }
+      const logoFile = await uploadSignupFile('logo', logoReady!);
+      const menuFile = await uploadSignupFile('menu', menuReady!);
       await submitFoodTruckSignup({
         name: name.trim(),
         category,
@@ -154,7 +160,7 @@ export const FoodTruckSignupPage: React.FC = () => {
                 className="block w-full text-sm"
                 onChange={(e) => setLogo(e.target.files?.[0] ?? null)}
               />
-              <p className="text-xs text-[#16232D]/60 mt-1">JPG, PNG ou WebP, até 2 MB.</p>
+              <p className="text-xs text-[#16232D]/60 mt-1">JPG, PNG ou WebP. Fotos grandes são reduzidas automaticamente.</p>
             </div>
 
             <div>
@@ -168,7 +174,7 @@ export const FoodTruckSignupPage: React.FC = () => {
                 className="block w-full text-sm"
                 onChange={(e) => setMenu(e.target.files?.[0] ?? null)}
               />
-              <p className="text-xs text-[#16232D]/60 mt-1">PDF (até 10 MB) ou foto (até 2 MB).</p>
+              <p className="text-xs text-[#16232D]/60 mt-1">PDF (até 10 MB) ou foto. Fotos grandes são reduzidas automaticamente.</p>
             </div>
 
             <div>

@@ -35,6 +35,11 @@ export const SIGNUP_PDF_MAX_BYTES = MENU_PDF_MAX_BYTES;
 const SUBMISSIONS_PER_HOUR = 5;
 const FILES_PER_HOUR = 20;
 const HOUR_MS = 3600_000;
+/** Teto para todos os IPs somados (protege o volume compartilhado com cardápios e logos). */
+const GLOBAL_FILES_PER_HOUR = 200;
+const GLOBAL_BYTES_PER_HOUR = 500 * 1024 * 1024;
+/** Arquivos enviados que não viraram cadastro pendente são apagados depois disso. */
+export const ORPHAN_MAX_AGE_MS = 48 * HOUR_MS;
 const MASTER_ROLES = new Set(['super_admin_modtrax', 'community_admin']);
 
 export const SIGNUP_CONTENT_TYPES: Record<string, string> = {
@@ -48,6 +53,39 @@ export interface FoodTruckSignupDeps extends TenantAuthDeps {
   getStore: () => SignupStore | null;
   /** Comunidade que recebe os cadastros da página pública. */
   tenantId: string;
+  limits?: { globalFilesPerHour?: number; globalBytesPerHour?: number };
+}
+
+/** Chave do limite por origem: IPv4 como está; IPv6 agrupado por /64 (uma casa/operadora). */
+export function clientKeyFromIp(ip: string): string {
+  const raw = String(ip || 'unknown');
+  const mapped = raw.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return mapped[1];
+  if (!raw.includes(':')) return raw;
+  const [head] = raw.split('::');
+  const groups = head.split(':').filter(Boolean);
+  const full = raw.includes('::')
+    ? [...groups, ...Array(Math.max(0, 8 - raw.split(':').filter(Boolean).length)).fill('0')]
+    : raw.split(':');
+  return `${full.slice(0, 4).join(':')}::/64`;
+}
+
+/** Apaga arquivos de signups/ mais antigos que maxAgeMs e que nenhum cadastro pendente usa. */
+export async function sweepSignupFiles(tenantId: string, store: SignupStore, maxAgeMs: number): Promise<number> {
+  const dir = signupDir(tenantId);
+  if (!fs.existsSync(dir)) return 0;
+  const inUse = await store.listPendingFiles(tenantId);
+  const now = Date.now();
+  let removed = 0;
+  for (const f of fs.readdirSync(dir)) {
+    if (!SIGNUP_FILE_REGEX.test(f) || inUse.has(f)) continue;
+    const full = path.join(dir, f);
+    if (now - fs.statSync(full).mtimeMs > maxAgeMs) {
+      fs.rmSync(full, { force: true });
+      removed++;
+    }
+  }
+  return removed;
 }
 
 export function signupDir(tenantId: string): string {
@@ -68,6 +106,9 @@ function createLimiter(max: number) {
   const hits = new Map<string, number[]>();
   return (key: string) => {
     const now = Date.now();
+    if (hits.size > 5000) {
+      for (const [k, v] of hits) if (!v.some((t) => now - t < HOUR_MS)) hits.delete(k);
+    }
     const recent = (hits.get(key) || []).filter((t) => now - t < HOUR_MS);
     if (recent.length >= max) {
       hits.set(key, recent);
@@ -75,6 +116,21 @@ function createLimiter(max: number) {
     }
     recent.push(now);
     hits.set(key, recent);
+  };
+}
+
+/** Soma de bytes numa janela de 1 hora (todos os IPs). */
+function createByteBudget(maxBytes: number) {
+  let entries: Array<{ t: number; n: number }> = [];
+  return {
+    exceeded() {
+      const now = Date.now();
+      entries = entries.filter((e) => now - e.t < HOUR_MS);
+      return entries.reduce((sum, e) => sum + e.n, 0) >= maxBytes;
+    },
+    add(n: number) {
+      entries.push({ t: Date.now(), n });
+    },
   };
 }
 
@@ -114,15 +170,39 @@ function unavailable(): HttpError {
 
 export function registerFoodTruckSignupRoutes(app: express.Express, deps: FoodTruckSignupDeps) {
   const limitFiles = createLimiter(FILES_PER_HOUR);
+  const limitGlobalFiles = createLimiter(deps.limits?.globalFilesPerHour ?? GLOBAL_FILES_PER_HOUR);
+  const byteBudget = createByteBudget(deps.limits?.globalBytesPerHour ?? GLOBAL_BYTES_PER_HOUR);
   const limitSubmissions = createLimiter(SUBMISSIONS_PER_HOUR);
-  const clientKey = (req: express.Request) => req.ip || 'unknown';
+  const clientKey = (req: express.Request) => clientKeyFromIp(req.ip || 'unknown');
+
+  // Limpeza periódica de arquivos órfãos (envios que nunca viraram cadastro)
+  const sweepTimer = setInterval(() => {
+    const store = deps.getStore();
+    if (!store) return;
+    sweepSignupFiles(deps.tenantId, store, ORPHAN_MAX_AGE_MS).catch((err) =>
+      console.error('[CADASTRO FOOD TRUCK] Falha na limpeza de arquivos:', err),
+    );
+  }, HOUR_MS);
+  sweepTimer.unref?.();
 
   app.post(
     '/api/v1/public/foodtruck-signup/file',
+    // Limites conferidos antes de ler o corpo (não gasta memória com quem já passou do limite)
+    (req, res, next) => {
+      try {
+        limitFiles(clientKey(req));
+        if (byteBudget.exceeded()) {
+          throw new HttpError(429, 'rate_limited', 'Muitos envios no momento. Tente novamente mais tarde.');
+        }
+        limitGlobalFiles('global');
+        next();
+      } catch (err) {
+        sendError(res, err, 'Limite de envio');
+      }
+    },
     express.raw({ type: Object.values(SIGNUP_CONTENT_TYPES), limit: SIGNUP_PDF_MAX_BYTES }),
     (req, res) => {
       try {
-        limitFiles(clientKey(req));
         const kind = String(req.query.kind || '');
         if (kind !== 'logo' && kind !== 'menu') {
           throw new HttpError(400, 'invalid_kind', 'Tipo de arquivo inválido.');
@@ -143,16 +223,15 @@ export function registerFoodTruckSignupRoutes(app: express.Express, deps: FoodTr
         if (ext !== 'pdf' && body.length > SIGNUP_IMAGE_MAX_BYTES) {
           throw new HttpError(413, 'too_large', 'Imagem maior que 2 MB.');
         }
-        const hash = crypto.createHash('sha256').update(body).digest('hex').slice(0, 20);
-        const file = `signup-${hash}.${ext}`;
+        // Nome aleatório por envio: cada cadastro tem os próprios arquivos (recusar um não afeta outro)
+        const file = `signup-${crypto.randomBytes(10).toString('hex')}.${ext}`;
         const dir = signupDir(deps.tenantId);
         fs.mkdirSync(dir, { recursive: true });
         const finalPath = path.join(dir, file);
-        if (!fs.existsSync(finalPath)) {
-          const tmp = `${finalPath}.${process.pid}.tmp`;
-          fs.writeFileSync(tmp, body);
-          fs.renameSync(tmp, finalPath);
-        }
+        const tmp = `${finalPath}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, body);
+        fs.renameSync(tmp, finalPath);
+        byteBudget.add(body.length);
         res.status(201).json({ ok: true, file });
       } catch (err) {
         sendError(res, err, 'Falha no envio de arquivo');

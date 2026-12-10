@@ -11,6 +11,8 @@ import { HttpError } from '../tenantAuth';
 export interface SignupStore {
   create(tenantId: string, s: FoodTruckSubmission): Promise<void>;
   get(tenantId: string, id: string): Promise<FoodTruckSubmission | null>;
+  /** Nomes dos arquivos usados por cadastros ainda pendentes (para a limpeza de órfãos). */
+  listPendingFiles(tenantId: string): Promise<Set<string>>;
   /**
    * Muda o status só se o atual for 'pending' (senão HttpError 409 already_reviewed).
    * Com `partner`, cria tenants/{tenantId}/foodPartners/{partner.partnerId} na mesma transação.
@@ -39,6 +41,21 @@ export class FirestoreSignupStore implements SignupStore {
   async get(tenantId: string, id: string): Promise<FoodTruckSubmission | null> {
     const snap = await this.ref(tenantId, id).get();
     return snap.exists ? (snap.data() as FoodTruckSubmission) : null;
+  }
+
+  async listPendingFiles(tenantId: string): Promise<Set<string>> {
+    const snap = await this.db
+      .collection(`tenants/${tenantId}/foodTruckSubmissions`)
+      .where('status', '==', 'pending')
+      .select('logoFile', 'menuFile')
+      .get();
+    const files = new Set<string>();
+    for (const d of snap.docs) {
+      const data = d.data();
+      if (data.logoFile) files.add(String(data.logoFile));
+      if (data.menuFile) files.add(String(data.menuFile));
+    }
+    return files;
   }
 
   async review(

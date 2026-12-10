@@ -11,7 +11,13 @@ import { registerMenuUploadRoutes } from '../../server/menuUploads';
 import { registerFoodLogoRoutes } from '../../server/imageUploads';
 import { HttpError } from '../../server/tenantAuth';
 import type { SignupStore } from '../../server/foodTruckSignup/store';
-import { registerFoodTruckSignupRoutes } from '../../server/foodTruckSignup/routes';
+import {
+  clientKeyFromIp,
+  registerFoodTruckSignupRoutes,
+  signupDir,
+  sweepSignupFiles,
+} from '../../server/foodTruckSignup/routes';
+import { fitWithin } from '../services/imageResize';
 import {
   isValidMenuPdfPath,
   validateFoodPartnerInput,
@@ -40,6 +46,16 @@ class MemorySignupStore implements SignupStore {
   async get(_tenantId: string, id: string) {
     return this.submissions.get(id) ?? null;
   }
+  async listPendingFiles(_tenantId: string) {
+    const files = new Set<string>();
+    for (const s of this.submissions.values()) {
+      if (s.status === 'pending') {
+        files.add(s.logoFile);
+        files.add(s.menuFile);
+      }
+    }
+    return files;
+  }
   async review(_tenantId: string, id: string, patch: Partial<FoodTruckSubmission>, partner?: Record<string, unknown>) {
     const cur = this.submissions.get(id);
     if (!cur) throw new HttpError(404, 'not_found', 'Cadastro não encontrado.');
@@ -51,12 +67,15 @@ class MemorySignupStore implements SignupStore {
 
 const store = new MemorySignupStore();
 
-async function startApp(getStore: () => SignupStore | null) {
+async function startApp(
+  getStore: () => SignupStore | null,
+  limits?: { globalFilesPerHour?: number; globalBytesPerHour?: number },
+) {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
   registerMenuUploadRoutes(app, authDeps);
   registerFoodLogoRoutes(app, authDeps);
-  registerFoodTruckSignupRoutes(app, { ...authDeps, getStore, tenantId: TENANT });
+  registerFoodTruckSignupRoutes(app, { ...authDeps, getStore, tenantId: TENANT, limits });
   const srv = await new Promise<ReturnType<express.Express['listen']>>((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
@@ -276,5 +295,87 @@ describe('v1 — Aprovação de cadastros pelo Master', () => {
     } finally {
       srv.close();
     }
+  });
+});
+
+describe('v1 — Correções da revisão final', () => {
+  it('regras do Firestore aceitam cardápio em imagem no foodPartners', () => {
+    const rules = fs.readFileSync(path.resolve(__dirname, '../../firestore.rules'), 'utf-8');
+    expect(rules).toContain("data.menuPdfUrl.matches('^/uploads/menus/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+[.](pdf|png|jpg|webp)$')");
+    expect(rules).not.toContain("[a-zA-Z0-9_-]+[.]pdf$')");
+  });
+
+  it('o mesmo arquivo enviado duas vezes gera arquivos separados (recusar um não quebra o outro)', async () => {
+    const local = new MemorySignupStore();
+    const { srv, url } = await startApp(() => local);
+    try {
+      const a = ((await (await uploadFile(url, 'logo', PNG, 'image/png')).json()) as { file: string }).file;
+      const b = ((await (await uploadFile(url, 'logo', PNG, 'image/png')).json()) as { file: string }).file;
+      expect(a).not.toBe(b);
+      const menu1 = ((await (await uploadFile(url, 'menu', PDF, 'application/pdf')).json()) as { file: string }).file;
+      const menu2 = ((await (await uploadFile(url, 'menu', PDF, 'application/pdf')).json()) as { file: string }).file;
+      await submit(url, { name: 'Dup Um', category: 'burger', logoFile: a, menuFile: menu1 });
+      await submit(url, { name: 'Dup Dois', category: 'burger', logoFile: b, menuFile: menu2 });
+      const [one, two] = [...local.submissions.values()];
+      const rej = await fetch(`${url}/api/v1/foodtruck-submissions/${one.submissionId}/reject?tenantId=${TENANT}`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer master' },
+      });
+      expect(rej.status).toBe(200);
+      const ok = await fetch(`${url}/api/v1/foodtruck-submissions/${two.submissionId}/approve?tenantId=${TENANT}`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer master' },
+      });
+      expect(ok.status).toBe(200);
+    } finally {
+      srv.close();
+    }
+  });
+
+  it('limite global de arquivos por hora vale para todos os IPs', async () => {
+    const local = new MemorySignupStore();
+    const { srv, url } = await startApp(() => local, { globalFilesPerHour: 3 });
+    try {
+      const st: number[] = [];
+      for (let i = 0; i < 4; i++) st.push((await uploadFile(url, 'logo', PNG, 'image/png')).status);
+      expect(st).toEqual([201, 201, 201, 429]);
+    } finally {
+      srv.close();
+    }
+  });
+
+  it('agrupa IPv6 por /64 e normaliza IPv4 mapeado', () => {
+    expect(clientKeyFromIp('2001:db8:1:2:3:4:5:6')).toBe('2001:db8:1:2::/64');
+    expect(clientKeyFromIp('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64');
+    expect(clientKeyFromIp('::ffff:10.0.0.7')).toBe('10.0.0.7');
+    expect(clientKeyFromIp('10.0.0.7')).toBe('10.0.0.7');
+  });
+
+  it('limpeza apaga só arquivos antigos que nenhum cadastro pendente usa', async () => {
+    const local = new MemorySignupStore();
+    const dir = signupDir(TENANT);
+    fs.mkdirSync(dir, { recursive: true });
+    const old = Date.now() / 1000 - 3 * 24 * 3600;
+    const orphan = 'signup-aaaaaaaaaaaaaaaaaaaa.png';
+    const used = 'signup-bbbbbbbbbbbbbbbbbbbb.png';
+    const fresh = 'signup-cccccccccccccccccccc.png';
+    for (const f of [orphan, used, fresh]) fs.writeFileSync(path.join(dir, f), PNG);
+    fs.utimesSync(path.join(dir, orphan), old, old);
+    fs.utimesSync(path.join(dir, used), old, old);
+    local.submissions.set('fts-x', {
+      submissionId: 'fts-x', tenantId: TENANT, name: 'Usado', category: 'burger', whatsapp: '',
+      logoFile: used, menuFile: used, logoUrl: '', menuUrl: '', status: 'pending', createdAt: '',
+    });
+    const removed = await sweepSignupFiles(TENANT, local, 48 * 3600_000);
+    expect(removed).toBe(1);
+    expect(fs.existsSync(path.join(dir, orphan))).toBe(false);
+    expect(fs.existsSync(path.join(dir, used))).toBe(true);
+    expect(fs.existsSync(path.join(dir, fresh))).toBe(true);
+  });
+
+  it('reduz foto grande do celular mantendo a proporção', () => {
+    expect(fitWithin(4000, 3000, 2000)).toEqual({ width: 2000, height: 1500 });
+    expect(fitWithin(3000, 4000, 2000)).toEqual({ width: 1500, height: 2000 });
+    expect(fitWithin(800, 600, 2000)).toEqual({ width: 800, height: 600 });
   });
 });

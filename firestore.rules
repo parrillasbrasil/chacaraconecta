@@ -364,7 +364,7 @@ service cloud.firestore {
         ]) &&
         data.partnerId == partnerId &&
         (!('menuPdfUrl' in data) || (data.menuPdfUrl is string && data.menuPdfUrl.size() <= 300 &&
-          (data.menuPdfUrl == '' || data.menuPdfUrl.matches('^/uploads/menus/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+[.]pdf$')))) &&
+          (data.menuPdfUrl == '' || data.menuPdfUrl.matches('^/uploads/menus/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+[.](pdf|png|jpg|webp)$')))) &&
         data.tenantId == tenantId &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
         data.category in ['food_truck', 'restaurant', 'burger', 'pizzeria', 'cafe', 'confectionery', 'other'] &&
