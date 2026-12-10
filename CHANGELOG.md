@@ -4,6 +4,13 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.14.0] — Comunicados na tela inicial
+
+### Adicionado
+- **Comunicados na tela inicial do morador** (parte de baixo): os 3 mais importantes — urgentes e de alta prioridade primeiro, depois os mais recentes — com "Ver todos" levando à aba Comunidade.
+
+---
+
 ## [1.13.0] — Aviso de cadastro aprovado
 
 ### Adicionado

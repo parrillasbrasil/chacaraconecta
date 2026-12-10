@@ -95,6 +95,7 @@ import { ResidentCommercialGuide } from '../components/community/ResidentCommerc
 import { ResidentMemoriesWall } from '../components/community/ResidentMemoriesWall';
 import { ResidentGymHub } from '../components/gym/ResidentGymHub';
 import { OrganicFairBanner } from '../components/community/OrganicFairBanner';
+import { pickHomeAnnouncements } from '../domain/homeAnnouncements';
 
 type ResidentTab = 'home' | 'events' | 'pass' | 'gastronomy' | 'gym' | 'community' | 'profile';
 
@@ -1709,6 +1710,55 @@ export const ResidentApp: React.FC = () => {
                     </div>
                   </div>
                 </section>
+
+                {/* COMUNICADOS NA HOME: os 3 mais importantes (urgentes primeiro, depois os mais recentes) */}
+                {pickHomeAnnouncements(announcements).length > 0 && (
+                  <section className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A] inline-flex items-center gap-2">
+                        <Megaphone className="w-5 h-5 text-[#2F7D24]" />
+                        Comunicados
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCommunitySubTab('general');
+                          setActiveTab('community');
+                        }}
+                        className="text-xs font-semibold text-[#2F7D24] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        Ver todos
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {pickHomeAnnouncements(announcements).map((ann) => (
+                        <article
+                          key={ann.announcementId}
+                          className={`rounded-2xl bg-white border p-5 space-y-2 ${
+                            ann.priority === 'urgent'
+                              ? 'border-red-300 bg-red-50/30'
+                              : ann.priority === 'high'
+                              ? 'border-amber-300 bg-amber-50/20'
+                              : 'border-[#0B3B5A]/10'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                            {ann.priority !== 'normal' && (
+                              <span className={`font-semibold ${ann.priority === 'urgent' ? 'text-red-700' : 'text-amber-800'}`}>
+                                {ANNOUNCEMENT_PRIORITY_LABELS[ann.priority]}
+                              </span>
+                            )}
+                            <span className="text-[#2F7D24]">{ann.category}</span>
+                            <span className="text-[#16232D]/60">{ann.publishedAt}</span>
+                          </div>
+                          <h3 className="font-semibold text-[#0B3B5A] leading-snug">{ann.title}</h3>
+                          <p className="text-sm text-[#16232D]/80 leading-relaxed line-clamp-4 whitespace-pre-line">{ann.body}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             )}
 

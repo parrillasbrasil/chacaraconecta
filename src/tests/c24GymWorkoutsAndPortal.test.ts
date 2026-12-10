@@ -38,7 +38,7 @@ function readProjectFile(relPath: string): string {
 
 describe('Ciclo C24 — Academia Conecta: Dashboard Profissional, Fichas Versionadas, Modelos, Execução, Agenda, Comunicação e Termos (v1.3.0)', () => {
   it('C24.0 Deve sincronizar versão 1.3.0 / C24, manter os 3 perfis oficiais de cadastro e registrar as 7 coleções C24 no catálogo e blueprint', () => {
-    expect(['1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0']).toContain(APP_VERSION);
+    expect(['1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0', '1.14.0']).toContain(APP_VERSION);
     expect(['C24', 'C25']).toContain(APP_CYCLE);
     expect(APP_DEVELOPER).toBe('MODTRAX');
     expect(REGISTRATION_ROLES).toEqual([
@@ -48,7 +48,7 @@ describe('Ciclo C24 — Academia Conecta: Dashboard Profissional, Fichas Version
     ]);
 
     const pkg = JSON.parse(readProjectFile('package.json')) as { version: string };
-    expect(['1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0']).toContain(pkg.version);
+    expect(['1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.5.0', '1.5.1', '1.6.0', '1.7.0', '1.7.1', '1.8.0', '1.9.0', '1.10.0', '1.10.1', '1.11.0', '1.12.0', '1.13.0', '1.14.0']).toContain(pkg.version);
 
     const collections = FIRESTORE_ENTITIES_CATALOG.map((e) => e.collection);
     expect(collections).toContain('gymWorkoutPlans');
