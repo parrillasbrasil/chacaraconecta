@@ -2711,9 +2711,13 @@ export const ResidentApp: React.FC = () => {
                 ) : communitySubTab === 'benefits' ? (
                   <ResidentBenefitClub
                     tenantName={activeTenant.name}
+                    tenantId={activeTenant.tenantId}
+                    currentUserId={firebaseUser?.uid ?? null}
                     items={benefitClub.items}
                     loading={benefitClub.loading}
                     error={benefitClub.error}
+                    onSubmit={benefitClub.save}
+                    onRemove={benefitClub.remove}
                   />
                 ) : communitySubTab === 'pets' ? (
                   <PetChacaraBoard />

@@ -33,7 +33,7 @@ export function nameInitials(name: string): string {
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.16.0';
+export const APP_VERSION = '1.17.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -2797,12 +2797,24 @@ export const COMMERCIAL_GUIDE_CATEGORIES = [
 
 export type CommercialGuideCategory = (typeof COMMERCIAL_GUIDE_CATEGORIES)[number];
 
-export type CommercialGuideStatus = 'active' | 'inactive';
+/** `pending`: enviado por morador, aguardando a gestão liberar. `rejected`: não aprovado. */
+export type CommercialGuideStatus = 'active' | 'inactive' | 'pending' | 'rejected';
 
 export const COMMERCIAL_GUIDE_STATUS_LABELS: Record<CommercialGuideStatus, string> = {
   active: 'Ativo no Guia',
   inactive: 'Inativo',
+  pending: 'Aguardando aprovação',
+  rejected: 'Não aprovado',
 };
+
+export const MODERATION_STATUSES = ['active', 'inactive', 'pending', 'rejected'] as const;
+
+export function parseModerationStatus(raw: unknown): 'active' | 'inactive' | 'pending' | 'rejected' {
+  const value = String(raw || 'active');
+  return (MODERATION_STATUSES as readonly string[]).includes(value)
+    ? (value as 'active' | 'inactive' | 'pending' | 'rejected')
+    : 'active';
+}
 
 /**
  * Seção do Guia Comercial (v1):
@@ -2943,8 +2955,8 @@ export function validateCommercialGuideInput(
   if (!Number.isInteger(input.displayOrder) || input.displayOrder < 0 || input.displayOrder > 999) {
     errors.push('A ordem de exibição deve ser um número inteiro entre 0 e 999.');
   }
-  if (!['active', 'inactive'].includes(input.status)) {
-    errors.push('Status inválido (use Ativo ou Inativo).');
+  if (!(MODERATION_STATUSES as readonly string[]).includes(input.status)) {
+    errors.push('Status inválido.');
   }
   return { valid: errors.length === 0, errors };
 }
@@ -5591,7 +5603,8 @@ export function convertGymSessionsToCsv(
 // Coleção: /tenants/{tenantId}/benefitPartners/{benefitId}
 // ============================================================================
 
-export type BenefitPartnerStatus = 'active' | 'inactive';
+/** `pending`: sugerido por morador, aguardando a gestão liberar. `rejected`: não aprovado. */
+export type BenefitPartnerStatus = 'active' | 'inactive' | 'pending' | 'rejected';
 
 export interface BenefitPartner {
   benefitId: string;
@@ -5654,7 +5667,7 @@ export function validateBenefitPartnerInput(input: BenefitPartnerInput): {
   if (!Number.isInteger(input.displayOrder) || input.displayOrder < 0 || input.displayOrder > 999) {
     errors.push('A ordem de exibição deve ser um inteiro entre 0 e 999.');
   }
-  if (!['active', 'inactive'].includes(input.status)) errors.push('Status inválido.');
+  if (!(MODERATION_STATUSES as readonly string[]).includes(input.status)) errors.push('Status inválido.');
   return { valid: errors.length === 0, errors };
 }
 

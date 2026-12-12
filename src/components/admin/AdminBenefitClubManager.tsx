@@ -4,11 +4,12 @@
  */
 
 import React, { useState } from 'react';
-import { Gift, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Gift, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { useTenant } from '../../context/TenantContext';
 import {
   BenefitPartner,
   BenefitPartnerInput,
+  BenefitPartnerStatus,
   canManageBenefitClub,
   COMMERCIAL_GUIDE_CATEGORIES,
 } from '../../domain/models';
@@ -84,6 +85,31 @@ export const AdminBenefitClubManager: React.FC = () => {
     }
   };
 
+  const pendingItems = items.filter((b) => b.status === 'pending');
+
+  const setStatus = async (b: BenefitPartner, status: BenefitPartnerStatus) => {
+    const { authorId: _authorId, ...rest } = b;
+    try {
+      await save({ ...rest, status });
+      setFeedback({
+        ok: true,
+        text:
+          status === 'active'
+            ? `"${b.companyName}" aprovado e publicado no Clube de Benefícios.`
+            : `"${b.companyName}" não foi aprovado.`,
+      });
+    } catch (err) {
+      setFeedback({ ok: false, text: err instanceof Error ? err.message : 'Falha ao salvar.' });
+    }
+  };
+
+  const STATUS_BADGE: Record<BenefitPartnerStatus, { label: string; cls: string }> = {
+    active: { label: 'Ativa', cls: 'bg-emerald-50 text-emerald-800' },
+    inactive: { label: 'Inativa', cls: 'bg-gray-100 text-gray-600' },
+    pending: { label: 'Aguardando aprovação', cls: 'bg-amber-100 text-amber-900' },
+    rejected: { label: 'Não aprovada', cls: 'bg-red-50 text-red-700' },
+  };
+
   const handleDelete = async (b: BenefitPartner) => {
     if (!window.confirm(`Excluir "${b.companyName}" do Clube de Benefícios?`)) return;
     try {
@@ -127,8 +153,9 @@ export const AdminBenefitClubManager: React.FC = () => {
           </div>
           <h2 className="font-editorial text-2xl font-semibold text-[#0B3B5A]">Empresas parceiras</h2>
           <p className="text-xs text-[#16232D]/70 mt-1 max-w-xl">
-            Empresas que você prospectou e que oferecem vantagens aos moradores. Independente dos
-            patrocinadores. Só aparecem para o morador quando ativas e dentro da validade.
+            Empresas que oferecem vantagens aos moradores, cadastradas pela gestão ou enviadas por
+            moradores para aprovação. Independente dos patrocinadores. Só aparecem para o morador
+            quando ativas e dentro da validade.
           </p>
         </div>
         <div className="flex gap-2">
@@ -147,6 +174,50 @@ export const AdminBenefitClubManager: React.FC = () => {
         </div>
       )}
 
+      {pendingItems.length > 0 && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 sm:p-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+            <AlertCircle className="w-4 h-4" />
+            <span>
+              {pendingItems.length === 1
+                ? '1 benefício enviado por morador aguardando aprovação'
+                : `${pendingItems.length} benefícios enviados por moradores aguardando aprovação`}
+            </span>
+          </div>
+          <ul className="space-y-2">
+            {pendingItems.map((b) => (
+              <li key={b.benefitId} className="rounded-xl bg-white border border-amber-200/80 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  {b.logoUrl ? (
+                    <img src={b.logoUrl} alt="" className="w-12 h-12 object-contain rounded-lg border border-[#0B3B5A]/10 bg-white shrink-0" />
+                  ) : (
+                    <div className="w-12 h-12 rounded-lg bg-[#0B3B5A] text-[#8BC34A] text-sm font-semibold flex items-center justify-center shrink-0">
+                      {b.companyName.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0B3B5A] truncate">{b.companyName}</div>
+                    <div className="text-[11px] text-[#16232D]/70">{b.category} · {b.benefitHeadline}</div>
+                    {b.benefitDetails && <div className="text-[11px] text-[#16232D]/60 line-clamp-2">{b.benefitDetails}</div>}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <button type="button" onClick={() => void setStatus(b, 'active')} className="min-h-[40px] px-3.5 rounded-lg bg-[#2F7D24] hover:bg-[#256619] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Aprovar
+                  </button>
+                  <button type="button" onClick={() => openEdit(b)} className="min-h-[40px] px-3.5 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                    <Pencil className="w-3.5 h-3.5" /> Ver / editar
+                  </button>
+                  <button type="button" onClick={() => void setStatus(b, 'rejected')} className="min-h-[40px] px-3.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                    <X className="w-3.5 h-3.5" /> Recusar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {items.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-8 text-center text-xs text-[#16232D]/65">
           {loading ? 'Carregando…' : 'Nenhuma empresa cadastrada ainda.'}
@@ -158,8 +229,8 @@ export const AdminBenefitClubManager: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-semibold text-sm text-[#0B3B5A]">{b.companyName}</span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${b.status === 'active' ? 'bg-emerald-50 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}>
-                    {b.status === 'active' ? 'Ativa' : 'Inativa'}
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${STATUS_BADGE[b.status].cls}`}>
+                    {STATUS_BADGE[b.status].label}
                   </span>
                   {b.validUntil && <span className="text-[10px] text-[#16232D]/55 font-mono">até {b.validUntil.split('-').reverse().join('/')}</span>}
                 </div>
@@ -187,8 +258,9 @@ export const AdminBenefitClubManager: React.FC = () => {
                 </select>
               </div>
               <div><label className={labelCls}>Status</label>
-                <select value={form.status} onChange={(e) => set('status', e.target.value as 'active' | 'inactive')} className={inputCls}>
+                <select value={form.status} onChange={(e) => set('status', e.target.value as BenefitPartnerStatus)} className={inputCls}>
                   <option value="active">Ativa</option><option value="inactive">Inativa</option>
+                  <option value="pending">Aguardando aprovação</option><option value="rejected">Não aprovada</option>
                 </select>
               </div>
               <div className="sm:col-span-2"><label className={labelCls}>Benefício em destaque *</label><input required minLength={3} maxLength={120} value={form.benefitHeadline} onChange={(e) => set('benefitHeadline', e.target.value)} placeholder="Ex: 10% de desconto em todo o cardápio" className={inputCls} /></div>

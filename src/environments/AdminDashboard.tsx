@@ -67,6 +67,11 @@ import {
   UserRole,
 } from '../domain/models';
 import { useTenant } from '../context/TenantContext';
+import {
+  AdminPendingApprovalsCard,
+  PendingSectionId,
+  useAdminPendingCounts,
+} from '../components/admin/AdminPendingApprovals';
 import { defaultAdminSection, visibleAdminSectionIds } from '../domain/adminAccess';
 import { isBootstrappedSuperAdminEmail } from '../services/residentService';
 import { notifyResidentApproved } from '../services/approvalNoticeService';
@@ -225,6 +230,27 @@ export const AdminDashboard: React.FC = () => {
       : residentDirectory.filter((r) => r.membership.status === statusFilter);
 
   const canManageResidents = canApproveResidents(activeRole);
+
+  // Pendências de aprovação: aparecem na entrada do painel e como contador no menu.
+  const pending = useAdminPendingCounts({
+    tenantId: activeTenant.tenantId,
+    canSeeResidents: canManageResidents,
+    canSeeAdminQueues: !isCommunicationOnly,
+    isSuperAdmin: isSuperAdminUser,
+  });
+  const refreshPending = pending.refresh;
+  useEffect(() => {
+    // Ao voltar para a entrada, confere de novo as filas lidas do servidor.
+    if (activeSection === 'dashboard') void refreshPending();
+  }, [activeSection, refreshPending]);
+  const openPendingSection = (section: PendingSectionId) => {
+    setAdminActionBanner(null);
+    if (section === 'settings') {
+      setSettingsSubTab('accounts');
+      setStatusFilter(ApprovalStatus.PENDING_APPROVAL);
+    }
+    setActiveSection(section);
+  };
 
   const activeMenuMeta =
     ADMIN_MENU_ITEMS.find((item) => item.id === activeSection) || ADMIN_MENU_ITEMS[0];
@@ -396,6 +422,14 @@ export const AdminDashboard: React.FC = () => {
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
+                    {(pending.countBySection[item.id as PendingSectionId] ?? 0) > 0 && (
+                      <span
+                        className="ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums shrink-0"
+                        aria-label={`${pending.countBySection[item.id as PendingSectionId]} aguardando aprovação`}
+                      >
+                        {pending.countBySection[item.id as PendingSectionId]}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -481,6 +515,13 @@ export const AdminDashboard: React.FC = () => {
                   ============================================================= */}
               {activeSection === 'dashboard' && (
                 <>
+                  <AdminPendingApprovalsCard
+                    queues={pending.queues}
+                    total={pending.total}
+                    loading={pending.loading}
+                    onRefresh={() => void pending.refresh()}
+                    onOpen={openPendingSection}
+                  />
                   <AdminOrganicFairCard tenantId={activeTenant.tenantId} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-1">

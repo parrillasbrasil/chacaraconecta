@@ -127,6 +127,10 @@ export const AdminCommercialGuideManager: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
+  const pendingItems = useMemo(
+    () => adminCommercialGuideItems.filter((i) => i.status === 'pending'),
+    [adminCommercialGuideItems],
+  );
   const activeItemsCount = useMemo(
     () => adminCommercialGuideItems.filter((i) => i.status === 'active').length,
     [adminCommercialGuideItems],
@@ -282,9 +286,11 @@ export const AdminCommercialGuideManager: React.FC = () => {
     }
   };
 
-  const handleToggleStatus = async (item: CommercialGuideItem) => {
+  const handleToggleStatus = (item: CommercialGuideItem) =>
+    setItemStatus(item, item.status === 'active' ? 'inactive' : 'active');
+
+  const setItemStatus = async (item: CommercialGuideItem, nextStatus: CommercialGuideStatus) => {
     if (!canManage) return;
-    const nextStatus: CommercialGuideStatus = item.status === 'active' ? 'inactive' : 'active';
     const result = await saveCommercialGuideItem({
       businessId: item.businessId,
       tenantId: item.tenantId,
@@ -308,7 +314,9 @@ export const AdminCommercialGuideManager: React.FC = () => {
     setFeedback({
       type: result.ok ? 'success' : 'error',
       text: result.ok
-        ? `"${item.name}" marcado como ${COMMERCIAL_GUIDE_STATUS_LABELS[nextStatus]}.`
+        ? nextStatus === 'active' && item.status === 'pending'
+          ? `"${item.name}" aprovado e publicado no Guia.`
+          : `"${item.name}" marcado como ${COMMERCIAL_GUIDE_STATUS_LABELS[nextStatus]}.`
         : result.message,
     });
   };
@@ -441,6 +449,72 @@ export const AdminCommercialGuideManager: React.FC = () => {
         </div>
       </div>
 
+      {/* Fila de aprovação (cadastros enviados por moradores) */}
+      {canManage && pendingItems.length > 0 && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 sm:p-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+            <AlertCircle className="w-4 h-4" />
+            <span>
+              {pendingItems.length === 1
+                ? '1 cadastro aguardando aprovação'
+                : `${pendingItems.length} cadastros aguardando aprovação`}
+            </span>
+          </div>
+          <ul className="space-y-2">
+            {pendingItems.map((item) => (
+              <li
+                key={item.businessId}
+                className="rounded-xl bg-white border border-amber-200/80 p-3 flex flex-col sm:flex-row sm:items-center gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  {item.logoUrl ? (
+                    <img
+                      src={item.logoUrl}
+                      alt=""
+                      className="w-12 h-12 object-contain rounded-lg border border-[#0B3B5A]/10 bg-white shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-lg bg-[#0B3B5A] text-[#8BC34A] text-sm font-semibold flex items-center justify-center shrink-0">
+                      {item.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0B3B5A] truncate">{item.name}</div>
+                    <div className="text-[11px] text-[#16232D]/70">
+                      {COMMERCIAL_GUIDE_SECTION_LABELS[item.section]} · {item.category}
+                    </div>
+                    <div className="text-[11px] text-[#16232D]/60 line-clamp-2">{item.description}</div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void setItemStatus(item, 'active')}
+                    className="min-h-[40px] px-3.5 rounded-lg bg-[#2F7D24] hover:bg-[#256619] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Aprovar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(item)}
+                    className="min-h-[40px] px-3.5 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" /> Ver / editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void setItemStatus(item, 'rejected')}
+                    className="min-h-[40px] px-3.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" /> Recusar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Filtros e Busca */}
       <div className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
         <div className="relative flex-1">
@@ -475,10 +549,11 @@ export const AdminCommercialGuideManager: React.FC = () => {
             </option>
           ))}
         </select>
-        <div className="inline-flex rounded-xl bg-[#F1F6F6] p-1 border border-[#0B3B5A]/10">
+        <div className="inline-flex flex-wrap rounded-xl bg-[#F1F6F6] p-1 border border-[#0B3B5A]/10">
           {(
             [
               { id: 'all', label: 'Todos' },
+              { id: 'pending', label: `Aguardando (${pendingItems.length})` },
               { id: 'active', label: 'Ativos' },
               { id: 'inactive', label: 'Inativos' },
             ] as const
@@ -663,7 +738,11 @@ export const AdminCommercialGuideManager: React.FC = () => {
                         onClick={() => void handleToggleStatus(item)}
                         className="px-3 py-1.5 rounded-lg border border-[#0B3B5A]/15 bg-[#F1F6F6]/70 hover:bg-[#F1F6F6] text-[11px] font-semibold text-[#0B3B5A] cursor-pointer"
                       >
-                        {item.status === 'active' ? 'Inativar' : 'Ativar'}
+                        {item.status === 'active'
+                          ? 'Inativar'
+                          : item.status === 'pending'
+                            ? 'Aprovar'
+                            : 'Ativar'}
                       </button>
                       <button
                         type="button"
@@ -989,6 +1068,8 @@ export const AdminCommercialGuideManager: React.FC = () => {
                     >
                       <option value="active">Ativo</option>
                       <option value="inactive">Inativo</option>
+                      <option value="pending">Aguardando aprovação</option>
+                      <option value="rejected">Não aprovado</option>
                     </select>
                   </div>
                 </div>

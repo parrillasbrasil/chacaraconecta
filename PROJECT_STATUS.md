@@ -71,6 +71,7 @@ Incorporados aos ciclos existentes (sem novos ciclos):
 | Guia Comercial | Abas "Do Chácara" e "De Fora", cadastro pelos moradores, moderação pelo Master | **IMPLEMENTADO** |
 | Cardápio em PDF | Upload pelo painel, armazenado em volume do VPS | **IMPLEMENTADO** |
 | Portal Parceiros | Removido | **REMOVIDO** |
+| Guia e Clube com cadastro do morador + aprovação; pendências na entrada do painel (v1.17.0) | Logo no cadastro do morador, status Aguardando/Não aprovado, filas Aprovar/Recusar, quadro de pendências no Dashboard | **IMPLEMENTADO — aguardando homologação** |
 | Gestão de Patrocínios — Fase 1 (v1.16.0) | Categorias e cotas, convites por link, cadastro externo em 6 etapas, análise (aprovar/corrigir/recusar), cadastro em 7 abas, publicação na vitrine; só super admin | **IMPLEMENTADO — aguardando homologação** |
 | Gestão de Patrocínios — Fases 2 a 4 | Contratos e financeiro; publicidade, TV da academia, contrapartidas, eventos e relatórios; portal do patrocinador e renovação anual | **PLANEJADO** |
 

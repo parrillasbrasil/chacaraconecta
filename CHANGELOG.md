@@ -4,6 +4,18 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.17.0] — Morador cadastra no Guia e no Clube; pendências na entrada do painel
+
+### Adicionado
+- **Logo no cadastro do Guia Comercial pelo morador** (o formulário do morador não tinha campo de imagem). PNG, JPG ou WebP, otimizado no próprio celular.
+- **Clube de Benefícios aberto ao morador**: botão "Cadastrar um benefício", com logo, condições, validade e contatos.
+- **Aprovação pela gestão**: no Guia e no Clube, o que o morador envia fica "Aguardando aprovação" e só aparece para os moradores depois que a gestão aprovar. Cada edição do morador também volta para a fila. A gestão tem Aprovar / Ver e editar / Recusar no topo de cada módulo, e o morador vê os próprios envios em "Meus envios" (pode editar e reenviar, ou excluir).
+- **Pendências na entrada do painel admin**: quadro "Aguardando aprovação" no Dashboard com cadastros de moradores, Guia Comercial, Clube de Benefícios, food trucks, fotos do Mural de Memórias, profissionais da Academia e cadastros de patrocinadores (este, só super admin). Cada item leva direto à fila. Contador laranja em cada item do menu.
+
+### Segurança (firestore.rules)
+- Guia: o morador só cria com `status == 'pending'`, e a edição feita pelo autor precisa voltar para `pending`. Logo limitado a 350 KB.
+- Clube: o morador aprovado cria e edita a própria sugestão só como `pending`, sem mudar a ordem de exibição, e pode excluí-la. A gestão continua com acesso total.
+
 ## [1.16.0] — Gestão de Patrocínios (Fase 1)
 
 ### Adicionado

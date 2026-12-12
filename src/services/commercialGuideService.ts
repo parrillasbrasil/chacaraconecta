@@ -23,6 +23,7 @@ import {
   CommercialGuideItem,
   CommercialGuideStatus,
   CommercialGuideUpsertInput,
+  parseModerationStatus,
   sortCommercialGuideItems,
   validateCommercialGuideInput,
 } from '../domain/models';
@@ -33,8 +34,7 @@ export function mapCommercialGuideDoc(
   tenantId: string,
   data: Record<string, unknown>,
 ): CommercialGuideItem {
-  const rawStatus = String(data.status || 'active');
-  const status: CommercialGuideStatus = rawStatus === 'inactive' ? 'inactive' : 'active';
+  const status: CommercialGuideStatus = parseModerationStatus(data.status);
   const displayOrder = Number.isFinite(Number(data.displayOrder))
     ? Math.max(0, Math.min(999, Math.trunc(Number(data.displayOrder))))
     : 10;

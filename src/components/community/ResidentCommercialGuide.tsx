@@ -6,11 +6,13 @@
  * - "Do Chácara": empresas e prestadores de serviço de moradores, cadastrados pelos próprios moradores.
  * - "De Fora": comércios e prestadores externos próximos ao bairro (moradores também podem indicar).
  * O Master edita ou exclui qualquer cadastro; o morador edita ou exclui os próprios.
+ * v1.17: o cadastro do morador (e cada edição) vai para aprovação da gestão antes de aparecer.
  */
 
 import React, { useMemo, useState } from 'react';
 import {
   ChevronRight,
+  Hourglass,
   Clock,
   Home,
   Pencil,
@@ -35,8 +37,11 @@ import {
   CommercialGuideItem,
   CommercialGuideListingType,
   CommercialGuideSection,
+  COMMERCIAL_GUIDE_STATUS_LABELS,
 } from '../../domain/models';
 import { useTenant } from '../../context/TenantContext';
+import { compressCommercialGuideImageFile } from '../../services/commercialGuideService';
+import { ImageUploadSpecBadge } from '../ui/DesignSystem';
 import { canRateGuideItem } from '../../domain/models';
 import { GuideStarRating } from './GuideStarRating';
 
@@ -99,6 +104,7 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
     activeTenant,
     activeRole,
     commercialGuideItems: allGuideItems,
+    adminCommercialGuideItems,
     firebaseUser,
     saveCommercialGuideItem,
     removeCommercialGuideItem,
@@ -112,6 +118,18 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
   const isManager = canManageCommercialGuide(activeRole);
   const canEditItem = (item: CommercialGuideItem) =>
     isManager || (Boolean(firebaseUser) && item.authorId === firebaseUser?.uid);
+
+  // Envios do próprio morador que ainda não estão no ar (aguardando aprovação ou não aprovados).
+  const myUnpublishedItems = useMemo(
+    () =>
+      firebaseUser
+        ? adminCommercialGuideItems.filter(
+            (i) =>
+              i.authorId === firebaseUser.uid && (i.status === 'pending' || i.status === 'rejected'),
+          )
+        : [],
+    [adminCommercialGuideItems, firebaseUser],
+  );
 
   const sectionCounts = useMemo(
     () => ({
@@ -187,7 +205,8 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
           <p className="text-xs text-[#16232D]/75 leading-relaxed">
             Na aba <strong>Do Chácara</strong> ficam as empresas e os serviços de moradores. Na aba{' '}
             <strong>De Fora</strong>, comércios e prestadores que atendem o bairro. Qualquer morador
-            aprovado pode cadastrar; a gestão do Chácara Conecta revisa, edita ou remove cadastros.
+            aprovado pode cadastrar; o cadastro aparece aqui depois que a gestão do Chácara Conecta
+            aprovar.
           </p>
         </div>
 
@@ -275,6 +294,52 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
           }`}
         >
           {feedback.text}
+        </div>
+      )}
+
+      {myUnpublishedItems.length > 0 && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
+          <div className="text-xs font-semibold text-amber-900 inline-flex items-center gap-1.5">
+            <Hourglass className="w-3.5 h-3.5" />
+            <span>Meus envios</span>
+          </div>
+          <ul className="space-y-1.5">
+            {myUnpublishedItems.map((item) => (
+              <li
+                key={item.businessId}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-amber-200/70 px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#0B3B5A] truncate">{item.name}</div>
+                  <div
+                    className={`text-[11px] font-medium ${item.status === 'rejected' ? 'text-red-700' : 'text-amber-800'}`}
+                  >
+                    {COMMERCIAL_GUIDE_STATUS_LABELS[item.status]}
+                    {item.status === 'rejected' && ' · edite e envie de novo, ou exclua'}
+                  </div>
+                </div>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeedback(null);
+                      setFormItem(item);
+                    }}
+                    className="min-h-[36px] px-3 rounded-lg bg-[#F1F6F6] text-[#0B3B5A] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(item)}
+                    className="min-h-[36px] px-3 rounded-lg bg-red-50 text-red-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Excluir
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -659,10 +724,15 @@ export const ResidentCommercialGuide: React.FC<ResidentCommercialGuideProps> = (
           tenantId={activeTenant.tenantId}
           defaultSection={activeSection}
           item={formItem === 'new' ? null : formItem}
+          isManager={isManager}
           onCancel={() => setFormItem(null)}
           onSave={async (input) => {
             const result = await saveCommercialGuideItem(input);
-            setFeedback({ type: result.ok ? 'success' : 'error', text: result.message });
+            const text =
+              result.ok && input.status === 'pending'
+                ? `"${input.name}" enviado! Ele aparece no Guia assim que a gestão aprovar.`
+                : result.message;
+            setFeedback({ type: result.ok ? 'success' : 'error', text });
             if (result.ok) {
               setFormItem(null);
               setActiveSection(input.section);
@@ -695,9 +765,10 @@ const ResidentGuideItemForm: React.FC<{
   tenantId: string;
   defaultSection: CommercialGuideSection;
   item: CommercialGuideItem | null;
+  isManager: boolean;
   onCancel: () => void;
   onSave: (input: import('../../domain/models').CommercialGuideUpsertInput) => Promise<boolean>;
-}> = ({ tenantId, defaultSection, item, onCancel, onSave }) => {
+}> = ({ tenantId, defaultSection, item, isManager, onCancel, onSave }) => {
   const [section, setSection] = useState<CommercialGuideSection>(item?.section ?? defaultSection);
   const [listingType, setListingType] = useState<CommercialGuideListingType>(
     item?.listingType ?? 'empresa',
@@ -712,7 +783,27 @@ const ResidentGuideItemForm: React.FC<{
   const [instagram, setInstagram] = useState(item?.instagram ?? '');
   const [websiteUrl, setWebsiteUrl] = useState(item?.websiteUrl ?? '');
   const [deliveryAvailable, setDeliveryAvailable] = useState(item?.deliveryAvailable ?? true);
+  const [logoUrl, setLogoUrl] = useState(item?.logoUrl ?? '');
+  const [logoError, setLogoError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const handleLogo = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    setLogoError(null);
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      setLogoError('Use uma imagem PNG, JPG ou WebP.');
+      ev.target.value = '';
+      return;
+    }
+    try {
+      setLogoUrl(await compressCommercialGuideImageFile(file));
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : 'Não foi possível ler a imagem.');
+    } finally {
+      ev.target.value = '';
+    }
+  };
 
   const inputCls =
     'w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 text-sm sm:text-xs text-[#16232D]';
@@ -735,12 +826,12 @@ const ResidentGuideItemForm: React.FC<{
       whatsapp: whatsapp.trim(),
       instagram: instagram.trim(),
       websiteUrl: websiteUrl.trim(),
-      logoUrl: item?.logoUrl ?? '',
+      logoUrl,
       deliveryAvailable,
-      // Moradores não definem destaque, ordem nem status (regras do Firestore)
+      // Moradores não definem destaque nem ordem; o envio (e cada edição) aguarda aprovação.
       featured: item?.featured ?? false,
       displayOrder: item?.displayOrder ?? 10,
-      status: item?.status ?? 'active',
+      status: isManager ? (item?.status ?? 'active') : 'pending',
     });
     setSaving(false);
   };
@@ -883,6 +974,38 @@ const ResidentGuideItemForm: React.FC<{
               className={inputCls}
             />
           </div>
+          <div className="space-y-2">
+            <label className={labelCls}>Logo ou foto</label>
+            <ImageUploadSpecBadge specKey="commercialGuideLogo" />
+            <div className="flex flex-wrap items-center gap-3">
+              {logoUrl && (
+                <img
+                  src={logoUrl}
+                  alt="Prévia do logo"
+                  className="w-16 h-16 object-contain rounded-xl border border-[#0B3B5A]/10 bg-white"
+                />
+              )}
+              <label className="min-h-[44px] px-4 rounded-xl bg-[#F1F6F6] hover:bg-[#E1ECEC] text-[#0B3B5A] text-xs font-semibold inline-flex items-center cursor-pointer">
+                {logoUrl ? 'Trocar imagem' : 'Escolher imagem'}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleLogo}
+                  className="sr-only"
+                />
+              </label>
+              {logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLogoUrl('')}
+                  className="text-xs text-red-700 underline cursor-pointer"
+                >
+                  Remover
+                </button>
+              )}
+            </div>
+            {logoError && <p className="text-[11px] text-red-700">{logoError}</p>}
+          </div>
           <label className="flex items-center gap-2 text-xs text-[#0B3B5A] min-h-[44px]">
             <input
               type="checkbox"
@@ -893,8 +1016,9 @@ const ResidentGuideItemForm: React.FC<{
             Atende dentro do bairro / entrega
           </label>
           <p className="text-[11px] text-[#16232D]/60 leading-relaxed">
-            Ao cadastrar, as informações ficam visíveis para os moradores aprovados. A gestão do
-            Chácara Conecta pode editar ou remover cadastros a qualquer momento.
+            {isManager
+              ? 'Como gestão, o cadastro entra no ar com o status atual.'
+              : 'Seu cadastro vai para a gestão do Chácara Conecta e aparece para os moradores depois de aprovado. Cada edição também passa por aprovação.'}
           </p>
           <div className="flex gap-2 pt-1">
             <button
@@ -909,7 +1033,7 @@ const ResidentGuideItemForm: React.FC<{
               disabled={saving}
               className="flex-1 min-h-[44px] rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Salvando…' : 'Salvar'}
+              {saving ? 'Enviando…' : isManager ? 'Salvar' : 'Enviar para aprovação'}
             </button>
           </div>
         </div>

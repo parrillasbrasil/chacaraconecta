@@ -1,6 +1,7 @@
 /**
  * CHÁCARA CONECTA — CLUBE DE BENEFÍCIOS (v1)
- * Empresas parceiras cadastradas pelo Master em `/tenants/{tenantId}/benefitPartners/{benefitId}`.
+ * Empresas parceiras em `/tenants/{tenantId}/benefitPartners/{benefitId}`.
+ * A gestão cadastra direto; o morador sugere (status `pending`) e a gestão libera.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -19,6 +20,7 @@ import {
 import {
   BenefitPartner,
   BenefitPartnerInput,
+  parseModerationStatus,
   sortBenefitPartners,
   validateBenefitPartnerInput,
 } from '../domain/models';
@@ -48,7 +50,7 @@ export function mapBenefitPartnerDoc(
     logoUrl: String(data.logoUrl || ''),
     validUntil: String(data.validUntil || ''),
     displayOrder: Number.isFinite(order) ? Math.max(0, Math.min(999, Math.trunc(order))) : 10,
-    status: data.status === 'inactive' ? 'inactive' : 'active',
+    status: parseModerationStatus(data.status),
     authorId: String(data.authorId || ''),
   };
 }

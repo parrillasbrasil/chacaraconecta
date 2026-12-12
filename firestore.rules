@@ -1204,8 +1204,9 @@ service cloud.firestore {
         data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
         data.deliveryAvailable is bool &&
         data.featured is bool &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
         data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
-        data.status in ['active', 'inactive'] &&
+        data.status in ['active', 'inactive', 'pending', 'rejected'] &&
         isValidId(data.authorId) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -1237,7 +1238,7 @@ service cloud.firestore {
         (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 350000)) &&
         (!('validUntil' in data) || (data.validUntil is string && data.validUntil.size() <= 10)) &&
         data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
-        data.status in ['active', 'inactive'] &&
+        data.status in ['active', 'inactive', 'pending', 'rejected'] &&
         isValidId(data.authorId) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -3148,8 +3149,8 @@ service cloud.firestore {
       match /commercialGuide/{businessId} {
         allow get: if isValidId(tenantId) && isValidId(businessId) && isApprovedMember(tenantId);
         allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
-        // v1: moradores aprovados cadastram empresas/prestadores (sem destaque e ordem padrão);
-        // gestores cadastram com qualquer configuração.
+        // v1.17: moradores aprovados enviam empresas/prestadores para aprovação (status 'pending',
+        // sem destaque e ordem padrão); a gestão libera. Gestores cadastram com qualquer configuração.
         allow create: if isValidId(tenantId) && isValidId(businessId) &&
           isValidCommercialGuideItem(incoming(), tenantId, businessId) &&
           incoming().keys().hasAll(['section', 'listingType']) &&
@@ -3161,7 +3162,7 @@ service cloud.firestore {
               isApprovedMember(tenantId) &&
               incoming().featured == false &&
               incoming().displayOrder == 10 &&
-              incoming().status == 'active'
+              incoming().status == 'pending'
             )
           );
         allow update: if isValidId(tenantId) && isValidId(businessId) &&
@@ -3192,9 +3193,11 @@ service cloud.firestore {
               ])
             ) ||
             (
-              // Autor (morador) edita apenas o conteúdo do próprio cadastro
+              // Autor (morador) edita apenas o conteúdo do próprio cadastro; toda edição
+              // volta para a fila de aprovação da gestão.
               isApprovedMember(tenantId) &&
               existing().authorId == request.auth.uid &&
+              incoming().status == 'pending' &&
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'section',
                 'listingType',
@@ -3209,6 +3212,7 @@ service cloud.firestore {
                 'websiteUrl',
                 'logoUrl',
                 'deliveryAvailable',
+                'status',
                 'updatedAt'
               ])
             )
@@ -3344,22 +3348,40 @@ service cloud.firestore {
       }
 
       // -----------------------------------------------------------------------
-      // SUBCOLLECTION: benefitPartners (Clube de Benefícios — v1, somente Master escreve)
+      // SUBCOLLECTION: benefitPartners (Clube de Benefícios)
+      // Master cadastra e libera; morador aprovado sugere (status 'pending') e edita/exclui a própria
+      // sugestão — toda edição do morador volta para a fila de aprovação (v1.17).
       // -----------------------------------------------------------------------
       match /benefitPartners/{benefitId} {
         allow get: if isValidId(tenantId) && isValidId(benefitId) && isApprovedMember(tenantId);
         allow list: if isApprovedMember(tenantId) && inTenant(tenantId);
         allow create: if isValidId(tenantId) && isValidId(benefitId) &&
-          isTenantAdmin(tenantId) &&
           isValidBenefitPartner(incoming(), tenantId, benefitId) &&
           incoming().authorId == request.auth.uid &&
-          stampedNow();
+          stampedNow() && (
+            isTenantAdmin(tenantId) ||
+            (
+              isApprovedMember(tenantId) &&
+              incoming().status == 'pending' &&
+              incoming().displayOrder == 10
+            )
+          );
         allow update: if isValidId(tenantId) && isValidId(benefitId) &&
-          isTenantAdmin(tenantId) &&
           isValidBenefitPartner(incoming(), tenantId, benefitId) &&
-          unchanged(['authorId', 'createdAt']) &&
-          touchedNow();
-        allow delete: if isValidId(tenantId) && isValidId(benefitId) && isTenantAdmin(tenantId);
+          unchanged(['benefitId', 'tenantId', 'authorId', 'createdAt']) &&
+          touchedNow() && (
+            isTenantAdmin(tenantId) ||
+            (
+              isApprovedMember(tenantId) &&
+              existing().authorId == request.auth.uid &&
+              incoming().status == 'pending' &&
+              incoming().displayOrder == existing().displayOrder
+            )
+          );
+        allow delete: if isValidId(tenantId) && isValidId(benefitId) && (
+          isTenantAdmin(tenantId) ||
+          (isApprovedMember(tenantId) && existing().authorId == request.auth.uid)
+        );
       }
 
       // -----------------------------------------------------------------------
