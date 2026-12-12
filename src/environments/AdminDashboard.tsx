@@ -13,6 +13,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Award,
+  Handshake,
   BarChart3,
   Calendar,
   Camera,
@@ -44,6 +45,7 @@ import { AdminCommunicationManager } from '../components/admin/AdminCommunicatio
 import { AdminGastronomyManager } from '../components/admin/AdminGastronomyManager';
 import { AdminOrganicFairCard } from '../components/admin/AdminOrganicFairCard';
 import { AdminSponsorsManager } from '../components/admin/AdminSponsorsManager';
+import { SponsorshipModule } from '../components/admin/sponsorship/SponsorshipModule';
 import { AdminCommercialGuideManager } from '../components/admin/AdminCommercialGuideManager';
 import { AdminBenefitClubManager } from '../components/admin/AdminBenefitClubManager';
 import { AdminNoticeCenter } from '../components/admin/AdminNoticeCenter';
@@ -77,6 +79,7 @@ type AdminSectionId =
   | 'pets'
   | 'gastronomy'
   | 'sponsors'
+  | 'sponsorship'
   | 'commercial_guide'
   | 'benefits'
   | 'memories'
@@ -99,6 +102,7 @@ const ADMIN_MENU_ITEMS: Array<{
   { id: 'chacara_pass', label: 'Chácara Pass', icon: Compass },
   { id: 'pets', label: 'Pet do Chácara', icon: PawPrint },
   { id: 'gastronomy', label: 'Calendário Trucks', icon: Truck },
+  { id: 'sponsorship', label: 'Patrocínios', icon: Handshake },
   { id: 'sponsors', label: 'Patrocinadores', icon: Award },
   { id: 'commercial_guide', label: 'Guia Comercial', icon: Store },
   { id: 'benefits', label: 'Clube de Benefícios', icon: Gift },
@@ -124,6 +128,7 @@ export const AdminDashboard: React.FC = () => {
     foodSchedules,
     pets,
     sponsors,
+    refreshSponsors,
     announcements,
     polls,
     residentDirectory,
@@ -138,10 +143,14 @@ export const AdminDashboard: React.FC = () => {
   );
   // Gestor de comunicados: só o Mural de Comunicados (o papel pode chegar depois do primeiro render).
   const visibleSections = visibleAdminSectionIds(activeRole);
-  const visibleMenuItems =
+  // Patrocínios (gestão comercial e dados privados): somente o super admin. O servidor também confere.
+  const isSuperAdminUser =
+    activeRole === UserRole.SUPER_ADMIN_MODTRAX || isBootstrappedSuperAdminEmail(firebaseUser?.email);
+  const visibleMenuItems = (
     visibleSections === 'all'
       ? ADMIN_MENU_ITEMS
-      : ADMIN_MENU_ITEMS.filter((item) => visibleSections.includes(item.id));
+      : ADMIN_MENU_ITEMS.filter((item) => visibleSections.includes(item.id))
+  ).filter((item) => item.id !== 'sponsorship' || isSuperAdminUser);
   const isCommunicationOnly = visibleSections !== 'all';
   useEffect(() => {
     if (visibleSections !== 'all' && !visibleSections.includes(activeSection)) {
@@ -1161,6 +1170,9 @@ export const AdminDashboard: React.FC = () => {
                   1E. CICLO C15: PATROCINADORES OFICIAIS & DIVULGAÇÃO DE MARCAS
                   ============================================================= */}
               {activeSection === 'sponsors' && <AdminSponsorsManager />}
+              {activeSection === 'sponsorship' && isSuperAdminUser && (
+                <SponsorshipModule tenantId={activeTenant.tenantId} onPublicChange={() => void refreshSponsors()} />
+              )}
 
               {/* =============================================================
                   1E2. CICLO C16: GUIA COMERCIAL EXTERNO

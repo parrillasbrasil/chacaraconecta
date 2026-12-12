@@ -63,6 +63,24 @@ Mantendo a decisão permanente da plataforma (Ciclo C08 em diante), existem exat
 - **Fluxo de envio:** o painel salva o rascunho pela API → estima destinatários → Master confirma → o aviso fica `scheduled` → o agendador do backend reivindica com lease, cria a notificação interna (ID determinístico) e envia o Push, registrando cada entrega antes do envio (no máximo uma vez) → `sent` com estatísticas. Falhas gerais são reprogramadas até 3 tentativas; leases vencidos são retomados após reinício.
 - **Arquivos:** cardápios (`/uploads/menus/…`) e imagens de avisos (`/uploads/notices/…`) ficam no volume `/app/data`, validados pela assinatura binária e nomeados por hash.
 
+## 4C. Gestão de Patrocínios (v1.16.0 — Fase 1)
+
+Revisão de escopo de 2026-12-12: a gestão comercial dos patrocínios passou a fazer parte do projeto (o contratado é o mantenedor, pessoa física; não é a AMBCN). Acesso restrito ao **super admin** (`super_admin_modtrax`), verificado no backend em todas as rotas `/api/v1/sponsorship/*`.
+
+| Coleção (`/tenants/{tenantId}/…`) | Conteúdo | App |
+| :--- | :--- | :--- |
+| `sponsors/{sponsorId}` | Vitrine pública (campos novos: `categoryId`, `categoryColor`, `segment`, `productsServices`, `facebook`, `businessHours`, `logoTransparentUrl`, `galleryUrls`, `videoUrls`) | Leitura por moradores aprovados (inalterado) |
+| `sponsorsPrivate/{sponsorId}` | Razão social, documento, endereço, representante legal (CPF), contratação, benefício, observações | Fechado (`if false`) |
+| `sponsorHistory/{entryId}` | Histórico por patrocinador, sem dados pessoais no resumo | Fechado |
+| `sponsorCategories/{categoryId}` | Categorias e cotas (preço de referência privado) | Fechado |
+| `sponsorInvites/{inviteId}` | Convite (hash SHA-256 do token), rascunho do cadastro externo, status, arquivos | Fechado |
+| `sponsorshipSettings/main` | Validade padrão do convite, e-mail de aviso | Fechado |
+
+- **Convite:** token aleatório de 256 bits no fragmento do link (`/patrocinadores/cadastro#c=…`), enviado só no cabeçalho `X-Invite-Token`; link inválido/expirado/revogado/recusado respondem igual; limite por IP.
+- **Arquivos:** materiais do cadastro externo ficam em `UPLOADS_DIR/sponsor-signups/<tenant>/<inviteId>/` (servidos só ao dono do token ou ao super admin, `no-store`); na aprovação as imagens são copiadas para `/uploads/sponsors/<tenant>/` (público). PDFs de "outros materiais" continuam privados.
+- **Publicação:** aprovar nunca publica; o super admin publica (status `active`) com período de exibição.
+- Código: `shared/sponsorship.ts`, `server/sponsorship/{routes,store}.ts`, `src/components/admin/sponsorship/*`, `src/environments/SponsorSignupPage.tsx`.
+
 ## 5. Arquitetura do Módulo Academia Conecta & Portal Exclusivo do Personal Trainer (C22–C25)
 
 Iniciativa particular e independente de moradores (sem vínculo com a Administração da Chácara das Nascentes, sem controle de acesso físico, sem reserva de academia/equipamentos, sem intermediação financeira e sem uso de IA para prescrição ou diagnóstico).

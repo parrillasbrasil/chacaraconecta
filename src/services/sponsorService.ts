@@ -83,6 +83,15 @@ export function mapSponsorDoc(
     status,
     authorId: String(data.authorId || ''),
     isDemoData: false,
+    categoryId: String(data.categoryId || ''),
+    categoryColor: /^#[0-9a-fA-F]{6}$/.test(String(data.categoryColor || '')) ? String(data.categoryColor) : '',
+    segment: String(data.segment || ''),
+    productsServices: String(data.productsServices || ''),
+    facebook: String(data.facebook || ''),
+    businessHours: String(data.businessHours || ''),
+    logoTransparentUrl: String(data.logoTransparentUrl || ''),
+    galleryUrls: Array.isArray(data.galleryUrls) ? data.galleryUrls.map(String).slice(0, 16) : [],
+    videoUrls: Array.isArray(data.videoUrls) ? data.videoUrls.map(String).slice(0, 4) : [],
   };
 }
 

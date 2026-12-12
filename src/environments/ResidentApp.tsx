@@ -96,6 +96,7 @@ import { ResidentCommercialGuide } from '../components/community/ResidentCommerc
 import { ResidentMemoriesWall } from '../components/community/ResidentMemoriesWall';
 import { ResidentGymHub } from '../components/gym/ResidentGymHub';
 import { OrganicFairBanner } from '../components/community/OrganicFairBanner';
+import { SponsorPublicExtras } from '../components/community/SponsorPublicExtras';
 import { pickHomeAnnouncements } from '../domain/homeAnnouncements';
 
 type ResidentTab = 'home' | 'events' | 'pass' | 'gastronomy' | 'gym' | 'community' | 'profile';
@@ -3787,7 +3788,7 @@ export const ResidentApp: React.FC = () => {
             </div>
 
             {selectedSponsor.promotionalImageUrl && (
-              <div className="rounded-2xl overflow-hidden border border-[#0B3B5A]/12 bg-[#F8FBFB] h-48">
+              <div className="rounded-2xl overflow-hidden border border-[#0B3B5A]/12 bg-[#F8FBFB] aspect-video">
                 <ResilientImage
                   src={selectedSponsor.promotionalImageUrl}
                   alt={`Banner promocional ${selectedSponsor.companyName}`}
@@ -3799,6 +3800,8 @@ export const ResidentApp: React.FC = () => {
             <p className="text-sm text-[#16232D]/85 leading-relaxed">
               {selectedSponsor.description}
             </p>
+
+            <SponsorPublicExtras sponsor={selectedSponsor} />
 
             {/* Links Externos Clicáveis e Informações de Contato (C15) */}
             <div className="rounded-2xl border border-[#0B3B5A]/12 bg-[#F8FBFB] p-4 space-y-3 text-xs">

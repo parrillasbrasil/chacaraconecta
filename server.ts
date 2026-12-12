@@ -28,6 +28,8 @@ import { FirestoreNoticeStore } from './server/notices/firestoreStore';
 import { registerNoticeRoutes } from './server/notices/routes';
 import { FirestoreSignupStore } from './server/foodTruckSignup/store';
 import { registerFoodTruckSignupRoutes } from './server/foodTruckSignup/routes';
+import { FirestoreSponsorshipStore } from './server/sponsorship/store';
+import { registerSponsorshipRoutes } from './server/sponsorship/routes';
 import {
   createResendSender,
   FirestoreApprovalNoticeStore,
@@ -38,7 +40,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.15.1';
+const SERVER_VERSION = '1.16.0';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1130,6 +1132,21 @@ async function startServer() {
     getSender: () => approvalSender,
     appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
     tenantName: 'Chácara das Nascentes',
+  });
+
+  // ===========================================================================
+  // 4H. GESTÃO DE PATROCÍNIOS (Fase 1 — convites, cadastro externo, análise; só super admin)
+  // ===========================================================================
+  const sponsorshipStore = noticeDb ? new FirestoreSponsorshipStore(noticeDb) : null;
+  registerSponsorshipRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+    getStore: () => sponsorshipStore,
+    getSender: () => approvalSender,
+    tenantId: (process.env.PUBLIC_SIGNUP_TENANT_ID || '').trim() || 'chacara-das-nascentes',
+    appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
+    defaultNotifyEmail: BOOTSTRAPPED_SUPER_ADMIN_EMAIL,
   });
 
   // ===========================================================================

@@ -450,7 +450,17 @@ service cloud.firestore {
           'status',
           'authorId',
           'createdAt',
-          'updatedAt'
+          'updatedAt',
+          // Gestão de Patrocínios (Fase 1) — gravados só pelo servidor, sem dados privados
+          'categoryId',
+          'categoryColor',
+          'segment',
+          'productsServices',
+          'facebook',
+          'businessHours',
+          'logoTransparentUrl',
+          'galleryUrls',
+          'videoUrls'
         ]) &&
         data.sponsorId == sponsorId &&
         data.tenantId == tenantId &&
@@ -2462,6 +2472,27 @@ service cloud.firestore {
             )
           );
         }
+      }
+
+      // -----------------------------------------------------------------------
+      // GESTÃO DE PATROCÍNIOS (Fase 1): dados privados, histórico, categorias,
+      // convites e configurações. Somente o servidor (Admin SDK) lê e grava;
+      // o super admin acessa pela API com verificação de papel no backend.
+      // -----------------------------------------------------------------------
+      match /sponsorsPrivate/{sponsorId} {
+        allow read, write: if false;
+      }
+      match /sponsorHistory/{entryId} {
+        allow read, write: if false;
+      }
+      match /sponsorCategories/{categoryId} {
+        allow read, write: if false;
+      }
+      match /sponsorInvites/{inviteId} {
+        allow read, write: if false;
+      }
+      match /sponsorshipSettings/{settingId} {
+        allow read, write: if false;
       }
 
       // -----------------------------------------------------------------------

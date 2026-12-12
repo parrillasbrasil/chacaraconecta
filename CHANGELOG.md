@@ -4,6 +4,26 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.16.0] — Gestão de Patrocínios (Fase 1)
+
+### Adicionado
+- **Menu "Patrocínios" no painel** (somente o administrador responsável/super admin): Dashboard, Patrocinadores, Convites de cadastro, Categorias e cotas e Configurações.
+- **Categorias e cotas configuráveis**: nome, descrição, vagas, preço de referência (privado), prioridade, cor, destaque na vitrine, contrapartidas (com frequência e marcação "exige autorização"), frequência de publicidade, vigência e situação. Botão "Criar categorias iniciais" (1 Master + 6 Oficiais, com as contrapartidas previstas).
+- **Convite individual por link** para o patrocinador se cadastrar sem conta de morador (`/patrocinadores/cadastro`), com validade configurável, revogação, "Gerar novo link" e botão para enviar pelo WhatsApp. O token fica no fragmento do link (não é enviado ao servidor na URL) e o banco guarda só o hash.
+- **Cadastro externo em 6 etapas** (dados empresariais, contatos, representante legal, identidade visual, Clube de Benefícios, revisão), progresso salvo no servidor, aviso de privacidade e pré-visualização dos materiais. Ao enviar: fica "aguardando análise" e o administrador recebe e-mail.
+- **Análise**: aprovar (cria o patrocinador **sem publicar**), pedir correção (o mesmo link reabre com a mensagem) ou recusar. Cotas esgotadas bloqueiam a aprovação.
+- **Cadastro do patrocinador em 7 abas** (inclui Contratação e Histórico), reaproveitando os patrocinadores que já existiam na vitrine. Publicar/retirar da vitrine com período de exibição.
+- **Vitrine**: banner em 16:9, produtos e serviços, horário, Facebook, vídeos (somente YouTube/Vimeo) e galeria.
+
+### Segurança
+- Dados do representante legal, contratação e observações internas ficam em coleções fechadas ao app (só o servidor acessa) e nunca entram no documento público.
+- Link inválido, expirado, revogado ou recusado responde exatamente igual (anti-enumeração); limite de requisições por IP; arquivos do cadastro privados até a aprovação; nada de dados pessoais nos logs.
+
+### Escopo
+- A antiga exclusão de contratos, financeiro, contrapartidas e TV foi revogada pelo mantenedor. Contratos, financeiro, publicidade, contrapartidas e portal do patrocinador chegam nas Fases 2 a 4.
+
+---
+
 ## [1.15.1] — Instalar o app na entrada e reenviar e-mail de aprovação
 
 ### Adicionado

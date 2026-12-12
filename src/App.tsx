@@ -47,6 +47,9 @@ const PersonalTrainerPortalPage = lazy(() =>
 const FoodTruckSignupPage = lazy(() =>
   import('./environments/FoodTruckSignupPage').then((m) => ({ default: m.FoodTruckSignupPage })),
 );
+const SponsorSignupPage = lazy(() =>
+  import('./environments/SponsorSignupPage').then((m) => ({ default: m.SponsorSignupPage })),
+);
 
 export default function App() {
   return (
@@ -121,6 +124,8 @@ export default function App() {
               {/* Fallback seguro para rota inicial */}
               {/* Cadastro público de food truck (sem login) — entra na fila de aprovação do Master */}
               <Route path="/cadastro-foodtruck" element={<FoodTruckSignupPage />} />
+              {/* Cadastro de patrocinador por convite (sem conta; token no fragmento #c=) */}
+              <Route path="/patrocinadores/cadastro" element={<SponsorSignupPage />} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -8,7 +8,8 @@
 
 O **Chácara Conecta** é uma iniciativa particular e independente de moradores da Chácara das Nascentes voltada a **eventos, gastronomia, entretenimento, divulgação comercial, relacionamento comunitário e bem-estar (Academia Conecta)** — sem vínculo administrativo ou institucional com a Administração do bairro.
 
-- **Exclusão definitiva do escopo administrativo e financeiro:** não implementar prestação de contas, gestão financeira, gestão de contratos de patrocínio, controle de contrapartidas comerciais, inteligência artificial (inclusive proibida para prescrever exercícios/treinos), classificados, achados e perdidos, grupos sociais/esportivos, confrarias, feiras/exposições, reservas de espaços/equipamentos, portaria, controle de acesso físico, câmeras, manutenção, multas, cobranças associativas, denúncias administrativas ou Chácara TV.
+- **Gestão de Patrocínios (revisão de escopo em 2026-12-12, v1.16.0):** por decisão do mantenedor, a gestão comercial dos patrocínios (categorias e cotas, convites, contratos, receitas de patrocínio, publicidade, TV da academia e contrapartidas) passa a fazer parte do escopo, em 4 fases. Dados sensíveis ficam restritos ao super admin. Ver `docs/superpowers/specs/2026-12-12-gestao-patrocinios-fase1-design.md`.
+- **Exclusões que continuam valendo:** não implementar prestação de contas da associação, cobranças associativas, inteligência artificial (inclusive proibida para prescrever exercícios/treinos), classificados, achados e perdidos, grupos sociais/esportivos, confrarias, feiras/exposições, reservas de espaços/equipamentos, portaria, controle de acesso físico, câmeras, manutenção, multas, denúncias administrativas.
 - **Perfis de cadastro mantidos em 3 tipos oficiais:** `Morador`, `Gestor geral` e `Gestor agenda trucks`.
 
 ---
@@ -70,6 +71,8 @@ Incorporados aos ciclos existentes (sem novos ciclos):
 | Guia Comercial | Abas "Do Chácara" e "De Fora", cadastro pelos moradores, moderação pelo Master | **IMPLEMENTADO** |
 | Cardápio em PDF | Upload pelo painel, armazenado em volume do VPS | **IMPLEMENTADO** |
 | Portal Parceiros | Removido | **REMOVIDO** |
+| Gestão de Patrocínios — Fase 1 (v1.16.0) | Categorias e cotas, convites por link, cadastro externo em 6 etapas, análise (aprovar/corrigir/recusar), cadastro em 7 abas, publicação na vitrine; só super admin | **IMPLEMENTADO — aguardando homologação** |
+| Gestão de Patrocínios — Fases 2 a 4 | Contratos e financeiro; publicidade, TV da academia, contrapartidas, eventos e relatórios; portal do patrocinador e renovação anual | **PLANEJADO** |
 
 **Roadmap futuro (após estabilização da v1):** integração WhatsApp Business API e e-mail na Central de Avisos (arquitetura já preparada, sem contratação) e reconhecimento visual de pets. A Academia Conecta (C22–C25) permanece como está, sem novas evoluções nesta etapa.
 

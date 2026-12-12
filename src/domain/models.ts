@@ -33,7 +33,7 @@ export function nameInitials(name: string): string {
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.15.1';
+export const APP_VERSION = '1.16.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -509,6 +509,16 @@ export interface Sponsor {
   status: SponsorStatus;
   authorId: string;
   isDemoData?: boolean;
+  /** Gestão de Patrocínios (Fase 1) — campos públicos gravados pelo servidor. */
+  categoryId?: string;
+  categoryColor?: string;
+  segment?: string;
+  productsServices?: string;
+  facebook?: string;
+  businessHours?: string;
+  logoTransparentUrl?: string;
+  galleryUrls?: string[];
+  videoUrls?: string[];
 }
 
 export type AnnouncementPriority = 'normal' | 'high' | 'urgent';
