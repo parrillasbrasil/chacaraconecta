@@ -24,7 +24,7 @@ async function readError(resp: Response, fallback: string): Promise<Error> {
   }
 }
 
-async function request<T>(url: string, init: RequestInit, fallback: string): Promise<T> {
+export async function request<T>(url: string, init: RequestInit, fallback: string): Promise<T> {
   let resp: Response;
   try {
     resp = await fetch(url, init);
@@ -39,18 +39,18 @@ async function request<T>(url: string, init: RequestInit, fallback: string): Pro
 // Painel do super admin
 // ----------------------------------------------------------------------------
 
-async function authHeaders(json = true): Promise<Record<string, string>> {
+export async function authHeaders(json = true): Promise<Record<string, string>> {
   const user = auth.currentUser;
   if (!user) throw new Error('Faça login novamente.');
   const token = await user.getIdToken();
   return { Authorization: `Bearer ${token}`, ...(json ? { 'Content-Type': 'application/json' } : {}) };
 }
 
-function adminUrl(tenantId: string, route: string): string {
-  return `/api/v1/sponsorship${route}?${new URLSearchParams({ tenantId })}`;
+export function adminUrl(tenantId: string, route: string): string {
+  return `/api/v1/sponsorship${route}${route.includes('?') ? '&' : '?'}${new URLSearchParams({ tenantId })}`;
 }
 
-async function adminCall<T>(tenantId: string, method: string, route: string, body?: unknown): Promise<T> {
+export async function adminCall<T>(tenantId: string, method: string, route: string, body?: unknown): Promise<T> {
   return request<T>(
     adminUrl(tenantId, route),
     { method, headers: await authHeaders(), body: body === undefined ? undefined : JSON.stringify(body) },

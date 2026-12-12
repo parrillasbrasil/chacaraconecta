@@ -112,7 +112,7 @@ function randomId(prefix: string, bytes = 6): string {
   return `${prefix}-${Date.now().toString(36)}-${crypto.randomBytes(bytes).toString('hex')}`;
 }
 
-function createLimiter(max: number) {
+export function createLimiter(max: number) {
   const hits = new Map<string, number[]>();
   return (key: string) => {
     const now = Date.now();
@@ -129,7 +129,7 @@ function createLimiter(max: number) {
   };
 }
 
-function sendError(res: express.Response, err: unknown, label: string) {
+export function sendError(res: express.Response, err: unknown, label: string) {
   if (err instanceof HttpError) {
     res.status(err.status).json({ ok: false, code: err.code, error: err.message });
     return;
@@ -258,7 +258,7 @@ function computeUsage(
     .sort((a, b) => b.referenceYear - a.referenceYear || a.displayPriority - b.displayPriority);
 }
 
-function historyEntry(sponsorId: string, type: SponsorHistoryType, summary: string, authorId: string): SponsorHistoryEntry {
+export function historyEntry(sponsorId: string, type: SponsorHistoryType, summary: string, authorId: string): SponsorHistoryEntry {
   return {
     entryId: randomId('sh', 5),
     sponsorId,

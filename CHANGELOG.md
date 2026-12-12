@@ -4,6 +4,21 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.18.0] — Gestão de Patrocínios (Fase 2): contratos e financeiro
+
+### Adicionado
+- **Contratos** (Patrocínios › Contratos, só super admin): rascunho criado a partir do cadastro do patrocinador, numeração automática (CC-AAAA-NNN), situações rascunho → aguardando aprovação → aguardando assinatura → assinado → vigente → encerrado (e cancelado/rescindido), pré-visualização do texto com campos faltando destacados, PDF (minuta com marca d'água; final congelado com impressão digital SHA-256), envio do PDF assinado, link de download temporário (7 dias, revogável) e botão de WhatsApp, nova versão, aditivo e renovação anual, registro de alterações.
+- **Modelo de contrato editável** sem mexer no código: minuta inicial com as 16 seções da especificação + condições adicionais, campos dinâmicos `{{…}}`, versões e registro de mudanças. Só é usado depois de aprovado, com confirmação de revisão jurídica.
+- **Financeiro**: cronograma único, mensal ou personalizado (sem duplicar), pagamentos manuais e parciais, estorno, comprovantes, recibo em PDF (não é documento fiscal), desconto/acréscimo, cancelamento, renegociação, saldo por patrocinador, receita prevista × recebida por mês e indicadores do ano.
+- **Documentos**: contratos, contratos assinados, recibos e comprovantes, abertos só com o login do administrador.
+- **Configurações › Contratado**: nome, CPF (nunca volta inteiro para a tela), endereço, dados para pagamento, foro, prefixo da numeração e alertas (contratos perto do fim e parcelas a vencer).
+- **Dashboard e entrada do painel**: contratos aguardando aprovação/assinatura, vigentes, receita contratada, recebida, a receber, em atraso, próximos vencimentos e contratos perto do fim.
+
+### Segurança
+- Coleções `sponsorContractTemplates`, `sponsorContracts` e `sponsorReceivables` fechadas ao app (só o servidor).
+- Contratos e comprovantes em pastas privadas do servidor, sem endereço público; tipo e tamanho dos arquivos validados pelo conteúdo.
+- Contrato formalizado é imutável (alterações viram nova versão ou aditivo).
+
 ## [1.17.0] — Morador cadastra no Guia e no Clube; pendências na entrada do painel
 
 ### Adicionado

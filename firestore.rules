@@ -2495,6 +2495,16 @@ service cloud.firestore {
       match /sponsorshipSettings/{settingId} {
         allow read, write: if false;
       }
+      // Fase 2 — contratos e financeiro: só o servidor (Admin SDK) lê e grava.
+      match /sponsorContractTemplates/{templateId} {
+        allow read, write: if false;
+      }
+      match /sponsorContracts/{contractId} {
+        allow read, write: if false;
+      }
+      match /sponsorReceivables/{receivableId} {
+        allow read, write: if false;
+      }
 
       // -----------------------------------------------------------------------
       // SUBCOLLECTION: sponsors (Patrocinadores e Parceiros — Ciclo C07)

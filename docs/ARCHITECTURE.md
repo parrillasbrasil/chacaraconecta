@@ -81,6 +81,22 @@ Revisão de escopo de 2026-12-12: a gestão comercial dos patrocínios passou a 
 - **Publicação:** aprovar nunca publica; o super admin publica (status `active`) com período de exibição.
 - Código: `shared/sponsorship.ts`, `server/sponsorship/{routes,store}.ts`, `src/components/admin/sponsorship/*`, `src/environments/SponsorSignupPage.tsx`.
 
+## 4D. Gestão de Patrocínios (v1.18.0 — Fase 2: contratos e financeiro)
+
+| Coleção (`/tenants/{t}/…`) | Conteúdo | App |
+| :-- | :-- | :-- |
+| `sponsorshipSettings/contractor` | Dados privados do contratado (CPF, endereço), foro, prefixo, alertas | Fechado |
+| `sponsorshipSettings/counters` | Sequência de contratos por ano | Fechado |
+| `sponsorContractTemplates/{id}` | Modelo (cláusulas com `{{campos}}`), versão, aprovação, registro | Fechado |
+| `sponsorContracts/{id}` | Número, situação, termos, partes e texto congelados, PDF + SHA-256, assinado, link temporário (hash), eventos | Fechado |
+| `sponsorReceivables/{id}` | Parcela, desconto/acréscimo, pagamentos (com estorno e comprovante), renegociação | Fechado |
+
+- **Imutabilidade:** em "aguardando assinatura" o servidor renderiza o modelo aprovado com os dados atuais, grava o PDF em `UPLOADS_DIR/sponsor-contracts/<t>/<id>/` e congela texto/partes; `PUT` passa a responder 409. Mudanças: nova versão (`-vN`) ou aditivo (`-ADTn`).
+- **Assinatura:** upload do PDF assinado → "Assinado" (`signature.provider = manual_upload`, pronto para um provedor eletrônico futuro).
+- **Financeiro:** cronograma criado em transação (uma vez por contrato); situação da parcela calculada no fuso de São Paulo; recibo em PDF gerado na hora (não fiscal).
+- **Arquivos privados:** sem rota estática; o painel baixa com Bearer token e abre blob temporário. Link público `/api/v1/public/sponsor-contract/:token` (7 dias, hash, revogável, limite por IP).
+- Código: `shared/sponsorshipContracts.ts`, `server/sponsorship/{contractRoutes,contractsStore,pdf}.ts`, `src/components/admin/sponsorship/{SponsorshipContracts,SponsorshipFinance,SponsorshipDocuments}.tsx`.
+
 ## 5. Arquitetura do Módulo Academia Conecta & Portal Exclusivo do Personal Trainer (C22–C25)
 
 Iniciativa particular e independente de moradores (sem vínculo com a Administração da Chácara das Nascentes, sem controle de acesso físico, sem reserva de academia/equipamentos, sem intermediação financeira e sem uso de IA para prescrição ou diagnóstico).

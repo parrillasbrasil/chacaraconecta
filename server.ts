@@ -30,6 +30,8 @@ import { FirestoreSignupStore } from './server/foodTruckSignup/store';
 import { registerFoodTruckSignupRoutes } from './server/foodTruckSignup/routes';
 import { FirestoreSponsorshipStore } from './server/sponsorship/store';
 import { registerSponsorshipRoutes } from './server/sponsorship/routes';
+import { FirestoreContractsStore } from './server/sponsorship/contractsStore';
+import { registerSponsorshipContractRoutes } from './server/sponsorship/contractRoutes';
 import {
   createResendSender,
   FirestoreApprovalNoticeStore,
@@ -40,7 +42,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.17.0';
+const SERVER_VERSION = '1.18.0';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1135,7 +1137,7 @@ async function startServer() {
   });
 
   // ===========================================================================
-  // 4H. GESTÃO DE PATROCÍNIOS (Fase 1 — convites, cadastro externo, análise; só super admin)
+  // 4H. GESTÃO DE PATROCÍNIOS (Fase 1 — convites, cadastro, análise · Fase 2 — contratos e financeiro; só super admin)
   // ===========================================================================
   const sponsorshipStore = noticeDb ? new FirestoreSponsorshipStore(noticeDb) : null;
   registerSponsorshipRoutes(app, {
@@ -1147,6 +1149,16 @@ async function startServer() {
     tenantId: (process.env.PUBLIC_SIGNUP_TENANT_ID || '').trim() || 'chacara-das-nascentes',
     appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
     defaultNotifyEmail: BOOTSTRAPPED_SUPER_ADMIN_EMAIL,
+  });
+  // Fase 2 — contratos e financeiro (só super admin; arquivos em pastas privadas).
+  const contractsStore = noticeDb ? new FirestoreContractsStore(noticeDb) : null;
+  registerSponsorshipContractRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+    getStore: () => sponsorshipStore,
+    getContractsStore: () => contractsStore,
+    appUrl: (process.env.PUBLIC_APP_URL || '').trim() || 'https://chacaraconecta.com.br',
   });
 
   // ===========================================================================

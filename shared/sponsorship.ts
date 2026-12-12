@@ -660,6 +660,8 @@ export type SponsorHistoryType =
   | 'published'
   | 'unpublished'
   | 'benefit_updated'
+  | 'contract'
+  | 'finance'
   | 'note';
 
 export const SPONSOR_HISTORY_LABELS: Record<SponsorHistoryType, string> = {
@@ -669,6 +671,8 @@ export const SPONSOR_HISTORY_LABELS: Record<SponsorHistoryType, string> = {
   published: 'Publicado na vitrine',
   unpublished: 'Retirado da vitrine',
   benefit_updated: 'Benefício',
+  contract: 'Contrato',
+  finance: 'Financeiro',
   note: 'Observação administrativa',
 };
 

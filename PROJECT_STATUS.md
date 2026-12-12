@@ -73,6 +73,7 @@ Incorporados aos ciclos existentes (sem novos ciclos):
 | Portal Parceiros | Removido | **REMOVIDO** |
 | Guia e Clube com cadastro do morador + aprovação; pendências na entrada do painel (v1.17.0) | Logo no cadastro do morador, status Aguardando/Não aprovado, filas Aprovar/Recusar, quadro de pendências no Dashboard | **IMPLEMENTADO — aguardando homologação** |
 | Gestão de Patrocínios — Fase 1 (v1.16.0) | Categorias e cotas, convites por link, cadastro externo em 6 etapas, análise (aprovar/corrigir/recusar), cadastro em 7 abas, publicação na vitrine; só super admin | **IMPLEMENTADO — aguardando homologação** |
+| Gestão de Patrocínios — Fase 2 (v1.18.0) | Contratado (dados privados), modelo contratual editável e aprovado, contratos com PDF, numeração, imutabilidade, assinatura por upload, link temporário, versões/aditivos/renovação; financeiro com cronograma, pagamentos parciais, recibo, renegociação; documentos | **IMPLEMENTADO — aguardando homologação** |
 | Gestão de Patrocínios — Fases 2 a 4 | Contratos e financeiro; publicidade, TV da academia, contrapartidas, eventos e relatórios; portal do patrocinador e renovação anual | **PLANEJADO** |
 
 **Roadmap futuro (após estabilização da v1):** integração WhatsApp Business API e e-mail na Central de Avisos (arquitetura já preparada, sem contratação) e reconhecimento visual de pets. A Academia Conecta (C22–C25) permanece como está, sem novas evoluções nesta etapa.

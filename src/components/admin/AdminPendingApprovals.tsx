@@ -15,6 +15,7 @@ import { ApprovalStatus } from '../../domain/models';
 import { listBenefitPartnersFromFirestore } from '../../services/benefitClubService';
 import { listPendingSubmissions } from '../../services/foodTruckSignupService';
 import { sponsorshipApi } from '../../services/sponsorshipService';
+import { contractsApi } from '../../services/sponsorshipContractsService';
 
 export type PendingSectionId =
   | 'settings'
@@ -40,21 +41,25 @@ export function useAdminPendingCounts(options: {
   const { tenantId, canSeeResidents, canSeeAdminQueues, isSuperAdmin } = options;
   const { residentDirectory, adminCommercialGuideItems, adminMemoryPhotos, adminGymProfessionals } =
     useTenant();
-  const [remote, setRemote] = useState<{ benefits: number; trucks: number; sponsors: number }>({
+  const [remote, setRemote] = useState<{ benefits: number; trucks: number; sponsors: number; contracts: number; overdue: number }>({
     benefits: 0,
     trucks: 0,
     sponsors: 0,
+    contracts: 0,
+    overdue: 0,
   });
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!canSeeAdminQueues) return;
     setLoading(true);
-    const [benefitsRes, trucksRes, sponsorsRes] = await Promise.allSettled([
+    const [benefitsRes, trucksRes, sponsorsRes, alertsRes] = await Promise.allSettled([
       listBenefitPartnersFromFirestore(tenantId),
       listPendingSubmissions(tenantId),
       isSuperAdmin ? sponsorshipApi.overview(tenantId) : Promise.resolve(null),
+      isSuperAdmin ? contractsApi.alerts(tenantId) : Promise.resolve(null),
     ]);
+    const alerts = alertsRes.status === 'fulfilled' ? alertsRes.value : null;
     setRemote({
       benefits:
         benefitsRes.status === 'fulfilled'
@@ -63,6 +68,8 @@ export function useAdminPendingCounts(options: {
       trucks: trucksRes.status === 'fulfilled' ? trucksRes.value.length : 0,
       sponsors:
         sponsorsRes.status === 'fulfilled' && sponsorsRes.value ? sponsorsRes.value.pendingReview : 0,
+      contracts: alerts ? alerts.contractsAwaitingApproval : 0,
+      overdue: alerts ? alerts.overdueCount : 0,
     });
     setLoading(false);
   }, [canSeeAdminQueues, isSuperAdmin, tenantId]);
@@ -101,7 +108,11 @@ export function useAdminPendingCounts(options: {
       );
     }
     if (isSuperAdmin) {
-      list.push({ section: 'sponsorship', label: 'Cadastros de patrocinadores', count: remote.sponsors });
+      list.push(
+        { section: 'sponsorship', label: 'Cadastros de patrocinadores', count: remote.sponsors },
+        { section: 'sponsorship', label: 'Contratos de patrocínio aguardando aprovação', count: remote.contracts },
+        { section: 'sponsorship', label: 'Parcelas de patrocínio em atraso', count: remote.overdue },
+      );
     }
     return list;
   }, [
@@ -176,7 +187,7 @@ export const AdminPendingApprovalsCard: React.FC<{
       </div>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {waiting.map((q) => (
-          <li key={q.section}>
+          <li key={q.label}>
             <button
               type="button"
               onClick={() => onOpen(q.section)}
