@@ -152,7 +152,7 @@ describe('Regras do Firestore e integração', () => {
   const rules = read('firestore.rules');
   it('enquete aceita kind/criteria e voto aceita choices', () => {
     expect(rules).toContain("data.kind in ['simple', 'contest']");
-    expect(rules).toContain("data.kind == 'contest') ? 30 : 8)");
+    expect(rules).toContain('data.options.size() <= 30');
     expect(rules).toMatch(/'optionId',\s*'choices',\s*'createdAt'/);
   });
   it('servidor registra as rotas de mídia das enquetes', () => {

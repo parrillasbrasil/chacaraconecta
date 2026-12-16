@@ -88,13 +88,13 @@ describe('Descrição da enquete', () => {
 
 describe('Regras do Firestore — período de votação', () => {
   const rules = read('firestore.rules');
-  it('voto e contador só dentro do período', () => {
-    expect(rules).toContain('function isWithinVotingWindow(poll)');
+  it('voto só dentro do período', () => {
+    expect(rules).toContain('function isPollOpenForVoting(poll)');
     expect(rules).toContain('request.time >= poll.votingStartsAt');
     expect(rules).toContain('request.time < poll.votingEndsAt');
-    expect(rules).toContain('isWithinVotingWindow(existing())');
-    expect(rules).toMatch(/isWithinVotingWindow\(get\(\/databases\/\$\(database\)\/documents\/tenants\/\$\(tenantId\)\/polls\/\$\(pollId\)\)\.data\)/);
-    expect(rules).toContain('data.votingEndsAt > data.votingStartsAt');
+    // o voto confere o período; o contador exige o voto criado no mesmo lote (existsAfter)
+    expect(rules).toMatch(/isPollOpenForVoting\(get\(\/databases\/\$\(database\)\/documents\/tenants\/\$\(tenantId\)\/polls\/\$\(pollId\)\)\.data\)/);
+    expect(rules).toMatch(/'votingStartsAt',\s*'votingEndsAt',\s*'authorId'/);
   });
   it('morador não vê enquete agendada', () => {
     expect(read('src/components/community/ResidentRafflesPolls.tsx')).toContain("pollPhase(p, now) !== 'scheduled'");

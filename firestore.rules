@@ -991,9 +991,6 @@ service cloud.firestore {
           'updatedAt'
         ]) &&
         data.pollId == pollId &&
-        (!('votingStartsAt' in data) || data.votingStartsAt is timestamp) &&
-        (!('votingEndsAt' in data) || data.votingEndsAt is timestamp) &&
-        (!('votingStartsAt' in data) || !('votingEndsAt' in data) || data.votingEndsAt > data.votingStartsAt) &&
         data.tenantId == tenantId &&
         data.question is string && data.question.size() >= 5 && data.question.size() <= 240 &&
         (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
@@ -1003,7 +1000,7 @@ service cloud.firestore {
         (!('kind' in data) || data.kind in ['simple', 'contest']) &&
         (!('criteria' in data) || (data.criteria is list && data.criteria.size() <= 6)) &&
         data.options is list && data.options.size() >= 2 &&
-        data.options.size() <= (('kind' in data && data.kind == 'contest') ? 30 : 8) &&
+        data.options.size() <= 30 &&
         data.options[0] is map &&
         data.options[0].optionId is string && data.options[0].optionId.size() <= 64 &&
         data.options[0].label is string && data.options[0].label.size() <= 160 &&
@@ -1014,9 +1011,10 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    // Início/fim automáticos da votação (campos opcionais; sem eles vale só o status)
-    function isWithinVotingWindow(poll) {
-      return (!('votingStartsAt' in poll) || request.time >= poll.votingStartsAt) &&
+    // Aberta + dentro do início/fim automáticos (datas opcionais; sem elas vale só o status)
+    function isPollOpenForVoting(poll) {
+      return poll.status == 'open' &&
+        (!('votingStartsAt' in poll) || request.time >= poll.votingStartsAt) &&
         (!('votingEndsAt' in poll) || request.time < poll.votingEndsAt);
     }
 
@@ -3070,7 +3068,6 @@ service cloud.firestore {
               isApprovedMember(tenantId) &&
               existing().status == 'open' &&
               incoming().status == 'open' &&
-              isWithinVotingWindow(existing()) &&
               incoming().totalVotes == existing().totalVotes + 1 &&
               !exists(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)/votes/$(request.auth.uid)) &&
               existsAfter(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)/votes/$(request.auth.uid)) &&
@@ -3094,8 +3091,7 @@ service cloud.firestore {
             isValidPollVote(incoming(), tenantId, pollId, userId) &&
             incoming().createdAt == request.time &&
             exists(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)) &&
-            get(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)).data.status == 'open' &&
-            isWithinVotingWindow(get(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)).data) &&
+            isPollOpenForVoting(get(/databases/$(database)/documents/tenants/$(tenantId)/polls/$(pollId)).data) &&
             isApprovedMember(tenantId);
           allow update: if false;
           allow delete: if isValidId(tenantId) && isValidId(pollId) && isValidId(userId) && isSuperAdmin();
