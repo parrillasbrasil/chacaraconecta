@@ -33,7 +33,7 @@ export function nameInitials(name: string): string {
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.18.0';
+export const APP_VERSION = '1.19.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -289,6 +289,13 @@ export type {
   FoodTruckSubmissionInput,
 } from '../../shared/foodTruckSignup';
 import { FOOD_PARTNER_CATEGORY_LABELS, type FoodPartnerCategory } from '../../shared/foodTruckSignup';
+import {
+  SIMPLE_MAX_OPTIONS,
+  validateContestFields,
+  type PollContestOption,
+  type PollCriterion,
+  type PollKind,
+} from '../../shared/pollContest';
 
 export interface FoodMenuItem {
   itemId: string;
@@ -590,11 +597,10 @@ export interface CommunityPoll {
   closesAt: string;
   status?: 'open' | 'closed';
   totalVotes: number;
-  options: Array<{
-    optionId: string;
-    label: string;
-    votes: number;
-  }>;
+  /** 'contest' = concurso com fotos/vídeos por participante e votação por quesitos. */
+  kind?: PollKind;
+  criteria?: PollCriterion[];
+  options: PollContestOption[];
   authorId?: string;
   isDemoData?: boolean;
 }
@@ -2472,7 +2478,9 @@ export interface PollUpsertInput {
   category: string;
   closesAt: string;
   status: 'open' | 'closed';
-  options: Array<{ optionId: string; label: string; votes: number }>;
+  kind?: PollKind;
+  criteria?: PollCriterion[];
+  options: PollContestOption[];
 }
 
 export function validatePollInput(
@@ -2501,8 +2509,15 @@ export function validatePollInput(
   if (!['open', 'closed'].includes(input.status)) {
     errors.push('Status da enquete inválido.');
   }
-  if (!Array.isArray(input.options) || input.options.length < 2 || input.options.length > 8) {
-    errors.push('Cadastre entre 2 e 8 opções de resposta.');
+  if (input.kind === 'contest') {
+    const contestError = validateContestFields(input.options, input.criteria || []);
+    if (contestError) errors.push(contestError);
+  } else if (
+    !Array.isArray(input.options) ||
+    input.options.length < 2 ||
+    input.options.length > SIMPLE_MAX_OPTIONS
+  ) {
+    errors.push(`Cadastre entre 2 e ${SIMPLE_MAX_OPTIONS} opções de resposta.`);
   } else {
     for (const opt of input.options) {
       if (!opt.label.trim() || opt.label.trim().length > 160) {

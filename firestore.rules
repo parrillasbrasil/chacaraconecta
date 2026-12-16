@@ -982,6 +982,8 @@ service cloud.firestore {
           'status',
           'options',
           'totalVotes',
+          'kind',
+          'criteria',
           'authorId',
           'createdAt',
           'updatedAt'
@@ -993,7 +995,10 @@ service cloud.firestore {
         data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
         data.closesAt is string && data.closesAt.size() >= 4 && data.closesAt.size() <= 40 &&
         data.status in ['open', 'closed'] &&
-        data.options is list && data.options.size() >= 2 && data.options.size() <= 8 &&
+        (!('kind' in data) || data.kind in ['simple', 'contest']) &&
+        (!('criteria' in data) || (data.criteria is list && data.criteria.size() <= 6)) &&
+        data.options is list && data.options.size() >= 2 &&
+        data.options.size() <= (('kind' in data && data.kind == 'contest') ? 30 : 8) &&
         data.options[0] is map &&
         data.options[0].optionId is string && data.options[0].optionId.size() <= 64 &&
         data.options[0].label is string && data.options[0].label.size() <= 160 &&
@@ -1019,8 +1024,10 @@ service cloud.firestore {
           'pollId',
           'userId',
           'optionId',
+          'choices',
           'createdAt'
         ]) &&
+        (!('choices' in data) || (data.choices is map && data.choices.size() >= 1 && data.choices.size() <= 6)) &&
         data.voteId == userId &&
         data.tenantId == tenantId &&
         data.pollId == pollId &&
@@ -3041,6 +3048,8 @@ service cloud.firestore {
                 'status',
                 'options',
                 'totalVotes',
+                'kind',
+                'criteria',
                 'updatedAt'
               ])
             ) ||

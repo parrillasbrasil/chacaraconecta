@@ -39,6 +39,60 @@ import {
   validateRaffleInput,
 } from '../domain/models';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import {
+  applyContestVote,
+  validateContestChoices,
+  type PollContestOption,
+  type PollCriterion,
+  type PollMediaItem,
+} from '../../shared/pollContest';
+
+function parsePollOption(o: Record<string, unknown>, idx: number): PollContestOption {
+  const option: PollContestOption = {
+    optionId: String(o.optionId || `opt-${idx + 1}`),
+    label: String(o.label || ''),
+    votes: Number(o.votes || 0),
+  };
+  if (typeof o.description === 'string' && o.description) option.description = o.description;
+  if (Array.isArray(o.media)) {
+    option.media = (o.media as Array<Record<string, unknown>>)
+      .filter((m) => m && typeof m.url === 'string')
+      .map((m) => ({ type: m.type as PollMediaItem['type'], url: String(m.url) }));
+  }
+  if (o.criteriaVotes && typeof o.criteriaVotes === 'object') {
+    const cv: Record<string, number> = {};
+    for (const [k, v] of Object.entries(o.criteriaVotes as Record<string, unknown>)) cv[k] = Number(v || 0);
+    option.criteriaVotes = cv;
+  }
+  return option;
+}
+
+function parseCriteria(raw: unknown): PollCriterion[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return (raw as Array<Record<string, unknown>>).map((c, idx) => ({
+    criterionId: String(c.criterionId || `q${idx + 1}`),
+    label: String(c.label || ''),
+  }));
+}
+
+/** Grava só os campos conhecidos da opção (Firestore recusa `undefined`). */
+function serializePollOption(opt: PollContestOption, idx: number, isContest: boolean, keepVotes: boolean) {
+  const out: Record<string, unknown> = {
+    optionId: opt.optionId.replace(/[^a-zA-Z0-9_-]/g, '') || `opt-${idx + 1}`,
+    label: opt.label.trim().slice(0, 160),
+    votes: keepVotes ? Math.max(0, Math.floor(opt.votes || 0)) : 0,
+  };
+  if (isContest) {
+    out.description = (opt.description || '').trim().slice(0, 400);
+    out.media = (opt.media || []).map((m) => ({ type: m.type, url: m.url }));
+    const cv: Record<string, number> = {};
+    if (keepVotes) {
+      for (const [k, v] of Object.entries(opt.criteriaVotes || {})) cv[k] = Math.max(0, Math.floor(v || 0));
+    }
+    out.criteriaVotes = cv;
+  }
+  return out;
+}
 
 function tsToIso(value: unknown): string | undefined {
   if (!value) return undefined;
@@ -188,11 +242,9 @@ export async function listTenantPollsFromFirestore(tenantId: string): Promise<Co
           closesAt: String(data.closesAt || ''),
           status: (data.status === 'closed' ? 'closed' : 'open') as 'open' | 'closed',
           totalVotes: Number(data.totalVotes || 0),
-          options: rawOptions.map((o: Record<string, unknown>, idx: number) => ({
-            optionId: String(o.optionId || `opt-${idx + 1}`),
-            label: String(o.label || ''),
-            votes: Number(o.votes || 0),
-          })),
+          kind: (data.kind === 'contest' ? 'contest' : 'simple') as CommunityPoll['kind'],
+          criteria: parseCriteria(data.criteria),
+          options: rawOptions.map((o: Record<string, unknown>, idx: number) => parsePollOption(o, idx)),
           authorId: data.authorId ? String(data.authorId) : undefined,
           isDemoData: false,
         };
@@ -215,14 +267,37 @@ export async function savePollInFirestore(
   const path = `tenants/${input.tenantId}/polls/${input.pollId}`;
   const ref = doc(db, 'tenants', input.tenantId, 'polls', input.pollId);
   try {
-    const normalizedOptions = input.options.map((opt, idx) => ({
-      optionId: opt.optionId.replace(/[^a-zA-Z0-9_-]/g, '') || `opt-${idx + 1}`,
-      label: opt.label.trim().slice(0, 160),
-      votes: Math.max(0, Math.floor(opt.votes || 0)),
+    const isContest = input.kind === 'contest';
+    const normalizedOptions = input.options.map((opt, idx) =>
+      serializePollOption(opt, idx, isContest, true),
+    );
+    const criteria = (input.criteria || []).map((c) => ({
+      criterionId: c.criterionId,
+      label: c.label.trim().slice(0, 60),
     }));
-    const totalVotes = normalizedOptions.reduce((sum, o) => sum + o.votes, 0);
 
     if (isUpdate) {
+      // No concurso, totalVotes = nº de votantes (não a soma das opções); preserva o valor salvo
+      let totalVotes = normalizedOptions.reduce((sum, o) => sum + Number(o.votes || 0), 0);
+      if (isContest) {
+        // Usa a contagem mais recente do banco (votos podem ter chegado enquanto o gestor editava)
+        const snap = await getDoc(ref);
+        const latest = snap.data() || {};
+        totalVotes = Number(latest.totalVotes || 0);
+        const latestById = new Map<string, PollContestOption>(
+          (Array.isArray(latest.options) ? latest.options : []).map(
+            (o: Record<string, unknown>, idx: number) => {
+              const parsed = parsePollOption(o, idx);
+              return [parsed.optionId, parsed] as const;
+            },
+          ),
+        );
+        for (const o of normalizedOptions) {
+          const fresh = latestById.get(String(o.optionId));
+          o.votes = fresh ? Math.max(0, Math.floor(fresh.votes || 0)) : 0;
+          o.criteriaVotes = fresh?.criteriaVotes || {};
+        }
+      }
       const updatePayload: Record<string, unknown> = {
         question: input.question.trim(),
         category: input.category.trim(),
@@ -230,6 +305,8 @@ export async function savePollInFirestore(
         status: input.status,
         options: normalizedOptions,
         totalVotes,
+        kind: isContest ? 'contest' : 'simple',
+        criteria: isContest ? criteria : [],
         updatedAt: serverTimestamp(),
       };
       if (input.description !== undefined) {
@@ -251,8 +328,10 @@ export async function savePollInFirestore(
         category: input.category.trim(),
         closesAt: input.closesAt.trim(),
         status: input.status,
-        options: normalizedOptions.map((o) => ({ ...o, votes: 0 })),
+        options: input.options.map((opt, idx) => serializePollOption(opt, idx, isContest, false)),
         totalVotes: 0,
+        kind: isContest ? 'contest' : 'simple',
+        criteria: isContest ? criteria : [],
         authorId: user.uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -379,6 +458,93 @@ export async function castAnonymousPollVoteInFirestore(
       };
     }
     return { ok: false, message: 'Não foi possível registrar seu voto agora. Tente novamente.' };
+  }
+}
+
+/**
+ * Voto de concurso: um participante por quesito, tudo num lote atômico.
+ * Guarda as escolhas no voto (anônimo para os outros moradores) e soma nas opções.
+ */
+export async function castContestPollVoteInFirestore(
+  tenantId: string,
+  poll: CommunityPoll,
+  choices: Record<string, string>,
+): Promise<{ ok: boolean; message: string }> {
+  const user = auth.currentUser;
+  if (!user) return { ok: false, message: 'Entre com sua conta de morador para votar.' };
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return { ok: false, message: 'Sem internet. Conecte-se para registrar seu voto.' };
+  }
+  if (poll.status === 'closed') return { ok: false, message: 'Esta votação já foi encerrada.' };
+
+  const voteRef = doc(db, 'tenants', tenantId, 'polls', poll.pollId, 'votes', user.uid);
+  const pollRef = doc(db, 'tenants', tenantId, 'polls', poll.pollId);
+  try {
+    const existingVote = await getDoc(voteRef);
+    if (existingVote.exists()) return { ok: false, message: 'Seu voto nesta votação já foi registrado.' };
+    const latestSnap = await getDoc(pollRef);
+    if (!latestSnap.exists()) return { ok: false, message: 'Votação não encontrada.' };
+    const latest = latestSnap.data();
+    if (latest.status !== 'open') return { ok: false, message: 'Esta votação já foi encerrada.' };
+    const latestOptions = (Array.isArray(latest.options) ? latest.options : []).map(
+      (o: Record<string, unknown>, idx: number) => parsePollOption(o, idx),
+    );
+    const criteria = parseCriteria(latest.criteria) || [];
+    const choiceError = validateContestChoices(choices, latestOptions, criteria);
+    if (choiceError) return { ok: false, message: choiceError };
+
+    // Regrava as opções preservando todos os campos (fotos, vídeos, descrição)
+    const rawOptions = (Array.isArray(latest.options) ? latest.options : []) as Array<Record<string, unknown>>;
+    const counted = applyContestVote(latestOptions, choices);
+    const updatedOptions = rawOptions.map((raw, idx) => ({
+      ...raw,
+      votes: counted[idx].votes,
+      criteriaVotes: counted[idx].criteriaVotes || {},
+    }));
+
+    const cleanChoices: Record<string, string> = {};
+    for (const c of criteria) cleanChoices[c.criterionId] = choices[c.criterionId];
+
+    const batch = writeBatch(db);
+    batch.set(voteRef, {
+      voteId: user.uid,
+      tenantId,
+      pollId: poll.pollId,
+      userId: user.uid,
+      optionId: cleanChoices[criteria[0].criterionId],
+      choices: cleanChoices,
+      createdAt: serverTimestamp(),
+    });
+    batch.update(pollRef, {
+      options: updatedOptions,
+      totalVotes: Number(latest.totalVotes || 0) + 1,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+    return { ok: true, message: 'Voto registrado! O resultado sai quando a votação for encerrada.' };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('permission-denied') || msg.includes('PERMISSION_DENIED')) {
+      return { ok: false, message: 'Apenas moradores aprovados podem votar (ou seu voto já foi computado).' };
+    }
+    return { ok: false, message: 'Não foi possível registrar seu voto agora. Tente novamente.' };
+  }
+}
+
+/** Escolhas que o próprio morador fez num concurso (para mostrar "seu voto"). */
+export async function fetchResidentContestChoicesFromFirestore(
+  tenantId: string,
+  pollId: string,
+  userId: string,
+): Promise<Record<string, string> | null> {
+  try {
+    const snap = await getDoc(doc(db, 'tenants', tenantId, 'polls', pollId, 'votes', userId));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    if (data.choices && typeof data.choices === 'object') return data.choices as Record<string, string>;
+    return data.optionId ? { _: String(data.optionId) } : null;
+  } catch {
+    return null;
   }
 }
 

@@ -18,6 +18,7 @@ import {
   registerCommunicationManagerRoutes,
 } from './server/communicationManagers/routes';
 import { registerMenuUploadRoutes, registerNoticeImageRoutes } from './server/menuUploads';
+import { registerPollMediaRoutes } from './server/pollMedia';
 import {
   registerEventCoverRoutes,
   registerFoodLogoRoutes,
@@ -42,7 +43,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.18.0';
+const SERVER_VERSION = '1.19.0';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1059,6 +1060,12 @@ async function startServer() {
     verifyIdToken: verifyFirebaseIdToken,
   });
   registerFoodLogoRoutes(app, {
+    projectId: firebaseProjectId,
+    databaseId: firestoreDatabaseId,
+    verifyIdToken: verifyFirebaseIdToken,
+  });
+  // Fotos e vídeos dos participantes das enquetes-concurso (vídeo enviado em partes)
+  registerPollMediaRoutes(app, {
     projectId: firebaseProjectId,
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,

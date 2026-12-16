@@ -45,6 +45,9 @@ import {
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
 import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
+import type { PollContestOption, PollCriterion, PollKind } from '../../../shared/pollContest';
+import { AdminPollContestEditor, newContestOption, newCriterion } from './AdminPollContestEditor';
+import { mediaSummary, PollContestResults } from '../polls/PollContestParts';
 
 type ManagerTab = 'raffles' | 'polls';
 
@@ -90,6 +93,10 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
   const [pollClosesAt, setPollClosesAt] = useState('2027-01-31');
   const [pollStatus, setPollStatus] = useState<'open' | 'closed'>('open');
   const [pollOptionLabels, setPollOptionLabels] = useState<string[]>(['', '', '']);
+  const [pollKind, setPollKind] = useState<PollKind>('simple');
+  const [contestCriteria, setContestCriteria] = useState<PollCriterion[]>([]);
+  const [contestOptions, setContestOptions] = useState<PollContestOption[]>([]);
+  const [contestUploading, setContestUploading] = useState(false);
 
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -241,6 +248,10 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
       });
       return;
     }
+    if (pollKind === 'contest') {
+      await saveContestPoll();
+      return;
+    }
     const cleanOptions = pollOptionLabels
       .map((lbl, idx) => ({
         optionId: `opt-${idx + 1}`,
@@ -271,6 +282,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
           category: pollCategory,
           closesAt: pollClosesAt,
           status: pollStatus,
+          kind: 'simple',
           options: mergedOptions,
         },
         Boolean(editingPollId),
@@ -285,6 +297,91 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
       setBusyAction(false);
     }
   };
+
+  const saveContestPoll = async () => {
+    if (contestUploading) {
+      setBanner({ type: 'error', message: 'Aguarde terminar o envio das fotos e vídeos.' });
+      return;
+    }
+    const options = contestOptions
+      .map((o) => ({ ...o, label: o.label.trim(), description: (o.description || '').trim() }))
+      .filter((o) => o.label.length > 0 || (o.media || []).length > 0);
+    const unnamed = options.find((o) => !o.label);
+    if (unnamed) {
+      setBanner({ type: 'error', message: 'Há participante com fotos/vídeos mas sem nome.' });
+      return;
+    }
+    const criteria = contestCriteria
+      .map((c) => ({ ...c, label: c.label.trim() }))
+      .filter((c) => c.label.length > 0);
+    setBusyAction(true);
+    try {
+      const pollId =
+        editingPollId || `poll-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const res = await savePollInFirestore(
+        {
+          pollId,
+          tenantId: activeTenant.tenantId,
+          question: pollQuestion,
+          description: pollDesc || undefined,
+          category: pollCategory,
+          closesAt: pollClosesAt,
+          status: pollStatus,
+          kind: 'contest',
+          criteria,
+          options,
+        },
+        Boolean(editingPollId),
+      );
+      setBanner({ type: res.ok ? 'success' : 'error', message: res.message });
+      if (res.ok) {
+        setShowPollForm(false);
+        setEditingPollId(null);
+        await loadAll();
+      }
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const startNewPoll = (kind: PollKind) => {
+    setEditingPollId(null);
+    setPollKind(kind);
+    setPollDesc('');
+    setPollStatus('open');
+    setPollOptionLabels(['', '', '']);
+    if (kind === 'contest') {
+      setPollQuestion('Casa mais decorada de Natal');
+      setPollCategory('Concurso');
+      setContestCriteria([newCriterion('Criatividade'), newCriterion('Iluminação'), newCriterion('Tema natalino')]);
+      setContestOptions([newContestOption(), newContestOption()]);
+    } else {
+      setPollQuestion('');
+      setPollCategory('Curadoria de Eventos');
+      setContestCriteria([]);
+      setContestOptions([]);
+    }
+    setShowPollForm(true);
+  };
+
+  const startEditPoll = (poll: CommunityPoll) => {
+    setEditingPollId(poll.pollId);
+    setPollKind(poll.kind === 'contest' ? 'contest' : 'simple');
+    setPollQuestion(poll.question);
+    setPollDesc(poll.description || '');
+    setPollCategory(poll.category);
+    setPollClosesAt(poll.closesAt);
+    setPollStatus(poll.status || 'open');
+    setPollOptionLabels(poll.options.map((o) => o.label));
+    setContestCriteria(poll.criteria || []);
+    setContestOptions(poll.options.map((o) => ({ ...o, media: [...(o.media || [])] })));
+    setShowPollForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const editingPollHasVotes = Boolean(
+    editingPollId && (polls.find((p) => p.pollId === editingPollId)?.totalVotes || 0) > 0,
+  );
 
   if (!canManage) {
     return (
@@ -339,13 +436,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                 setRaffleStatus('open');
                 setShowRaffleForm(true);
               } else {
-                setEditingPollId(null);
-                setPollQuestion('');
-                setPollDesc('');
-                setPollCategory('Curadoria de Eventos');
-                setPollStatus('open');
-                setPollOptionLabels(['', '', '']);
-                setShowPollForm(true);
+                startNewPoll('simple');
               }
             }}
             className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] inline-flex items-center gap-1.5 cursor-pointer"
@@ -353,6 +444,16 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
             <Plus className="w-4 h-4 text-[#8BC34A]" />
             <span>{tab === 'raffles' ? 'Novo Sorteio' : 'Nova Enquete'}</span>
           </button>
+          {tab === 'polls' && (
+            <button
+              type="button"
+              onClick={() => startNewPoll('contest')}
+              className="px-4 py-2 rounded-xl bg-[#2F7D24] text-white text-xs font-semibold hover:bg-[#276B1E] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Award className="w-4 h-4" />
+              <span>Novo Concurso</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -771,7 +872,13 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A]">
-                  {editingPollId ? 'Editar Enquete' : 'Nova Enquete Comunitária (Voto Único Anônimo)'}
+                  {editingPollId
+                    ? pollKind === 'contest'
+                      ? 'Editar Concurso'
+                      : 'Editar Enquete'
+                    : pollKind === 'contest'
+                      ? 'Novo Concurso com Fotos e Vídeos'
+                      : 'Nova Enquete Comunitária (Voto Único Anônimo)'}
                 </h3>
                 <button
                   type="button"
@@ -781,9 +888,33 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                   Cancelar
                 </button>
               </div>
+              {!editingPollId && (
+                <div className="grid grid-cols-2 gap-2 text-xs" role="radiogroup" aria-label="Tipo de votação">
+                  {([
+                    ['simple', 'Enquete simples', 'Uma pergunta, o morador escolhe uma opção.'],
+                    ['contest', 'Concurso com fotos e vídeos', 'Participantes com mídia; voto por quesitos.'],
+                  ] as const).map(([value, title, hint]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={pollKind === value}
+                      onClick={() => startNewPoll(value)}
+                      className={`text-left rounded-2xl border p-3 cursor-pointer ${
+                        pollKind === value ? 'border-[#0B3B5A] bg-[#0B3B5A]/5' : 'border-[#0B3B5A]/15 hover:border-[#2F7D24]'
+                      }`}
+                    >
+                      <div className="font-semibold text-[#0B3B5A]">{title}</div>
+                      <div className="text-[11px] text-[#16232D]/60 mt-0.5">{hint}</div>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="md:col-span-2">
-                  <label className="block font-semibold text-[#0B3B5A] mb-1">Pergunta</label>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">
+                    {pollKind === 'contest' ? 'Nome do concurso' : 'Pergunta'}
+                  </label>
                   <input
                     required
                     maxLength={240}
@@ -840,6 +971,17 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                 </div>
               </div>
 
+              {pollKind === 'contest' ? (
+                <AdminPollContestEditor
+                  tenantId={activeTenant.tenantId}
+                  criteria={contestCriteria}
+                  onCriteriaChange={setContestCriteria}
+                  options={contestOptions}
+                  onOptionsChange={setContestOptions}
+                  onBusyChange={setContestUploading}
+                  hasVotes={editingPollHasVotes}
+                />
+              ) : (
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <label className="font-semibold text-[#0B3B5A]">Opções de Voto (2 a 8)</label>
@@ -880,14 +1022,23 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                   </div>
                 ))}
               </div>
+              )}
 
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  disabled={busyAction}
+                  disabled={busyAction || contestUploading}
                   className="px-5 py-2.5 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73] disabled:opacity-50 cursor-pointer"
                 >
-                  {busyAction ? 'Salvando...' : 'Publicar Enquete'}
+                  {busyAction
+                    ? 'Salvando...'
+                    : contestUploading
+                      ? 'Aguardando envios...'
+                      : editingPollId
+                        ? 'Salvar alterações'
+                        : pollKind === 'contest'
+                          ? 'Publicar Concurso'
+                          : 'Publicar Enquete'}
                 </button>
               </div>
             </form>
@@ -915,6 +1066,34 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                   </div>
                 </div>
 
+                {poll.kind === 'contest' ? (
+                  <div className="space-y-3">
+                    <div className="text-[11px] text-[#16232D]/70">
+                      Concurso · {poll.options.length} participantes · {(poll.criteria || []).length} quesitos
+                      {' · '}
+                      {poll.options.reduce((n, o) => n + (o.media || []).length, 0)} arquivos de mídia
+                    </div>
+                    <details className="text-xs">
+                      <summary className="cursor-pointer text-[#0B3B5A] font-semibold">Participantes e mídia</summary>
+                      <ul className="mt-2 space-y-1">
+                        {poll.options.map((o) => (
+                          <li key={o.optionId} className="flex justify-between gap-2 text-[#16232D]/80">
+                            <span>{o.label}</span>
+                            <span className="text-[#16232D]/50 shrink-0">{mediaSummary(o.media)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                    <PollContestResults
+                      options={poll.options}
+                      criteria={poll.criteria || []}
+                      totalVoters={poll.totalVotes}
+                    />
+                    <p className="text-[11px] text-[#16232D]/50">
+                      Apuração ao vivo visível só para a gestão. Moradores veem o resultado quando você encerrar.
+                    </p>
+                  </div>
+                ) : (
                 <div className="space-y-2">
                   {poll.options.map((opt) => {
                     const pct =
@@ -934,6 +1113,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                     );
                   })}
                 </div>
+                )}
 
                 <div className="flex items-center justify-between pt-2 border-t border-[#0B3B5A]/10 text-xs">
                   <span className="text-[#16232D]/60 inline-flex items-center gap-1">
@@ -954,6 +1134,8 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                               category: poll.category,
                               closesAt: poll.closesAt,
                               status: (poll.status || 'open') === 'open' ? 'closed' : 'open',
+                              kind: poll.kind === 'contest' ? 'contest' : 'simple',
+                              criteria: poll.criteria,
                               options: poll.options,
                             },
                             true,
@@ -963,6 +1145,13 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                         className="px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] font-semibold hover:bg-[#F1F6F6] cursor-pointer"
                       >
                         {(poll.status || 'open') === 'open' ? 'Encerrar' : 'Reabrir'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startEditPoll(poll)}
+                        className="px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] font-semibold hover:bg-[#F1F6F6] cursor-pointer"
+                      >
+                        {poll.kind === 'contest' ? 'Editar / mídia' : 'Editar'}
                       </button>
                       <button
                         type="button"

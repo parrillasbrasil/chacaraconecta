@@ -523,8 +523,10 @@
         "category": { "type": "string", "minLength": 2, "maxLength": 60 },
         "closesAt": { "type": "string", "minLength": 4, "maxLength": 40 },
         "status": { "type": "string", "enum": ["open", "closed"] },
-        "options": { "type": "array" },
+        "options": { "type": "array", "description": "Opções/participantes. No concurso: description, media [{type,url}] e criteriaVotes {quesito: n}." },
         "totalVotes": { "type": "number" },
+        "kind": { "type": "string", "enum": ["simple", "contest"] },
+        "criteria": { "type": "array", "description": "Quesitos do concurso [{criterionId,label}] (até 6)." },
         "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
       },
       "required": ["pollId", "tenantId", "question", "category", "closesAt", "status", "options", "totalVotes", "authorId"]
@@ -538,7 +540,8 @@
         "tenantId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "pollId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "optionId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+        "optionId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "choices": { "type": "object", "description": "Concurso: quesito → participante escolhido (até 6)." }
       },
       "required": ["voteId", "tenantId", "pollId", "userId", "optionId"]
     },

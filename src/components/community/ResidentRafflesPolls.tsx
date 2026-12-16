@@ -28,6 +28,8 @@ import {
 } from '../../domain/models';
 import {
   castAnonymousPollVoteInFirestore,
+  castContestPollVoteInFirestore,
+  fetchResidentContestChoicesFromFirestore,
   enterCommunityRaffleInFirestore,
   fetchResidentPollVoteFromFirestore,
   fetchResidentRaffleEntryFromFirestore,
@@ -37,6 +39,8 @@ import {
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
 import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
+import { applyContestVote } from '../../../shared/pollContest';
+import { ResidentPollContestCard } from './ResidentPollContestCard';
 
 export const ResidentRafflesPolls: React.FC = () => {
   const { activeTenant, firebaseUser, approvalStatus, residentMembership } = useTenant();
@@ -48,6 +52,7 @@ export const ResidentRafflesPolls: React.FC = () => {
   const [polls, setPolls] = useState<CommunityPoll[]>(() => (allowDemo ? DEMO_POLLS : []));
   const [raffles, setRaffles] = useState<CommunityRaffle[]>(() => (allowDemo ? DEMO_RAFFLES : []));
   const [myPollVotes, setMyPollVotes] = useState<Record<string, string>>({});
+  const [myContestChoices, setMyContestChoices] = useState<Record<string, Record<string, string>>>({});
   const [myRaffleEntries, setMyRaffleEntries] = useState<Record<string, RaffleEntryRecord>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
@@ -70,7 +75,17 @@ export const ResidentRafflesPolls: React.FC = () => {
     setRaffles(activeRaffles);
 
     const voteMap: Record<string, string> = {};
+    const contestMap: Record<string, Record<string, string>> = {};
     for (const p of livePolls) {
+      if (p.kind === 'contest') {
+        const choices = await fetchResidentContestChoicesFromFirestore(
+          activeTenant.tenantId,
+          p.pollId,
+          firebaseUser.uid,
+        );
+        if (choices) contestMap[p.pollId] = choices;
+        continue;
+      }
       const voted = await fetchResidentPollVoteFromFirestore(
         activeTenant.tenantId,
         p.pollId,
@@ -79,6 +94,7 @@ export const ResidentRafflesPolls: React.FC = () => {
       if (voted) voteMap[p.pollId] = voted;
     }
     setMyPollVotes(voteMap);
+    setMyContestChoices(contestMap);
 
     const entryMap: Record<string, RaffleEntryRecord> = {};
     for (const r of liveRaffles) {
@@ -123,6 +139,31 @@ export const ResidentRafflesPolls: React.FC = () => {
     setBusyId(poll.pollId);
     try {
       const res = await castAnonymousPollVoteInFirestore(activeTenant.tenantId, poll, optionId);
+      setFeedback({ type: res.ok ? 'success' : 'error', message: res.message });
+      if (res.ok) await loadData();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleContestVote = async (poll: CommunityPoll, choices: Record<string, string>) => {
+    setFeedback(null);
+    if (myContestChoices[poll.pollId]) return;
+    if (poll.isDemoData || !isApproved) {
+      setMyContestChoices((prev) => ({ ...prev, [poll.pollId]: choices }));
+      setPolls((prev) =>
+        prev.map((p) =>
+          p.pollId !== poll.pollId
+            ? p
+            : { ...p, totalVotes: p.totalVotes + 1, options: applyContestVote(p.options, choices) },
+        ),
+      );
+      setFeedback({ type: 'success', message: 'Voto registrado no modo demonstrativo.' });
+      return;
+    }
+    setBusyId(poll.pollId);
+    try {
+      const res = await castContestPollVoteInFirestore(activeTenant.tenantId, poll, choices);
       setFeedback({ type: res.ok ? 'success' : 'error', message: res.message });
       if (res.ok) await loadData();
     } finally {
@@ -289,6 +330,17 @@ export const ResidentRafflesPolls: React.FC = () => {
           <span>Enquetes da Comunidade</span>
         </div>
         {polls.map((poll) => {
+          if (poll.kind === 'contest') {
+            return (
+              <ResidentPollContestCard
+                key={poll.pollId}
+                poll={poll}
+                myChoices={myContestChoices[poll.pollId] || null}
+                busy={busyId === poll.pollId}
+                onConfirm={(choices) => handleContestVote(poll, choices)}
+              />
+            );
+          }
           const userVotedOption = myPollVotes[poll.pollId];
           const isClosed = poll.status === 'closed';
           return (

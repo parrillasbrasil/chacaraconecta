@@ -4,6 +4,19 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.19.0] — Enquete em formato de concurso (fotos, vídeos e quesitos)
+
+### Adicionado
+- **Novo Concurso** em Sorteios e Enquetes (ex.: "Casa mais decorada"): até 30 participantes, cada um com nome, descrição, até 10 fotos e até 3 vídeos (arquivo enviado ou link do YouTube/Vimeo).
+- **Votação por quesitos** (1 a 6, ex.: Criatividade, Iluminação, Tema): o morador vê fotos e vídeos de cada participante, escolhe um participante por quesito e confirma tudo de uma vez. Voto único e anônimo.
+- **Resultado**: classificação geral (soma dos quesitos) e pódio de cada quesito. A gestão acompanha ao vivo; o morador só vê quando a votação é encerrada.
+- **Editar concurso** depois de publicado (incluir fotos e vídeos, renomear, reordenar); os votos já registrados são preservados.
+- Envio de vídeo em partes de 8 MB (até 500 MB, MP4/MOV/WebM) com barra de progresso e nova tentativa automática; vídeo servido com avanço/retrocesso.
+
+### Segurança
+- Tipo do arquivo conferido pelo conteúdo; envio de vídeo amarrado ao usuário; só os papéis que gerenciam enquetes enviam mídia.
+- Regras: enquete aceita `kind`/`criteria` (concurso até 30 opções; simples continua até 8); voto aceita `choices` (até 6 quesitos).
+
 ## [1.18.0] — Gestão de Patrocínios (Fase 2): contratos e financeiro
 
 ### Adicionado
