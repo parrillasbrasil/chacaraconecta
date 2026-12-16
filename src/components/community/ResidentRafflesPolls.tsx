@@ -367,7 +367,7 @@ export const ResidentRafflesPolls: React.FC = () => {
                   {poll.question}
                 </h3>
                 {poll.description && (
-                  <p className="text-xs text-[#16232D]/70 mt-1">{poll.description}</p>
+                  <p className="text-xs text-[#16232D]/70 mt-1 whitespace-pre-line">{poll.description}</p>
                 )}
               </div>
               <div className="space-y-2.5">

@@ -290,6 +290,7 @@ export type {
 } from '../../shared/foodTruckSignup';
 import { FOOD_PARTNER_CATEGORY_LABELS, type FoodPartnerCategory } from '../../shared/foodTruckSignup';
 import {
+  POLL_DESCRIPTION_MAX,
   SIMPLE_MAX_OPTIONS,
   validateContestFields,
   validatePollSchedule,
@@ -2504,8 +2505,8 @@ export function validatePollInput(
   if (q.length < 5 || q.length > 240) {
     errors.push('A pergunta da enquete deve ter entre 5 e 240 caracteres.');
   }
-  if (input.description && input.description.trim().length > 600) {
-    errors.push('A descrição complementar deve ter no máximo 600 caracteres.');
+  if (input.description && input.description.trim().length > POLL_DESCRIPTION_MAX) {
+    errors.push(`A descrição deve ter no máximo ${POLL_DESCRIPTION_MAX} caracteres.`);
   }
   if (input.category.trim().length < 2 || input.category.trim().length > 60) {
     errors.push('Informe a categoria da enquete (entre 2 e 60 caracteres).');

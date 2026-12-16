@@ -66,6 +66,26 @@ describe('Fase da votação', () => {
   });
 });
 
+describe('Descrição da enquete', () => {
+  const base = {
+    pollId: 'poll-natal',
+    tenantId: 'chacara-das-nascentes',
+    question: 'Casa mais decorada',
+    category: 'Concurso',
+    closesAt: '2026-12-24',
+    status: 'open' as const,
+    options: [
+      { optionId: 'a', label: 'A', votes: 0 },
+      { optionId: 'b', label: 'B', votes: 0 },
+    ],
+  };
+  it('aceita descrição longa com várias linhas (até 2000) e recusa acima', () => {
+    expect(validatePollInput({ ...base, description: ['Regras:', 'linha 2'].join(String.fromCharCode(10)).repeat(100) }).valid).toBe(true);
+    expect(validatePollInput({ ...base, description: 'x'.repeat(2001) }).errors[0]).toMatch(/2000/);
+    expect(read('firestore.rules')).toContain('data.description.size() <= 2000');
+  });
+});
+
 describe('Regras do Firestore — período de votação', () => {
   const rules = read('firestore.rules');
   it('voto e contador só dentro do período', () => {

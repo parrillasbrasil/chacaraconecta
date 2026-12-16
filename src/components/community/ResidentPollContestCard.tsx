@@ -52,7 +52,9 @@ export const ResidentPollContestCard: React.FC<Props> = ({ poll, myChoices, busy
           </span>
         </div>
         <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">{poll.question}</h3>
-        {poll.description && <p className="text-xs text-[#16232D]/70 mt-1">{poll.description}</p>}
+        {poll.description && (
+          <p className="text-sm text-[#16232D]/80 mt-1.5 whitespace-pre-line leading-relaxed">{poll.description}</p>
+        )}
         {criteria.length > 0 && (
           <p className="text-[11px] text-[#16232D]/60 mt-1.5">
             Quesitos: {criteria.map((c) => c.label).join(' · ')}

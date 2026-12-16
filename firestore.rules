@@ -996,7 +996,7 @@ service cloud.firestore {
         (!('votingStartsAt' in data) || !('votingEndsAt' in data) || data.votingEndsAt > data.votingStartsAt) &&
         data.tenantId == tenantId &&
         data.question is string && data.question.size() >= 5 && data.question.size() <= 240 &&
-        (!('description' in data) || (data.description is string && data.description.size() <= 600)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
         data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
         data.closesAt is string && data.closesAt.size() >= 4 && data.closesAt.size() <= 40 &&
         data.status in ['open', 'closed'] &&

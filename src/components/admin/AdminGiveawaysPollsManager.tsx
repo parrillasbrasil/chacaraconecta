@@ -48,6 +48,7 @@ import { useTenant } from '../../context/TenantContext';
 import {
   formatPollDateTime,
   isoToLocalInput,
+  POLL_DESCRIPTION_MAX,
   localInputToIso,
   pollPhase,
   type PollContestOption,
@@ -333,7 +334,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
           pollId,
           tenantId: activeTenant.tenantId,
           question: pollQuestion,
-          description: pollDesc || undefined,
+          description: pollDesc,
           category: pollCategory,
           ...schedule,
           status: pollStatus,
@@ -378,7 +379,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
           pollId,
           tenantId: activeTenant.tenantId,
           question: pollQuestion,
-          description: pollDesc || undefined,
+          description: pollDesc,
           category: pollCategory,
           ...schedule,
           status: pollStatus,
@@ -994,16 +995,25 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block font-semibold text-[#0B3B5A] mb-1">
-                    Contexto opcional
+                  <label className="flex justify-between font-semibold text-[#0B3B5A] mb-1">
+                    <span>Descrição (opcional)</span>
+                    <span className="font-normal text-[#16232D]/50 font-mono">
+                      {pollDesc.length}/{POLL_DESCRIPTION_MAX}
+                    </span>
                   </label>
-                  <input
-                    maxLength={600}
+                  <textarea
+                    maxLength={POLL_DESCRIPTION_MAX}
+                    rows={4}
                     value={pollDesc}
                     onChange={(e) => setPollDesc(e.target.value)}
-                    placeholder="Informações rápidas sobre a escolha comunitária..."
-                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5"
+                    placeholder={
+                      pollKind === 'contest'
+                        ? 'Ex.: Vote nas casas mais bem decoradas do condomínio! Veja as fotos e vídeos de cada casa e escolha uma em cada quesito. O resultado sai no dia 25, e a casa vencedora ganha...'
+                        : 'Explique a votação para os moradores: o que está sendo decidido, prazos, regras...'
+                    }
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 resize-y"
                   />
+                  <p className="text-[11px] text-[#16232D]/60 mt-1">Aparece para os moradores logo abaixo do título. Pode usar várias linhas.</p>
                 </div>
                 <div>
                   <label className="block font-semibold text-[#0B3B5A] mb-1">Categoria</label>
@@ -1141,6 +1151,11 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                     <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">
                       {poll.question}
                     </h3>
+                    {poll.description && (
+                      <p className="text-xs text-[#16232D]/70 mt-1 whitespace-pre-line line-clamp-3">
+                        {poll.description}
+                      </p>
+                    )}
                   </div>
                   <div className="font-mono text-xs text-right text-[#0B3B5A] shrink-0">
                     <div className="text-xl font-semibold">{poll.totalVotes}</div>

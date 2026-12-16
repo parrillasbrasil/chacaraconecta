@@ -37,6 +37,8 @@ export const CONTEST_MAX_IMAGES = 10;
 export const CONTEST_MAX_VIDEOS = 3;
 export const CONTEST_OPTION_DESCRIPTION_MAX = 400;
 export const SIMPLE_MAX_OPTIONS = 8;
+/** Descrição da enquete/concurso (regras, prêmio, como votar...). */
+export const POLL_DESCRIPTION_MAX = 2000;
 
 export const POLL_IMAGE_URL_REGEX = /^\/uploads\/polls\/[a-zA-Z0-9_-]{3,128}\/pollimg-[a-f0-9]{20}\.(png|jpg|webp)$/;
 

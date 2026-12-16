@@ -11,6 +11,7 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 - Selo no painel: "Agendada · abre 20/12 às 08:00", "Em votação · até ...", "Encerrada".
 - A tela do morador abre/fecha na hora certa mesmo se já estiver aberta.
 - "Encerrar agora" continua disponível para fechar antes do horário.
+- **Descrição da enquete/concurso** em campo de várias linhas (até 2000 caracteres, antes 600 numa linha só): regras, prêmio, como votar. Aparece para o morador abaixo do título, respeitando as quebras de linha, e no card do painel.
 
 ### Segurança (firestore.rules)
 - Voto só é aceito dentro do período (`votingStartsAt` ≤ agora < `votingEndsAt`), conferido no banco, não só na tela.
