@@ -1,5 +1,5 @@
 /**
- * v1.19.0 — Enquete em formato de concurso: fotos, vídeos e votação por quesitos.
+ * v1.19.0 — Enquete em formato de concurso: fotos, vídeos (link do YouTube) e votação por quesitos.
  */
 import express from 'express';
 import fs from 'fs';
@@ -9,10 +9,8 @@ import type { AddressInfo } from 'net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   applyContestVote,
-  detectVideoType,
   isValidPollMediaItem,
   pollVideoEmbedUrl,
-  POLL_VIDEO_CHUNK_BYTES,
   rankContest,
   validateContestChoices,
   validateContestFields,
@@ -35,8 +33,8 @@ const options: PollContestOption[] = [
     votes: 0,
     media: [
       { type: 'image', url: '/uploads/polls/chacara-das-nascentes/pollimg-0123456789abcdef0123.jpg' },
-      { type: 'video', url: '/uploads/poll-videos/chacara-das-nascentes/pollvid-0123456789abcdef0123.mp4' },
       { type: 'video_link', url: 'https://youtu.be/dQw4w9WgXcQ' },
+      { type: 'video_link', url: 'https://www.youtube.com/shorts/dQw4w9WgXcQ' },
     ],
   },
   { optionId: 'casa-b', label: 'Casa B', votes: 0 },
@@ -44,11 +42,17 @@ const options: PollContestOption[] = [
 ];
 
 describe('Regras do concurso', () => {
-  it('aceita mídia só dos endereços do sistema ou YouTube/Vimeo', () => {
+  it('aceita fotos do sistema e vídeos só por link do YouTube', () => {
     expect(isValidPollMediaItem({ type: 'image', url: 'https://evil.com/a.jpg' })).toBe(false);
-    expect(isValidPollMediaItem({ type: 'video', url: '/uploads/poll-videos/x/../../etc' })).toBe(false);
     expect(isValidPollMediaItem({ type: 'video_link', url: 'http://youtu.be/dQw4w9WgXcQ' })).toBe(false);
-    expect(pollVideoEmbedUrl('https://vimeo.com/123456789')).toContain('player.vimeo.com/video/123456789');
+    expect(isValidPollMediaItem({ type: 'video_link', url: 'https://vimeo.com/123456789' })).toBe(false);
+    // arquivo de vídeo enviado não é mais aceito
+    expect(
+      isValidPollMediaItem({ type: 'video', url: '/uploads/poll-videos/t-1/pollvid-0123456789abcdef0123.mp4' } as never),
+    ).toBe(false);
+    expect(pollVideoEmbedUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe(
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1',
+    );
     expect(validateContestFields(options, criteria)).toBeNull();
   });
 
@@ -93,15 +97,6 @@ describe('Regras do concurso', () => {
     expect(validatePollInput({ ...base, kind: 'contest', criteria, options: many }).valid).toBe(true);
     expect(validatePollInput({ ...base, options: many }).valid).toBe(false);
   });
-
-  it('reconhece a assinatura real de MP4, MOV e WebM', () => {
-    const ftyp = (brand: string) =>
-      new Uint8Array([0, 0, 0, 0x20, ...Buffer.from('ftyp'), ...Buffer.from(brand), 0, 0, 0, 0]);
-    expect(detectVideoType(ftyp('isom'))).toBe('mp4');
-    expect(detectVideoType(ftyp('qt  '))).toBe('mov');
-    expect(detectVideoType(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe('webm');
-    expect(detectVideoType(new Uint8Array(Buffer.from('<html>not a video')))).toBeNull();
-  });
 });
 
 describe('Servidor — fotos e vídeos do concurso', () => {
@@ -110,7 +105,6 @@ describe('Servidor — fotos e vídeos do concurso', () => {
   let server: ReturnType<express.Express['listen']>;
   const fakeVerify = async (token: string) => {
     if (token === 'master') return { uid: 'masterUid', emailVerified: true, email: 'parrillasbrasil@gmail.com' };
-    if (token === 'other') return { uid: 'otherUid', emailVerified: true, email: 'parrillasbrasil@gmail.com' };
     throw new Error('Token inválido');
   };
   const tenant = 'chacara-das-nascentes';
@@ -130,13 +124,6 @@ describe('Servidor — fotos e vídeos do concurso', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  const chunk = (body: Uint8Array<ArrayBuffer>, q: Record<string, string>, token = 'master') =>
-    fetch(`${baseUrl}/api/v1/uploads/poll-video/chunk?${new URLSearchParams({ tenantId: tenant, ...q })}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body,
-    });
-
   it('foto: salva em /uploads/polls com nome por hash', async () => {
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 3)]);
     const resp = await fetch(`${baseUrl}/api/v1/uploads/poll-media?tenantId=${tenant}`, {
@@ -151,41 +138,13 @@ describe('Servidor — fotos e vídeos do concurso', () => {
     expect((await fetch(`${baseUrl}${url}`)).status).toBe(200);
   });
 
-  it('vídeo: recusa sem login, arquivo falso e parte fora de ordem', async () => {
-    const fake = new Uint8Array(Buffer.from('isto nao e um video de verdade'));
-    expect((await chunk(fake, { uploadId: 'abcdefghijklmnop1234', index: '0', total: '1' }, '')).status).toBe(401);
-    expect((await chunk(fake, { uploadId: 'abcdefghijklmnop1234', index: '0', total: '1' })).status).toBe(415);
-    expect((await chunk(fake, { uploadId: 'bad id!', index: '0', total: '1' })).status).toBe(400);
-    expect((await chunk(fake, { uploadId: 'zzzzzzzzzzzzzzzz9999', index: '1', total: '3' })).status).toBe(400);
-    expect((await chunk(fake, { uploadId: 'abcdefghijklmnop1234', index: '0', total: '999' })).status).toBe(413);
-  });
-
-  it('vídeo em 2 partes: junta, confere assinatura e serve com Range', async () => {
-    const head = Buffer.from([0, 0, 0, 0x20, ...Buffer.from('ftypisom'), 0, 0, 0, 0]);
-    const part1 = Buffer.concat([head, Buffer.alloc(POLL_VIDEO_CHUNK_BYTES - head.length, 1)]);
-    const part2 = Buffer.alloc(1000, 2);
-    const uploadId = 'video1video1video1video1';
-    const r1 = await chunk(new Uint8Array(part1), { uploadId, index: '0', total: '2' });
-    expect(r1.status).toBe(202);
-    // Outro usuário não consegue continuar o envio alheio
-    const intruder = await chunk(new Uint8Array(part2), { uploadId, index: '1', total: '2' }, 'other');
-    expect(intruder.status).toBe(409);
-    // Parte repetida (nova tentativa) é aceita sem duplicar
-    expect((await chunk(new Uint8Array(part1), { uploadId, index: '0', total: '2' })).status).toBe(202);
-    const r2 = await chunk(new Uint8Array(part2), { uploadId, index: '1', total: '2' });
-    expect(r2.status).toBe(201);
-    const { url } = (await r2.json()) as { url: string };
-    expect(url).toMatch(/^\/uploads\/poll-videos\/chacara-das-nascentes\/pollvid-[a-f0-9]{20}\.mp4$/);
-    expect(isValidPollMediaItem({ type: 'video', url })).toBe(true);
-
-    const full = await fetch(`${baseUrl}${url}`);
-    expect(full.status).toBe(200);
-    expect(full.headers.get('content-type')).toContain('video/mp4');
-    expect(Number(full.headers.get('content-length'))).toBe(part1.length + part2.length);
-    const ranged = await fetch(`${baseUrl}${url}`, { headers: { Range: 'bytes=0-15' } });
-    expect(ranged.status).toBe(206);
-    expect(Buffer.from(await ranged.arrayBuffer()).subarray(4, 8).toString()).toBe('ftyp');
-    expect((await fetch(`${baseUrl}/uploads/poll-videos/${tenant}/..%2F..%2Fsecret.mp4`)).status).toBe(404);
+  it('não existe rota de envio de arquivo de vídeo', async () => {
+    const resp = await fetch(`${baseUrl}/api/v1/uploads/poll-video/chunk?tenantId=${tenant}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', Authorization: 'Bearer master' },
+      body: new Uint8Array(Buffer.from('qualquer coisa')),
+    });
+    expect(resp.status).toBe(404);
   });
 });
 

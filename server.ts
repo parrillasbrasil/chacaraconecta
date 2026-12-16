@@ -1064,7 +1064,7 @@ async function startServer() {
     databaseId: firestoreDatabaseId,
     verifyIdToken: verifyFirebaseIdToken,
   });
-  // Fotos e vídeos dos participantes das enquetes-concurso (vídeo enviado em partes)
+  // Fotos dos participantes das enquetes-concurso (vídeos só por link do YouTube)
   registerPollMediaRoutes(app, {
     projectId: firebaseProjectId,
     databaseId: firestoreDatabaseId,

@@ -45,19 +45,6 @@ export const PollMediaGallery: React.FC<{ media?: PollMediaItem[]; title: string
   return (
     <div className="space-y-2">
       {videos.map((v) => {
-        if (v.type === 'video') {
-          return (
-            <video
-              key={v.url}
-              src={v.url}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full rounded-xl bg-black aspect-video"
-              aria-label={`Vídeo de ${title}`}
-            />
-          );
-        }
         const embed = pollVideoEmbedUrl(v.url);
         if (!embed) return null;
         return (

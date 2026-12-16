@@ -7,7 +7,7 @@ vídeos enviados pelos moradores ao gestor, e os moradores votam por quesitos
 
 ## Objetivos
 - Novo tipo de enquete **Concurso**, ao lado da enquete simples (que continua igual).
-- Cada participante: nome, descrição curta, até 10 fotos e até 3 vídeos (arquivo enviado ou link YouTube/Vimeo).
+- Cada participante: nome, descrição curta, até 10 fotos e até 3 vídeos **somente por link do YouTube** (decisão do usuário em 2026-12-16).
 - Quesitos (1 a 6). O morador escolhe **um participante por quesito** e envia tudo de uma vez (voto único, anônimo).
 - Resultado por quesito e classificação geral (soma dos quesitos).
 - Até 30 participantes por concurso.
@@ -20,9 +20,8 @@ vídeos enviados pelos moradores ao gestor, e os moradores votam por quesitos
 - **Parcial escondida no concurso:** o morador só vê o resultado quando o gestor encerra (evita efeito manada).
   O gestor vê a apuração ao vivo. Enquete simples segue mostrando percentuais.
 - **Fotos:** mesmo fluxo das imagens de eventos (reduz no celular, até 3 MB, volume do VPS) — rota `poll-media`.
-- **Vídeos:** envio em partes de 8 MB (`/api/v1/uploads/poll-video/chunk`), até 500 MB por vídeo,
-  com barra de progresso. Partes evitam o tempo-limite do proxy em uploads longos. Assinatura do arquivo
-  conferida (MP4/MOV/WebM). Servido com suporte a avanço (Range).
+- **Vídeos:** só link do YouTube (o envio de arquivo em partes chegou a ser feito e foi retirado a pedido
+  do usuário: evita ocupar disco do VPS e problemas de formato de vídeo do iPhone).
 - **Voto:** mesmo modelo atual (lote atômico no app + regras). O voto guarda `choices` {quesito → participante};
   cada participante guarda `criteriaVotes` {quesito → n} e `votes` = soma; `totalVotes` = nº de votantes.
 - Permissões de envio: os mesmos papéis que gerenciam enquetes.

@@ -1,10 +1,10 @@
 /**
  * CHÁCARA CONECTA — EDITOR DO CONCURSO (GESTOR)
- * Quesitos + participantes, cada um com nome, descrição, fotos e vídeos (arquivo ou link).
+ * Quesitos + participantes, cada um com nome, descrição, fotos e vídeos (somente link do YouTube).
  */
 
 import React, { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Film, ImagePlus, Link2, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Film, ImagePlus, Loader2, Plus, Trash2, X } from 'lucide-react';
 import {
   CONTEST_MAX_CRITERIA,
   CONTEST_MAX_IMAGES,
@@ -18,7 +18,7 @@ import {
   type PollCriterion,
   type PollMediaItem,
 } from '../../../shared/pollContest';
-import { uploadPollPhoto, uploadPollVideo, validatePollVideoFile } from '../../services/pollMediaUpload';
+import { uploadPollPhoto } from '../../services/pollMediaUpload';
 
 export function newContestOption(): PollContestOption {
   return { optionId: makeShortId('casa'), label: '', votes: 0, description: '', media: [] };
@@ -50,7 +50,7 @@ export const AdminPollContestEditor: React.FC<Props> = ({
   onBusyChange,
   hasVotes,
 }) => {
-  // optionId → texto do progresso ("Enviando foto 2 de 5", "Vídeo 37%")
+  // optionId → texto do progresso ("Enviando foto 2 de 5")
   const [progress, setProgress] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [linkDraft, setLinkDraft] = useState<Record<string, string>>({});
@@ -108,39 +108,11 @@ export const AdminPollContestEditor: React.FC<Props> = ({
     }
   };
 
-  const handleVideo = async (optionId: string, files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
-    const option = optionsRef.current.find((o) => o.optionId === optionId);
-    if (countMedia(option?.media).videos >= CONTEST_MAX_VIDEOS) {
-      setOptionError(optionId, `Máximo de ${CONTEST_MAX_VIDEOS} vídeos por participante.`);
-      return;
-    }
-    const invalid = validatePollVideoFile(file);
-    if (invalid) {
-      setOptionError(optionId, invalid);
-      return;
-    }
-    setOptionError(optionId, '');
-    beginUpload();
-    try {
-      const url = await uploadPollVideo(tenantId, file, (pct) =>
-        setProgress((p) => ({ ...p, [optionId]: `Enviando vídeo... ${pct}%` })),
-      );
-      addMedia(optionId, { type: 'video', url });
-    } catch (err) {
-      setOptionError(optionId, err instanceof Error ? err.message : 'Falha ao enviar o vídeo.');
-    } finally {
-      setProgress((p) => ({ ...p, [optionId]: '' }));
-      endUpload();
-    }
-  };
-
   const handleAddLink = (optionId: string) => {
     const raw = (linkDraft[optionId] || '').trim();
     const option = optionsRef.current.find((o) => o.optionId === optionId);
     if (!parsePollVideoLink(raw)) {
-      setOptionError(optionId, 'Link inválido. Use um link do YouTube ou do Vimeo (https).');
+      setOptionError(optionId, 'Link inválido. Cole o link de um vídeo do YouTube (ex.: https://youtu.be/...).');
       return;
     }
     if (countMedia(option?.media).videos >= CONTEST_MAX_VIDEOS) {
@@ -266,13 +238,12 @@ export const AdminPollContestEditor: React.FC<Props> = ({
                     <div key={m.url} className="relative rounded-lg overflow-hidden aspect-square bg-[#0B3B5A]/5 border border-[#0B3B5A]/10">
                       {m.type === 'image' ? (
                         <img src={m.url} alt="" className="w-full h-full object-cover" />
-                      ) : m.type === 'video' ? (
-                        <video src={m.url} muted preload="metadata" className="w-full h-full object-cover bg-black" />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-[10px] text-[#0B3B5A] gap-1 p-1 text-center">
-                          <Link2 className="w-4 h-4" />
-                          <span>{parsePollVideoLink(m.url)?.provider === 'vimeo' ? 'Vimeo' : 'YouTube'}</span>
-                        </div>
+                        <img
+                          src={`https://i.ytimg.com/vi/${parsePollVideoLink(m.url)?.id || ''}/mqdefault.jpg`}
+                          alt=""
+                          className="w-full h-full object-cover bg-black"
+                        />
                       )}
                       {m.type !== 'image' && (
                         <span className="absolute bottom-1 left-1 bg-black/60 text-white rounded px-1 text-[9px] inline-flex items-center gap-0.5">
@@ -307,32 +278,21 @@ export const AdminPollContestEditor: React.FC<Props> = ({
                     }}
                   />
                 </label>
-                <label className={`px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 bg-white text-[#0B3B5A] font-semibold inline-flex items-center gap-1.5 ${videos >= CONTEST_MAX_VIDEOS || busy ? 'opacity-40 pointer-events-none' : 'cursor-pointer hover:bg-[#F1F6F6]'}`}>
-                  <Film className="w-3.5 h-3.5 text-[#2F7D24]" />
-                  <span>Vídeo ({videos}/{CONTEST_MAX_VIDEOS})</span>
-                  <input
-                    type="file"
-                    accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm"
-                    className="hidden"
-                    onChange={(e) => {
-                      void handleVideo(opt.optionId, e.target.files);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
                 <div className="flex items-center gap-1 flex-1 min-w-[220px]">
                   <input
                     value={linkDraft[opt.optionId] || ''}
                     onChange={(e) => setLinkDraft((d) => ({ ...d, [opt.optionId]: e.target.value }))}
-                    placeholder="ou cole um link do YouTube/Vimeo"
+                    placeholder={`Link do vídeo no YouTube (${videos}/${CONTEST_MAX_VIDEOS})`}
                     className={`flex-1 ${inputCls} bg-white py-1.5`}
                   />
                   <button
                     type="button"
                     onClick={() => handleAddLink(opt.optionId)}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#0B3B5A] text-white font-semibold cursor-pointer"
+                    disabled={videos >= CONTEST_MAX_VIDEOS}
+                    className="px-2.5 py-1.5 rounded-xl bg-[#0B3B5A] text-white font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
                   >
-                    Adicionar
+                    <Film className="w-3.5 h-3.5 text-[#8BC34A]" />
+                    Adicionar vídeo
                   </button>
                 </div>
               </div>
@@ -361,8 +321,7 @@ export const AdminPollContestEditor: React.FC<Props> = ({
           </button>
         )}
         <p className="text-[11px] text-[#16232D]/60">
-          Vídeos: MP4, MOV ou WebM até 500 MB (enviados em partes, pode demorar no 4G). Vídeos do iPhone
-          gravados em "Alta Eficiência" (HEVC) podem não tocar em alguns Android — se acontecer, use o link do YouTube.
+          Vídeos: suba no YouTube (pode ser "Não listado") e cole o link aqui. Fotos: JPG, PNG ou WebP, otimizadas no próprio celular.
         </p>
       </div>
     </div>

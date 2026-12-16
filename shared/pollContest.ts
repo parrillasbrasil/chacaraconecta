@@ -2,18 +2,18 @@
  * CHÁCARA CONECTA — ENQUETE EM FORMATO DE CONCURSO (FOTOS, VÍDEOS E QUESITOS)
  * Regras puras usadas pelo navegador, pelo servidor e pelos testes.
  *
- * - Cada participante (ex.: uma casa) tem fotos e vídeos.
+ * - Cada participante (ex.: uma casa) tem fotos (enviadas) e vídeos (somente link do YouTube).
  * - O morador escolhe UM participante por quesito e envia tudo de uma vez.
  * - `criteriaVotes` guarda a contagem por quesito; `votes` é a soma (classificação geral).
  */
 
 export type PollKind = 'simple' | 'contest';
 
-export type PollMediaType = 'image' | 'video' | 'video_link';
+export type PollMediaType = 'image' | 'video_link';
 
 export interface PollMediaItem {
   type: PollMediaType;
-  /** /uploads/polls/... (foto), /uploads/poll-videos/... (vídeo) ou link https YouTube/Vimeo */
+  /** /uploads/polls/... (foto) ou link https do YouTube (vídeo) */
   url: string;
 }
 
@@ -38,17 +38,10 @@ export const CONTEST_MAX_VIDEOS = 3;
 export const CONTEST_OPTION_DESCRIPTION_MAX = 400;
 export const SIMPLE_MAX_OPTIONS = 8;
 
-export const POLL_VIDEO_CHUNK_BYTES = 8 * 1024 * 1024;
-export const POLL_VIDEO_MAX_BYTES = 500 * 1024 * 1024;
-export const POLL_VIDEO_ACCEPTED_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
-
 export const POLL_IMAGE_URL_REGEX = /^\/uploads\/polls\/[a-zA-Z0-9_-]{3,128}\/pollimg-[a-f0-9]{20}\.(png|jpg|webp)$/;
-export const POLL_VIDEO_URL_REGEX = /^\/uploads\/poll-videos\/[a-zA-Z0-9_-]{3,128}\/pollvid-[a-f0-9]{20}\.(mp4|mov|webm)$/;
-export const POLL_VIDEO_FILE_REGEX = /^pollvid-[a-f0-9]{20}\.(mp4|mov|webm)$/;
-export const POLL_UPLOAD_ID_REGEX = /^[a-zA-Z0-9]{16,40}$/;
 
-/** Identifica um link de vídeo do YouTube ou Vimeo (somente https). */
-export function parsePollVideoLink(url: string): { provider: 'youtube' | 'vimeo'; id: string } | null {
+/** Identifica um link de vídeo do YouTube (somente https). */
+export function parsePollVideoLink(url: string): { provider: 'youtube'; id: string } | null {
   let u: URL;
   try {
     u = new URL(url.trim());
@@ -67,25 +60,17 @@ export function parsePollVideoLink(url: string): { provider: 'youtube' | 'vimeo'
     const m = u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{11})/);
     return m ? { provider: 'youtube', id: m[2] } : null;
   }
-  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-    const m = u.pathname.match(/^\/(?:video\/)?(\d{6,12})(?:\/|$)/);
-    return m ? { provider: 'vimeo', id: m[1] } : null;
-  }
   return null;
 }
 
 export function pollVideoEmbedUrl(url: string): string | null {
   const p = parsePollVideoLink(url);
-  if (!p) return null;
-  return p.provider === 'youtube'
-    ? `https://www.youtube-nocookie.com/embed/${p.id}?rel=0&modestbranding=1`
-    : `https://player.vimeo.com/video/${p.id}?dnt=1`;
+  return p ? `https://www.youtube-nocookie.com/embed/${p.id}?rel=0&modestbranding=1` : null;
 }
 
 export function isValidPollMediaItem(item: PollMediaItem): boolean {
   if (!item || typeof item.url !== 'string') return false;
   if (item.type === 'image') return POLL_IMAGE_URL_REGEX.test(item.url);
-  if (item.type === 'video') return POLL_VIDEO_URL_REGEX.test(item.url);
   if (item.type === 'video_link') return parsePollVideoLink(item.url) !== null;
   return false;
 }
@@ -217,18 +202,4 @@ export function makeShortId(prefix: string, length = 8): string {
   let out = '';
   for (let i = 0; i < length; i += 1) out += chars[bytes[i] % chars.length];
   return prefix ? `${prefix}-${out}` : out;
-}
-
-/** Assinatura binária real do vídeo (não confia no Content-Type). */
-export function detectVideoType(head: Uint8Array): 'mp4' | 'mov' | 'webm' | null {
-  if (head.length < 12) return null;
-  if (head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return 'webm';
-  const box = String.fromCharCode(head[4], head[5], head[6], head[7]);
-  if (box === 'ftyp') {
-    const brand = String.fromCharCode(head[8], head[9], head[10], head[11]);
-    return brand === 'qt  ' ? 'mov' : 'mp4';
-  }
-  // QuickTime antigo começa com outros átomos
-  if (['moov', 'mdat', 'wide', 'free', 'skip'].includes(box)) return 'mov';
-  return null;
 }
