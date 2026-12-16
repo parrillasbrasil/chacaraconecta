@@ -12,6 +12,7 @@
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -41,6 +42,8 @@ import {
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
   applyContestVote,
+  formatPollDateTime,
+  pollPhase,
   validateContestChoices,
   type PollContestOption,
   type PollCriterion,
@@ -244,6 +247,8 @@ export async function listTenantPollsFromFirestore(tenantId: string): Promise<Co
           totalVotes: Number(data.totalVotes || 0),
           kind: (data.kind === 'contest' ? 'contest' : 'simple') as CommunityPoll['kind'],
           criteria: parseCriteria(data.criteria),
+          votingStartsAtIso: tsToIso(data.votingStartsAt),
+          votingEndsAtIso: tsToIso(data.votingEndsAt),
           options: rawOptions.map((o: Record<string, unknown>, idx: number) => parsePollOption(o, idx)),
           authorId: data.authorId ? String(data.authorId) : undefined,
           isDemoData: false,
@@ -253,6 +258,25 @@ export async function listTenantPollsFromFirestore(tenantId: string): Promise<Co
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, path);
   }
+}
+
+/** Mensagem amigável quando o voto chega fora do período (ou null se está aberto). */
+function votingWindowMessage(data: Record<string, unknown>): string | null {
+  const phase = pollPhase({
+    status: data.status === 'closed' ? 'closed' : 'open',
+    votingStartsAtIso: tsToIso(data.votingStartsAt),
+    votingEndsAtIso: tsToIso(data.votingEndsAt),
+  });
+  if (phase === 'scheduled') {
+    return `A votação ainda não começou. Abre em ${formatPollDateTime(tsToIso(data.votingStartsAt))}.`;
+  }
+  if (phase === 'closed') return 'Esta votação já foi encerrada.';
+  return null;
+}
+
+function scheduleValue(iso: string | null | undefined, isUpdate: boolean): unknown {
+  if (iso) return Timestamp.fromDate(new Date(iso));
+  return isUpdate && iso === null ? deleteField() : undefined;
 }
 
 export async function savePollInFirestore(
@@ -309,6 +333,13 @@ export async function savePollInFirestore(
         criteria: isContest ? criteria : [],
         updatedAt: serverTimestamp(),
       };
+      for (const [field, iso] of [
+        ['votingStartsAt', input.votingStartsAtIso],
+        ['votingEndsAt', input.votingEndsAtIso],
+      ] as const) {
+        const v = scheduleValue(iso, true);
+        if (v !== undefined) updatePayload[field] = v;
+      }
       if (input.description !== undefined) {
         updatePayload.description = input.description.trim();
       }
@@ -336,6 +367,13 @@ export async function savePollInFirestore(
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
+      for (const [field, iso] of [
+        ['votingStartsAt', input.votingStartsAtIso],
+        ['votingEndsAt', input.votingEndsAtIso],
+      ] as const) {
+        const v = scheduleValue(iso, false);
+        if (v !== undefined) createPayload[field] = v;
+      }
       if (input.description && input.description.trim()) {
         createPayload.description = input.description.trim();
       }
@@ -416,9 +454,8 @@ export async function castAnonymousPollVoteInFirestore(
       return { ok: false, message: 'Enquete não encontrada.' };
     }
     const latestData = latestPollSnap.data();
-    if (latestData.status !== 'open') {
-      return { ok: false, message: 'Esta enquete já foi encerrada.' };
-    }
+    const windowMsg = votingWindowMessage(latestData);
+    if (windowMsg) return { ok: false, message: windowMsg };
     const latestOptions = (Array.isArray(latestData.options) ? latestData.options : []) as Array<{
       optionId: string;
       label: string;
@@ -485,7 +522,8 @@ export async function castContestPollVoteInFirestore(
     const latestSnap = await getDoc(pollRef);
     if (!latestSnap.exists()) return { ok: false, message: 'Votação não encontrada.' };
     const latest = latestSnap.data();
-    if (latest.status !== 'open') return { ok: false, message: 'Esta votação já foi encerrada.' };
+    const windowMsg = votingWindowMessage(latest);
+    if (windowMsg) return { ok: false, message: windowMsg };
     const latestOptions = (Array.isArray(latest.options) ? latest.options : []).map(
       (o: Record<string, unknown>, idx: number) => parsePollOption(o, idx),
     );

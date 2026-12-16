@@ -527,6 +527,8 @@
         "totalVotes": { "type": "number" },
         "kind": { "type": "string", "enum": ["simple", "contest"] },
         "criteria": { "type": "array", "description": "Quesitos do concurso [{criterionId,label}] (até 6)." },
+        "votingStartsAt": { "type": "string", "format": "date-time", "description": "Início automático da votação (antes disso só a gestão vê)." },
+        "votingEndsAt": { "type": "string", "format": "date-time", "description": "Fim automático da votação." },
         "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
       },
       "required": ["pollId", "tenantId", "question", "category", "closesAt", "status", "options", "totalVotes", "authorId"]

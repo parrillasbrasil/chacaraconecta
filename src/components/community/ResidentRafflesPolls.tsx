@@ -39,7 +39,7 @@ import {
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
 import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
-import { applyContestVote } from '../../../shared/pollContest';
+import { applyContestVote, formatPollDateTime, pollPhase } from '../../../shared/pollContest';
 import { ResidentPollContestCard } from './ResidentPollContestCard';
 
 export const ResidentRafflesPolls: React.FC = () => {
@@ -55,6 +55,13 @@ export const ResidentRafflesPolls: React.FC = () => {
   const [myContestChoices, setMyContestChoices] = useState<Record<string, Record<string, string>>>({});
   const [myRaffleEntries, setMyRaffleEntries] = useState<Record<string, RaffleEntryRecord>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Relógio de 30 s: a enquete abre/fecha na hora marcada mesmo com a tela aberta
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  const visiblePolls = polls.filter((p) => pollPhase(p, now) !== 'scheduled');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null,
   );
@@ -329,12 +336,13 @@ export const ResidentRafflesPolls: React.FC = () => {
           <Vote className="w-4 h-4 text-[#2F7D24]" />
           <span>Enquetes da Comunidade</span>
         </div>
-        {polls.map((poll) => {
+        {visiblePolls.map((poll) => {
           if (poll.kind === 'contest') {
             return (
               <ResidentPollContestCard
                 key={poll.pollId}
                 poll={poll}
+                now={now}
                 myChoices={myContestChoices[poll.pollId] || null}
                 busy={busyId === poll.pollId}
                 onConfirm={(choices) => handleContestVote(poll, choices)}
@@ -342,7 +350,7 @@ export const ResidentRafflesPolls: React.FC = () => {
             );
           }
           const userVotedOption = myPollVotes[poll.pollId];
-          const isClosed = poll.status === 'closed';
+          const isClosed = pollPhase(poll, now) === 'closed';
           return (
             <div
               key={poll.pollId}
@@ -350,7 +358,10 @@ export const ResidentRafflesPolls: React.FC = () => {
             >
               <div>
                 <div className="text-xs text-[#2F7D24] font-medium">
-                  {poll.category} · {isClosed ? 'Encerrada' : `Encerra em ${poll.closesAt}`}
+                  {poll.category} ·{' '}
+                  {isClosed
+                    ? 'Encerrada'
+                    : `Encerra em ${poll.votingEndsAtIso ? formatPollDateTime(poll.votingEndsAtIso) : poll.closesAt}`}
                 </div>
                 <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">
                   {poll.question}

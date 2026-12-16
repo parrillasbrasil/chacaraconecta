@@ -30,3 +30,8 @@ vídeos enviados pelos moradores ao gestor, e os moradores votam por quesitos
 1. **Estender a enquete atual (escolhida):** menor mudança, reaproveita voto único, regras e telas.
 2. Módulo novo "Concursos" com coleção própria: duplicaria regras, telas e apuração sem ganho real.
 3. Voto pelo servidor (Admin SDK): mais rígido, mas o resto das enquetes já vota pelo app; fica para depois se necessário.
+
+## Adendo v1.20.0 — início e fim automáticos (pedido do usuário em 2026-12-16)
+- Campos `votingStartsAt`/`votingEndsAt` (Timestamp) na enquete; `closesAt` continua como o dia do fim (compatibilidade).
+- Fase efetiva: encerrada manualmente vence; antes do início = agendada (oculta ao morador); depois do fim = encerrada.
+- Regras do Firestore conferem o período no voto e no contador. Enquetes antigas sem datas seguem só o status.

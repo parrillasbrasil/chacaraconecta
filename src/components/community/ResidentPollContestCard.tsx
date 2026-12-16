@@ -7,6 +7,7 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Lock, Star, Trophy } from 'lucide-react';
 import type { CommunityPoll } from '../../domain/models';
+import { formatPollDateTime, pollPhase } from '../../../shared/pollContest';
 import { PollContestResults, PollMediaGallery } from '../polls/PollContestParts';
 
 interface Props {
@@ -14,12 +15,14 @@ interface Props {
   /** Escolhas já registradas pelo morador (quesito → participante), ou null se ainda não votou. */
   myChoices: Record<string, string> | null;
   busy: boolean;
+  /** Relógio da tela (abre/fecha na hora marcada). */
+  now?: number;
   onConfirm: (choices: Record<string, string>) => Promise<void> | void;
 }
 
-export const ResidentPollContestCard: React.FC<Props> = ({ poll, myChoices, busy, onConfirm }) => {
+export const ResidentPollContestCard: React.FC<Props> = ({ poll, myChoices, busy, now, onConfirm }) => {
   const criteria = poll.criteria || [];
-  const isClosed = poll.status === 'closed';
+  const isClosed = pollPhase(poll, now) === 'closed';
   const hasVoted = Boolean(myChoices);
   const canVote = !isClosed && !hasVoted;
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -43,7 +46,9 @@ export const ResidentPollContestCard: React.FC<Props> = ({ poll, myChoices, busy
         <div className="text-xs text-[#2F7D24] font-medium inline-flex items-center gap-1">
           <Trophy className="w-3.5 h-3.5 text-[#C99A2E]" />
           <span>
-            {poll.category} · {isClosed ? 'Encerrado' : `Votação até ${poll.closesAt}`}
+            {poll.category} · {isClosed
+              ? 'Encerrado'
+              : `Votação até ${poll.votingEndsAtIso ? formatPollDateTime(poll.votingEndsAtIso) : poll.closesAt}`}
           </span>
         </div>
         <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">{poll.question}</h3>

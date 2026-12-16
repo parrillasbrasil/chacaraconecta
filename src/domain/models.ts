@@ -33,7 +33,7 @@ export function nameInitials(name: string): string {
 /** Local padrão sugerido ao cadastrar um novo evento. */
 export const DEFAULT_EVENT_LOCATION = 'Rua da Mata';
 
-export const APP_VERSION = '1.19.0';
+export const APP_VERSION = '1.20.0';
 export const APP_CYCLE = 'C25';
 export const APP_DEVELOPER = 'MODTRAX';
 
@@ -292,6 +292,7 @@ import { FOOD_PARTNER_CATEGORY_LABELS, type FoodPartnerCategory } from '../../sh
 import {
   SIMPLE_MAX_OPTIONS,
   validateContestFields,
+  validatePollSchedule,
   type PollContestOption,
   type PollCriterion,
   type PollKind,
@@ -600,6 +601,9 @@ export interface CommunityPoll {
   /** 'contest' = concurso com fotos/vídeos por participante e votação por quesitos. */
   kind?: PollKind;
   criteria?: PollCriterion[];
+  /** Início/fim automáticos da votação (ISO). Antes do início só a gestão vê. */
+  votingStartsAtIso?: string;
+  votingEndsAtIso?: string;
   options: PollContestOption[];
   authorId?: string;
   isDemoData?: boolean;
@@ -2480,6 +2484,9 @@ export interface PollUpsertInput {
   status: 'open' | 'closed';
   kind?: PollKind;
   criteria?: PollCriterion[];
+  /** undefined = não mexe; null = remove a data; string ISO = grava. */
+  votingStartsAtIso?: string | null;
+  votingEndsAtIso?: string | null;
   options: PollContestOption[];
 }
 
@@ -2509,6 +2516,8 @@ export function validatePollInput(
   if (!['open', 'closed'].includes(input.status)) {
     errors.push('Status da enquete inválido.');
   }
+  const scheduleError = validatePollSchedule(input.votingStartsAtIso, input.votingEndsAtIso);
+  if (scheduleError) errors.push(scheduleError);
   if (input.kind === 'contest') {
     const contestError = validateContestFields(input.options, input.criteria || []);
     if (contestError) errors.push(contestError);

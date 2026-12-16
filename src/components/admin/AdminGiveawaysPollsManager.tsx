@@ -45,11 +45,43 @@ import {
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
 import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
-import type { PollContestOption, PollCriterion, PollKind } from '../../../shared/pollContest';
+import {
+  formatPollDateTime,
+  isoToLocalInput,
+  localInputToIso,
+  pollPhase,
+  type PollContestOption,
+  type PollCriterion,
+  type PollKind,
+} from '../../../shared/pollContest';
 import { AdminPollContestEditor, newContestOption, newCriterion } from './AdminPollContestEditor';
 import { mediaSummary, PollContestResults } from '../polls/PollContestParts';
 
 type ManagerTab = 'raffles' | 'polls';
+
+const PollPhaseBadge: React.FC<{ poll: CommunityPoll }> = ({ poll }) => {
+  const phase = pollPhase(poll);
+  if (phase === 'scheduled') {
+    return (
+      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+        Agendada · abre {formatPollDateTime(poll.votingStartsAtIso)}
+        {poll.votingEndsAtIso ? ` · fecha ${formatPollDateTime(poll.votingEndsAtIso)}` : ''}
+      </span>
+    );
+  }
+  if (phase === 'open') {
+    return (
+      <span className="px-2 py-0.5 rounded-full bg-[#2F7D24]/10 text-[#2F7D24]">
+        Em votação · até {poll.votingEndsAtIso ? formatPollDateTime(poll.votingEndsAtIso) : poll.closesAt}
+      </span>
+    );
+  }
+  return (
+    <span className="px-2 py-0.5 rounded-full bg-[#0B3B5A]/10 text-[#0B3B5A]">
+      Encerrada{poll.status === 'closed' ? ' manualmente' : poll.votingEndsAtIso ? ` em ${formatPollDateTime(poll.votingEndsAtIso)}` : ''}
+    </span>
+  );
+};
 
 export const AdminGiveawaysPollsManager: React.FC = () => {
   const { activeTenant, activeRole, events, sponsors, firebaseUser } = useTenant();
@@ -90,8 +122,10 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollDesc, setPollDesc] = useState('');
   const [pollCategory, setPollCategory] = useState('Curadoria de Eventos');
-  const [pollClosesAt, setPollClosesAt] = useState('2027-01-31');
   const [pollStatus, setPollStatus] = useState<'open' | 'closed'>('open');
+  // <input type="datetime-local"> na hora do aparelho; início vazio = abre ao publicar
+  const [pollStartsAt, setPollStartsAt] = useState('');
+  const [pollEndsAt, setPollEndsAt] = useState('');
   const [pollOptionLabels, setPollOptionLabels] = useState<string[]>(['', '', '']);
   const [pollKind, setPollKind] = useState<PollKind>('simple');
   const [contestCriteria, setContestCriteria] = useState<PollCriterion[]>([]);
@@ -238,6 +272,25 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     }
   };
 
+  /** Datas do formulário → campos da enquete (fim obrigatório; closesAt = dia do fim). */
+  const scheduleFields = (): {
+    closesAt: string;
+    votingStartsAtIso: string | null;
+    votingEndsAtIso: string | null;
+  } | null => {
+    const endIso = localInputToIso(pollEndsAt);
+    if (!endIso) {
+      setBanner({ type: 'error', message: 'Informe a data e a hora do fim da votação.' });
+      return null;
+    }
+    const startIso = localInputToIso(pollStartsAt);
+    if (startIso && Date.parse(endIso) <= Date.parse(startIso)) {
+      setBanner({ type: 'error', message: 'O fim da votação precisa ser depois do início.' });
+      return null;
+    }
+    return { closesAt: pollEndsAt.slice(0, 10), votingStartsAtIso: startIso, votingEndsAtIso: endIso };
+  };
+
   const handleSavePoll = async (e: React.FormEvent) => {
     e.preventDefault();
     setBanner(null);
@@ -248,8 +301,10 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
       });
       return;
     }
+    const schedule = scheduleFields();
+    if (!schedule) return;
     if (pollKind === 'contest') {
-      await saveContestPoll();
+      await saveContestPoll(schedule);
       return;
     }
     const cleanOptions = pollOptionLabels
@@ -280,7 +335,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
           question: pollQuestion,
           description: pollDesc || undefined,
           category: pollCategory,
-          closesAt: pollClosesAt,
+          ...schedule,
           status: pollStatus,
           kind: 'simple',
           options: mergedOptions,
@@ -298,7 +353,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     }
   };
 
-  const saveContestPoll = async () => {
+  const saveContestPoll = async (schedule: NonNullable<ReturnType<typeof scheduleFields>>) => {
     if (contestUploading) {
       setBanner({ type: 'error', message: 'Aguarde terminar o envio das fotos e vídeos.' });
       return;
@@ -325,7 +380,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
           question: pollQuestion,
           description: pollDesc || undefined,
           category: pollCategory,
-          closesAt: pollClosesAt,
+          ...schedule,
           status: pollStatus,
           kind: 'contest',
           criteria,
@@ -350,6 +405,13 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     setPollDesc('');
     setPollStatus('open');
     setPollOptionLabels(['', '', '']);
+    {
+      const end = new Date();
+      end.setDate(end.getDate() + 7);
+      end.setHours(23, 59, 0, 0);
+      setPollStartsAt('');
+      setPollEndsAt(isoToLocalInput(end.toISOString()));
+    }
     if (kind === 'contest') {
       setPollQuestion('Casa mais decorada de Natal');
       setPollCategory('Concurso');
@@ -370,8 +432,15 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
     setPollQuestion(poll.question);
     setPollDesc(poll.description || '');
     setPollCategory(poll.category);
-    setPollClosesAt(poll.closesAt);
     setPollStatus(poll.status || 'open');
+    setPollStartsAt(isoToLocalInput(poll.votingStartsAtIso));
+    setPollEndsAt(
+      poll.votingEndsAtIso
+        ? isoToLocalInput(poll.votingEndsAtIso)
+        : /^\d{4}-\d{2}-\d{2}$/.test(poll.closesAt)
+          ? `${poll.closesAt}T23:59`
+          : '',
+    );
     setPollOptionLabels(poll.options.map((o) => o.label));
     setContestCriteria(poll.criteria || []);
     setContestOptions(poll.options.map((o) => ({ ...o, media: [...(o.media || [])] })));
@@ -946,28 +1015,41 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                     className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block font-semibold text-[#0B3B5A] mb-1">Encerra em</label>
-                    <input
-                      type="date"
-                      required
-                      value={pollClosesAt}
-                      onChange={(e) => setPollClosesAt(e.target.value)}
-                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-[#0B3B5A] mb-1">Status</label>
-                    <select
-                      value={pollStatus}
-                      onChange={(e) => setPollStatus(e.target.value as 'open' | 'closed')}
-                      className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5"
-                    >
-                      <option value="open">Aberta</option>
-                      <option value="closed">Encerrada</option>
-                    </select>
-                  </div>
+                <div>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Situação</label>
+                  <select
+                    value={pollStatus}
+                    onChange={(e) => setPollStatus(e.target.value as 'open' | 'closed')}
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5"
+                  >
+                    <option value="open">Ativa (abre e fecha nas datas abaixo)</option>
+                    <option value="closed">Encerrada manualmente</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Início da votação</label>
+                  <input
+                    type="datetime-local"
+                    value={pollStartsAt}
+                    onChange={(e) => setPollStartsAt(e.target.value)}
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5"
+                  />
+                  <p className="text-[11px] text-[#16232D]/60 mt-1">
+                    Em branco = abre assim que publicar. Até o início, só a gestão vê — dá para ir cadastrando com calma.
+                  </p>
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B3B5A] mb-1">Fim da votação</label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={pollEndsAt}
+                    onChange={(e) => setPollEndsAt(e.target.value)}
+                    className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3 py-2.5"
+                  />
+                  <p className="text-[11px] text-[#16232D]/60 mt-1">
+                    Fecha sozinha nesse horário e o resultado aparece para os moradores.
+                  </p>
                 </div>
               </div>
 
@@ -1052,9 +1134,9 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-semibold text-[#2F7D24]">
-                      {poll.category} · {(poll.status || 'open') === 'open' ? 'Aberta' : 'Encerrada'} · Até{' '}
-                      {poll.closesAt}
+                    <div className="text-[11px] font-semibold text-[#2F7D24] flex flex-wrap items-center gap-1.5">
+                      <span>{poll.category}</span>
+                      <PollPhaseBadge poll={poll} />
                     </div>
                     <h3 className="font-editorial text-lg font-semibold text-[#0B3B5A] mt-0.5">
                       {poll.question}
@@ -1122,6 +1204,8 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                   </span>
                   {!poll.isDemoData && (
                     <div className="flex items-center gap-2">
+                      {/* Depois do fim pelas datas, reabrir é só pelo Editar (mudando o fim) */}
+                      {!(poll.votingEndsAtIso && Date.parse(poll.votingEndsAtIso) <= Date.now()) && (
                       <button
                         type="button"
                         onClick={async () => {
@@ -1144,8 +1228,9 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                         }}
                         className="px-3 py-1.5 rounded-xl border border-[#0B3B5A]/20 text-[#0B3B5A] font-semibold hover:bg-[#F1F6F6] cursor-pointer"
                       >
-                        {(poll.status || 'open') === 'open' ? 'Encerrar' : 'Reabrir'}
+                        {(poll.status || 'open') === 'open' ? 'Encerrar agora' : 'Reabrir'}
                       </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => startEditPoll(poll)}

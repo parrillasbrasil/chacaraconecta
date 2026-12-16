@@ -4,6 +4,17 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.20.0] — Início e fim automáticos das votações
+
+### Adicionado
+- **Data e hora de início e de fim** em enquetes e concursos. Antes do início a votação fica **Agendada**: só a gestão vê, dá para ir cadastrando participantes, fotos e vídeos com calma. No horário marcado ela abre sozinha para os moradores e no fim fecha sozinha (o resultado do concurso aparece automaticamente).
+- Selo no painel: "Agendada · abre 20/12 às 08:00", "Em votação · até ...", "Encerrada".
+- A tela do morador abre/fecha na hora certa mesmo se já estiver aberta.
+- "Encerrar agora" continua disponível para fechar antes do horário.
+
+### Segurança (firestore.rules)
+- Voto só é aceito dentro do período (`votingStartsAt` ≤ agora < `votingEndsAt`), conferido no banco, não só na tela.
+
 ## [1.19.0] — Enquete em formato de concurso (fotos, vídeos e quesitos)
 
 ### Adicionado

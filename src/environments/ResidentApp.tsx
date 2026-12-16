@@ -92,6 +92,7 @@ import { FoodTruckCalendarView } from '../components/community/FoodTruckCalendar
 import { PetChacaraBoard } from '../components/community/PetChacaraBoard';
 import { ResidentChacaraPass } from '../components/pass/ResidentChacaraPass';
 import { ResidentRafflesPolls } from '../components/community/ResidentRafflesPolls';
+import { pollPhase } from '../../shared/pollContest';
 import { ResidentCommercialGuide } from '../components/community/ResidentCommercialGuide';
 import { ResidentMemoriesWall } from '../components/community/ResidentMemoriesWall';
 import { ResidentGymHub } from '../components/gym/ResidentGymHub';
@@ -1682,7 +1683,7 @@ export const ResidentApp: React.FC = () => {
                       </div>
                       <div className="rounded-2xl bg-white/10 p-3">
                         <div className="font-editorial text-xl font-bold text-[#8BC34A]">
-                          {polls.filter((p) => (p.status || 'open') === 'open').length}
+                          {polls.filter((p) => pollPhase(p) === 'open').length}
                         </div>
                         <div className="text-[10px] text-[#F1F6F6]/80 mt-0.5">Enquetes</div>
                       </div>

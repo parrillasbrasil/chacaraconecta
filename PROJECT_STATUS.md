@@ -75,6 +75,7 @@ Incorporados aos ciclos existentes (sem novos ciclos):
 | Gestão de Patrocínios — Fase 1 (v1.16.0) | Categorias e cotas, convites por link, cadastro externo em 6 etapas, análise (aprovar/corrigir/recusar), cadastro em 7 abas, publicação na vitrine; só super admin | **IMPLEMENTADO — aguardando homologação** |
 | Gestão de Patrocínios — Fase 2 (v1.18.0) | Contratado (dados privados), modelo contratual editável e aprovado, contratos com PDF, numeração, imutabilidade, assinatura por upload, link temporário, versões/aditivos/renovação; financeiro com cronograma, pagamentos parciais, recibo, renegociação; documentos | **IMPLEMENTADO — aguardando homologação** |
 | Enquete em formato de concurso (v1.19.0) | Participantes com fotos (upload) e vídeos por link do YouTube, votação por quesitos, resultado geral e por quesito, parcial oculta ao morador até encerrar | **IMPLEMENTADO — aguardando homologação** |
+| Agendamento das votações (v1.20.0) | Início e fim por data/hora; agendada fica oculta ao morador; abre e fecha sozinha; período conferido nas regras do Firestore | **IMPLEMENTADO** |
 | Gestão de Patrocínios — Fases 2 a 4 | Contratos e financeiro; publicidade, TV da academia, contrapartidas, eventos e relatórios; portal do patrocinador e renovação anual | **PLANEJADO** |
 
 **Roadmap futuro (após estabilização da v1):** integração WhatsApp Business API e e-mail na Central de Avisos (arquitetura já preparada, sem contratação) e reconhecimento visual de pets. A Academia Conecta (C22–C25) permanece como está, sem novas evoluções nesta etapa.

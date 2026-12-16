@@ -203,3 +203,69 @@ export function makeShortId(prefix: string, length = 8): string {
   for (let i = 0; i < length; i += 1) out += chars[bytes[i] % chars.length];
   return prefix ? `${prefix}-${out}` : out;
 }
+
+// ============================================================================
+// AGENDAMENTO DA VOTAÇÃO (início e fim automáticos)
+// ============================================================================
+
+/** Fase efetiva: 'scheduled' = antes do início (só a gestão vê); 'open'; 'closed'. */
+export type PollPhase = 'scheduled' | 'open' | 'closed';
+
+export interface PollSchedule {
+  status?: 'open' | 'closed';
+  votingStartsAtIso?: string;
+  votingEndsAtIso?: string;
+}
+
+function isoMs(iso?: string): number | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * `status: 'closed'` é o encerramento manual da gestão e sempre vence.
+ * Sem datas, a enquete segue só o status (comportamento antigo).
+ */
+export function pollPhase(poll: PollSchedule, now: number = Date.now()): PollPhase {
+  if (poll.status === 'closed') return 'closed';
+  const start = isoMs(poll.votingStartsAtIso);
+  const end = isoMs(poll.votingEndsAtIso);
+  if (end !== null && now >= end) return 'closed';
+  if (start !== null && now < start) return 'scheduled';
+  return 'open';
+}
+
+/** Valida o par início/fim (ISO). Retorna mensagem de erro ou null. */
+export function validatePollSchedule(startIso?: string | null, endIso?: string | null): string | null {
+  const start = startIso ? isoMs(startIso) : null;
+  const end = endIso ? isoMs(endIso) : null;
+  if (startIso && start === null) return 'Data de início inválida.';
+  if (endIso && end === null) return 'Data de fim inválida.';
+  if (start !== null && end !== null && end <= start) return 'O fim da votação precisa ser depois do início.';
+  return null;
+}
+
+/** "20/12 às 08:00" no fuso do aparelho. */
+export function formatPollDateTime(iso?: string): string {
+  const ms = isoMs(iso);
+  if (ms === null) return '';
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Converte ISO ↔ valor do <input type="datetime-local"> (hora local do aparelho). */
+export function isoToLocalInput(iso?: string): string {
+  const ms = isoMs(iso);
+  if (ms === null) return '';
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export function localInputToIso(value: string): string | null {
+  if (!value) return null;
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}

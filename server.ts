@@ -43,7 +43,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.19.0';
+const SERVER_VERSION = '1.20.0';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
