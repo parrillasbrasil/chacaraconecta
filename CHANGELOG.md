@@ -4,6 +4,14 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.22.0] — Auditoria dos votos no painel admin
+
+### Adicionado
+- **Auditoria dos votos** em cada enquete e concurso do painel (Sorteios & Enquetes): quem votou, lote, data/hora e as notas/escolhas de cada pessoa. Para os moradores o voto continua secreto.
+- **Alertas para conferir**: conta não aprovada, conta criada menos de 7 dias antes do voto, mais de um voto do mesmo lote, "nota 1 para todos menos um", cédulas idênticas e 4+ votos seguidos (10 min) no mesmo participante. Filtro por alerta.
+- **Conferência da contagem**: refaz a soma a partir das cédulas e avisa se não bater com o total gravado.
+- **Simulação** do resultado desconsiderando votos escolhidos (nada é apagado) e **planilha** (CSV) com todos os votos.
+
 ## [1.21.1] — Banner do concurso no Início e fim do "Algo deu errado" após atualização
 
 ### Alterado

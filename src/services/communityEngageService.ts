@@ -647,6 +647,31 @@ export async function fetchResidentContestChoicesFromFirestore(
   }
 }
 
+/**
+ * Auditoria (só gestão): todas as cédulas da votação, com quem votou e quando.
+ * As regras só deixam o administrador da comunidade listar os votos de todos.
+ */
+export async function listPollVotesForAdmin(
+  tenantId: string,
+  pollId: string,
+): Promise<Array<{ userId: string; createdAtMs: number | null; optionId?: string; choices?: Record<string, unknown> }>> {
+  // O filtro por tenantId é exigido pelas regras para a listagem da gestão
+  const snap = await getDocs(
+    query(collection(db, 'tenants', tenantId, 'polls', pollId, 'votes'), where('tenantId', '==', tenantId)),
+  );
+  return snap.docs.map((d) => {
+    const data = d.data();
+    const iso = tsToIso(data.createdAt);
+    const ms = iso ? Date.parse(iso) : NaN;
+    return {
+      userId: String(data.userId || d.id),
+      createdAtMs: Number.isFinite(ms) ? ms : null,
+      optionId: data.optionId ? String(data.optionId) : undefined,
+      choices: data.choices && typeof data.choices === 'object' ? (data.choices as Record<string, unknown>) : undefined,
+    };
+  });
+}
+
 // ============================================================================
 // 3. SORTEIOS COMUNITÁRIOS GRATUITOS & SORTEIO AUDITÁVEL (CICLO C10)
 // ============================================================================

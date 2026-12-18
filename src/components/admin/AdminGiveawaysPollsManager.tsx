@@ -58,6 +58,7 @@ import {
 } from '../../../shared/pollContest';
 import { AdminPollContestEditor, newContestOption, newCriterion } from './AdminPollContestEditor';
 import { mediaSummary, PollContestResults } from '../polls/PollContestParts';
+import { AdminPollVoteAudit } from './AdminPollVoteAudit';
 
 type ManagerTab = 'raffles' | 'polls';
 
@@ -1214,10 +1215,12 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                 </div>
                 )}
 
+                {!poll.isDemoData && poll.totalVotes > 0 && <AdminPollVoteAudit poll={poll} />}
+
                 <div className="flex items-center justify-between pt-2 border-t border-[#0B3B5A]/10 text-xs">
                   <span className="text-[#16232D]/60 inline-flex items-center gap-1">
                     <BarChart3 className="w-3.5 h-3.5 text-[#2F7D24]" />
-                    <span>Voto único anônimo</span>
+                    <span>Voto único · secreto para os moradores</span>
                   </span>
                   {!poll.isDemoData && (
                     <div className="flex items-center gap-2">
