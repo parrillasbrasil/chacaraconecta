@@ -8,10 +8,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { ResidentNoticeInbox } from '../components/notifications/ResidentNoticeInbox';
-import { useInboxNotifications } from '../services/noticeCenterService';
+import { PushOptInCard } from '../components/notifications/PushOptInCard';
+import { markInboxRead, useInboxNotifications } from '../services/noticeCenterService';
 import { ResidentBenefitClub, todayIsoSaoPaulo } from '../components/benefits/ResidentBenefitClub';
 import { useBenefitPartners } from '../services/benefitClubService';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { shouldRedirectToAdmin } from '../domain/adminAccess';
 import {
   Award,
@@ -183,6 +184,12 @@ export const ResidentApp: React.FC = () => {
   );
   const [selectedMemoryAlbumId, setSelectedMemoryAlbumId] = useState<string | null>(null);
 
+  // Endereços vindos do Push / Central de Avisos: ?tab=...&event=...&poll=...&aviso=...
+  // Reage a cada navegação (location.key), mesmo que o endereço seja igual ao atual.
+  const location = useLocation();
+  const [pendingEventId, setPendingEventId] = useState<string | null>(null);
+  const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
+  const [openNoticeDrawerFromPush, setOpenNoticeDrawerFromPush] = useState(false);
   useEffect(() => {
     const tabParam = searchParams.get('tab');
     if (tabParam === 'pass') {
@@ -204,6 +211,12 @@ export const ResidentApp: React.FC = () => {
     } else if (tabParam === 'pets') {
       setCommunitySubTab('pets');
       setActiveTab('community');
+    } else if (tabParam === 'general') {
+      setCommunitySubTab('general');
+      setActiveTab('community');
+    } else if (tabParam === 'polls') {
+      // Enquetes e concursos em andamento ficam no topo do Início
+      setActiveTab('home');
     } else if (tabParam === 'events') {
       setActiveTab('events');
     } else if (tabParam === 'gastronomy') {
@@ -211,14 +224,49 @@ export const ResidentApp: React.FC = () => {
     } else if (tabParam === 'home') {
       setActiveTab('home');
     }
-  }, [searchParams]);
+    const eventParam = searchParams.get('event');
+    setPendingEventId(eventParam && /^[a-zA-Z0-9_-]{1,128}$/.test(eventParam) ? eventParam : null);
+    const pollParam = searchParams.get('poll');
+    setPendingScrollId(
+      pollParam && /^[a-zA-Z0-9_-]{1,128}$/.test(pollParam)
+        ? `poll-${pollParam}`
+        : tabParam === 'polls'
+          ? 'home-polls'
+          : null,
+    );
+    // Aviso sem página específica: abre a própria mensagem na Central de Notificações
+    if (searchParams.get('aviso') && !tabParam && !eventParam && !pollParam) {
+      setOpenNoticeDrawerFromPush(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, location.key]);
 
   // Navegação mobile nativa (C20): retorna suavemente ao topo ao trocar de aba
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !pendingScrollId) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, communitySubTab]);
+
+  // Rola até a enquete/concurso indicado no Push assim que ele aparecer na tela
+  useEffect(() => {
+    if (!pendingScrollId) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(pendingScrollId);
+      tries += 1;
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.clearInterval(timer);
+        setPendingScrollId(null);
+      } else if (tries > 40) {
+        window.clearInterval(timer);
+        setPendingScrollId(null);
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [pendingScrollId, activeTab]);
 
   const activeOrderedSponsors = sortSponsorsForDisplay(
     sponsors.filter((s) => isSponsorActiveInWindow(s)),
@@ -285,6 +333,34 @@ export const ResidentApp: React.FC = () => {
   const [selectedPartner, setSelectedPartner] = useState<FoodPartner | null>(null);
   const [selectedSponsor, setSelectedSponsor] = useState<Sponsor | null>(null);
   const [showNotificationsDrawer, setShowNotificationsDrawer] = useState(false);
+
+
+  // Push de um evento específico: abre a ficha do evento assim que a lista carregar
+  useEffect(() => {
+    if (!pendingEventId) return;
+    const evt = events.find((e) => e.eventId === pendingEventId);
+    if (evt) {
+      setSelectedEvent(evt);
+      setPendingEventId(null);
+    }
+  }, [pendingEventId, events]);
+
+  // Push sem página específica: abre a Central de Notificações com a mensagem
+  useEffect(() => {
+    if (openNoticeDrawerFromPush) {
+      setShowNotificationsDrawer(true);
+      setOpenNoticeDrawerFromPush(false);
+    }
+  }, [openNoticeDrawerFromPush]);
+
+  // Tocou no Push: o aviso correspondente conta como lido
+  const avisoParam = searchParams.get('aviso');
+  useEffect(() => {
+    if (!avisoParam || !firebaseUser || !/^[a-zA-Z0-9_-]{1,128}$/.test(avisoParam)) return;
+    const id = `${avisoParam}_${firebaseUser.uid}`;
+    const item = noticeInbox.items.find((n) => n.notificationId === id);
+    if (item && !item.read) void markInboxRead(activeTenant.tenantId, id).catch(() => undefined);
+  }, [avisoParam, firebaseUser, noticeInbox.items, activeTenant.tenantId]);
 
   const visibleEvents = events.filter((evt) => evt.status !== EventStatus.DRAFT);
   const featuredEvent =
@@ -713,6 +789,101 @@ export const ResidentApp: React.FC = () => {
           ===================================================================== */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
 
+        {/* PATROCINADORES NO TOPO DE TODAS AS PÁGINAS: Master fixo à esquerda + demais em carrossel contínuo */}
+        {activeOrderedSponsors.length > 0 && (() => {
+          const [fixedMaster, ...otherMasters] = masterSponsors;
+          const carouselSponsors = [...otherMasters, ...officialSponsors];
+          const animate = carouselSponsors.length >= 4;
+          const renderLogo = (sp: Sponsor, size: 'master' | 'regular', decorative = false) => {
+            const logo = sp.logoUrl?.trim();
+            return (
+              <button
+                type="button"
+                onClick={() => setSelectedSponsor(sp)}
+                tabIndex={decorative ? -1 : undefined}
+                aria-hidden={decorative || undefined}
+                title={sp.companyName}
+                aria-label={decorative ? undefined : sp.companyName}
+                className={`flex items-center justify-center rounded-xl bg-white p-2 transition-shadow hover:shadow-md cursor-pointer ${
+                  size === 'master'
+                    ? 'w-32 h-20 sm:w-44 sm:h-24 ring-2 ring-[#8BC34A]'
+                    : 'w-24 h-14 sm:w-28 sm:h-16 ring-1 ring-[#0B3B5A]/10'
+                }`}
+              >
+                {logo ? (
+                  <img
+                    src={logo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="max-w-full max-h-full object-contain"
+                  />
+                ) : (
+                  <span
+                    className={`font-editorial font-extrabold text-[#0B3B5A] ${size === 'master' ? 'text-2xl' : 'text-base'}`}
+                  >
+                    {getSponsorInitials(sp.companyName)}
+                  </span>
+                )}
+              </button>
+            );
+          };
+          return (
+            <section
+              aria-labelledby="home-sponsors-title"
+              className="rounded-2xl bg-white border border-[#0B3B5A]/10 px-3 py-3 sm:px-4 space-y-2"
+            >
+              <h2
+                id="home-sponsors-title"
+                className="font-editorial text-base font-extrabold text-[#0B3B5A]"
+              >
+                Patrocinadores
+              </h2>
+              <div className="flex items-center gap-3 sm:gap-4">
+                {fixedMaster && (
+                  <div className="shrink-0 flex flex-col items-center gap-1">
+                    {renderLogo(fixedMaster, 'master')}
+                    <span className="text-[11px] font-bold text-[#2F7D24]">Patrocinador Master</span>
+                  </div>
+                )}
+                {fixedMaster && carouselSponsors.length > 0 && (
+                  <div aria-hidden="true" className="w-px self-stretch bg-[#0B3B5A]/10 shrink-0" />
+                )}
+                {carouselSponsors.length > 0 && (
+                  <div
+                    className={`min-w-0 flex-1 ${animate ? 'sponsor-marquee' : 'overflow-x-auto'}`}
+                    style={
+                      animate
+                        ? ({ '--marquee-duration': `${Math.max(20, carouselSponsors.length * 5)}s` } as React.CSSProperties)
+                        : undefined
+                    }
+                  >
+                    <ul className={animate ? 'sponsor-marquee-track py-1' : 'flex py-1'}>
+                      {carouselSponsors.map((sp) => (
+                        <li key={sp.sponsorId} className="shrink-0 pr-3 sm:pr-4">
+                          {renderLogo(sp, 'regular')}
+                        </li>
+                      ))}
+                      {/* Cópia para o loop contínuo (oculta para leitores de tela) */}
+                      {animate &&
+                        carouselSponsors.map((sp) => (
+                          <li
+                            key={`clone-${sp.sponsorId}`}
+                            className="sponsor-marquee-clone shrink-0 pr-3 sm:pr-4"
+                            aria-hidden="true"
+                          >
+                            {renderLogo(sp, 'regular', true)}
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })()}
+
+
         {/* BLOQUEIO DE SEGURANÇA PARA CADASTROS NÃO APROVADOS (Seção 8) */}
         {!isApproved && activeTab !== 'profile' ? (
           <section className="rounded-3xl bg-white border border-[#0B3B5A]/15 p-8 text-center max-w-2xl mx-auto my-8 shadow-sm">
@@ -750,101 +921,12 @@ export const ResidentApp: React.FC = () => {
                 =============================================================== */}
             {activeTab === 'home' && (
               <div className="space-y-10">
+                {/* CONVITE PARA ATIVAR NOTIFICAÇÕES NESTE APARELHO (some quando já está ativo) */}
+                <PushOptInCard />
                 {/* FEIRA ORGÂNICA: aviso só no dia da feira (programada pelo gestor) */}
                 <OrganicFairBanner tenantId={activeTenant.tenantId} />
-                {/* PATROCINADORES NO TOPO DA HOME: Master fixo à esquerda + demais em carrossel contínuo */}
-                {activeOrderedSponsors.length > 0 && (() => {
-                  const [fixedMaster, ...otherMasters] = masterSponsors;
-                  const carouselSponsors = [...otherMasters, ...officialSponsors];
-                  const animate = carouselSponsors.length >= 4;
-                  const renderLogo = (sp: Sponsor, size: 'master' | 'regular', decorative = false) => {
-                    const logo = sp.logoUrl?.trim();
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSponsor(sp)}
-                        tabIndex={decorative ? -1 : undefined}
-                        aria-hidden={decorative || undefined}
-                        title={sp.companyName}
-                        aria-label={decorative ? undefined : sp.companyName}
-                        className={`flex items-center justify-center rounded-xl bg-white p-2 transition-shadow hover:shadow-md cursor-pointer ${
-                          size === 'master'
-                            ? 'w-32 h-20 sm:w-44 sm:h-24 ring-2 ring-[#8BC34A]'
-                            : 'w-24 h-14 sm:w-28 sm:h-16 ring-1 ring-[#0B3B5A]/10'
-                        }`}
-                      >
-                        {logo ? (
-                          <img
-                            src={logo}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="max-w-full max-h-full object-contain"
-                          />
-                        ) : (
-                          <span
-                            className={`font-editorial font-extrabold text-[#0B3B5A] ${size === 'master' ? 'text-2xl' : 'text-base'}`}
-                          >
-                            {getSponsorInitials(sp.companyName)}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  };
-                  return (
-                    <section
-                      aria-labelledby="home-sponsors-title"
-                      className="-mt-2 rounded-2xl bg-white border border-[#0B3B5A]/10 px-3 py-3 sm:px-4 space-y-2"
-                    >
-                      <h2
-                        id="home-sponsors-title"
-                        className="font-editorial text-base font-extrabold text-[#0B3B5A]"
-                      >
-                        Patrocinadores
-                      </h2>
-                      <div className="flex items-center gap-3 sm:gap-4">
-                        {fixedMaster && (
-                          <div className="shrink-0 flex flex-col items-center gap-1">
-                            {renderLogo(fixedMaster, 'master')}
-                            <span className="text-[11px] font-bold text-[#2F7D24]">Patrocinador Master</span>
-                          </div>
-                        )}
-                        {fixedMaster && carouselSponsors.length > 0 && (
-                          <div aria-hidden="true" className="w-px self-stretch bg-[#0B3B5A]/10 shrink-0" />
-                        )}
-                        {carouselSponsors.length > 0 && (
-                          <div
-                            className={`min-w-0 flex-1 ${animate ? 'sponsor-marquee' : 'overflow-x-auto'}`}
-                            style={
-                              animate
-                                ? ({ '--marquee-duration': `${Math.max(20, carouselSponsors.length * 5)}s` } as React.CSSProperties)
-                                : undefined
-                            }
-                          >
-                            <ul className={animate ? 'sponsor-marquee-track py-1' : 'flex py-1'}>
-                              {carouselSponsors.map((sp) => (
-                                <li key={sp.sponsorId} className="shrink-0 pr-3 sm:pr-4">
-                                  {renderLogo(sp, 'regular')}
-                                </li>
-                              ))}
-                              {/* Cópia para o loop contínuo (oculta para leitores de tela) */}
-                              {animate &&
-                                carouselSponsors.map((sp) => (
-                                  <li
-                                    key={`clone-${sp.sponsorId}`}
-                                    className="sponsor-marquee-clone shrink-0 pr-3 sm:pr-4"
-                                    aria-hidden="true"
-                                  >
-                                    {renderLogo(sp, 'regular', true)}
-                                  </li>
-                                ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  );
-                })()}
+                {/* ENQUETES E CONCURSOS: programados ou em votação aparecem antes dos eventos; encerrados somem */}
+                <ResidentRafflesPolls variant="highlight" />
 
                 {/* EVENTO EM DESTAQUE (Hero Card Impactante) */}
                 {featuredEvent ? (
@@ -3619,10 +3701,15 @@ export const ResidentApp: React.FC = () => {
                       <BellRing className="w-4 h-4 text-[#2F7D24] shrink-0" />
                       <div>
                         <div className="text-xs font-semibold text-[#0B3B5A]">
-                          Alertas Push (Web Push & Primeiro Plano)
+                          Notificações no celular
                         </div>
-                        <div className="text-[11px] text-[#16232D]/65 font-mono">
-                          Permissão: {pushPermission} · {tokenStatusLabel}
+                        <div className="text-[11px] text-[#16232D]/65">
+                          {pushPermission === 'granted' && notificationSubscription?.tokenStatus === 'active'
+                            ? 'Ativas neste aparelho'
+                            : pushPermission === 'denied'
+                              ? 'Bloqueadas no navegador'
+                              : 'Desativadas neste aparelho'}
+                          <span className="sr-only"> · {tokenStatusLabel}</span>
                         </div>
                         <div className="text-[10px] text-[#16232D]/55 font-mono">
                           {deviceCtx.deviceLabel} · SW: {deviceCtx.supportsServiceWorker ? 'Sim' : 'Não'} · Push: {deviceCtx.supportsPushManager ? 'Sim' : 'Não'}
@@ -3659,7 +3746,7 @@ export const ResidentApp: React.FC = () => {
                       onClick={() => void handleRequestPushPermission()}
                       className="w-full py-2 px-3 rounded-xl bg-[#8BC34A] text-[#0B3B5A] text-xs font-semibold hover:bg-[#9DD05E] transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      Ativar Permissão de Notificações do Navegador
+                      Ativar notificações neste aparelho
                     </button>
                   )}
 

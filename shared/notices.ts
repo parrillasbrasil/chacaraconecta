@@ -58,7 +58,9 @@ export const DEFAULT_NOTICE_CATEGORIES: NoticeCategory[] = [
 
 /** Páginas internas que um aviso pode abrir (somente caminhos do próprio app). */
 export const NOTICE_LINK_TARGETS: Array<{ path: string; label: string }> = [
-  { path: '/', label: 'Início' },
+  { path: '/', label: 'O próprio aviso (abre a mensagem)' },
+  { path: '/?tab=polls', label: 'Enquetes & Concursos' },
+  { path: '/?tab=general', label: 'Comunicados & Sorteios' },
   { path: '/?tab=events', label: 'Eventos & Calendário' },
   { path: '/?tab=pass', label: 'Chácara Pass' },
   { path: '/?tab=gastronomy', label: 'Gastronomia & Food Trucks' },
@@ -69,6 +71,30 @@ export const NOTICE_LINK_TARGETS: Array<{ path: string; label: string }> = [
   { path: '/?tab=pets', label: 'Pet do Chácara' },
   { path: '/?tab=gym', label: 'Academia Conecta' },
 ];
+
+/** Página sugerida para cada categoria (quando o gestor não escolheu uma). */
+export const NOTICE_CATEGORY_DEFAULT_LINK: Record<string, string> = {
+  eventos: '/?tab=events',
+  gastronomia: '/?tab=gastronomy',
+  'food-trucks': '/?tab=gastronomy',
+  beneficios: '/?tab=benefits',
+  sorteios: '/?tab=general',
+  pets: '/?tab=pets',
+  patrocinadores: '/?tab=sponsors',
+  'chacara-pass': '/?tab=pass',
+};
+
+/**
+ * Endereço aberto ao tocar no Push: a página escolhida + `aviso=<id>`, para o app
+ * marcar o aviso como lido e, quando não há página específica, abrir a própria mensagem.
+ */
+export function noticeOpenUrl(linkPath: string, noticeId: string): string {
+  const base = isSafeNoticeLink(linkPath) ? linkPath : '/';
+  if (!SAFE_ID.test(noticeId)) return base;
+  const [path, hash] = base.split('#');
+  const sep = path.includes('?') ? '&' : '?';
+  return `${path}${sep}aviso=${encodeURIComponent(noticeId)}${hash ? `#${hash}` : ''}`;
+}
 
 export interface NoticeStats {
   recipients: number;

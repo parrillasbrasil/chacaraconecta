@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
   Award,
+  CalendarClock,
   CheckCircle2,
   Gift,
   ShieldCheck,
@@ -39,10 +40,24 @@ import {
 import { DEMO_POLLS, DEMO_RAFFLES } from '../../data/demoData';
 import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
-import { applyContestVote, formatPollDateTime, pollPhase } from '../../../shared/pollContest';
+import {
+  applyContestRatings,
+  applyContestVote,
+  contestUsesStars,
+  formatPollDateTime,
+  pollPhase,
+  type ContestBallot,
+  type ContestRatings,
+} from '../../../shared/pollContest';
 import { ResidentPollContestCard } from './ResidentPollContestCard';
 
-export const ResidentRafflesPolls: React.FC = () => {
+/**
+ * `full`: aba Comunidade (sorteios + enquetes em votação).
+ * `highlight`: topo do Início, antes dos eventos — só enquetes/concursos programados ou em votação.
+ * Em ambos, enquete encerrada some da tela do morador.
+ */
+export const ResidentRafflesPolls: React.FC<{ variant?: 'full' | 'highlight' }> = ({ variant = 'full' }) => {
+  const isHighlight = variant === 'highlight';
   const { activeTenant, firebaseUser, approvalStatus, residentMembership } = useTenant();
   const isApproved =
     Boolean(firebaseUser && firebaseUser.emailVerified) &&
@@ -52,7 +67,7 @@ export const ResidentRafflesPolls: React.FC = () => {
   const [polls, setPolls] = useState<CommunityPoll[]>(() => (allowDemo ? DEMO_POLLS : []));
   const [raffles, setRaffles] = useState<CommunityRaffle[]>(() => (allowDemo ? DEMO_RAFFLES : []));
   const [myPollVotes, setMyPollVotes] = useState<Record<string, string>>({});
-  const [myContestChoices, setMyContestChoices] = useState<Record<string, Record<string, string>>>({});
+  const [myContestChoices, setMyContestChoices] = useState<Record<string, ContestBallot>>({});
   const [myRaffleEntries, setMyRaffleEntries] = useState<Record<string, RaffleEntryRecord>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   // Relógio de 30 s: a enquete abre/fecha na hora marcada mesmo com a tela aberta
@@ -61,7 +76,10 @@ export const ResidentRafflesPolls: React.FC = () => {
     const t = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(t);
   }, []);
-  const visiblePolls = polls.filter((p) => pollPhase(p, now) !== 'scheduled');
+  const visiblePolls = polls.filter((p) => {
+    const phase = pollPhase(p, now);
+    return phase === 'open' || (isHighlight && phase === 'scheduled');
+  });
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null,
   );
@@ -74,7 +92,7 @@ export const ResidentRafflesPolls: React.FC = () => {
     }
     const [livePolls, liveRaffles] = await Promise.all([
       listTenantPollsFromFirestore(activeTenant.tenantId).catch(() => []),
-      listTenantRafflesFromFirestore(activeTenant.tenantId).catch(() => []),
+      isHighlight ? Promise.resolve([] as CommunityRaffle[]) : listTenantRafflesFromFirestore(activeTenant.tenantId).catch(() => []),
     ]);
     const activePolls = livePolls.length > 0 || !allowDemo ? livePolls : DEMO_POLLS;
     const activeRaffles = liveRaffles.length > 0 || !allowDemo ? liveRaffles : DEMO_RAFFLES;
@@ -82,7 +100,7 @@ export const ResidentRafflesPolls: React.FC = () => {
     setRaffles(activeRaffles);
 
     const voteMap: Record<string, string> = {};
-    const contestMap: Record<string, Record<string, string>> = {};
+    const contestMap: Record<string, ContestBallot> = {};
     for (const p of livePolls) {
       if (p.kind === 'contest') {
         const choices = await fetchResidentContestChoicesFromFirestore(
@@ -113,7 +131,7 @@ export const ResidentRafflesPolls: React.FC = () => {
       if (entry) entryMap[r.raffleId] = entry;
     }
     setMyRaffleEntries(entryMap);
-  }, [activeTenant.tenantId, firebaseUser, isApproved]);
+  }, [activeTenant.tenantId, firebaseUser, isApproved, isHighlight]);
 
   useEffect(() => {
     void loadData();
@@ -153,7 +171,7 @@ export const ResidentRafflesPolls: React.FC = () => {
     }
   };
 
-  const handleContestVote = async (poll: CommunityPoll, choices: Record<string, string>) => {
+  const handleContestVote = async (poll: CommunityPoll, choices: ContestBallot) => {
     setFeedback(null);
     if (myContestChoices[poll.pollId]) return;
     if (poll.isDemoData || !isApproved) {
@@ -162,7 +180,13 @@ export const ResidentRafflesPolls: React.FC = () => {
         prev.map((p) =>
           p.pollId !== poll.pollId
             ? p
-            : { ...p, totalVotes: p.totalVotes + 1, options: applyContestVote(p.options, choices) },
+            : {
+                ...p,
+                totalVotes: p.totalVotes + 1,
+                options: contestUsesStars(p)
+                  ? applyContestRatings(p.options, choices as ContestRatings)
+                  : applyContestVote(p.options, choices as Record<string, string>),
+              },
         ),
       );
       setFeedback({ type: 'success', message: 'Voto registrado no modo demonstrativo.' });
@@ -222,8 +246,18 @@ export const ResidentRafflesPolls: React.FC = () => {
     }
   };
 
+  if (isHighlight && visiblePolls.length === 0) return null;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" id={isHighlight ? 'home-polls' : undefined}>
+      {isHighlight && (
+        <div className="flex items-center gap-2">
+          <Vote className="w-5 h-5 text-[#2F7D24]" />
+          <h2 className="font-editorial text-xl font-semibold text-[#0B3B5A]">
+            {visiblePolls.some((p) => p.kind === 'contest') ? 'Concursos e enquetes' : 'Enquetes da comunidade'}
+          </h2>
+        </div>
+      )}
       {feedback && (
         <div
           className={`rounded-2xl p-3.5 text-xs border flex items-start gap-2 ${
@@ -242,6 +276,7 @@ export const ResidentRafflesPolls: React.FC = () => {
       )}
 
       {/* SORTEIOS COMUNITÁRIOS GRATUITOS */}
+      {!isHighlight && (
       <div className="space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B5A]">
           <Gift className="w-4 h-4 text-[#8BC34A]" />
@@ -329,24 +364,55 @@ export const ResidentRafflesPolls: React.FC = () => {
           );
         })}
       </div>
+      )}
 
       {/* ENQUETES COMUNITÁRIAS */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B5A]">
-          <Vote className="w-4 h-4 text-[#2F7D24]" />
-          <span>Enquetes da Comunidade</span>
-        </div>
+      <div className={isHighlight ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start' : 'space-y-3'}>
+        {!isHighlight && (
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B5A]">
+            <Vote className="w-4 h-4 text-[#2F7D24]" />
+            <span>Enquetes da Comunidade</span>
+          </div>
+        )}
+        {!isHighlight && visiblePolls.length === 0 && (
+          <p className="rounded-2xl bg-white/70 border border-[#0B3B5A]/10 p-4 text-xs text-[#16232D]/65">
+            Nenhuma enquete em votação agora. Quando abrir uma nova, ela aparece aqui e no Início.
+          </p>
+        )}
         {visiblePolls.map((poll) => {
+          if (pollPhase(poll, now) === 'scheduled') {
+            return (
+              <div
+                key={poll.pollId}
+                id={`poll-${poll.pollId}`}
+                className="rounded-2xl bg-[#0B3B5A] text-[#F1F6F6] p-5 space-y-2 scroll-mt-24"
+              >
+                <div className="text-[11px] font-semibold text-[#8BC34A] inline-flex items-center gap-1.5">
+                  <CalendarClock className="w-3.5 h-3.5" />
+                  {poll.kind === 'contest' ? 'Concurso' : 'Enquete'} · Vem aí
+                </div>
+                <h3 className="font-editorial text-lg font-semibold leading-snug">{poll.question}</h3>
+                {poll.description && (
+                  <p className="text-xs text-[#F1F6F6]/80 whitespace-pre-line line-clamp-4">{poll.description}</p>
+                )}
+                <p className="text-xs font-semibold">
+                  Votação abre em {formatPollDateTime(poll.votingStartsAtIso)}
+                  {poll.votingEndsAtIso ? ` e vai até ${formatPollDateTime(poll.votingEndsAtIso)}` : ''}.
+                </p>
+              </div>
+            );
+          }
           if (poll.kind === 'contest') {
             return (
-              <ResidentPollContestCard
-                key={poll.pollId}
-                poll={poll}
-                now={now}
-                myChoices={myContestChoices[poll.pollId] || null}
-                busy={busyId === poll.pollId}
-                onConfirm={(choices) => handleContestVote(poll, choices)}
-              />
+              <div key={poll.pollId} id={`poll-${poll.pollId}`} className={`scroll-mt-24 ${isHighlight ? 'lg:col-span-2' : ''}`}>
+                <ResidentPollContestCard
+                  poll={poll}
+                  now={now}
+                  myChoices={myContestChoices[poll.pollId] || null}
+                  busy={busyId === poll.pollId}
+                  onConfirm={(choices) => handleContestVote(poll, choices)}
+                />
+              </div>
             );
           }
           const userVotedOption = myPollVotes[poll.pollId];
@@ -354,7 +420,8 @@ export const ResidentRafflesPolls: React.FC = () => {
           return (
             <div
               key={poll.pollId}
-              className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4"
+              id={`poll-${poll.pollId}`}
+              className="rounded-2xl bg-white border border-[#0B3B5A]/10 p-5 space-y-4 scroll-mt-24"
             >
               <div>
                 <div className="text-xs text-[#2F7D24] font-medium">

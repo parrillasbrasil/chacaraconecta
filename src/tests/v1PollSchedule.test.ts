@@ -96,7 +96,12 @@ describe('Regras do Firestore — período de votação', () => {
     expect(rules).toMatch(/isPollOpenForVoting\(get\(\/databases\/\$\(database\)\/documents\/tenants\/\$\(tenantId\)\/polls\/\$\(pollId\)\)\.data\)/);
     expect(rules).toMatch(/'votingStartsAt',\s*'votingEndsAt',\s*'authorId'/);
   });
-  it('morador não vê enquete agendada', () => {
-    expect(read('src/components/community/ResidentRafflesPolls.tsx')).toContain("pollPhase(p, now) !== 'scheduled'");
+  it('encerrada some; agendada só aparece como "vem aí" no topo do Início', () => {
+    const src = read('src/components/community/ResidentRafflesPolls.tsx');
+    expect(src).toContain("return phase === 'open' || (isHighlight && phase === 'scheduled');");
+    const app = read('src/environments/ResidentApp.tsx');
+    const polls = app.indexOf('<ResidentRafflesPolls variant="highlight" />');
+    expect(polls).toBeGreaterThan(0);
+    expect(polls).toBeLessThan(app.indexOf('EVENTO EM DESTAQUE (Hero Card Impactante)'));
   });
 });

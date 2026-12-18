@@ -4,10 +4,12 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Trophy, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Image as ImageIcon, Star, Trophy, Users, X } from 'lucide-react';
 import {
+  CONTEST_MAX_STARS,
   pollVideoEmbedUrl,
   rankContest,
+  rankContestStars,
   type PollContestOption,
   type PollCriterion,
   type PollMediaItem,
@@ -145,11 +147,82 @@ export function mediaSummary(media?: PollMediaItem[]): string {
   return parts.join(' · ') || 'sem mídia';
 }
 
-export const PollContestResults: React.FC<{
+const fmtAvg = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Apuração do concurso em estrelas: média geral e média por quesito. */
+const PollContestStarResults: React.FC<{
   options: PollContestOption[];
   criteria: PollCriterion[];
   totalVoters: number;
 }> = ({ options, criteria, totalVoters }) => {
+  const overall = rankContestStars(options, criteria);
+  return (
+    <div className="space-y-4 text-xs">
+      <div className="space-y-1.5">
+        <div className="font-semibold text-[#0B3B5A] inline-flex items-center gap-1.5">
+          <Trophy className="w-4 h-4 text-[#C99A2E]" />
+          <span>Classificação geral (média das estrelas em todos os quesitos)</span>
+        </div>
+        {overall.map((r) => {
+          const lead = r.position === 1 && r.average > 0;
+          return (
+            <div key={r.optionId} className="space-y-0.5">
+              <div className="flex items-center justify-between text-[#0B3B5A]">
+                <span className={lead ? 'font-semibold' : ''}>
+                  {r.position}º · {r.label}
+                </span>
+                <span className="font-mono tabular-nums inline-flex items-center gap-1">
+                  <Star className="w-3 h-3 fill-[#E0A82E] text-[#E0A82E]" />
+                  {fmtAvg(r.average)}
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[#E1ECEC] overflow-hidden">
+                <div
+                  className={`h-full ${lead ? 'bg-[#C99A2E]' : 'bg-[#2F7D24]'}`}
+                  style={{ width: `${Math.round((r.average / CONTEST_MAX_STARS) * 100)}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {criteria.map((c) => {
+          const rows = rankContestStars(options, criteria, c.criterionId).slice(0, 3);
+          return (
+            <div key={c.criterionId} className="rounded-xl border border-[#0B3B5A]/10 p-3 space-y-1">
+              <div className="font-semibold text-[#0B3B5A]">{c.label}</div>
+              {rows.map((r) => (
+                <div key={r.optionId} className="flex items-center justify-between text-[#16232D]/80">
+                  <span>
+                    {r.position}º {r.label}
+                  </span>
+                  <span className="font-mono tabular-nums inline-flex items-center gap-1">
+                    <Star className="w-3 h-3 fill-[#E0A82E] text-[#E0A82E]" />
+                    {fmtAvg(r.average)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-[11px] text-[#16232D]/60 inline-flex items-center gap-1">
+        <Users className="w-3 h-3" />
+        <span>{totalVoters} morador(es) votaram · cada um dá de 1 a 5 estrelas a cada participante em cada quesito.</span>
+      </p>
+    </div>
+  );
+};
+
+export const PollContestResults: React.FC<{
+  options: PollContestOption[];
+  criteria: PollCriterion[];
+  totalVoters: number;
+  /** Concurso no formato de estrelas (1 a 5 por quesito). */
+  stars?: boolean;
+}> = ({ options, criteria, totalVoters, stars }) => {
+  if (stars) return <PollContestStarResults options={options} criteria={criteria} totalVoters={totalVoters} />;
   const overall = rankContest(options);
   const maxOverall = Math.max(1, ...overall.map((r) => r.votes));
   return (

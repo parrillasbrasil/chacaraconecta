@@ -4,6 +4,22 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.21.0] — Estrelas no concurso, enquetes no topo, push que abre a tela certa e patrocinadores em todas as páginas
+
+### Alterado
+- **Concurso com 1 a 5 estrelas por quesito**: o morador avalia todos os participantes em todos os quesitos (contador "Notas dadas X de Y"); a classificação é pela média das estrelas (geral e por quesito). Concurso que já tinha votos no formato antigo (um participante por quesito) continua nele até o fim; concurso novo ou ainda sem votos já usa estrelas.
+- **Enquetes e concursos no topo do Início**, antes dos eventos: os programados aparecem como "Vem aí · votação abre em ..." e os abertos já com o voto. **Encerrou, some** da tela do morador (a gestão segue vendo a apuração no painel).
+- **Patrocinadores no topo de todas as páginas** do app do morador (antes só no Início).
+
+### Push e notificações
+- **Tocar no Push abre a tela do conteúdo**: o app aberto troca de tela na hora (com plano B se não responder); sem página escolhida, abre a própria mensagem na Central de Notificações; o aviso conta como lido.
+- No envio de aviso, "Ao tocar no Push, abrir": novas opções **Enquetes & Concursos**, **Comunicados & Sorteios**, **um evento específico** ou **uma enquete/concurso específico**; a categoria já sugere a página.
+- **Cartão "Ative as notificações"** no Início: um toque só (pede a permissão e já registra o aparelho); no iPhone, passo a passo de "Adicionar à Tela de Início"; se bloqueou, como liberar. "Agora não" esconde por 3 dias.
+- Quem já tinha permitido mas nunca salvou (ou trocou de celular / token expirou) é **registrado automaticamente** ao abrir o app.
+
+### Segurança
+- Sem mudança nas regras do Firestore (o voto em estrelas usa os campos já permitidos).
+
 ## [1.20.0] — Início e fim automáticos das votações
 
 ### Adicionado

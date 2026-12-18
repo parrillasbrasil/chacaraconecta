@@ -3,8 +3,12 @@
  * Regras puras usadas pelo navegador, pelo servidor e pelos testes.
  *
  * - Cada participante (ex.: uma casa) tem fotos (enviadas) e vídeos (somente link do YouTube).
- * - O morador escolhe UM participante por quesito e envia tudo de uma vez.
- * - `criteriaVotes` guarda a contagem por quesito; `votes` é a soma (classificação geral).
+ * - Formato atual (estrelas): o morador dá de 1 a 5 estrelas a cada participante em cada
+ *   quesito e envia tudo de uma vez. `stars[quesito]` soma as estrelas, `starVoters` conta
+ *   quantas cédulas avaliaram o participante e `votes` é o total de estrelas.
+ *   Classificação pela média (estrelas ÷ cédulas).
+ * - Formato antigo (escolha): UM participante por quesito; `criteriaVotes` guarda a contagem.
+ *   Concursos que já tinham votos nesse formato continuam nele até o fim.
  */
 
 export type PollKind = 'simple' | 'contest';
@@ -29,7 +33,20 @@ export interface PollContestOption {
   description?: string;
   media?: PollMediaItem[];
   criteriaVotes?: Record<string, number>;
+  /** Formato estrelas: soma das estrelas por quesito. */
+  stars?: Record<string, number>;
+  /** Formato estrelas: nº de cédulas que avaliaram este participante. */
+  starVoters?: number;
 }
+
+export const CONTEST_MIN_STARS = 1;
+export const CONTEST_MAX_STARS = 5;
+
+/** Cédula em estrelas: quesito → (participante → 1..5). */
+export type ContestRatings = Record<string, Record<string, number>>;
+
+/** Cédula do concurso: estrelas (atual) ou um participante por quesito (antigo). */
+export type ContestBallot = Record<string, string> | ContestRatings;
 
 export const CONTEST_MAX_OPTIONS = 30;
 export const CONTEST_MAX_CRITERIA = 6;
@@ -187,6 +204,131 @@ export function rankContest(
   return rows.map((r, idx) => {
     const position = r.votes === lastVotes ? lastPos : idx + 1;
     lastVotes = r.votes;
+    lastPos = position;
+    return { ...r, position };
+  });
+}
+
+// ============================================================================
+// VOTO POR ESTRELAS (1 a 5 por quesito)
+// ============================================================================
+
+/**
+ * O concurso usa estrelas? Sim quando já há estrelas gravadas ou quando ainda não há votos.
+ * Concurso com votos no formato antigo (escolha por quesito) continua no formato antigo.
+ */
+export function contestUsesStars(poll: {
+  totalVotes?: number;
+  options: Array<{ stars?: Record<string, number>; criteriaVotes?: Record<string, number> }>;
+}): boolean {
+  if (poll.options.some((o) => o.stars && typeof o.stars === 'object')) return true;
+  const legacyVotes = poll.options.some((o) =>
+    Object.values(o.criteriaVotes || {}).some((v) => Number(v) > 0),
+  );
+  if (legacyVotes) return false;
+  return Math.max(0, Math.floor(poll.totalVotes || 0)) === 0;
+}
+
+function isStarValue(v: unknown): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= CONTEST_MIN_STARS && v <= CONTEST_MAX_STARS;
+}
+
+/** Quantas notas faltam (participante × quesito) para a cédula ficar completa. */
+export function missingContestRatings(
+  ratings: ContestRatings,
+  options: Array<{ optionId: string }>,
+  criteria: PollCriterion[],
+): number {
+  let missing = 0;
+  for (const c of criteria) {
+    for (const o of options) {
+      if (!isStarValue(ratings?.[c.criterionId]?.[o.optionId])) missing += 1;
+    }
+  }
+  return missing;
+}
+
+/** Confere a cédula: todo participante com 1 a 5 estrelas em todo quesito. */
+export function validateContestRatings(
+  ratings: ContestRatings,
+  options: Array<{ optionId: string }>,
+  criteria: PollCriterion[],
+): string | null {
+  if (!ratings || typeof ratings !== 'object') return 'Dê as estrelas de cada participante.';
+  const optionIds = new Set(options.map((o) => o.optionId));
+  const criterionIds = new Set(criteria.map((c) => c.criterionId));
+  for (const [cid, row] of Object.entries(ratings)) {
+    if (!criterionIds.has(cid) || !row || typeof row !== 'object') return 'Quesito inválido.';
+    for (const [oid, v] of Object.entries(row)) {
+      if (!optionIds.has(oid)) return 'Participante inválido.';
+      if (!isStarValue(v)) return `As notas vão de ${CONTEST_MIN_STARS} a ${CONTEST_MAX_STARS} estrelas.`;
+    }
+  }
+  for (const c of criteria) {
+    const row = ratings[c.criterionId] || {};
+    const faltam = options.filter((o) => !isStarValue(row[o.optionId])).length;
+    if (faltam > 0) {
+      return faltam === 1
+        ? `Falta 1 nota no quesito "${c.label}".`
+        : `Faltam ${faltam} notas no quesito "${c.label}".`;
+    }
+  }
+  return null;
+}
+
+/** Soma uma cédula de estrelas às opções (cópia). */
+export function applyContestRatings<
+  T extends { optionId: string; votes: number; stars?: Record<string, number>; starVoters?: number },
+>(options: T[], ratings: ContestRatings): T[] {
+  return options.map((o) => {
+    const stars: Record<string, number> = { ...(o.stars || {}) };
+    let gained = 0;
+    let rated = false;
+    for (const [cid, row] of Object.entries(ratings)) {
+      const v = row?.[o.optionId];
+      if (!isStarValue(v)) continue;
+      stars[cid] = Math.max(0, Math.floor(stars[cid] || 0)) + v;
+      gained += v;
+      rated = true;
+    }
+    return {
+      ...o,
+      stars,
+      starVoters: Math.max(0, Math.floor(o.starVoters || 0)) + (rated ? 1 : 0),
+      votes: Math.max(0, Math.floor(o.votes || 0)) + gained,
+    };
+  });
+}
+
+export interface ContestStarRow {
+  optionId: string;
+  label: string;
+  /** Média de 0 a 5 (uma casa decimal). */
+  average: number;
+  voters: number;
+  position: number;
+}
+
+/** Classificação por média de estrelas (geral = média dos quesitos; ou de um quesito). */
+export function rankContestStars(
+  options: Array<{ optionId: string; label: string; stars?: Record<string, number>; starVoters?: number }>,
+  criteria: PollCriterion[],
+  criterionId?: string,
+): ContestStarRow[] {
+  const ids = criterionId ? [criterionId] : criteria.map((c) => c.criterionId);
+  const rows = options
+    .map((o) => {
+      const voters = Math.max(0, Math.floor(o.starVoters || 0));
+      const sum = ids.reduce((acc, id) => acc + Math.max(0, Number(o.stars?.[id] || 0)), 0);
+      const raw = voters > 0 && ids.length > 0 ? sum / voters / ids.length : 0;
+      return { optionId: o.optionId, label: o.label, voters, average: Math.round(raw * 10) / 10, raw };
+    })
+    .sort((a, b) => b.raw - a.raw || b.voters - a.voters || a.label.localeCompare(b.label, 'pt-BR'));
+  let lastRaw = -1;
+  let lastPos = 0;
+  return rows.map(({ raw, ...r }, idx) => {
+    const position = raw === lastRaw ? lastPos : idx + 1;
+    lastRaw = raw;
     lastPos = position;
     return { ...r, position };
   });

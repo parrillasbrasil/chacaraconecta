@@ -41,10 +41,14 @@ import {
 } from '../domain/models';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
+  applyContestRatings,
   applyContestVote,
+  contestUsesStars,
   formatPollDateTime,
   pollPhase,
   validateContestChoices,
+  validateContestRatings,
+  type ContestRatings,
   type PollContestOption,
   type PollCriterion,
   type PollMediaItem,
@@ -66,6 +70,12 @@ function parsePollOption(o: Record<string, unknown>, idx: number): PollContestOp
     const cv: Record<string, number> = {};
     for (const [k, v] of Object.entries(o.criteriaVotes as Record<string, unknown>)) cv[k] = Number(v || 0);
     option.criteriaVotes = cv;
+  }
+  if (o.stars && typeof o.stars === 'object') {
+    const st: Record<string, number> = {};
+    for (const [k, v] of Object.entries(o.stars as Record<string, unknown>)) st[k] = Number(v || 0);
+    option.stars = st;
+    option.starVoters = Math.max(0, Math.floor(Number(o.starVoters || 0)));
   }
   return option;
 }
@@ -93,6 +103,16 @@ function serializePollOption(opt: PollContestOption, idx: number, isContest: boo
       for (const [k, v] of Object.entries(opt.criteriaVotes || {})) cv[k] = Math.max(0, Math.floor(v || 0));
     }
     out.criteriaVotes = cv;
+    // Formato estrelas: concurso novo já nasce com estrelas; na edição preserva as somas
+    if (!keepVotes) {
+      out.stars = {};
+      out.starVoters = 0;
+    } else if (opt.stars) {
+      const st: Record<string, number> = {};
+      for (const [k, v] of Object.entries(opt.stars)) st[k] = Math.max(0, Math.floor(v || 0));
+      out.stars = st;
+      out.starVoters = Math.max(0, Math.floor(opt.starVoters || 0));
+    }
   }
   return out;
 }
@@ -316,10 +336,18 @@ export async function savePollInFirestore(
             },
           ),
         );
+        const usesStars = contestUsesStars({ totalVotes, options: [...latestById.values()] });
         for (const o of normalizedOptions) {
           const fresh = latestById.get(String(o.optionId));
           o.votes = fresh ? Math.max(0, Math.floor(fresh.votes || 0)) : 0;
           o.criteriaVotes = fresh?.criteriaVotes || {};
+          if (usesStars) {
+            o.stars = fresh?.stars || {};
+            o.starVoters = fresh ? Math.max(0, Math.floor(fresh.starVoters || 0)) : 0;
+          } else {
+            delete o.stars;
+            delete o.starVoters;
+          }
         }
       }
       const updatePayload: Record<string, unknown> = {
@@ -505,7 +533,7 @@ export async function castAnonymousPollVoteInFirestore(
 export async function castContestPollVoteInFirestore(
   tenantId: string,
   poll: CommunityPoll,
-  choices: Record<string, string>,
+  ballot: Record<string, string> | ContestRatings,
 ): Promise<{ ok: boolean; message: string }> {
   const user = auth.currentUser;
   if (!user) return { ok: false, message: 'Entre com sua conta de morador para votar.' };
@@ -528,20 +556,51 @@ export async function castContestPollVoteInFirestore(
       (o: Record<string, unknown>, idx: number) => parsePollOption(o, idx),
     );
     const criteria = parseCriteria(latest.criteria) || [];
-    const choiceError = validateContestChoices(choices, latestOptions, criteria);
-    if (choiceError) return { ok: false, message: choiceError };
-
-    // Regrava as opções preservando todos os campos (fotos, vídeos, descrição)
     const rawOptions = (Array.isArray(latest.options) ? latest.options : []) as Array<Record<string, unknown>>;
-    const counted = applyContestVote(latestOptions, choices);
-    const updatedOptions = rawOptions.map((raw, idx) => ({
-      ...raw,
-      votes: counted[idx].votes,
-      criteriaVotes: counted[idx].criteriaVotes || {},
-    }));
+    const stars = contestUsesStars({ totalVotes: Number(latest.totalVotes || 0), options: latestOptions });
 
-    const cleanChoices: Record<string, string> = {};
-    for (const c of criteria) cleanChoices[c.criterionId] = choices[c.criterionId];
+    let updatedOptions: Array<Record<string, unknown>>;
+    let cleanChoices: Record<string, unknown>;
+    let mainOptionId: string;
+    if (stars) {
+      const ratings = ballot as ContestRatings;
+      const ratingError = validateContestRatings(ratings, latestOptions, criteria);
+      if (ratingError) return { ok: false, message: ratingError };
+      const clean: ContestRatings = {};
+      for (const c of criteria) {
+        clean[c.criterionId] = {};
+        for (const o of latestOptions) clean[c.criterionId][o.optionId] = ratings[c.criterionId][o.optionId];
+      }
+      // Regrava as opções preservando todos os campos (fotos, vídeos, descrição)
+      const counted = applyContestRatings(latestOptions, clean);
+      updatedOptions = rawOptions.map((raw, idx) => ({
+        ...raw,
+        votes: counted[idx].votes,
+        stars: counted[idx].stars || {},
+        starVoters: counted[idx].starVoters || 0,
+      }));
+      cleanChoices = clean;
+      // Participante com mais estrelas nesta cédula (campo obrigatório do registro de voto)
+      mainOptionId = [...latestOptions].sort(
+        (a, b) =>
+          criteria.reduce((n, c) => n + clean[c.criterionId][b.optionId], 0) -
+          criteria.reduce((n, c) => n + clean[c.criterionId][a.optionId], 0),
+      )[0].optionId;
+    } else {
+      const choices = ballot as Record<string, string>;
+      const choiceError = validateContestChoices(choices, latestOptions, criteria);
+      if (choiceError) return { ok: false, message: choiceError };
+      const counted = applyContestVote(latestOptions, choices);
+      updatedOptions = rawOptions.map((raw, idx) => ({
+        ...raw,
+        votes: counted[idx].votes,
+        criteriaVotes: counted[idx].criteriaVotes || {},
+      }));
+      const picks: Record<string, string> = {};
+      for (const c of criteria) picks[c.criterionId] = choices[c.criterionId];
+      cleanChoices = picks;
+      mainOptionId = picks[criteria[0].criterionId];
+    }
 
     const batch = writeBatch(db);
     batch.set(voteRef, {
@@ -549,7 +608,7 @@ export async function castContestPollVoteInFirestore(
       tenantId,
       pollId: poll.pollId,
       userId: user.uid,
-      optionId: cleanChoices[criteria[0].criterionId],
+      optionId: mainOptionId,
       choices: cleanChoices,
       createdAt: serverTimestamp(),
     });
@@ -574,12 +633,14 @@ export async function fetchResidentContestChoicesFromFirestore(
   tenantId: string,
   pollId: string,
   userId: string,
-): Promise<Record<string, string> | null> {
+): Promise<Record<string, string> | ContestRatings | null> {
   try {
     const snap = await getDoc(doc(db, 'tenants', tenantId, 'polls', pollId, 'votes', userId));
     if (!snap.exists()) return null;
     const data = snap.data();
-    if (data.choices && typeof data.choices === 'object') return data.choices as Record<string, string>;
+    if (data.choices && typeof data.choices === 'object') {
+      return data.choices as Record<string, string> | ContestRatings;
+    }
     return data.optionId ? { _: String(data.optionId) } : null;
   } catch {
     return null;

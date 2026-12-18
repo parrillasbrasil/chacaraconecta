@@ -16,6 +16,7 @@ import {
   PWAUpdatePrompt,
 } from './components/ui/DesignSystem';
 import { TenantProvider } from './context/TenantContext';
+import { NotificationClickBridge } from './components/notifications/NotificationClickBridge';
 import { UserRole } from './domain/models';
 
 const ResidentApp = lazy(() =>
@@ -57,6 +58,7 @@ export default function App() {
       <TenantProvider>
         <BrowserRouter>
           <OfflineBanner />
+          <NotificationClickBridge />
           <PWAUpdatePrompt />
           <Suspense fallback={<AppShellSkeleton />}>
             <Routes>

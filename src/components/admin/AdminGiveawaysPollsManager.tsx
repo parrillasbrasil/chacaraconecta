@@ -47,6 +47,7 @@ import { isDemoDataEnabled } from '../../services/firebaseConfig';
 import { useTenant } from '../../context/TenantContext';
 import {
   formatPollDateTime,
+  contestUsesStars,
   isoToLocalInput,
   POLL_DESCRIPTION_MAX,
   localInputToIso,
@@ -962,7 +963,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2 text-xs" role="radiogroup" aria-label="Tipo de votação">
                   {([
                     ['simple', 'Enquete simples', 'Uma pergunta, o morador escolhe uma opção.'],
-                    ['contest', 'Concurso com fotos e vídeos', 'Participantes com mídia; voto por quesitos.'],
+                    ['contest', 'Concurso com fotos e vídeos', 'Participantes com mídia; 1 a 5 estrelas por quesito.'],
                   ] as const).map(([value, title, hint]) => (
                     <button
                       key={value}
@@ -1008,7 +1009,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                     onChange={(e) => setPollDesc(e.target.value)}
                     placeholder={
                       pollKind === 'contest'
-                        ? 'Ex.: Vote nas casas mais bem decoradas do condomínio! Veja as fotos e vídeos de cada casa e escolha uma em cada quesito. O resultado sai no dia 25, e a casa vencedora ganha...'
+                        ? 'Ex.: Vote nas casas mais bem decoradas do condomínio! Veja as fotos e vídeos de cada casa e dê de 1 a 5 estrelas em cada quesito. O resultado sai no dia 25, e a casa vencedora ganha...'
                         : 'Explique a votação para os moradores: o que está sendo decidido, prazos, regras...'
                     }
                     className="w-full rounded-xl border border-[#0B3B5A]/20 bg-[#F1F6F6]/50 px-3.5 py-2.5 resize-y"
@@ -1185,6 +1186,7 @@ export const AdminGiveawaysPollsManager: React.FC = () => {
                       options={poll.options}
                       criteria={poll.criteria || []}
                       totalVoters={poll.totalVotes}
+                      stars={contestUsesStars(poll)}
                     />
                     <p className="text-[11px] text-[#16232D]/50">
                       Apuração ao vivo visível só para a gestão. Moradores veem o resultado quando você encerrar.

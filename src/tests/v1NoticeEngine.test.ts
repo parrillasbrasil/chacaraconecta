@@ -279,3 +279,19 @@ describe('v1 — Central de Avisos: validação e fuso horário', () => {
     expect(a).toBe(b);
   });
 });
+
+describe('Push abre a tela do conteúdo', () => {
+  it('link do Push leva a página escolhida + o aviso', async () => {
+    const { noticeOpenUrl } = await import('../../shared/notices');
+    expect(noticeOpenUrl('/', 'n1')).toBe('/?aviso=n1');
+    expect(noticeOpenUrl('/?tab=events&event=e1', 'n1')).toBe('/?tab=events&event=e1&aviso=n1');
+    expect(noticeOpenUrl('https://evil.com', 'n1')).toBe('/?aviso=n1');
+  });
+  it('service worker pede ao app aberto para navegar e tem plano B', async () => {
+    const fs = await import('fs');
+    const sw = fs.readFileSync('public/sw-push.js', 'utf8');
+    expect(sw).toContain("type: 'chacara-open-url'");
+    expect(sw).toContain('client.navigate(absoluteUrl)');
+    expect(sw).toContain('openWindow(absoluteUrl)');
+  });
+});

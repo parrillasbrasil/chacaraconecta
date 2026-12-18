@@ -29,18 +29,22 @@ describe('Instalação do app', () => {
 describe('Tela inicial', () => {
   const app = read('src/environments/ResidentApp.tsx');
 
-  it('patrocinadores no topo, antes do evento em destaque, com título "Patrocinadores"', () => {
-    const strip = app.indexOf('PATROCINADORES NO TOPO DA HOME');
+  it('patrocinadores no topo de todas as páginas (antes das abas), com título "Patrocinadores"', () => {
+    const strip = app.indexOf('PATROCINADORES NO TOPO DE TODAS AS PÁGINAS');
     const hero = app.indexOf('EVENTO EM DESTAQUE (Hero Card Impactante)');
-    expect(strip).toBeGreaterThan(0);
+    const main = app.indexOf('<main ');
+    expect(strip).toBeGreaterThan(main);
     expect(strip).toBeLessThan(hero);
+    // Fica fora da aba Início: aparece em qualquer aba (e antes do bloqueio de cadastro)
+    expect(strip).toBeLessThan(app.indexOf("activeTab === 'home' && ("));
+    expect(strip).toBeLessThan(app.indexOf('BLOQUEIO DE SEGURANÇA PARA CADASTROS'));
     const block = app.slice(strip, hero);
     expect(block).toContain('id="home-sponsors-title"');
     expect(block).toMatch(/>\s*Patrocinadores\s*</);
   });
 
   it('Master fixo à esquerda e os demais em carrossel contínuo', () => {
-    const block = app.slice(app.indexOf('PATROCINADORES NO TOPO DA HOME'), app.indexOf('EVENTO EM DESTAQUE'));
+    const block = app.slice(app.indexOf('PATROCINADORES NO TOPO DE TODAS AS PÁGINAS'), app.indexOf('EVENTO EM DESTAQUE'));
     expect(block).toContain('const [fixedMaster, ...otherMasters] = masterSponsors;');
     expect(block).toContain('const carouselSponsors = [...otherMasters, ...officialSponsors];');
     expect(block).toContain("renderLogo(fixedMaster, 'master')");

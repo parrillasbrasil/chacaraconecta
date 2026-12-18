@@ -12,7 +12,7 @@
  */
 
 import type { NoticeAudience, NoticeStats } from '../../shared/notices';
-import { EMPTY_NOTICE_STATS } from '../../shared/notices';
+import { EMPTY_NOTICE_STATS, noticeOpenUrl } from '../../shared/notices';
 
 export const LEASE_MS = 5 * 60_000;
 export const MAX_NOTICE_ATTEMPTS = 3;
@@ -131,7 +131,7 @@ export function buildPushPayload(notice: NoticeRecord): string {
   return JSON.stringify({
     title: notice.title,
     body: notice.body,
-    url: notice.linkPath,
+    url: noticeOpenUrl(notice.linkPath, notice.noticeId),
     tag: `notice-${notice.noticeId}`,
     image: absoluteImageForPush(notice.imageUrl),
     category: notice.categoryLabel,

@@ -25,7 +25,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTenant } from '../../context/TenantContext';
-import { ApprovalStatus, UserRole } from '../../domain/models';
+import { pollPhase } from '../../../shared/pollContest';
+import { ApprovalStatus, EventStatus, UserRole } from '../../domain/models';
 import { auth } from '../../services/firebase';
 import { isBootstrappedSuperAdminEmail } from '../../services/residentService';
 import {
@@ -37,6 +38,7 @@ import {
 } from '../../services/noticeCenterService';
 import {
   formatSaoPaulo,
+  NOTICE_CATEGORY_DEFAULT_LINK,
   NOTICE_INSTITUTIONAL_DISCLAIMER,
   NOTICE_LINK_TARGETS,
   NOTICE_SENDER_LABEL,
@@ -88,7 +90,7 @@ async function uploadNoticeImage(tenantId: string, file: File): Promise<string> 
 }
 
 export const AdminNoticeCenter: React.FC = () => {
-  const { activeTenant, activeRole, firebaseUser, events, residentDirectory } = useTenant();
+  const { activeTenant, activeRole, firebaseUser, events, polls, residentDirectory } = useTenant();
   const tenantId = activeTenant.tenantId;
   const isMaster =
     activeRole === UserRole.SUPER_ADMIN_MODTRAX ||
@@ -463,6 +465,12 @@ export const AdminNoticeCenter: React.FC = () => {
           busy={busy}
           categories={categories.filter((c) => c.active)}
           events={events.map((e) => ({ id: e.eventId, title: e.title }))}
+          linkEvents={events
+            .filter((e) => e.status !== EventStatus.DRAFT && e.status !== EventStatus.CANCELLED && e.status !== EventStatus.COMPLETED)
+            .map((e) => ({ id: e.eventId, title: e.title }))}
+          linkPolls={polls
+            .filter((p) => pollPhase(p) !== 'closed')
+            .map((p) => ({ id: p.pollId, title: p.question }))}
           residents={residentDirectory
             .filter((r) => r.membership.status === ApprovalStatus.APPROVED)
             .map((r) => ({
@@ -555,11 +563,13 @@ const NoticeEditor: React.FC<{
   busy: boolean;
   categories: NoticeCategory[];
   events: Array<{ id: string; title: string }>;
+  linkEvents: Array<{ id: string; title: string }>;
+  linkPolls: Array<{ id: string; title: string }>;
   residents: Array<{ id: string; name: string; detail: string }>;
   onClose: () => void;
   onSaveDraft: (s: EditorState) => void;
   onSend: (s: EditorState, mode: 'now' | 'schedule', localDateTime?: string) => void;
-}> = ({ tenantId, state, busy, categories, events, residents, onClose, onSaveDraft, onSend }) => {
+}> = ({ tenantId, state, busy, categories, events, linkEvents, linkPolls, residents, onClose, onSaveDraft, onSend }) => {
   const [s, setS] = useState<EditorState>(state);
   const [when, setWhen] = useState(() => utcIsoToSaoPauloLocal(new Date(Date.now() + 3600_000).toISOString()));
   const [residentQuery, setResidentQuery] = useState('');
@@ -611,19 +621,50 @@ const NoticeEditor: React.FC<{
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Categoria *</label>
-                <select value={s.categoryId} onChange={(e) => setS({ ...s, categoryId: e.target.value })} className={inputCls}>
+                <select
+                  value={s.categoryId}
+                  onChange={(e) => {
+                    const categoryId = e.target.value;
+                    // Sugere a página da categoria enquanto o gestor não escolheu outra
+                    const linkPath = s.linkPath === '/' ? NOTICE_CATEGORY_DEFAULT_LINK[categoryId] || '/' : s.linkPath;
+                    setS({ ...s, categoryId, linkPath });
+                  }}
+                  className={inputCls}
+                >
                   {categories.map((c) => (
                     <option key={c.categoryId} value={c.categoryId}>{c.label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Página do app ao tocar</label>
+                <label className={labelCls}>Ao tocar no Push, abrir</label>
                 <select value={s.linkPath} onChange={(e) => setS({ ...s, linkPath: e.target.value })} className={inputCls}>
-                  {NOTICE_LINK_TARGETS.map((l) => (
-                    <option key={l.path} value={l.path}>{l.label}</option>
-                  ))}
+                  <optgroup label="Páginas do app">
+                    {NOTICE_LINK_TARGETS.map((l) => (
+                      <option key={l.path} value={l.path}>{l.label}</option>
+                    ))}
+                  </optgroup>
+                  {linkPolls.length > 0 && (
+                    <optgroup label="Enquete ou concurso específico">
+                      {linkPolls.map((p) => (
+                        <option key={p.id} value={`/?tab=polls&poll=${p.id}`}>{p.title.slice(0, 70)}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {linkEvents.length > 0 && (
+                    <optgroup label="Evento específico">
+                      {linkEvents.map((ev) => (
+                        <option key={ev.id} value={`/?tab=events&event=${ev.id}`}>{ev.title.slice(0, 70)}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {!NOTICE_LINK_TARGETS.some((l) => l.path === s.linkPath) &&
+                    !linkPolls.some((p) => s.linkPath === `/?tab=polls&poll=${p.id}`) &&
+                    !linkEvents.some((ev) => s.linkPath === `/?tab=events&event=${ev.id}`) && (
+                      <option value={s.linkPath}>Página salva anteriormente</option>
+                    )}
                 </select>
+                <p className="mt-1 text-[11px] text-[#16232D]/55">O morador cai direto nesta tela ao tocar na notificação.</p>
               </div>
             </div>
 
