@@ -43,7 +43,7 @@ import { createWebPushSender } from './server/notices/webPushSender';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SERVER_VERSION = '1.21.0';
+const SERVER_VERSION = '1.21.1';
 const SERVER_CYCLE = 'C25';
 
 // ============================================================================
@@ -1203,6 +1203,12 @@ async function startServer() {
         },
       }),
     );
+    // Arquivo de versão antiga que não existe mais: 404 de verdade (não a página HTML),
+    // para o app perceber e recarregar na versão nova em vez de quebrar a tela.
+    app.get(/^\/assets\//, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(404).type('text/plain').send('Arquivo não encontrado.');
+    });
     app.get('*', (_req, res) => {
       const indexHtml = path.join(distPath, 'index.html');
       if (fs.existsSync(indexHtml)) {

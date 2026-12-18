@@ -9,6 +9,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   Award,
@@ -18,6 +19,7 @@ import {
   ShieldCheck,
   Sparkles,
   Ticket,
+  Trophy,
   Vote,
 } from 'lucide-react';
 import {
@@ -58,6 +60,7 @@ import { ResidentPollContestCard } from './ResidentPollContestCard';
  */
 export const ResidentRafflesPolls: React.FC<{ variant?: 'full' | 'highlight' }> = ({ variant = 'full' }) => {
   const isHighlight = variant === 'highlight';
+  const navigate = useNavigate();
   const { activeTenant, firebaseUser, approvalStatus, residentMembership } = useTenant();
   const isApproved =
     Boolean(firebaseUser && firebaseUser.emailVerified) &&
@@ -247,6 +250,63 @@ export const ResidentRafflesPolls: React.FC<{ variant?: 'full' | 'highlight' }> 
   };
 
   if (isHighlight && visiblePolls.length === 0) return null;
+
+  // Início: só um banner por enquete/concurso; o voto acontece na aba Comunidade
+  if (isHighlight) {
+    return (
+      <div id="home-polls" className="space-y-3" aria-label="Enquetes e concursos">
+        {visiblePolls.map((poll) => {
+          const scheduled = pollPhase(poll, now) === 'scheduled';
+          const isContest = poll.kind === 'contest';
+          const voted = Boolean(isContest ? myContestChoices[poll.pollId] : myPollVotes[poll.pollId]);
+          const Icon = isContest ? Trophy : Vote;
+          return (
+            <section
+              key={poll.pollId}
+              className="rounded-2xl bg-gradient-to-r from-[#0B3B5A] to-[#2F7D24] text-[#F1F6F6] px-4 py-3.5 sm:px-5 flex flex-wrap items-center gap-3 sm:gap-4"
+            >
+              <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <Icon className={`w-5 h-5 ${isContest ? 'text-[#F2C94C]' : 'text-[#8BC34A]'}`} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-semibold text-[#8BC34A] inline-flex items-center gap-1">
+                  {scheduled && <CalendarClock className="w-3.5 h-3.5" />}
+                  {isContest ? 'Concurso' : 'Enquete'} ·{' '}
+                  {scheduled
+                    ? `Votação abre em ${formatPollDateTime(poll.votingStartsAtIso)}`
+                    : voted
+                      ? 'Você já votou'
+                      : poll.votingEndsAtIso
+                        ? `Votação aberta até ${formatPollDateTime(poll.votingEndsAtIso)}`
+                        : 'Votação aberta'}
+                </div>
+                <h2 className="font-editorial text-base sm:text-lg font-semibold leading-snug truncate">
+                  {poll.question}
+                </h2>
+              </div>
+              {!scheduled && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/?tab=general&poll=${encodeURIComponent(poll.pollId)}`, {
+                      state: { at: Date.now() },
+                    })
+                  }
+                  className={`min-h-[44px] px-5 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer w-full sm:w-auto ${
+                    voted
+                      ? 'bg-white/15 text-[#F1F6F6] hover:bg-white/25'
+                      : 'bg-[#8BC34A] text-[#0B3B5A] hover:bg-[#9DD05E]'
+                  }`}
+                >
+                  {voted ? 'Ver meu voto' : 'Votar agora'}
+                </button>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6" id={isHighlight ? 'home-polls' : undefined}>

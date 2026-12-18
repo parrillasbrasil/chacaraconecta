@@ -6,7 +6,7 @@
  * Desenvolvido por MODTRAX | Versão 0.6.0
  */
 
-import { lazy, Suspense } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AccessGate } from './components/auth/AccessGate';
 import {
@@ -19,36 +19,76 @@ import { TenantProvider } from './context/TenantContext';
 import { NotificationClickBridge } from './components/notifications/NotificationClickBridge';
 import { UserRole } from './domain/models';
 
-const ResidentApp = lazy(() =>
+/** Erro típico de arquivo de versão antiga que sumiu depois de um deploy. */
+export function isStaleChunkError(err: unknown): boolean {
+  const msg = err instanceof Error ? `${err.name} ${err.message}` : String(err);
+  return /dynamically imported module|Importing a module script failed|Failed to fetch dynamically|error loading dynamically|ChunkLoadError|Loading chunk|module script|Unable to preload CSS|text\/html/i.test(
+    msg,
+  );
+}
+
+/**
+ * Carrega a tela sob demanda; se o arquivo for de uma versão que não existe mais
+ * (o celular estava com o app antigo aberto durante a atualização), recarrega a
+ * página uma vez para pegar a versão nova em vez de mostrar "Algo deu errado".
+ */
+function lazyWithReload<T extends React.ComponentType<any>>(loader: () => Promise<{ default: T }>) {
+  return lazy(async () => {
+    try {
+      const mod = await loader();
+      try {
+        sessionStorage.removeItem('cc-chunk-reload');
+      } catch {
+        /* sem armazenamento */
+      }
+      return mod;
+    } catch (err) {
+      let alreadyReloaded = false;
+      try {
+        alreadyReloaded = sessionStorage.getItem('cc-chunk-reload') === '1';
+        if (!alreadyReloaded) sessionStorage.setItem('cc-chunk-reload', '1');
+      } catch {
+        alreadyReloaded = true;
+      }
+      if (isStaleChunkError(err) && !alreadyReloaded) {
+        window.location.reload();
+        return new Promise<{ default: T }>(() => undefined);
+      }
+      throw err;
+    }
+  });
+}
+
+const ResidentApp = lazyWithReload(() =>
   import('./environments/ResidentApp').then((m) => ({ default: m.ResidentApp })),
 );
-const AdminDashboard = lazy(() =>
+const AdminDashboard = lazyWithReload(() =>
   import('./environments/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
 );
-const SuperAdminModtrax = lazy(() =>
+const SuperAdminModtrax = lazyWithReload(() =>
   import('./environments/SuperAdminModtrax').then((m) => ({ default: m.SuperAdminModtrax })),
 );
-const CheckinLandingPage = lazy(() =>
+const CheckinLandingPage = lazyWithReload(() =>
   import('./environments/CheckinLandingPage').then((m) => ({ default: m.CheckinLandingPage })),
 );
-const GymEquipmentQrPage = lazy(() =>
+const GymEquipmentQrPage = lazyWithReload(() =>
   import('./environments/GymEquipmentQrPage').then((m) => ({ default: m.GymEquipmentQrPage })),
 );
-const PersonalTrainerLoginPage = lazy(() =>
+const PersonalTrainerLoginPage = lazyWithReload(() =>
   import('./environments/PersonalTrainerLoginPage').then((m) => ({
     default: m.PersonalTrainerLoginPage,
   })),
 );
-const PersonalTrainerPortalPage = lazy(() =>
+const PersonalTrainerPortalPage = lazyWithReload(() =>
   import('./environments/PersonalTrainerPortalPage').then((m) => ({
     default: m.PersonalTrainerPortalPage,
   })),
 );
 
-const FoodTruckSignupPage = lazy(() =>
+const FoodTruckSignupPage = lazyWithReload(() =>
   import('./environments/FoodTruckSignupPage').then((m) => ({ default: m.FoodTruckSignupPage })),
 );
-const SponsorSignupPage = lazy(() =>
+const SponsorSignupPage = lazyWithReload(() =>
   import('./environments/SponsorSignupPage').then((m) => ({ default: m.SponsorSignupPage })),
 );
 

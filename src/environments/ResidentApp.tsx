@@ -215,8 +215,9 @@ export const ResidentApp: React.FC = () => {
       setCommunitySubTab('general');
       setActiveTab('community');
     } else if (tabParam === 'polls') {
-      // Enquetes e concursos em andamento ficam no topo do Início
-      setActiveTab('home');
+      // Votação de enquetes e concursos fica na aba Comunidade (o Início só mostra o banner)
+      setCommunitySubTab('general');
+      setActiveTab('community');
     } else if (tabParam === 'events') {
       setActiveTab('events');
     } else if (tabParam === 'gastronomy') {
@@ -231,7 +232,7 @@ export const ResidentApp: React.FC = () => {
       pollParam && /^[a-zA-Z0-9_-]{1,128}$/.test(pollParam)
         ? `poll-${pollParam}`
         : tabParam === 'polls'
-          ? 'home-polls'
+          ? 'community-polls'
           : null,
     );
     // Aviso sem página específica: abre a própria mensagem na Central de Notificações
@@ -925,7 +926,7 @@ export const ResidentApp: React.FC = () => {
                 <PushOptInCard />
                 {/* FEIRA ORGÂNICA: aviso só no dia da feira (programada pelo gestor) */}
                 <OrganicFairBanner tenantId={activeTenant.tenantId} />
-                {/* ENQUETES E CONCURSOS: programados ou em votação aparecem antes dos eventos; encerrados somem */}
+                {/* ENQUETES E CONCURSOS: banner antes dos eventos (programados ou em votação); encerrados somem */}
                 <ResidentRafflesPolls variant="highlight" />
 
                 {/* EVENTO EM DESTAQUE (Hero Card Impactante) */}
@@ -2906,7 +2907,7 @@ export const ResidentApp: React.FC = () => {
                   </section>
 
                   {/* Sorteios, Enquetes & Sugestões (5 colunas — Ciclo C10) */}
-                  <section className="lg:col-span-5 space-y-6">
+                  <section id="community-polls" className="lg:col-span-5 space-y-6 scroll-mt-24">
                     <ResidentRafflesPolls />
 
                     {/* Canal de Sugestões (Persistido no Cloud Firestore — Ciclo C04) */}

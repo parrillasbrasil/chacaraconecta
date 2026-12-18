@@ -59,3 +59,13 @@ describe('Concurso em estrelas', () => {
     expect(rankContestStars(opts, criteria)[0]).toMatchObject({ label: 'Nova', average: 5 });
   });
 });
+
+describe('Banner do concurso no Início', () => {
+  it('Início mostra só o banner com "Votar agora" que leva à votação na Comunidade', async () => {
+    const fs = await import('fs');
+    const src = fs.readFileSync('src/components/community/ResidentRafflesPolls.tsx', 'utf8');
+    expect(src).toContain('Início: só um banner por enquete/concurso');
+    expect(src).toContain('/?tab=general&poll=');
+    expect(src).toContain("'Votar agora'");
+  });
+});

@@ -623,10 +623,18 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
               </span>
               <button
                 type="button"
-                onClick={() => this.setState({ hasError: false, errorMessage: '' })}
+                onClick={() => {
+                  // Recarrega a página: resolve o caso mais comum (app antigo aberto durante uma atualização)
+                  try {
+                    sessionStorage.removeItem('cc-chunk-reload');
+                  } catch {
+                    /* sem armazenamento */
+                  }
+                  window.location.reload();
+                }}
                 className="px-4 py-2 rounded-xl bg-[#0B3B5A] text-[#F1F6F6] text-xs font-semibold hover:bg-[#134E73]"
               >
-                Retomar Aplicação
+                Recarregar o app
               </button>
             </div>
           </div>

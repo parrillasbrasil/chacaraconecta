@@ -4,6 +4,14 @@ Todos os marcos evolutivos do projeto **Chácara Conecta** são documentados nes
 
 ---
 
+## [1.21.1] — Banner do concurso no Início e fim do "Algo deu errado" após atualização
+
+### Alterado
+- **Início mostra só um banner** por enquete/concurso (programado ou aberto), com "Votar agora" levando à votação na aba Comunidade. Ao votar, o banner mostra "Você já votou".
+
+### Corrigido
+- Celular com o app aberto durante uma atualização mostrava "Algo deu errado": a tela pedia um arquivo da versão antiga, que o servidor respondia com a página HTML. Agora arquivo inexistente em `/assets/` dá 404, o app recarrega sozinho uma vez na versão nova, e o botão da tela de erro recarrega o app.
+
 ## [1.21.0] — Estrelas no concurso, enquetes no topo, push que abre a tela certa e patrocinadores em todas as páginas
 
 ### Alterado
